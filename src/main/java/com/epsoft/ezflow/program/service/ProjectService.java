@@ -1,0 +1,13 @@
+package com.epsoft.ezflow.program.service;
+
+import java.util.Map;
+
+import com.epsoft.ezflow.program.model.Projects;
+
+
+public interface ProjectService {
+
+	Map<String, Object> saveProject(Projects project);
+
+}
+
