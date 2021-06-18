@@ -29,7 +29,7 @@ import com.epsoft.ezflow.program.service.ProgramService;
  */
 @CrossOrigin
 @RestController
-@RequestMapping("/api/program")
+@RequestMapping("/platform-service/program")
 public class ProgramController {
 	
 	public static Logger LOGGER = Logger.getLogger(ProgramController.class);
