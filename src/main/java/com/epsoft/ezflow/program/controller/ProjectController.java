@@ -65,5 +65,12 @@ public class ProjectController {
 		}
 		return new ResponseEntity<>(projects, HttpStatus.OK);
 	}
+	
+	@PostMapping(value = "/deleteproject")
+	public ResponseEntity<Map<String, Object>> deleteProject(@RequestBody Projects project){
+		Map<String, Object> response = new HashMap<>();
+		response = projectService.deleteProject(project);
+		return new ResponseEntity<Map<String, Object>>(response, HttpStatus.OK);
+	}
 
 }
