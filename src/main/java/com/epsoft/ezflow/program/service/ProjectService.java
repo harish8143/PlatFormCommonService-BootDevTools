@@ -9,5 +9,7 @@ public interface ProjectService {
 
 	Map<String, Object> saveProject(Projects project);
 
+	Map<String, Object> updateProject(Projects projects);
+
 }
 
