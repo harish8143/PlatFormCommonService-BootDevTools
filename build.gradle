@@ -1,0 +1,78 @@
+plugins {
+  id "base"
+  id "java"
+  id "maven"
+  id "maven-publish"
+}
+import groovy.util.XmlSlurper
+import groovy.xml.XmlUtil
+
+project.version = "${project.semver}-${project.semverDevSuffix}"
+
+ext {
+  dockerImage = "${project.registryUrl}/${imageName}"
+  dockerTag   = "${project.semver}-${project.semverDevSuffix}"
+}
+
+task overridePomConfig() {
+  def params = [:]
+  def xml = new XmlSlurper(false, false).parse(new File("pom.xml"))
+
+  params["groupId"]    = project.groupId
+  params["artifactId"] = project.artifactId
+  params["version"]    = project.version
+
+  params.each { key,value ->
+    def node = xml
+    key.split("\\.").each {
+      node = node."${it}"
+    }
+    node.replaceBody value
+  }
+  XmlUtil.serialize(xml, new FileWriter('pom.xml.override'))
+  // Debug print pom.xml
+  //println XmlUtil.serialize(xml)
+}
+
+task mavenBuild (type:Exec, dependsOn: [overridePomConfig]) {
+  def argList = []
+
+  argList.add("${projectDir}/mvnw")
+  argList.add("-U")
+  argList.add("clean")
+  argList.add("install")
+  argList.add("-f")
+  argList.add("./pom.xml.override")
+  if (project.skipTest=="true") {argList.add("-DskipTests")}
+  argList.add("-Dbuild.groupId=${project.groupId}")
+  argList.add("-Dbuild.artifactId=${project.artifactId}")
+  argList.add("-Dbuild.version=${project.jarVersion}")
+
+  commandLine argList
+}
+
+task cleanAll (type:Delete) {
+  delete "target"
+}
+
+task buildImage(type: Exec) {
+  commandLine "docker", "build", "--no-cache", "-t", "${project.dockerImage}:${project.dockerTag}", "." 
+}
+
+task pushImage(type: Exec, dependsOn: buildImage) {
+  commandLine "docker", "push", "${project.dockerImage}:${project.dockerTag}"
+}
+
+task dockerized {
+  dependsOn "pushImage"
+}
+
+task buildAll {
+  dependsOn "clean"
+  dependsOn "mavenBuild"
+  dependsOn "dockerized"
+  tasks.findByName("mavenBuild").mustRunAfter "clean"
+  tasks.findByName("dockerized").mustRunAfter "mavenBuild"
+}
+
+clean.dependsOn "cleanAll"
