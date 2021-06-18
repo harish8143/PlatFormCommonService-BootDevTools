@@ -1,8 +1,10 @@
 package com.epsoft.ezflow.program.service.impl;
 
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,7 +14,9 @@ import com.aiotal.clientlib.authentication.util.Utils;
 import com.aiotal.clientlib.multitenancy.multitenant.TenantContextHolder;
 import com.epsoft.ezflow.program.exception.Constants;
 import com.epsoft.ezflow.program.exception.ProgramErrorCodes;
+import com.epsoft.ezflow.program.model.Programs;
 import com.epsoft.ezflow.program.model.Projects;
+import com.epsoft.ezflow.program.repository.ProgramsRepository;
 import com.epsoft.ezflow.program.repository.ProjectsRepository;
 import com.epsoft.ezflow.program.service.ProjectService;
 
@@ -23,6 +27,9 @@ public class ProjectServiceImpl implements ProjectService{
 	
 	@Autowired
 	ProjectsRepository projectsRepository;
+	
+	@Autowired
+	ProgramsRepository programsRepository;
 
 	@Override
 	public Map<String, Object> saveProject(Projects project) {
@@ -46,6 +53,41 @@ public class ProjectServiceImpl implements ProjectService{
 			
 		}
 		return response;
+	}
+
+	@Override
+	public Map<String, Object> updateProject(Projects projects) {
+		Map<String, Object> map = new HashMap<>();
+		if(projects.getType().equalsIgnoreCase("project")) {
+			Optional<Projects> project = projectsRepository.findById(projects.getId());
+			if(project.get()!=null) {
+				Projects newProject = project.get();
+				newProject.setInitiatives(projects.getInitiatives());
+				newProject.setProcess(projects.getProcess());
+				newProject.setProjectName(projects.getProjectName());
+				newProject.setOwner(projects.getOwner());
+				newProject.setPriority(projects.getPriority());
+				newProject.setAccess(projects.getAccess());
+				newProject.setLastUpdatedDate(new Date());
+				projectsRepository.save(newProject);
+				map.put("message", "Updated Successfully");
+			}
+		} else if(projects.getType().equalsIgnoreCase("program")) {
+			Optional<Programs> program = programsRepository.findById(projects.getId());
+			if(program.get()!=null) {
+				Programs newProgram = program.get();
+				newProgram.setInitiatives(projects.getInitiatives());
+				newProgram.setProcess(projects.getProcess());
+				newProgram.setProgramName(projects.getProjectName());
+				newProgram.setOwner(projects.getOwner());
+				newProgram.setPriority(projects.getPriority());
+				newProgram.setAccess(projects.getAccess());
+				newProgram.setLastUpdatedDate(new Date());
+				programsRepository.save(newProgram);
+				map.put("message", "Updated Successfully");
+			}
+		}
+		return map;
 	}
 
 }

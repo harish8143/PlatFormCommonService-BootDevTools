@@ -37,5 +37,12 @@ public class ProjectController {
 		return new ResponseEntity<Map<String, Object>>(response, HttpStatus.OK);
 		
 	}
+	
+	@PostMapping(value = "/updateproject")
+	public ResponseEntity<Map<String, Object>> updateProject(@RequestBody Projects projects){
+		Map<String, Object> response = new HashMap<>();
+		response = projectService.updateProject(projects);
+		return new ResponseEntity<Map<String, Object>>(response, HttpStatus.OK);
+	}
 
 }

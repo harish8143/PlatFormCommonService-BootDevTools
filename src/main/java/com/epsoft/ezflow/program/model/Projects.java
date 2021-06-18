@@ -9,6 +9,7 @@ import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.Table;
+import javax.persistence.Transient;
 
 @Entity
 @Table(name="projects")
@@ -19,11 +20,7 @@ public class Projects implements Serializable {
 	 */
 	private static final long serialVersionUID = 1L;
 
-	
-    
-   // @Column(name="program_id",insertable =false, updatable=false)
-   // private Long programId;
-    
+  
 	@Id
 	@GeneratedValue(strategy = GenerationType.SEQUENCE)
 	private Long id;
@@ -56,7 +53,13 @@ public class Projects implements Serializable {
     
     private String process;
     private String description;
-	public String getProjectName() {
+    @Transient
+    private String type;
+    private String access;
+    @Column(name="last_updated_date")
+    private Date lastUpdatedDate;
+
+    public String getProjectName() {
 		return projectName;
 	}
 	public void setProjectName(String projectName) {
@@ -122,8 +125,59 @@ public class Projects implements Serializable {
 	public void setDescription(String description) {
 		this.description = description;
 	}
+	public String getType() {
+		return type;
+	}
+	public void setType(String type) {
+		this.type = type;
+	}
+		
+	public String getAccess() {
+		return access;
+	}
+	public void setAccess(String access) {
+		this.access = access;
+	}
 	
-    
+	public Date getLastUpdatedDate() {
+		return lastUpdatedDate;
+	}
+	public void setLastUpdatedDate(Date lastUpdatedDate) {
+		this.lastUpdatedDate = lastUpdatedDate;
+	}
+	
+	@Override
+	public String toString() {
+		return "Projects [id=" + id + ", projectName=" + projectName + ", initiatives=" + initiatives + ", resources="
+				+ resources + ", owner=" + owner + ", startDate=" + startDate + ", endDate=" + endDate + ", priority="
+				+ priority + ", measurableMetrics=" + measurableMetrics + ", mapValueChain=" + mapValueChain
+				+ ", process=" + process + ", description=" + description + ", type=" + type + ", access=" + access
+				+ ", lastUpdatedDate=" + lastUpdatedDate + "]";
+	}
+	public Projects() {
+		super();
+	}
+	public Projects(Long id, String projectName, String initiatives, String resources, String owner, Date startDate,
+			Date endDate, String priority, String measurableMetrics, String mapValueChain, String process,
+			String description, String type, String access, Date lastUpdatedDate) {
+		super();
+		this.id = id;
+		this.projectName = projectName;
+		this.initiatives = initiatives;
+		this.resources = resources;
+		this.owner = owner;
+		this.startDate = startDate;
+		this.endDate = endDate;
+		this.priority = priority;
+		this.measurableMetrics = measurableMetrics;
+		this.mapValueChain = mapValueChain;
+		this.process = process;
+		this.description = description;
+		this.type = type;
+		this.access = access;
+		this.lastUpdatedDate = lastUpdatedDate;
+	}
+	
 	
 }
 

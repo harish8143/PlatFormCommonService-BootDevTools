@@ -4,6 +4,7 @@ import java.io.Serializable;
 import java.util.List;
 
 import javax.persistence.CascadeType;
+import java.util.Date;
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.FetchType;
@@ -13,6 +14,7 @@ import javax.persistence.Id;
 import javax.persistence.JoinColumn;
 import javax.persistence.OneToMany;
 import javax.persistence.Table;
+import javax.persistence.Transient;
 
 @Entity
 @Table(name="programs")
@@ -45,18 +47,19 @@ public class Programs implements Serializable  {
     private String measurableMetrics;
     
     private String description;
-    
-	/*
-	 * @LazyCollection(LazyCollectionOption.FALSE)
-	 * 
-	 * @OneToMany(cascade = CascadeType.ALL)
-	 * 
-	 * @JoinColumn(name = "program_id", nullable = false)
-	 */
+
     @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY, targetEntity = Projects.class)
 	@JoinColumn(name = "program_id", referencedColumnName = "id", nullable = false, updatable = false, insertable = true)
 	@org.hibernate.annotations.Cascade(value = org.hibernate.annotations.CascadeType.ALL)
     private List<Projects> project;
+    @Transient
+    private String access;
+    @Transient
+    private Date lastUpdatedDate;
+    @Transient
+    private String process;
+    @Transient
+    private String owner;
 
 	public String getProgramName() {
 		return programName;
@@ -105,6 +108,39 @@ public class Programs implements Serializable  {
 	public void setDescription(String description) {
 		this.description = description;
 	}
+	
+
+	public String getAccess() {
+		return access;
+	}
+
+	public void setAccess(String access) {
+		this.access = access;
+	}
+
+	public Date getLastUpdatedDate() {
+		return lastUpdatedDate;
+	}
+
+	public void setLastUpdatedDate(Date lastUpdatedDate) {
+		this.lastUpdatedDate = lastUpdatedDate;
+	}
+
+	public String getProcess() {
+		return process;
+	}
+
+	public void setProcess(String process) {
+		this.process = process;
+	}
+
+	public String getOwner() {
+		return owner;
+	}
+
+	public void setOwner(String owner) {
+		this.owner = owner;
+	}
 
 	public List<Projects> getProject() {
 		return project;
@@ -114,11 +150,35 @@ public class Programs implements Serializable  {
 		this.project = project;
 	}
     
-    
-    
-    
+@Override
+public String toString() {
+	return "Programs [id=" + id + ", programName=" + programName + ", initiatives=" + initiatives + ", purpose="
+			+ purpose + ", priority=" + priority + ", measurableMetrics=" + measurableMetrics + ", description="
+			+ description + ", project=" + project + ", access=" + access + ", lastUpdatedDate=" + lastUpdatedDate
+			+ ", process=" + process + ", owner=" + owner + "]";
+}
+public Programs() {
+	super();
+	// TODO Auto-generated constructor stub
+}
+public Programs(Long id, String programName, String initiatives, String purpose, String priority,
+		String measurableMetrics, String description, List<Projects> project, String access, Date lastUpdatedDate,
+		String process, String owner) {
+	super();
+	this.id = id;
+	this.programName = programName;
+	this.initiatives = initiatives;
+	this.purpose = purpose;
+	this.priority = priority;
+	this.measurableMetrics = measurableMetrics;
+	this.description = description;
+	this.project = project;
+	this.access = access;
+	this.lastUpdatedDate = lastUpdatedDate;
+	this.process = process;
+	this.owner = owner;
+}
 
-	
 	
 }
 
