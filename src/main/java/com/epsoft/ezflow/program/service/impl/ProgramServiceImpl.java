@@ -7,10 +7,13 @@ import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.aiotal.clientlib.authentication.util.Utils;
+import com.aiotal.clientlib.multitenancy.multitenant.TenantContextHolder;
 import com.epsoft.ezflow.program.exception.Constants;
 import com.epsoft.ezflow.program.exception.ProgramErrorCodes;
 import com.epsoft.ezflow.program.model.Programs;
 import com.epsoft.ezflow.program.repository.ProgramsRepository;
+import com.epsoft.ezflow.program.repository.ProjectsRepository;
 import com.epsoft.ezflow.program.service.ProgramService;
 
 @Service
@@ -21,9 +24,13 @@ public class ProgramServiceImpl implements ProgramService{
 	@Autowired
 	ProgramsRepository programsRepository;
 
+	@Autowired
+	ProjectsRepository projectsRepository;
 	@Override
 	public Map<String, Object> saveProgram(Programs program) {
 		Map<String, Object> response = new HashMap<>();
+		System.out.println("ID " +Utils.getTenantId());
+		TenantContextHolder.setTenantId(Utils.getTenantId());
 		try {
 		Programs programs = programsRepository.findbyProgram(program.getProgramName());
 		if(programs != null) {
