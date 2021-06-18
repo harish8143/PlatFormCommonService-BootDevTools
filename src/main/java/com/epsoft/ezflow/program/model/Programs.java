@@ -48,10 +48,10 @@ public class Programs implements Serializable  {
     
     private String description;
 
-    @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY, targetEntity = Projects.class)
+    @OneToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.EAGER, targetEntity = Projects.class)
+   // @JsonIgnore
 	@JoinColumn(name = "program_id", referencedColumnName = "id", nullable = false, updatable = false, insertable = true)
-	@org.hibernate.annotations.Cascade(value = org.hibernate.annotations.CascadeType.ALL)
-    private List<Projects> project;
+	 private List<Projects> project;
     @Transient
     private String access;
     @Transient
@@ -61,6 +61,9 @@ public class Programs implements Serializable  {
     @Transient
     private String owner;
 
+    @Transient
+    private String type;
+    
 	public String getProgramName() {
 		return programName;
 	}
@@ -177,6 +180,12 @@ public Programs(Long id, String programName, String initiatives, String purpose,
 	this.lastUpdatedDate = lastUpdatedDate;
 	this.process = process;
 	this.owner = owner;
+}
+public String getType() {
+	return type;
+}
+public void setType(String type) {
+	this.type = type;
 }
 
 	

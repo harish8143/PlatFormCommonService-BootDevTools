@@ -1,17 +1,22 @@
 package com.epsoft.ezflow.program.controller;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
+import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.epsoft.ezflow.program.exception.Constants;
 import com.epsoft.ezflow.program.model.Projects;
 import com.epsoft.ezflow.program.service.ProjectService;
 
@@ -26,6 +31,8 @@ import com.epsoft.ezflow.program.service.ProjectService;
 @RestController
 @RequestMapping("/api/project")
 public class ProjectController {
+	
+	public static Logger LOGGER = Logger.getLogger(ProgramController.class);
 	
 	@Autowired
 	ProjectService projectService;
@@ -43,6 +50,20 @@ public class ProjectController {
 		Map<String, Object> response = new HashMap<>();
 		response = projectService.updateProject(projects);
 		return new ResponseEntity<Map<String, Object>>(response, HttpStatus.OK);
+	}
+
+	@GetMapping(value = "/fetchAll")
+	public ResponseEntity<?> fetchAllProjects(){
+		LOGGER.debug("START: fetchAllPrograms() method");
+		List<Projects> projects = new ArrayList<>();
+		try {
+			projects = projectService.fetchAll();	
+		}
+		catch (Exception e) {
+		LOGGER.error("Error occured while fetching programs" + e.getMessage());
+		return new ResponseEntity<>(Constants.RECORD_NOT_FOUND, HttpStatus.OK);
+		}
+		return new ResponseEntity<>(projects, HttpStatus.OK);
 	}
 
 }

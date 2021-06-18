@@ -90,4 +90,12 @@ public class ProjectServiceImpl implements ProjectService{
 		return map;
 	}
 
+	@Override
+	public List<Projects> fetchAll() {
+		TenantContextHolder.setTenantId(Utils.getTenantId());
+		List<Projects> projects = projectsRepository.findAll();
+	
+		return projects;
+	}
+
 }
