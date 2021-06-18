@@ -1,6 +1,7 @@
 package com.epsoft.ezflow.program.service.impl;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import org.apache.log4j.Logger;
@@ -48,6 +49,17 @@ public class ProgramServiceImpl implements ProgramService{
 			return response;
 		}
 		return response;
+	}
+
+	@Override
+	public List<Programs> fetchAll() {
+		TenantContextHolder.setTenantId(Utils.getTenantId());
+		List<Programs> programs = programsRepository.findAll();
+		programs.forEach(p -> {
+			
+		p.setType("Program");
+	});
+		return programs;
 	}
 
 }
