@@ -7,6 +7,9 @@ import java.util.Map;
 import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
+import com.aiotal.clientlib.authentication.util.Utils;
+import com.aiotal.clientlib.multitenancy.multitenant.TenantContextHolder;
 import com.epsoft.ezflow.program.exception.Constants;
 import com.epsoft.ezflow.program.exception.ProgramErrorCodes;
 import com.epsoft.ezflow.program.model.Projects;
@@ -24,6 +27,7 @@ public class ProjectServiceImpl implements ProjectService{
 	@Override
 	public Map<String, Object> saveProject(Projects project) {
 		Map<String, Object> response = new HashMap<>();
+		TenantContextHolder.setTenantId(Utils.getTenantId());
 		try {
 		Projects projects = projectsRepository.findbyProjectName(project.getProjectName());
 		if(projects != null) {

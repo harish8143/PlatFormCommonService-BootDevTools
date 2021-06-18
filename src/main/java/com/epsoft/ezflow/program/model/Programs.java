@@ -1,20 +1,38 @@
 package com.epsoft.ezflow.program.model;
 
+import java.io.Serializable;
+import java.util.List;
+
+import javax.persistence.CascadeType;
 import javax.persistence.Column;
 import javax.persistence.Entity;
+import javax.persistence.FetchType;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.JoinColumn;
+import javax.persistence.OneToMany;
 import javax.persistence.Table;
 
 @Entity
 @Table(name="programs")
-public class Programs {
+public class Programs implements Serializable  {
 
+	/**
+	 * 
+	 */
+	private static final long serialVersionUID = 1L;
+
+	
 	@Id
 	@GeneratedValue(strategy = GenerationType.SEQUENCE)
-	@Column(name="program_id")
-	private Long programId;
+	private Long id;
+	public Long getId() {
+		return id;
+	}
+	public void setId(Long id) {
+		this.id = id;
+	}
     
     @Column(name="program_name")
     private String programName;
@@ -27,14 +45,18 @@ public class Programs {
     private String measurableMetrics;
     
     private String description;
-
-	public Long getProgramId() {
-		return programId;
-	}
-
-	public void setProgramId(Long programId) {
-		this.programId = programId;
-	}
+    
+	/*
+	 * @LazyCollection(LazyCollectionOption.FALSE)
+	 * 
+	 * @OneToMany(cascade = CascadeType.ALL)
+	 * 
+	 * @JoinColumn(name = "program_id", nullable = false)
+	 */
+    @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY, targetEntity = Projects.class)
+	@JoinColumn(name = "program_id", referencedColumnName = "id", nullable = false, updatable = false, insertable = true)
+	@org.hibernate.annotations.Cascade(value = org.hibernate.annotations.CascadeType.ALL)
+    private List<Projects> project;
 
 	public String getProgramName() {
 		return programName;
@@ -84,27 +106,19 @@ public class Programs {
 		this.description = description;
 	}
 
-	@Override
-	public String toString() {
-		return "Programs [programId=" + programId + ", programName=" + programName + ", initiatives=" + initiatives
-				+ ", purpose=" + purpose + ", priority=" + priority + ", measurableMetrics=" + measurableMetrics
-				+ ", description=" + description + "]";
+	public List<Projects> getProject() {
+		return project;
 	}
 
-	public Programs() {
-		super();
+	public void setProject(List<Projects> project) {
+		this.project = project;
 	}
+    
+    
+    
+    
 
-	public Programs(Long programId, String programName, String initiatives, String purpose, String priority,
-			String measurableMetrics, String description) {
-		super();
-		this.programId = programId;
-		this.programName = programName;
-		this.initiatives = initiatives;
-		this.purpose = purpose;
-		this.priority = priority;
-		this.measurableMetrics = measurableMetrics;
-		this.description = description;
-	}  
+	
+	
 }
 

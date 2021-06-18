@@ -7,7 +7,7 @@ import org.springframework.stereotype.Repository;
 import com.epsoft.ezflow.program.model.Projects;
 
 @Repository
-public interface ProjectsRepository extends JpaRepository<Projects, String> {
+public interface ProjectsRepository extends JpaRepository<Projects, Long> {
 
 	@Query(value = "select * from projects where project_name = ?1", nativeQuery = true)
 	public Projects findbyProjectName(String projectName);

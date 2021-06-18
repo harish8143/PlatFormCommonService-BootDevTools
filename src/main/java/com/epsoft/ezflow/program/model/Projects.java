@@ -1,5 +1,6 @@
 package com.epsoft.ezflow.program.model;
 
+import java.io.Serializable;
 import java.util.Date;
 
 import javax.persistence.Column;
@@ -11,13 +12,27 @@ import javax.persistence.Table;
 
 @Entity
 @Table(name="projects")
-public class Projects {
+public class Projects implements Serializable {
 	
-    @Id
-	@GeneratedValue(strategy = GenerationType.SEQUENCE)
-	@Column(name="project_id")
-	private Long projectId;
+    /**
+	 * 
+	 */
+	private static final long serialVersionUID = 1L;
+
+	
     
+   // @Column(name="program_id",insertable =false, updatable=false)
+   // private Long programId;
+    
+	@Id
+	@GeneratedValue(strategy = GenerationType.SEQUENCE)
+	private Long id;
+	public Long getId() {
+		return id;
+	}
+	public void setId(Long id) {
+		this.id = id;
+	}
     @Column(name="project_name")
     private String projectName;
     
@@ -41,12 +56,6 @@ public class Projects {
     
     private String process;
     private String description;
-	public Long getProjectId() {
-		return projectId;
-	}
-	public void setProjectId(Long projectId) {
-		this.projectId = projectId;
-	}
 	public String getProjectName() {
 		return projectName;
 	}
@@ -113,34 +122,8 @@ public class Projects {
 	public void setDescription(String description) {
 		this.description = description;
 	}
-	@Override
-	public String toString() {
-		return "Projects [projectId=" + projectId + ", projectName=" + projectName + ", initiatives=" + initiatives
-				+ ", resources=" + resources + ", owner=" + owner + ", startDate=" + startDate + ", endDate=" + endDate
-				+ ", priority=" + priority + ", measurableMetrics=" + measurableMetrics + ", mapValueChain="
-				+ mapValueChain + ", process=" + process + ", description=" + description + "]";
-	}
-	public Projects() {
-		super();
-		// TODO Auto-generated constructor stub
-	}
-	public Projects(Long projectId, String projectName, String initiatives, String resources, String owner,
-			Date startDate, Date endDate, String priority, String measurableMetrics, String mapValueChain,
-			String process, String description) {
-		super();
-		this.projectId = projectId;
-		this.projectName = projectName;
-		this.initiatives = initiatives;
-		this.resources = resources;
-		this.owner = owner;
-		this.startDate = startDate;
-		this.endDate = endDate;
-		this.priority = priority;
-		this.measurableMetrics = measurableMetrics;
-		this.mapValueChain = mapValueChain;
-		this.process = process;
-		this.description = description;
-	}
-   
+	
+    
+	
 }
 
