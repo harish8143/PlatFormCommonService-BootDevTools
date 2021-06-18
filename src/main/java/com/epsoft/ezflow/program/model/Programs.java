@@ -51,14 +51,10 @@ public class Programs implements Serializable  {
     @OneToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.EAGER, targetEntity = Projects.class)
    // @JsonIgnore
 	@JoinColumn(name = "program_id", referencedColumnName = "id", nullable = false, updatable = false, insertable = true)
-	 private List<Projects> project;
-    @Transient
+    private List<Projects> project;
     private String access;
-    @Transient
     private Date lastUpdatedDate;
-    @Transient
     private String process;
-    @Transient
     private String owner;
 
     @Transient

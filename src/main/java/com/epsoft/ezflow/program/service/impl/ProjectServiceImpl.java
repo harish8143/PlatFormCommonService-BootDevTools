@@ -97,5 +97,25 @@ public class ProjectServiceImpl implements ProjectService{
 	
 		return projects;
 	}
+	
+	@Override
+	public Map<String, Object> deleteProject(Projects project) {
+
+		Map<String, Object> map = new HashMap<>();
+		try {
+		if(project.getType().equalsIgnoreCase("project")) {
+			projectsRepository.deleteById(project.getId());
+			map.put("message", "Deleted Successfully");
+		}else if(project.getType().equalsIgnoreCase("program")) {
+			programsRepository.deleteById(project.getId());
+			map.put("message", "Deleted Successfully");
+		}
+		}catch(Exception e) {
+			e.printStackTrace();
+			LOGGER.error(e.getMessage());
+			map.put("messsage", "Failed to delete");
+		}
+		return map;
+	}
 
 }
