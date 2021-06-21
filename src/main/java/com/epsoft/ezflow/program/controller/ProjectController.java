@@ -56,7 +56,7 @@ public class ProjectController {
 	@GetMapping(value = "/fetchAll")
 	public ResponseEntity<?> fetchAllProjects(){
 		LOGGER.debug("START: fetchAllPrograms() method");
-		List<Projects> projects = new ArrayList<>();
+		 List<Object> projects = new ArrayList<>();
 		try {
 			projects = projectService.fetchAll();	
 		}
@@ -79,7 +79,7 @@ public class ProjectController {
 		LOGGER.debug("START: fetchAllPrograms() method");
 		List<Projects> projects = new ArrayList<>();
 		try {
-			projects = projectService.fetchAllByProgramId(programId);	
+			projects = projectService.fetchAllByProgramId(programId);
 		}
 		catch (Exception e) {
 		LOGGER.error("Error occured while fetching programs" + e.getMessage());

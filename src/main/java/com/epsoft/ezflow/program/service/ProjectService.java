@@ -12,7 +12,7 @@ public interface ProjectService {
 
 	Map<String, Object> updateProject(Projects projects);
 
-	List<Projects> fetchAll();
+	List<Object> fetchAll();
 	
 	Map<String, Object> deleteProject(Projects project);
 

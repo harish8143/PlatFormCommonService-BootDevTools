@@ -1,5 +1,6 @@
 package com.epsoft.ezflow.program.service.impl;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -90,17 +91,25 @@ public class ProjectServiceImpl implements ProjectService{
 	}
 
 	@Override
-	public List<Projects> fetchAll() {
-		//TenantContextHolder.setTenantId(Utils.getTenantId());
+	public List<Object> fetchAll() {
 		List<Projects> projects = projectsRepository.findAll();
-		projects.forEach( p -> {
-			if(p.getProgram() != null)
-				p.setType("Program");
-			else 
-				p.setType("Project");
-		});
+		projects.forEach(x -> 
+		{
+			if(x.getProgram() != null )
+				x.setType("Project");
 
-		return projects;
+		});
+		List<Programs> programs = programsRepository.findAll();
+		programs.forEach(x -> 
+		{
+			x.setType("Program");
+
+		});
+		List<Object> list = new ArrayList<>();
+		list.add(programs);
+		list.add(1, projects);
+
+		return list;
 	}
 	
 	@Override
@@ -127,6 +136,7 @@ public class ProjectServiceImpl implements ProjectService{
 	public List<Projects> fetchAllByProgramId(Long programId) {
 		
 		List<Projects> projects = projectsRepository.findByProgramId(programId);
+		
 		return projects;
 	}
 
