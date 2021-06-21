@@ -1,6 +1,5 @@
 package com.epsoft.ezflow.program.service.impl;
 
-import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -34,7 +33,7 @@ public class ProjectServiceImpl implements ProjectService{
 	@Override
 	public Map<String, Object> saveProject(Projects project) {
 		Map<String, Object> response = new HashMap<>();
-		TenantContextHolder.setTenantId(Utils.getTenantId());
+		//TenantContextHolder.setTenantId(Utils.getTenantId());
 		try {
 		Projects projects = projectsRepository.findbyProjectName(project.getProjectName());
 		if(projects != null) {
@@ -68,7 +67,7 @@ public class ProjectServiceImpl implements ProjectService{
 				newProject.setOwner(projects.getOwner());
 				newProject.setPriority(projects.getPriority());
 				newProject.setAccess(projects.getAccess());
-				newProject.setLastUpdatedDate(new Date());
+				//newProject.setLastUpdatedDate(new Date());
 				projectsRepository.save(newProject);
 				map.put("message", "Updated Successfully");
 			}
@@ -82,7 +81,7 @@ public class ProjectServiceImpl implements ProjectService{
 				newProgram.setOwner(projects.getOwner());
 				newProgram.setPriority(projects.getPriority());
 				newProgram.setAccess(projects.getAccess());
-				newProgram.setLastUpdatedDate(new Date());
+				//newProgram.setLastUpdatedDate(new Date());
 				programsRepository.save(newProgram);
 				map.put("message", "Updated Successfully");
 			}

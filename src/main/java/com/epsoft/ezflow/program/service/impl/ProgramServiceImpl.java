@@ -31,7 +31,7 @@ public class ProgramServiceImpl implements ProgramService{
 	public Map<String, Object> saveProgram(Programs program) {
 		Map<String, Object> response = new HashMap<>();
 		System.out.println("ID " +Utils.getTenantId());
-		TenantContextHolder.setTenantId(Utils.getTenantId());
+		//TenantContextHolder.setTenantId(Utils.getTenantId());
 		try {
 		Programs programs = programsRepository.findbyProgram(program.getProgramName());
 		if(programs != null) {

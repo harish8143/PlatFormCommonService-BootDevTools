@@ -5,161 +5,203 @@ import java.util.Date;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
+import javax.persistence.FetchType;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.JoinColumn;
+import javax.persistence.ManyToOne;
 import javax.persistence.Table;
 import javax.persistence.Transient;
 
 @Entity
-@Table(name="projects")
+@Table(name = "projects")
 public class Projects implements Serializable {
-	
-    /**
+
+	/**
 	 * 
 	 */
 	private static final long serialVersionUID = 1L;
 
-  
 	@Id
 	@GeneratedValue(strategy = GenerationType.SEQUENCE)
 	private Long id;
+
 	public Long getId() {
 		return id;
 	}
+
 	public void setId(Long id) {
 		this.id = id;
 	}
-    @Column(name="project_name")
-    private String projectName;
-    
-    private String initiatives;
-    private String resources;
-    private String owner;
-    
-    @Column(name="start_date")
-    private Date startDate;
-    
-    @Column(name="end_date")
-    private Date endDate;
-    
-    private String priority;
-    
-    @Column(name="measurable_metrics")
-    private String measurableMetrics;
-    
-    @Column(name="map_value_chain")
-    private String mapValueChain;
-    
-    private String process;
-    private String description;
-    @Transient
-    private String type;
-    private String access;
-    @Column(name="last_updated_date")
-    private Date lastUpdatedDate;
 
-    public String getProjectName() {
+	@Column(name = "project_name")
+	private String projectName;
+
+	private String initiatives;
+	private String resources;
+	private String owner;
+
+	@Column(name = "start_date")
+	private Date startDate;
+
+	@Column(name = "end_date")
+	private Date endDate;
+
+	private String priority;
+
+	@Column(name = "measurable_metrics")
+	private String measurableMetrics;
+
+	@Column(name = "map_value_chain")
+	private String mapValueChain;
+
+	private String process;
+	private String description;
+	@Transient
+	private String type;
+	private String access;
+	// @Column(name="last_updated_date")
+	// private Date lastUpdatedDate;
+
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "program_id")
+	private Programs program;
+
+	public String getProjectName() {
 		return projectName;
 	}
+
 	public void setProjectName(String projectName) {
 		this.projectName = projectName;
 	}
+
 	public String getInitiatives() {
 		return initiatives;
 	}
+
 	public void setInitiatives(String initiatives) {
 		this.initiatives = initiatives;
 	}
+
 	public String getResources() {
 		return resources;
 	}
+
 	public void setResources(String resources) {
 		this.resources = resources;
 	}
+
 	public String getOwner() {
 		return owner;
 	}
+
 	public void setOwner(String owner) {
 		this.owner = owner;
 	}
+
 	public Date getStartDate() {
 		return startDate;
 	}
+
 	public void setStartDate(Date startDate) {
 		this.startDate = startDate;
 	}
+
 	public Date getEndDate() {
 		return endDate;
 	}
+
 	public void setEndDate(Date endDate) {
 		this.endDate = endDate;
 	}
+
 	public String getPriority() {
 		return priority;
 	}
+
 	public void setPriority(String priority) {
 		this.priority = priority;
 	}
+
 	public String getMeasurableMetrics() {
 		return measurableMetrics;
 	}
+
 	public void setMeasurableMetrics(String measurableMetrics) {
 		this.measurableMetrics = measurableMetrics;
 	}
+
 	public String getMapValueChain() {
 		return mapValueChain;
 	}
+
 	public void setMapValueChain(String mapValueChain) {
 		this.mapValueChain = mapValueChain;
 	}
+
 	public String getProcess() {
 		return process;
 	}
+
 	public void setProcess(String process) {
 		this.process = process;
 	}
+
 	public String getDescription() {
 		return description;
 	}
+
 	public void setDescription(String description) {
 		this.description = description;
 	}
+
 	public String getType() {
 		return type;
 	}
+
 	public void setType(String type) {
 		this.type = type;
 	}
-		
+
 	public String getAccess() {
 		return access;
 	}
+
 	public void setAccess(String access) {
 		this.access = access;
 	}
-	
-	public Date getLastUpdatedDate() {
-		return lastUpdatedDate;
+
+	/*
+	 * public Date getLastUpdatedDate() { return lastUpdatedDate; } public void
+	 * setLastUpdatedDate(Date lastUpdatedDate) { this.lastUpdatedDate =
+	 * lastUpdatedDate; }
+	 */
+
+	public Programs getProgram() {
+		return program;
 	}
-	public void setLastUpdatedDate(Date lastUpdatedDate) {
-		this.lastUpdatedDate = lastUpdatedDate;
+
+	public void setProgram(Programs program) {
+		this.program = program;
 	}
-	
+
 	@Override
 	public String toString() {
 		return "Projects [id=" + id + ", projectName=" + projectName + ", initiatives=" + initiatives + ", resources="
 				+ resources + ", owner=" + owner + ", startDate=" + startDate + ", endDate=" + endDate + ", priority="
 				+ priority + ", measurableMetrics=" + measurableMetrics + ", mapValueChain=" + mapValueChain
 				+ ", process=" + process + ", description=" + description + ", type=" + type + ", access=" + access
-				+ ", lastUpdatedDate=" + lastUpdatedDate + "]";
+				+ ", program=" + program + "]";
 	}
+
 	public Projects() {
 		super();
 	}
+
 	public Projects(Long id, String projectName, String initiatives, String resources, String owner, Date startDate,
 			Date endDate, String priority, String measurableMetrics, String mapValueChain, String process,
-			String description, String type, String access, Date lastUpdatedDate) {
+			String description, String type, String access, Programs program) {
 		super();
 		this.id = id;
 		this.projectName = projectName;
@@ -175,9 +217,7 @@ public class Projects implements Serializable {
 		this.description = description;
 		this.type = type;
 		this.access = access;
-		this.lastUpdatedDate = lastUpdatedDate;
+		this.program = program;
 	}
-	
-	
-}
 
+}
