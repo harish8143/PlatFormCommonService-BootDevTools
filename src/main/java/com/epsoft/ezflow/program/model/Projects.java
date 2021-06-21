@@ -192,7 +192,7 @@ public class Projects implements Serializable {
 				+ resources + ", owner=" + owner + ", startDate=" + startDate + ", endDate=" + endDate + ", priority="
 				+ priority + ", measurableMetrics=" + measurableMetrics + ", mapValueChain=" + mapValueChain
 				+ ", process=" + process + ", description=" + description + ", type=" + type + ", access=" + access
-				+ ", program=" + program + "]";
+				+  "]";
 	}
 
 	public Projects() {

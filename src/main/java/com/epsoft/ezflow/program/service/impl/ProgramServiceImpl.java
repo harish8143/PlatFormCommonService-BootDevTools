@@ -53,7 +53,6 @@ public class ProgramServiceImpl implements ProgramService{
 
 	@Override
 	public List<Programs> fetchAll() {
-		TenantContextHolder.setTenantId(Utils.getTenantId());
 		List<Programs> programs = programsRepository.findAll();
 		programs.forEach(p -> {
 			
