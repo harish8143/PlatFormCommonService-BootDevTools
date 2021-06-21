@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.epsoft.ezflow.program.exception.Constants;
@@ -71,6 +72,20 @@ public class ProjectController {
 		Map<String, Object> response = new HashMap<>();
 		response = projectService.deleteProject(project);
 		return new ResponseEntity<Map<String, Object>>(response, HttpStatus.OK);
+	}
+
+	@GetMapping(value = "/findByProgramId")
+	public ResponseEntity<?> fetchAllProjectsByProgramId(@RequestParam("programId") Long programId){
+		LOGGER.debug("START: fetchAllPrograms() method");
+		List<Projects> projects = new ArrayList<>();
+		try {
+			projects = projectService.fetchAllByProgramId(programId);	
+		}
+		catch (Exception e) {
+		LOGGER.error("Error occured while fetching programs" + e.getMessage());
+		return new ResponseEntity<>(Constants.RECORD_NOT_FOUND, HttpStatus.OK);
+		}
+		return new ResponseEntity<>(projects, HttpStatus.OK);
 	}
 
 }

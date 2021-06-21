@@ -16,8 +16,11 @@ import javax.persistence.OneToMany;
 import javax.persistence.Table;
 import javax.persistence.Transient;
 
+import org.hibernate.annotations.Proxy;
+
 @Entity
 @Table(name = "programs")
+@Proxy(lazy = false)
 public class Programs implements Serializable {
 
 	/**
@@ -54,7 +57,7 @@ public class Programs implements Serializable {
 	// @JsonIgnore
 	// @JoinColumn(name = "program_id", referencedColumnName = "id", nullable =
 	// false, updatable = false, insertable = true)
-	@OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+	@OneToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, orphanRemoval = true, fetch = FetchType.EAGER)
 	@JoinColumn(name = "program_id")
 	private List<Projects> project = new ArrayList<Projects>();;
 	private String access;
@@ -144,19 +147,17 @@ public class Programs implements Serializable {
 		this.owner = owner;
 	}
 
-	public List<Projects> getProject() {
-		return project;
-	}
-
-	public void setProject(List<Projects> project) {
-		this.project = project;
-	}
+	/*
+	 * public List<Projects> getProject() { return project; }
+	 * 
+	 * public void setProject(List<Projects> project) { this.project = project; }
+	 */
 
 	@Override
 	public String toString() {
 		return "Programs [id=" + id + ", programName=" + programName + ", initiatives=" + initiatives + ", purpose="
 				+ purpose + ", priority=" + priority + ", measurableMetrics=" + measurableMetrics + ", description="
-				+ description + ", project=" + project + ", access=" + access + ", process=" + process + ", owner="
+				+ description + ", access=" + access + ", process=" + process + ", owner="
 				+ owner + ", type=" + type + "]";
 	}
 

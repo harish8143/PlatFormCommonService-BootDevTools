@@ -16,5 +16,7 @@ public interface ProjectService {
 	
 	Map<String, Object> deleteProject(Projects project);
 
+	List<Projects> fetchAllByProgramId(Long programId);
+
 }
 

@@ -91,9 +91,15 @@ public class ProjectServiceImpl implements ProjectService{
 
 	@Override
 	public List<Projects> fetchAll() {
-		TenantContextHolder.setTenantId(Utils.getTenantId());
+		//TenantContextHolder.setTenantId(Utils.getTenantId());
 		List<Projects> projects = projectsRepository.findAll();
-	
+		projects.forEach( p -> {
+			if(p.getProgram() != null)
+				p.setType("Program");
+			else 
+				p.setType("Project");
+		});
+
 		return projects;
 	}
 	
@@ -116,5 +122,13 @@ public class ProjectServiceImpl implements ProjectService{
 		}
 		return map;
 	}
+
+	@Override
+	public List<Projects> fetchAllByProgramId(Long programId) {
+		
+		List<Projects> projects = projectsRepository.findByProgramId(programId);
+		return projects;
+	}
+
 
 }
