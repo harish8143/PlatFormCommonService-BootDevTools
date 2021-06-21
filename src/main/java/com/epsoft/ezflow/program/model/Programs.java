@@ -1,10 +1,10 @@
 package com.epsoft.ezflow.program.model;
 
 import java.io.Serializable;
+import java.util.ArrayList;
 import java.util.List;
 
 import javax.persistence.CascadeType;
-import java.util.Date;
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.FetchType;
@@ -17,49 +17,54 @@ import javax.persistence.Table;
 import javax.persistence.Transient;
 
 @Entity
-@Table(name="programs")
-public class Programs implements Serializable  {
+@Table(name = "programs")
+public class Programs implements Serializable {
 
 	/**
 	 * 
 	 */
 	private static final long serialVersionUID = 1L;
 
-	
 	@Id
 	@GeneratedValue(strategy = GenerationType.SEQUENCE)
 	private Long id;
+
 	public Long getId() {
 		return id;
 	}
+
 	public void setId(Long id) {
 		this.id = id;
 	}
-    
-    @Column(name="program_name")
-    private String programName;
-    
-    private String initiatives;
-    private String purpose;
-    private String priority;
-    
-    @Column(name="measurable_metrics")
-    private String measurableMetrics;
-    
-    private String description;
 
-    @OneToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.EAGER, targetEntity = Projects.class)
-   // @JsonIgnore
-	@JoinColumn(name = "program_id", referencedColumnName = "id", nullable = false, updatable = false, insertable = true)
-    private List<Projects> project;
-    private String access;
-    private Date lastUpdatedDate;
-    private String process;
-    private String owner;
+	@Column(name = "program_name")
+	private String programName;
 
-    @Transient
-    private String type;
-    
+	private String initiatives;
+	private String purpose;
+	private String priority;
+
+	@Column(name = "measurable_metrics")
+	private String measurableMetrics;
+
+	private String description;
+
+	// @OneToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch =
+	// FetchType.EAGER, targetEntity = Projects.class)
+	// @JsonIgnore
+	// @JoinColumn(name = "program_id", referencedColumnName = "id", nullable =
+	// false, updatable = false, insertable = true)
+	@OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+	@JoinColumn(name = "program_id")
+	private List<Projects> project = new ArrayList<Projects>();;
+	private String access;
+	// private Date lastUpdatedDate;
+	private String process;
+	private String owner;
+
+	@Transient
+	private String type;
+
 	public String getProgramName() {
 		return programName;
 	}
@@ -107,7 +112,6 @@ public class Programs implements Serializable  {
 	public void setDescription(String description) {
 		this.description = description;
 	}
-	
 
 	public String getAccess() {
 		return access;
@@ -117,13 +121,12 @@ public class Programs implements Serializable  {
 		this.access = access;
 	}
 
-	public Date getLastUpdatedDate() {
-		return lastUpdatedDate;
-	}
-
-	public void setLastUpdatedDate(Date lastUpdatedDate) {
-		this.lastUpdatedDate = lastUpdatedDate;
-	}
+	/*
+	 * public Date getLastUpdatedDate() { return lastUpdatedDate; }
+	 * 
+	 * public void setLastUpdatedDate(Date lastUpdatedDate) { this.lastUpdatedDate =
+	 * lastUpdatedDate; }
+	 */
 
 	public String getProcess() {
 		return process;
@@ -148,42 +151,43 @@ public class Programs implements Serializable  {
 	public void setProject(List<Projects> project) {
 		this.project = project;
 	}
-    
-@Override
-public String toString() {
-	return "Programs [id=" + id + ", programName=" + programName + ", initiatives=" + initiatives + ", purpose="
-			+ purpose + ", priority=" + priority + ", measurableMetrics=" + measurableMetrics + ", description="
-			+ description + ", project=" + project + ", access=" + access + ", lastUpdatedDate=" + lastUpdatedDate
-			+ ", process=" + process + ", owner=" + owner + "]";
-}
-public Programs() {
-	super();
-	// TODO Auto-generated constructor stub
-}
-public Programs(Long id, String programName, String initiatives, String purpose, String priority,
-		String measurableMetrics, String description, List<Projects> project, String access, Date lastUpdatedDate,
-		String process, String owner) {
-	super();
-	this.id = id;
-	this.programName = programName;
-	this.initiatives = initiatives;
-	this.purpose = purpose;
-	this.priority = priority;
-	this.measurableMetrics = measurableMetrics;
-	this.description = description;
-	this.project = project;
-	this.access = access;
-	this.lastUpdatedDate = lastUpdatedDate;
-	this.process = process;
-	this.owner = owner;
-}
-public String getType() {
-	return type;
-}
-public void setType(String type) {
-	this.type = type;
-}
 
-	
-}
+	@Override
+	public String toString() {
+		return "Programs [id=" + id + ", programName=" + programName + ", initiatives=" + initiatives + ", purpose="
+				+ purpose + ", priority=" + priority + ", measurableMetrics=" + measurableMetrics + ", description="
+				+ description + ", project=" + project + ", access=" + access + ", process=" + process + ", owner="
+				+ owner + ", type=" + type + "]";
+	}
 
+	public Programs() {
+		super();
+		// TODO Auto-generated constructor stub
+	}
+
+	public Programs(Long id, String programName, String initiatives, String purpose, String priority,
+			String measurableMetrics, String description, List<Projects> project, String access, String process,
+			String owner) {
+		super();
+		this.id = id;
+		this.programName = programName;
+		this.initiatives = initiatives;
+		this.purpose = purpose;
+		this.priority = priority;
+		this.measurableMetrics = measurableMetrics;
+		this.description = description;
+		this.project = project;
+		this.access = access;
+		this.process = process;
+		this.owner = owner;
+	}
+
+	public String getType() {
+		return type;
+	}
+
+	public void setType(String type) {
+		this.type = type;
+	}
+
+}
