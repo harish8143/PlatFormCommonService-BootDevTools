@@ -6,6 +6,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import javax.transaction.Transactional;
+
 import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -112,17 +114,20 @@ public class ProjectServiceImpl implements ProjectService{
 		return list;
 	}
 	
+	
 	@Override
-	public Map<String, Object> deleteProject(Projects project) {
+	public Map<String, Object> deleteProject(List<Projects> projects) {
 
 		Map<String, Object> map = new HashMap<>();
 		try {
+		for(Projects project : projects) {
 		if(project.getType().equalsIgnoreCase("project")) {
-			projectsRepository.deleteById(project.getId());
+			projectsRepository.deleteByProjectId(project.getId());
 			map.put("message", "Deleted Successfully");
 		}else if(project.getType().equalsIgnoreCase("program")) {
 			programsRepository.deleteById(project.getId());
 			map.put("message", "Deleted Successfully");
+		}
 		}
 		}catch(Exception e) {
 			e.printStackTrace();

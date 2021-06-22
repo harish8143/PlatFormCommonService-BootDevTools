@@ -57,9 +57,9 @@ public class Programs implements Serializable {
 	// @JsonIgnore
 	// @JoinColumn(name = "program_id", referencedColumnName = "id", nullable =
 	// false, updatable = false, insertable = true)
-	@OneToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE}, orphanRemoval = true, fetch = FetchType.EAGER)
+	@OneToMany(cascade = {CascadeType.ALL}, orphanRemoval = true, fetch = FetchType.EAGER)
 	@JoinColumn(name = "program_id", nullable = true)
-	private List<Projects> project = new ArrayList<Projects>();;
+	private List<Projects> project = new ArrayList<Projects>();
 	private String access;
 	// private Date lastUpdatedDate;
 	private String process;

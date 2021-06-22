@@ -68,9 +68,9 @@ public class ProjectController {
 	}
 	
 	@PostMapping(value = "/deleteproject")
-	public ResponseEntity<Map<String, Object>> deleteProject(@RequestBody Projects project){
+	public ResponseEntity<Map<String, Object>> deleteProject(@RequestBody List<Projects> projects){
 		Map<String, Object> response = new HashMap<>();
-		response = projectService.deleteProject(project);
+		response = projectService.deleteProject(projects);
 		return new ResponseEntity<Map<String, Object>>(response, HttpStatus.OK);
 	}
 
