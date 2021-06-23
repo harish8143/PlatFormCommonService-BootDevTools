@@ -72,7 +72,7 @@ public class ProjectServiceImpl implements ProjectService{
 				newProject.setAccess(projects.getAccess());
 				//newProject.setLastUpdatedDate(new Date());
 				projectsRepository.save(newProject);
-				map.put("message", "Updated Successfully");
+				map.put("message", "Project Updated Successfully");
 			}
 		} else if(projects.getType().equalsIgnoreCase("program")) {
 			Optional<Programs> program = programsRepository.findById(projects.getId());
@@ -86,7 +86,7 @@ public class ProjectServiceImpl implements ProjectService{
 				newProgram.setAccess(projects.getAccess());
 				//newProgram.setLastUpdatedDate(new Date());
 				programsRepository.save(newProgram);
-				map.put("message", "Updated Successfully");
+				map.put("message", "Program Updated Successfully");
 			}
 		}
 		return map;
@@ -123,10 +123,10 @@ public class ProjectServiceImpl implements ProjectService{
 		for(Projects project : projects) {
 		if(project.getType().equalsIgnoreCase("project")) {
 			projectsRepository.deleteByProjectId(project.getId());
-			map.put("message", "Deleted Successfully");
+			map.put("message", "Project Deleted Successfully");
 		}else if(project.getType().equalsIgnoreCase("program")) {
 			programsRepository.deleteById(project.getId());
-			map.put("message", "Deleted Successfully");
+			map.put("message", "Program Deleted Successfully");
 		}
 		}
 		}catch(Exception e) {
