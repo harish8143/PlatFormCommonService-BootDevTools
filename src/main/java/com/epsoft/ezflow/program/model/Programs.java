@@ -60,6 +60,9 @@ public class Programs implements Serializable {
 	@OneToMany(cascade = {CascadeType.ALL}, orphanRemoval = true, fetch = FetchType.EAGER)
 	@JoinColumn(name = "program_id", nullable = true)
 	private List<Projects> project = new ArrayList<Projects>();
+	@OneToMany(cascade = {CascadeType.MERGE}, orphanRemoval = true, fetch = FetchType.EAGER)
+	@JoinColumn(name = "program_id")
+	private List<Projects> existingprojects = new ArrayList<Projects>();
 	private String access;
 	// private Date lastUpdatedDate;
 	private String process;
@@ -147,18 +150,32 @@ public class Programs implements Serializable {
 		this.owner = owner;
 	}
 
-	/*
-	 * public List<Projects> getProject() { return project; }
-	 * 
-	 * public void setProject(List<Projects> project) { this.project = project; }
-	 */
+	
+
+	public List<Projects> getProject() {
+		return project;
+	}
+
+	public void setProject(List<Projects> project) {
+		this.project = project;
+	}
+
+	public List<Projects> getExistingprojects() {
+		return existingprojects;
+	}
+
+	public void setExistingprojects(List<Projects> existingprojects) {
+		this.existingprojects = existingprojects;
+	}
+
+	
 
 	@Override
 	public String toString() {
 		return "Programs [id=" + id + ", programName=" + programName + ", initiatives=" + initiatives + ", purpose="
 				+ purpose + ", priority=" + priority + ", measurableMetrics=" + measurableMetrics + ", description="
-				+ description + ", access=" + access + ", process=" + process + ", owner="
-				+ owner + ", type=" + type + "]";
+				+ description + ", project=" + project + ", existingprojects=" + existingprojects + ", access=" + access
+				+ ", process=" + process + ", owner=" + owner + ", type=" + type + "]";
 	}
 
 	public Programs() {
@@ -166,9 +183,11 @@ public class Programs implements Serializable {
 		// TODO Auto-generated constructor stub
 	}
 
+	
+
 	public Programs(Long id, String programName, String initiatives, String purpose, String priority,
-			String measurableMetrics, String description, List<Projects> project, String access, String process,
-			String owner) {
+			String measurableMetrics, String description, List<Projects> project, List<Projects> existingprojects,
+			String access, String process, String owner, String type) {
 		super();
 		this.id = id;
 		this.programName = programName;
@@ -178,9 +197,11 @@ public class Programs implements Serializable {
 		this.measurableMetrics = measurableMetrics;
 		this.description = description;
 		this.project = project;
+		this.existingprojects = existingprojects;
 		this.access = access;
 		this.process = process;
 		this.owner = owner;
+		this.type = type;
 	}
 
 	public String getType() {
