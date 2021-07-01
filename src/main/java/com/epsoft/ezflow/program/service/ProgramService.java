@@ -9,6 +9,6 @@ public interface ProgramService {
 
 	public Map<String, Object> saveProgram(Programs program);
 
-	public List<Programs> fetchAll();
+	public List<Programs> fetchAll(String timezone);
 
 }

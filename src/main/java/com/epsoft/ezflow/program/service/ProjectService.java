@@ -12,7 +12,7 @@ public interface ProjectService {
 
 	Map<String, Object> updateProject(Projects projects);
 
-	List<Object> fetchAll();
+	List<Object> fetchAll(String timezone);
 	
 	Map<String, Object> deleteProject(List<Projects> projects);
 

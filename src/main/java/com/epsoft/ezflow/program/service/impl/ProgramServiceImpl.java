@@ -1,5 +1,7 @@
 package com.epsoft.ezflow.program.service.impl;
 
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -10,6 +12,7 @@ import org.springframework.stereotype.Service;
 
 import com.aiotal.clientlib.authentication.util.Utils;
 import com.aiotal.clientlib.multitenancy.multitenant.TenantContextHolder;
+import com.epsoft.ezflow.program.config.TimezoneConverter;
 import com.epsoft.ezflow.program.exception.Constants;
 import com.epsoft.ezflow.program.exception.ProgramErrorCodes;
 import com.epsoft.ezflow.program.model.Programs;
@@ -30,8 +33,7 @@ public class ProgramServiceImpl implements ProgramService{
 	@Override
 	public Map<String, Object> saveProgram(Programs program) {
 		Map<String, Object> response = new HashMap<>();
-		System.out.println("ID " +Utils.getTenantId());
-		//TenantContextHolder.setTenantId(Utils.getTenantId());
+		 String userName = Utils.getUserName();
 		try {
 		Programs programs = programsRepository.findbyProgram(program.getProgramName());
 		if(programs != null) {
@@ -39,6 +41,10 @@ public class ProgramServiceImpl implements ProgramService{
 			response.put("errorMessage", ProgramErrorCodes.PROGRAM_EXISTED.getErrorMsg());
 			return response;
 		}
+		program.setCreatedBy(userName);
+		program.setLastModifiedBy(userName);
+		program.setCreatedTimestamp(getCurrentTime());
+		program.setLastModifiedTimestamp(getCurrentTime());
 		programsRepository.save(program);
 		response.put(Constants.MESSAGE, Constants.PROGRAM_CREATED);
 		}catch(Exception e) {
@@ -52,13 +58,22 @@ public class ProgramServiceImpl implements ProgramService{
 	}
 
 	@Override
-	public List<Programs> fetchAll() {
+	public List<Programs> fetchAll(String timezone) {
 		List<Programs> programs = programsRepository.findAll();
-		programs.forEach(p -> {
-			
+		programs.forEach(p -> {		
 		p.setType("Program");
+		try {
+			p.setLastModifiedTimestamp(TimezoneConverter.getLocalDateTime(p.getLastModifiedTimestamp(), timezone));
+			p.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(p.getCreatedTimestamp(), timezone));
+		} catch (Exception e) {
+			e.printStackTrace();
+			LOGGER.error("Error occured while converting timestamp");
+		}
 	});
 		return programs;
 	}
 
+	public static LocalDateTime getCurrentTime() {
+		 return LocalDateTime.now(ZoneId.of("UTC"));
+	}
 }

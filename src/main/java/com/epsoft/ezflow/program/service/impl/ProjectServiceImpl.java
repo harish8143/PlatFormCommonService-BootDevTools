@@ -1,5 +1,7 @@
 package com.epsoft.ezflow.program.service.impl;
 
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -14,6 +16,7 @@ import org.springframework.stereotype.Service;
 
 import com.aiotal.clientlib.authentication.util.Utils;
 import com.aiotal.clientlib.multitenancy.multitenant.TenantContextHolder;
+import com.epsoft.ezflow.program.config.TimezoneConverter;
 import com.epsoft.ezflow.program.exception.Constants;
 import com.epsoft.ezflow.program.exception.ProgramErrorCodes;
 import com.epsoft.ezflow.program.model.Programs;
@@ -36,7 +39,7 @@ public class ProjectServiceImpl implements ProjectService{
 	@Override
 	public Map<String, Object> saveProject(Projects project) {
 		Map<String, Object> response = new HashMap<>();
-		//TenantContextHolder.setTenantId(Utils.getTenantId());
+		 String userName = Utils.getUserName();
 		try {
 		Projects projects = projectsRepository.findbyProjectName(project.getProjectName());
 		if(projects != null) {
@@ -44,6 +47,10 @@ public class ProjectServiceImpl implements ProjectService{
 			response.put("errorMessage", ProgramErrorCodes.PROJECT_EXISTED.getErrorMsg());
 			return response;
 		}
+		project.setCreatedBy(userName);
+		project.setLastModifiedBy(userName);
+		project.setCreatedTimestamp(getCurrentTime());
+		project.setLastModifiedTimestamp(getCurrentTime());
 		projectsRepository.save(project);
 		response.put(Constants.MESSAGE, Constants.PROJECT_CREATED);
 		}catch(Exception e) {
@@ -60,6 +67,7 @@ public class ProjectServiceImpl implements ProjectService{
 	@Override
 	public Map<String, Object> updateProject(Projects projects) {
 		Map<String, Object> map = new HashMap<>();
+		 String userName = Utils.getUserName();
 		if(projects.getType().equalsIgnoreCase("project")) {
 			Optional<Projects> project = projectsRepository.findById(projects.getId());
 			if(project.get()!=null) {
@@ -70,6 +78,8 @@ public class ProjectServiceImpl implements ProjectService{
 				newProject.setOwner(projects.getOwner());
 				newProject.setPriority(projects.getPriority());
 				newProject.setAccess(projects.getAccess());
+				newProject.setLastModifiedBy(userName);
+				newProject.setLastModifiedTimestamp(getCurrentTime());
 				//newProject.setLastUpdatedDate(new Date());
 				projectsRepository.save(newProject);
 				map.put("message", "Project Updated Successfully");
@@ -84,6 +94,8 @@ public class ProjectServiceImpl implements ProjectService{
 				newProgram.setOwner(projects.getOwner());
 				newProgram.setPriority(projects.getPriority());
 				newProgram.setAccess(projects.getAccess());
+				newProgram.setLastModifiedBy(userName);
+				newProgram.setLastModifiedTimestamp(getCurrentTime());
 				//newProgram.setLastUpdatedDate(new Date());
 				programsRepository.save(newProgram);
 				map.put("message", "Program Updated Successfully");
@@ -93,18 +105,32 @@ public class ProjectServiceImpl implements ProjectService{
 	}
 
 	@Override
-	public List<Object> fetchAll() {
+	public List<Object> fetchAll(String timezone) {
 		List<Projects> projects = projectsRepository.findAll();
 		projects.forEach(x -> 
 		{
 			if(x.getProgram() != null )
 				x.setType("Project");
+			try {
+				x.setLastModifiedTimestamp(TimezoneConverter.getLocalDateTime(x.getLastModifiedTimestamp(), timezone));
+				x.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(x.getCreatedTimestamp(), timezone));
+			} catch (Exception e) {
+				e.printStackTrace();
+				LOGGER.error("Error occured while converting timestamp");
+			}
 
 		});
 		List<Programs> programs = programsRepository.findAll();
 		programs.forEach(x -> 
 		{
 			x.setType("Program");
+			try {
+				x.setLastModifiedTimestamp(TimezoneConverter.getLocalDateTime(x.getLastModifiedTimestamp(), timezone));
+				x.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(x.getCreatedTimestamp(), timezone));
+			} catch (Exception e) {
+				e.printStackTrace();
+				LOGGER.error("Error occured while converting timestamp");
+			}
 
 		});
 		List<Object> list = new ArrayList<>();
@@ -145,5 +171,8 @@ public class ProjectServiceImpl implements ProjectService{
 		return projects;
 	}
 
+	public static LocalDateTime getCurrentTime() {
+		 return LocalDateTime.now(ZoneId.of("UTC"));
+	}
 
 }
