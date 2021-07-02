@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -54,11 +55,11 @@ public class ProjectController {
 	}
 
 	@GetMapping(value = "/fetchAll")
-	public ResponseEntity<?> fetchAllProjects(){
+	public ResponseEntity<?> fetchAllProjects(@RequestHeader("timezone") String timezone){
 		LOGGER.debug("START: fetchAllPrograms() method");
 		 List<Object> projects = new ArrayList<>();
 		try {
-			projects = projectService.fetchAll();	
+			projects = projectService.fetchAll(timezone);	
 		}
 		catch (Exception e) {
 		LOGGER.error("Error occured while fetching programs" + e.getMessage());

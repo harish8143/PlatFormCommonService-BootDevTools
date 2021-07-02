@@ -1,6 +1,7 @@
 package com.epsoft.ezflow.program.model;
 
 import java.io.Serializable;
+import java.time.LocalDateTime;
 import java.util.Date;
 
 import javax.persistence.Column;
@@ -13,6 +14,8 @@ import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
 import javax.persistence.Table;
 import javax.persistence.Transient;
+
+import com.fasterxml.jackson.annotation.JsonBackReference;
 
 @Entity
 @Table(name = "projects")
@@ -61,11 +64,23 @@ public class Projects implements Serializable {
 	@Transient
 	private String type;
 	private String access;
+	private String status;
 	// @Column(name="last_updated_date")
 	// private Date lastUpdatedDate;
 
+	@Column(name="created_by", updatable = false)
+	private String createdBy;
+	@Column(name="last_modified_by")
+	private String lastModifiedBy;
+	
+	@Column(name = "created_timestamp", updatable = false)
+	private LocalDateTime createdTimestamp;
+	@Column(name="last_modified_timestamp")
+	private LocalDateTime lastModifiedTimestamp;
+	
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "program_id")
+	@JsonBackReference
 	private Programs program;
 
 	public String getProjectName() {
@@ -184,6 +199,46 @@ public class Projects implements Serializable {
 
 	public void setProgram(Programs program) {
 		this.program = program;
+	}
+
+	public String getStatus() {
+		return status;
+	}
+
+	public void setStatus(String status) {
+		this.status = status;
+	}
+
+	public String getCreatedBy() {
+		return createdBy;
+	}
+
+	public void setCreatedBy(String createdBy) {
+		this.createdBy = createdBy;
+	}
+
+	public String getLastModifiedBy() {
+		return lastModifiedBy;
+	}
+
+	public void setLastModifiedBy(String lastModifiedBy) {
+		this.lastModifiedBy = lastModifiedBy;
+	}
+
+	public LocalDateTime getCreatedTimestamp() {
+		return createdTimestamp;
+	}
+
+	public void setCreatedTimestamp(LocalDateTime createdTimestamp) {
+		this.createdTimestamp = createdTimestamp;
+	}
+
+	public LocalDateTime getLastModifiedTimestamp() {
+		return lastModifiedTimestamp;
+	}
+
+	public void setLastModifiedTimestamp(LocalDateTime lastModifiedTimestamp) {
+		this.lastModifiedTimestamp = lastModifiedTimestamp;
 	}
 
 	@Override

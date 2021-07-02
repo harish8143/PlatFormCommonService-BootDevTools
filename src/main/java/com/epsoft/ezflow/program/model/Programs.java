@@ -1,6 +1,7 @@
 package com.epsoft.ezflow.program.model;
 
 import java.io.Serializable;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -17,6 +18,8 @@ import javax.persistence.Table;
 import javax.persistence.Transient;
 
 import org.hibernate.annotations.Proxy;
+
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 
 @Entity
 @Table(name = "programs")
@@ -59,6 +62,7 @@ public class Programs implements Serializable {
 	// false, updatable = false, insertable = true)
 	@OneToMany(cascade = {CascadeType.ALL}, orphanRemoval = true, fetch = FetchType.EAGER)
 	@JoinColumn(name = "program_id", nullable = true)
+	@JsonManagedReference
 	private List<Projects> project = new ArrayList<Projects>();
 	@OneToMany(cascade = {CascadeType.MERGE}, orphanRemoval = true, fetch = FetchType.EAGER)
 	@JoinColumn(name = "program_id")
@@ -67,7 +71,17 @@ public class Programs implements Serializable {
 	// private Date lastUpdatedDate;
 	private String process;
 	private String owner;
-
+	private String status;
+	@Column(name="created_by", updatable = false)
+	private String createdBy;
+	@Column(name="last_modified_by")
+	private String lastModifiedBy;
+	
+	@Column(name = "created_timestamp", updatable = false)
+	private LocalDateTime createdTimestamp;
+	@Column(name="last_modified_timestamp")
+	private LocalDateTime lastModifiedTimestamp;
+	
 	@Transient
 	private String type;
 
@@ -210,6 +224,46 @@ public class Programs implements Serializable {
 
 	public void setType(String type) {
 		this.type = type;
+	}
+
+	public String getCreatedBy() {
+		return createdBy;
+	}
+
+	public void setCreatedBy(String createdBy) {
+		this.createdBy = createdBy;
+	}
+
+	public String getLastModifiedBy() {
+		return lastModifiedBy;
+	}
+
+	public void setLastModifiedBy(String lastModifiedBy) {
+		this.lastModifiedBy = lastModifiedBy;
+	}
+
+	public LocalDateTime getCreatedTimestamp() {
+		return createdTimestamp;
+	}
+
+	public void setCreatedTimestamp(LocalDateTime createdTimestamp) {
+		this.createdTimestamp = createdTimestamp;
+	}
+
+	public LocalDateTime getLastModifiedTimestamp() {
+		return lastModifiedTimestamp;
+	}
+
+	public void setLastModifiedTimestamp(LocalDateTime lastModifiedTimestamp) {
+		this.lastModifiedTimestamp = lastModifiedTimestamp;
+	}
+
+	public String getStatus() {
+		return status;
+	}
+
+	public void setStatus(String status) {
+		this.status = status;
 	}
 
 }
