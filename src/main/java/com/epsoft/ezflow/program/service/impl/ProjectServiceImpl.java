@@ -58,7 +58,8 @@ public class ProjectServiceImpl implements ProjectService{
 		project.setLastModifiedBy(userName);
 		project.setCreatedTimestamp(getCurrentTime());
 		project.setLastModifiedTimestamp(getCurrentTime());
-		projectsRepository.save(project);
+		Projects projectId = projectsRepository.save(project);
+		response.put("project", projectId);
 		response.put(Constants.MESSAGE, Constants.PROJECT_CREATED);
 		}catch(Exception e) {
 			e.printStackTrace();
@@ -91,6 +92,7 @@ public class ProjectServiceImpl implements ProjectService{
 				newProject.setLastModifiedTimestamp(getCurrentTime());
 				//newProject.setLastUpdatedDate(new Date());
 				projectsRepository.save(newProject);
+				map.put("project", newProject);
 				map.put("message", "Project Updated Successfully");
 			}
 		} else if(projects.getType().equalsIgnoreCase("program")) {
