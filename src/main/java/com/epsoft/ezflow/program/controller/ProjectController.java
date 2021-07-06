@@ -88,5 +88,20 @@ public class ProjectController {
 		}
 		return new ResponseEntity<>(projects, HttpStatus.OK);
 	}
+	
+	@GetMapping(value = "/findProjectById")
+    public ResponseEntity<?> fetchProjectsByProjectId(Long projectId){
+        LOGGER.debug("START: fetchProjectsByProjectId() method");
+        Projects resources = null;
+        try {
+            resources = projectService.fetchResourcesByProjectId(projectId);   
+        }
+        catch (Exception e) {
+        LOGGER.error("Error occured while fetching programs" + e.getMessage());
+        return new ResponseEntity<>(Constants.RECORD_NOT_FOUND, HttpStatus.OK);
+        }
+        LOGGER.debug("END: fetchProjectsByProjectId() method");
+        return new ResponseEntity<>(resources, HttpStatus.OK);
+    }
 
 }

@@ -12,6 +12,11 @@ import javax.transaction.Transactional;
 
 import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.CacheConfig;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.CachePut;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.Caching;
 import org.springframework.stereotype.Service;
 
 import com.aiotal.clientlib.authentication.util.Utils;
@@ -26,6 +31,7 @@ import com.epsoft.ezflow.program.repository.ProjectsRepository;
 import com.epsoft.ezflow.program.service.ProjectService;
 
 @Service
+@CacheConfig(cacheNames = "projectCache")
 public class ProjectServiceImpl implements ProjectService{
 	
 	public static Logger LOGGER = Logger.getLogger(ProjectServiceImpl.class);
@@ -35,7 +41,8 @@ public class ProjectServiceImpl implements ProjectService{
 	
 	@Autowired
 	ProgramsRepository programsRepository;
-
+	
+	@CachePut(value = "project", key = "#project.id")
 	@Override
 	public Map<String, Object> saveProject(Projects project) {
 		Map<String, Object> response = new HashMap<>();
@@ -64,6 +71,8 @@ public class ProjectServiceImpl implements ProjectService{
 		return response;
 	}
 
+//	@CacheEvict(cacheNames = "projects", allEntries = true)
+	@CachePut(value = "project", key = "#projects.id")
 	@Override
 	public Map<String, Object> updateProject(Projects projects) {
 		Map<String, Object> map = new HashMap<>();
@@ -103,7 +112,7 @@ public class ProjectServiceImpl implements ProjectService{
 		}
 		return map;
 	}
-
+	@Cacheable(cacheNames = "projects")
 	@Override
 	public List<Object> fetchAll(String timezone) {
 		List<Projects> projects = projectsRepository.findAll();
@@ -141,6 +150,7 @@ public class ProjectServiceImpl implements ProjectService{
 	}
 	
 	
+	@CacheEvict(cacheNames = "projects", allEntries=true) 
 	@Override
 	public Map<String, Object> deleteProject(List<Projects> projects) {
 
@@ -163,6 +173,7 @@ public class ProjectServiceImpl implements ProjectService{
 		return map;
 	}
 
+//	@Cacheable(cacheNames = "projects", key = "#id", unless = "#result == null")
 	@Override
 	public List<Projects> fetchAllByProgramId(Long programId) {
 		
@@ -175,4 +186,10 @@ public class ProjectServiceImpl implements ProjectService{
 		 return LocalDateTime.now(ZoneId.of("UTC"));
 	}
 
+	@Override
+    public Projects fetchResourcesByProjectId(Long projectId) {
+   
+        Projects project = projectsRepository.findProjectById(projectId);
+        return project;
+    }
 }
