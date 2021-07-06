@@ -8,6 +8,11 @@ import java.util.Map;
 
 import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.CacheConfig;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.CachePut;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.Caching;
 import org.springframework.stereotype.Service;
 
 import com.aiotal.clientlib.authentication.util.Utils;
@@ -21,6 +26,7 @@ import com.epsoft.ezflow.program.repository.ProjectsRepository;
 import com.epsoft.ezflow.program.service.ProgramService;
 
 @Service
+@CacheConfig(cacheNames = "programCache")
 public class ProgramServiceImpl implements ProgramService{
 	
 	public static Logger LOGGER = Logger.getLogger(ProgramServiceImpl.class);
@@ -30,6 +36,10 @@ public class ProgramServiceImpl implements ProgramService{
 
 	@Autowired
 	ProjectsRepository projectsRepository;
+	
+	
+//	@CachePut(value = "program", key = "#program.id") 
+	@CacheEvict(cacheNames = "programs", allEntries = true)
 	@Override
 	public Map<String, Object> saveProgram(Programs program) {
 		Map<String, Object> response = new HashMap<>();
@@ -45,8 +55,9 @@ public class ProgramServiceImpl implements ProgramService{
 		program.setLastModifiedBy(userName);
 		program.setCreatedTimestamp(getCurrentTime());
 		program.setLastModifiedTimestamp(getCurrentTime());
-		programsRepository.save(program);
+		Programs programid = programsRepository.save(program);
 		response.put(Constants.MESSAGE, Constants.PROGRAM_CREATED);
+		response.put("program", programid);
 		}catch(Exception e) {
 			e.printStackTrace();
 			LOGGER.error("There is an error while creating program " +e.getMessage() );
@@ -57,6 +68,7 @@ public class ProgramServiceImpl implements ProgramService{
 		return response;
 	}
 
+	@Cacheable(cacheNames = "programs")
 	@Override
 	public List<Programs> fetchAll(String timezone) {
 		List<Programs> programs = programsRepository.findAll();

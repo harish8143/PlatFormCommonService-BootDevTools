@@ -24,6 +24,8 @@ public interface ProjectsRepository extends JpaRepository<Projects, Long> {
 	@Transactional
 	@Query(value = "delete from projects where id = ?1", nativeQuery = true)
 	public void deleteByProjectId(Long id);
+
+	public Projects findProjectById(Long projectId);
 	
 	
 

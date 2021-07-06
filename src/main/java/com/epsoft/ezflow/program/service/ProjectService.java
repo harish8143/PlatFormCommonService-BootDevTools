@@ -18,5 +18,7 @@ public interface ProjectService {
 
 	List<Projects> fetchAllByProgramId(Long programId);
 
+	Projects fetchResourcesByProjectId(Long projectId);
+
 }
 
