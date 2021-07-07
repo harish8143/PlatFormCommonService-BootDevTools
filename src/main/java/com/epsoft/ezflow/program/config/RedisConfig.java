@@ -1,6 +1,7 @@
 package com.epsoft.ezflow.program.config;
 
 import java.io.Serializable;
+import java.time.Duration;
 
 import javax.annotation.PostConstruct;
 
@@ -15,16 +16,15 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.data.redis.cache.RedisCacheConfiguration;
 import org.springframework.data.redis.cache.RedisCacheManager;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
-import org.springframework.data.redis.connection.RedisPassword;
 import org.springframework.data.redis.connection.RedisStandaloneConfiguration;
 import org.springframework.data.redis.connection.jedis.JedisConnectionFactory;
-import org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.serializer.GenericJackson2JsonRedisSerializer;
 import org.springframework.data.redis.serializer.RedisSerializationContext;
 import org.springframework.data.redis.serializer.StringRedisSerializer;
 
 import redis.clients.jedis.Jedis;
+import redis.clients.jedis.JedisShardInfo;
 
 @Configuration
 @AutoConfigureAfter(RedisAutoConfiguration.class)
@@ -44,21 +44,23 @@ public class RedisConfig {
 	private String redisPswd;
 
 	@Bean
-	public RedisTemplate<String, Serializable> redisCacheTemplate(LettuceConnectionFactory redisConnectionFactory) {
+	public RedisTemplate<String, Serializable> redisCacheTemplate() {
 		RedisTemplate<String, Serializable> template = new RedisTemplate<>();
 		template.setKeySerializer(new StringRedisSerializer());
 		template.setValueSerializer(new GenericJackson2JsonRedisSerializer());
+		RedisStandaloneConfiguration redisConnectionFactory = new RedisStandaloneConfiguration();
 		redisConnectionFactory.setHostName(redisHost);
 		redisConnectionFactory.setPort(redisPort);
 		redisConnectionFactory.setPassword(redisPswd);
-		template.setConnectionFactory(redisConnectionFactory);
+		template.setConnectionFactory(new JedisConnectionFactory(redisConnectionFactory));
 		return template;
 	}
 
 	@Bean
 	public CacheManager cacheManager(RedisConnectionFactory factory) {
-		RedisCacheConfiguration config = RedisCacheConfiguration.defaultCacheConfig();
-		RedisCacheConfiguration redisCacheConfiguration = config
+		RedisCacheConfiguration redisCacheConfiguration = RedisCacheConfiguration.defaultCacheConfig()
+				.entryTtl(Duration.ofMinutes(120))
+				.disableCachingNullValues()
 				.serializeKeysWith(
 						RedisSerializationContext.SerializationPair.fromSerializer(new StringRedisSerializer()))
 				.serializeValuesWith(RedisSerializationContext.SerializationPair
@@ -68,11 +70,15 @@ public class RedisConfig {
 		return redisCacheManager;
 	}
 
-	/*
-	 * @PostConstruct public void clearCache() {
-	 * System.out.println("In Clear Cache"); Jedis jedis = new Jedis(redisHost,
-	 * redisPort, 1000); jedis.flushAll(); jedis.close(); }
-	 */
-
+	
+	@PostConstruct
+	public void clearCache() {
+		JedisShardInfo shardInfo = new JedisShardInfo(redisHost, redisPort);
+		shardInfo.setPassword(redisPswd);
+		Jedis jedis = new Jedis(shardInfo);
+		jedis.flushAll();
+		jedis.close();
+	}
+	 
 
 }
