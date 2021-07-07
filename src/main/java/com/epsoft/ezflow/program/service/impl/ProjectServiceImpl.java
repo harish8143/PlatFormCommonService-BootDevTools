@@ -115,7 +115,7 @@ public class ProjectServiceImpl implements ProjectService{
 		return map;
 	}
 	
-	//@Cacheable(cacheNames = "projects")
+	@Cacheable(cacheNames = "projects")
 	@Override
 	public List<Object> fetchAll(String timezone) {
 		List<Projects> projects = projectsRepository.findAll();
