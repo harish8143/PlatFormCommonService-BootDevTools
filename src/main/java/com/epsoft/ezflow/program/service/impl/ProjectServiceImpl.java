@@ -89,6 +89,9 @@ public class ProjectServiceImpl implements ProjectService{
 				newProject.setOwner(projects.getOwner());
 				newProject.setPriority(projects.getPriority());
 				newProject.setAccess(projects.getAccess());
+				newProject.setResources(projects.getResources());
+				newProject.setMapValueChain(projects.getMapValueChain());
+				newProject.setMeasurableMetrics(projects.getMeasurableMetrics());
 				newProject.setLastModifiedBy(userName);
 				newProject.setLastModifiedTimestamp(getCurrentTime());
 				//newProject.setLastUpdatedDate(new Date());
@@ -106,6 +109,7 @@ public class ProjectServiceImpl implements ProjectService{
 				newProgram.setOwner(projects.getOwner());
 				newProgram.setPriority(projects.getPriority());
 				newProgram.setAccess(projects.getAccess());
+				newProgram.setMeasurableMetrics(projects.getMeasurableMetrics());
 				newProgram.setLastModifiedBy(userName);
 				newProgram.setLastModifiedTimestamp(getCurrentTime());
 				//newProgram.setLastUpdatedDate(new Date());
