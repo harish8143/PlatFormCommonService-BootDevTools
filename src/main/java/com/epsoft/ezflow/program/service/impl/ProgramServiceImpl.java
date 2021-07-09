@@ -38,8 +38,8 @@ public class ProgramServiceImpl implements ProgramService{
 	ProjectsRepository projectsRepository;
 	
 	
-//	@CachePut(value = "program", key = "#program.id") 
-	@CacheEvict(cacheNames = "programs", allEntries = true)
+	@Caching(put= {@CachePut(value = "program", key = "#program.id") },
+	         evict= {@CacheEvict(cacheNames = "projects", allEntries = true)})
 	@Override
 	public Map<String, Object> saveProgram(Programs program) {
 		Map<String, Object> response = new HashMap<>();
@@ -68,7 +68,7 @@ public class ProgramServiceImpl implements ProgramService{
 		return response;
 	}
 
-	@Cacheable(cacheNames = "programs")
+//	@Cacheable(cacheNames = "programs")
 	@Override
 	public List<Programs> fetchAll(String timezone) {
 		List<Programs> programs = programsRepository.findAll();

@@ -41,8 +41,9 @@ public class ProjectServiceImpl implements ProjectService{
 	
 	@Autowired
 	ProgramsRepository programsRepository;
-	
-	@CachePut(value = "project", key = "#project.id")
+ 
+	@Caching(put= {@CachePut(value = "project", key = "#project.id")},
+			evict= {@CacheEvict(cacheNames = "projects", allEntries=true)})
 	@Override
 	public Map<String, Object> saveProject(Projects project) {
 		Map<String, Object> response = new HashMap<>();
@@ -72,15 +73,15 @@ public class ProjectServiceImpl implements ProjectService{
 		return response;
 	}
 
-//	@CacheEvict(cacheNames = "projects", allEntries = true)
-	@CachePut(value = "project", key = "#projects.id")
+	@Caching(put= {@CachePut(value = "project", key = "#projects.id")},
+			evict= {@CacheEvict(cacheNames = "projects", allEntries = true)})
 	@Override
 	public Map<String, Object> updateProject(Projects projects) {
 		Map<String, Object> map = new HashMap<>();
 		 String userName = Utils.getUserName();
 		if(projects.getType().equalsIgnoreCase("project")) {
 			Optional<Projects> project = projectsRepository.findById(projects.getId());
-			if(project.get()!=null) {
+			if(project.isPresent()) {
 				Projects newProject = project.get();
 				newProject.setInitiatives(projects.getInitiatives());
 				newProject.setProcess(projects.getProcess());
