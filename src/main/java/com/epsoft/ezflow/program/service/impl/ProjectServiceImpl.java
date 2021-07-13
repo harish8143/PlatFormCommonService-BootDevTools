@@ -92,6 +92,9 @@ public class ProjectServiceImpl implements ProjectService{
 				newProject.setResources(projects.getResources());
 				newProject.setMapValueChain(projects.getMapValueChain());
 				newProject.setMeasurableMetrics(projects.getMeasurableMetrics());
+				newProject.setStatus(projects.getStatus());
+				newProject.setStartDate(projects.getStartDate());
+				newProject.setEndDate(projects.getEndDate());
 				newProject.setLastModifiedBy(userName);
 				newProject.setLastModifiedTimestamp(getCurrentTime());
 				//newProject.setLastUpdatedDate(new Date());
@@ -111,6 +114,7 @@ public class ProjectServiceImpl implements ProjectService{
 				newProgram.setAccess(projects.getAccess());
 				newProgram.setMeasurableMetrics(projects.getMeasurableMetrics());
 				newProgram.setLastModifiedBy(userName);
+				newProgram.setStatus(projects.getStatus());
 				newProgram.setLastModifiedTimestamp(getCurrentTime());
 				//newProgram.setLastUpdatedDate(new Date());
 				programsRepository.save(newProgram);
