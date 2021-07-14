@@ -2,9 +2,12 @@ package com.epsoft.ezflow.program.model;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 
 import javax.persistence.Column;
+import javax.persistence.Convert;
 import javax.persistence.Entity;
 import javax.persistence.FetchType;
 import javax.persistence.GeneratedValue;
@@ -15,6 +18,7 @@ import javax.persistence.ManyToOne;
 import javax.persistence.Table;
 import javax.persistence.Transient;
 
+import com.epsoft.ezflow.program.config.StringToListConverter;
 import com.fasterxml.jackson.annotation.JsonBackReference;
 
 @Entity
@@ -42,7 +46,9 @@ public class Projects implements Serializable {
 	private String projectName;
 
 	private String initiatives;
-	private String resources;
+	@Column(name = "resources",columnDefinition = "text")
+	@Convert(converter = StringToListConverter.class)
+	private List<String> resources = new ArrayList<String>();
 	private String owner;
 
 	@Column(name = "start_date")
@@ -99,11 +105,11 @@ public class Projects implements Serializable {
 		this.initiatives = initiatives;
 	}
 
-	public String getResources() {
+	public List<String> getResources() {
 		return resources;
 	}
 
-	public void setResources(String resources) {
+	public void setResources(List<String> resources) {
 		this.resources = resources;
 	}
 
@@ -254,7 +260,7 @@ public class Projects implements Serializable {
 		super();
 	}
 
-	public Projects(Long id, String projectName, String initiatives, String resources, String owner, Date startDate,
+	public Projects(Long id, String projectName, String initiatives, List<String> resources, String owner, Date startDate,
 			Date endDate, String priority, String measurableMetrics, String mapValueChain, String process,
 			String description, String type, String access, Programs program) {
 		super();
