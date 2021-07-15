@@ -44,6 +44,28 @@ public class Projects implements Serializable {
 
 	@Column(name = "project_name")
 	private String projectName;
+	
+	@Column(name = "project_percentage")
+	private int projectPercentage;
+	
+	@Column(name = "project_health")
+	private String projectHealth;
+
+	public String getProjectHealth() {
+		return projectHealth;
+	}
+
+	public void setProjectHealth(String projectHealth) {
+		this.projectHealth = projectHealth;
+	}
+
+	public int getProjectPercentage() {
+		return projectPercentage;
+	}
+
+	public void setProjectPercentage(int projectPercentage) {
+		this.projectPercentage = projectPercentage;
+	}
 
 	private String initiatives;
 	@Column(name = "resources",columnDefinition = "text")
@@ -71,8 +93,39 @@ public class Projects implements Serializable {
 	private String type;
 	private String access;
 	private String status;
+	
+	public String getEffortsSpent() {
+		return effortsSpent;
+	}
+
+	public void setEffortsSpent(String effortsSpent) {
+		this.effortsSpent = effortsSpent;
+	}
+
+	public String getProgramHealth() {
+		return programHealth;
+	}
+
+	public void setProgramHealth(String programHealth) {
+		this.programHealth = programHealth;
+	}
+
+	@Transient
+	private String effortsSpent;
+	@Transient
+	private String programHealth;
+	@Transient
+	private String programValueChain;
 	// @Column(name="last_updated_date")
 	// private Date lastUpdatedDate;
+
+	public String getProgramValueChain() {
+		return programValueChain;
+	}
+
+	public void setProgramValueChain(String programValueChain) {
+		this.programValueChain = programValueChain;
+	}
 
 	@Column(name="created_by", updatable = false)
 	private String createdBy;
@@ -247,25 +300,40 @@ public class Projects implements Serializable {
 		this.lastModifiedTimestamp = lastModifiedTimestamp;
 	}
 
+	
+
+	
+
+	
+
 	@Override
 	public String toString() {
-		return "Projects [id=" + id + ", projectName=" + projectName + ", initiatives=" + initiatives + ", resources="
-				+ resources + ", owner=" + owner + ", startDate=" + startDate + ", endDate=" + endDate + ", priority="
-				+ priority + ", measurableMetrics=" + measurableMetrics + ", mapValueChain=" + mapValueChain
-				+ ", process=" + process + ", description=" + description + ", type=" + type + ", access=" + access
-				+  "]";
+		return "Projects [id=" + id + ", projectName=" + projectName + ", projectPercentage=" + projectPercentage
+				+ ", projectHealth=" + projectHealth + ", initiatives=" + initiatives + ", resources=" + resources
+				+ ", owner=" + owner + ", startDate=" + startDate + ", endDate=" + endDate + ", priority=" + priority
+				+ ", measurableMetrics=" + measurableMetrics + ", mapValueChain=" + mapValueChain + ", process="
+				+ process + ", description=" + description + ", type=" + type + ", access=" + access + ", status="
+				+ status + ", effortsSpent=" + effortsSpent + ", programHealth=" + programHealth
+				+ ", programValueChain=" + programValueChain + ", createdBy=" + createdBy + ", lastModifiedBy="
+				+ lastModifiedBy + ", createdTimestamp=" + createdTimestamp + ", lastModifiedTimestamp="
+				+ lastModifiedTimestamp + ", program=" + program + "]";
 	}
 
 	public Projects() {
 		super();
 	}
 
-	public Projects(Long id, String projectName, String initiatives, List<String> resources, String owner, Date startDate,
-			Date endDate, String priority, String measurableMetrics, String mapValueChain, String process,
-			String description, String type, String access, Programs program) {
+	public Projects(Long id, String projectName, int projectPercentage, String projectHealth, String initiatives,
+			List<String> resources, String owner, Date startDate, Date endDate, String priority,
+			String measurableMetrics, String mapValueChain, String process, String description, String type,
+			String access, String status, String effortsSpent, String programHealth, String programValueChain,
+			String createdBy, String lastModifiedBy, LocalDateTime createdTimestamp,
+			LocalDateTime lastModifiedTimestamp, Programs program) {
 		super();
 		this.id = id;
 		this.projectName = projectName;
+		this.projectPercentage = projectPercentage;
+		this.projectHealth = projectHealth;
 		this.initiatives = initiatives;
 		this.resources = resources;
 		this.owner = owner;
@@ -278,7 +346,21 @@ public class Projects implements Serializable {
 		this.description = description;
 		this.type = type;
 		this.access = access;
+		this.status = status;
+		this.effortsSpent = effortsSpent;
+		this.programHealth = programHealth;
+		this.programValueChain = programValueChain;
+		this.createdBy = createdBy;
+		this.lastModifiedBy = lastModifiedBy;
+		this.createdTimestamp = createdTimestamp;
+		this.lastModifiedTimestamp = lastModifiedTimestamp;
 		this.program = program;
 	}
+
+	
+
+	
+
+	
 
 }
