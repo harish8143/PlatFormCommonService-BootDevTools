@@ -15,6 +15,7 @@ import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
+import javax.persistence.OneToMany;
 import javax.persistence.Table;
 import javax.persistence.Transient;
 
@@ -88,6 +89,9 @@ public class Projects implements Serializable {
 	@JoinColumn(name = "program_id")
 	@JsonBackReference
 	private Programs program;
+	@OneToMany(fetch = FetchType.EAGER)
+	@JoinColumn(name = "project_id")
+	private List<Tasks> tasks;
 
 	public String getProjectName() {
 		return projectName;
@@ -246,6 +250,21 @@ public class Projects implements Serializable {
 	public void setLastModifiedTimestamp(LocalDateTime lastModifiedTimestamp) {
 		this.lastModifiedTimestamp = lastModifiedTimestamp;
 	}
+	
+
+	public List<Tasks> getTasks() {
+		return tasks;
+	}
+
+	public void setTasks(List<Tasks> tasks) {
+		this.tasks = tasks;
+	}
+
+	public static long getSerialversionuid() {
+		return serialVersionUID;
+	}
+
+	
 
 	@Override
 	public String toString() {
@@ -253,16 +272,20 @@ public class Projects implements Serializable {
 				+ resources + ", owner=" + owner + ", startDate=" + startDate + ", endDate=" + endDate + ", priority="
 				+ priority + ", measurableMetrics=" + measurableMetrics + ", mapValueChain=" + mapValueChain
 				+ ", process=" + process + ", description=" + description + ", type=" + type + ", access=" + access
-				+  "]";
+				+ ", status=" + status + ", createdBy=" + createdBy + ", lastModifiedBy=" + lastModifiedBy
+				+ ", createdTimestamp=" + createdTimestamp + ", lastModifiedTimestamp=" + lastModifiedTimestamp
+				+ ", program=" + program + ", tasks=" + tasks + "]";
 	}
 
 	public Projects() {
 		super();
 	}
 
-	public Projects(Long id, String projectName, String initiatives, List<String> resources, String owner, Date startDate,
-			Date endDate, String priority, String measurableMetrics, String mapValueChain, String process,
-			String description, String type, String access, Programs program) {
+	public Projects(Long id, String projectName, String initiatives, List<String> resources, String owner,
+			Date startDate, Date endDate, String priority, String measurableMetrics, String mapValueChain,
+			String process, String description, String type, String access, String status, String createdBy,
+			String lastModifiedBy, LocalDateTime createdTimestamp, LocalDateTime lastModifiedTimestamp,
+			Programs program, List<Tasks> tasks) {
 		super();
 		this.id = id;
 		this.projectName = projectName;
@@ -278,7 +301,14 @@ public class Projects implements Serializable {
 		this.description = description;
 		this.type = type;
 		this.access = access;
+		this.status = status;
+		this.createdBy = createdBy;
+		this.lastModifiedBy = lastModifiedBy;
+		this.createdTimestamp = createdTimestamp;
+		this.lastModifiedTimestamp = lastModifiedTimestamp;
 		this.program = program;
+		this.tasks = tasks;
 	}
 
+	
 }
