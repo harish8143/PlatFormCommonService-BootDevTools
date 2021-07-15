@@ -8,8 +8,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-import javax.transaction.Transactional;
-
 import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.annotation.CacheConfig;
@@ -20,7 +18,6 @@ import org.springframework.cache.annotation.Caching;
 import org.springframework.stereotype.Service;
 
 import com.aiotal.clientlib.authentication.util.Utils;
-import com.aiotal.clientlib.multitenancy.multitenant.TenantContextHolder;
 import com.epsoft.ezflow.program.config.TimezoneConverter;
 import com.epsoft.ezflow.program.exception.Constants;
 import com.epsoft.ezflow.program.exception.ProgramErrorCodes;
@@ -86,6 +83,8 @@ public class ProjectServiceImpl implements ProjectService{
 				newProject.setInitiatives(projects.getInitiatives());
 				newProject.setProcess(projects.getProcess());
 				newProject.setProjectName(projects.getProjectName());
+				newProject.setProjectPercentage(projects.getProjectPercentage());
+				newProject.setProjectHealth(projects.getProjectHealth());
 				newProject.setOwner(projects.getOwner());
 				newProject.setPriority(projects.getPriority());
 				newProject.setAccess(projects.getAccess());
@@ -109,6 +108,10 @@ public class ProjectServiceImpl implements ProjectService{
 				newProgram.setInitiatives(projects.getInitiatives());
 				newProgram.setProcess(projects.getProcess());
 				newProgram.setProgramName(projects.getProjectName());
+				newProgram.setProgramHealth(projects.getProgramHealth());
+				newProgram.setprogramValueChain(projects.getProgramValueChain());
+				newProgram.setEffortsSpent(projects.getEffortsSpent());
+				newProgram.setprogramValueChain(projects.getProgramValueChain());
 				newProgram.setOwner(projects.getOwner());
 				newProgram.setPriority(projects.getPriority());
 				newProgram.setAccess(projects.getAccess());

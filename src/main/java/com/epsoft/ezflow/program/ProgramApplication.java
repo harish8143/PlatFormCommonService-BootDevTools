@@ -5,6 +5,10 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration;
 import org.springframework.context.annotation.ComponentScan;
 
+import com.epsoft.ezflow.program.controller.ProgramController;
+
+import org.apache.log4j.Logger;
+
 /**
  * 
  * @author lakshmi.kadali
@@ -17,9 +21,11 @@ import org.springframework.context.annotation.ComponentScan;
 @SpringBootApplication(exclude = DataSourceAutoConfiguration.class)
 @ComponentScan(basePackages = {"com.epsoft.ezflow.program", "com.aiotal.clientlib.authentication.*","com.aiotal.clientlib.multitenancy.*"})
 public class ProgramApplication {
+	public static Logger LOGGER = Logger.getLogger(ProgramController.class);
 
 	public static void main(String[] args) {
 		SpringApplication.run(ProgramApplication.class, args);
+		LOGGER.info("\n\n\t\t <<<=============--------------- Platform Common Service is configured and Running Successfully!! ---------------=============>>> \n\n");
 	}
 
 }

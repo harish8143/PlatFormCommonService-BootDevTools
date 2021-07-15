@@ -35,16 +35,19 @@ public class Programs implements Serializable {
 	@GeneratedValue(strategy = GenerationType.SEQUENCE)
 	private Long id;
 
-	public Long getId() {
-		return id;
-	}
-
-	public void setId(Long id) {
-		this.id = id;
-	}
+	
 
 	@Column(name = "program_name")
 	private String programName;
+	
+	@Column(name = "program_value_chain")
+	private String programValueChain;
+	
+	@Column(name = "program_health")
+	private String programHealth;
+	
+	@Column(name = "efforts_spent")
+	private String effortsSpent;
 
 	private String initiatives;
 	private String purpose;
@@ -84,6 +87,16 @@ public class Programs implements Serializable {
 	
 	@Transient
 	private String type;
+	
+	
+	
+	public Long getId() {
+		return id;
+	}
+
+	public void setId(Long id) {
+		this.id = id;
+	}
 
 	public String getProgramName() {
 		return programName;
@@ -181,16 +194,46 @@ public class Programs implements Serializable {
 	public void setExistingprojects(List<Projects> existingprojects) {
 		this.existingprojects = existingprojects;
 	}
+	
+	public String getprogramValueChain() {
+		return programValueChain;
+	}
+
+	public void setprogramValueChain(String programValueChain) {
+		this.programValueChain = programValueChain;
+	}
+
+	public String getProgramHealth() {
+		return programHealth;
+	}
+
+	public void setProgramHealth(String programHealth) {
+		this.programHealth = programHealth;
+	}
+
+	public String getEffortsSpent() {
+		return effortsSpent;
+	}
+
+	public void setEffortsSpent(String effortsSpent) {
+		this.effortsSpent = effortsSpent;
+	}
+	
+	
+	@Override
+	public String toString() {
+		return "Programs [id=" + id + ", programName=" + programName + ", programValueChain=" + programValueChain
+				+ ", programHealth=" + programHealth + ", effortsSpent=" + effortsSpent + ", initiatives=" + initiatives
+				+ ", purpose=" + purpose + ", priority=" + priority + ", measurableMetrics=" + measurableMetrics
+				+ ", description=" + description + ", project=" + project + ", existingprojects=" + existingprojects
+				+ ", access=" + access + ", process=" + process + ", owner=" + owner + ", status=" + status
+				+ ", createdBy=" + createdBy + ", lastModifiedBy=" + lastModifiedBy + ", createdTimestamp="
+				+ createdTimestamp + ", lastModifiedTimestamp=" + lastModifiedTimestamp + ", type=" + type + "]";
+	}
 
 	
 
-	@Override
-	public String toString() {
-		return "Programs [id=" + id + ", programName=" + programName + ", initiatives=" + initiatives + ", purpose="
-				+ purpose + ", priority=" + priority + ", measurableMetrics=" + measurableMetrics + ", description="
-				+ description + ", project=" + project + ", existingprojects=" + existingprojects + ", access=" + access
-				+ ", process=" + process + ", owner=" + owner + ", type=" + type + "]";
-	}
+	
 
 	public Programs() {
 		super();
@@ -199,7 +242,7 @@ public class Programs implements Serializable {
 
 	
 
-	public Programs(Long id, String programName, String initiatives, String purpose, String priority,
+	public Programs(Long id, String programName,String programHealth, String effortsSpent, String programValueChain, String initiatives, String purpose, String priority,
 			String measurableMetrics, String description, List<Projects> project, List<Projects> existingprojects,
 			String access, String process, String owner, String type) {
 		super();
@@ -216,6 +259,9 @@ public class Programs implements Serializable {
 		this.process = process;
 		this.owner = owner;
 		this.type = type;
+		this.programValueChain = programValueChain;
+		this.programHealth = programHealth;
+		this.effortsSpent = effortsSpent;
 	}
 
 	public String getType() {
