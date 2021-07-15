@@ -40,12 +40,10 @@ public class Tasks implements Serializable {
 	private Date startDate;
 	@Column(name = "end_date")
 	private Date endDate;
-	@Column(name = "resources",columnDefinition = "text")
-	@Convert(converter = StringToListConverter.class)
-	private List<String> resources = new ArrayList<String>();
-	@Column(name = "approvers",columnDefinition = "text")
-	@Convert(converter = StringToListConverter.class)
-	private List<String> approvers = new ArrayList<String>();
+	@Column(name = "resources")
+	private String resources ;
+	@Column(name = "approvers")
+	private String approvers;
 	private String status;
 	private String description;
 	@Column(name = "created_by", updatable = false)
@@ -117,19 +115,19 @@ public class Tasks implements Serializable {
 		this.endDate = endDate;
 	}
 
-	public List<String> getResources() {
+	public String getResources() {
 		return resources;
 	}
 
-	public void setResources(List<String> resources) {
+	public void setResources(String resources) {
 		this.resources = resources;
 	}
 
-	public List<String> getApprovers() {
+	public String getApprovers() {
 		return approvers;
 	}
 
-	public void setApprovers(List<String> approvers) {
+	public void setApprovers(String approvers) {
 		this.approvers = approvers;
 	}
 
@@ -213,7 +211,7 @@ public class Tasks implements Serializable {
 	}
 
 	public Tasks(Long id, String taskCategory, String taskName, String priority, int timeEstimate, Date startDate,
-			Date endDate, List<String> resources, List<String> approvers, String status, String description, String createdBy,
+			Date endDate, String resources, String approvers, String status, String description, String createdBy,
 			String lastModifiedBy, LocalDateTime createdTimestamp, LocalDateTime lastModifiedTimestamp, Long projectId,
 			String percentageComplete) {
 		super();
