@@ -3,6 +3,7 @@ package com.epsoft.ezflow.program.service.impl;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import org.apache.log4j.Logger;
@@ -10,6 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.aiotal.clientlib.authentication.util.Utils;
+import com.epsoft.ezflow.program.config.TimezoneConverter;
 import com.epsoft.ezflow.program.exception.Constants;
 import com.epsoft.ezflow.program.exception.ProgramErrorCodes;
 import com.epsoft.ezflow.program.model.Tasks;
@@ -33,6 +35,7 @@ public class TaskServiceImpl implements TaskService {
 			task.setLastModifiedBy(userName);
 			task.setCreatedTimestamp(getCurrentTime());
 			task.setLastModifiedTimestamp(getCurrentTime());
+			task.setPercentageComplete("0");
 			tasksRepository.save(task);
 			response.put(Constants.MESSAGE, Constants.TASK_CREATED);
 		} catch (Exception e) {
@@ -48,6 +51,27 @@ public class TaskServiceImpl implements TaskService {
 
 	public static LocalDateTime getCurrentTime() {
 		return LocalDateTime.now(ZoneId.of("UTC"));
+	}
+
+	@Override
+	public List<Tasks> fetchAll(String timezone) {
+		List<Tasks> tasks = tasksRepository.findAll();
+		if (tasks != null) {
+
+			tasks.forEach(x -> {
+				try {
+					x.setLastModifiedTimestamp(
+							TimezoneConverter.getLocalDateTime(x.getLastModifiedTimestamp(), timezone));
+					x.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(x.getCreatedTimestamp(), timezone));
+					x.setPercentageComplete("0");
+				} catch (Exception e) {
+					e.printStackTrace();
+					LOGGER.error("Error occured while converting timestamp in fetchAll tasks");
+				}
+			});
+
+		}
+		return tasks;
 	}
 
 }
