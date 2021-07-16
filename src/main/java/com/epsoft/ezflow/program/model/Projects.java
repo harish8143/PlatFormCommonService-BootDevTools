@@ -35,41 +35,17 @@ public class Projects implements Serializable {
 	@GeneratedValue(strategy = GenerationType.SEQUENCE)
 	private Long id;
 
-	public Long getId() {
-		return id;
-	}
-
-	public void setId(Long id) {
-		this.id = id;
-	}
-
 	@Column(name = "project_name")
 	private String projectName;
-	
+
 	@Column(name = "project_percentage")
-	private int projectPercentage;
-	
+	private Integer projectPercentage;
+
 	@Column(name = "project_health")
 	private String projectHealth;
 
-	public String getProjectHealth() {
-		return projectHealth;
-	}
-
-	public void setProjectHealth(String projectHealth) {
-		this.projectHealth = projectHealth;
-	}
-
-	public int getProjectPercentage() {
-		return projectPercentage;
-	}
-
-	public void setProjectPercentage(int projectPercentage) {
-		this.projectPercentage = projectPercentage;
-	}
-
 	private String initiatives;
-	@Column(name = "resources",columnDefinition = "text")
+	@Column(name = "resources", columnDefinition = "text")
 	@Convert(converter = StringToListConverter.class)
 	private List<String> resources = new ArrayList<String>();
 	private String owner;
@@ -94,22 +70,6 @@ public class Projects implements Serializable {
 	private String type;
 	private String access;
 	private String status;
-	
-	public String getEffortsSpent() {
-		return effortsSpent;
-	}
-
-	public void setEffortsSpent(String effortsSpent) {
-		this.effortsSpent = effortsSpent;
-	}
-
-	public String getProgramHealth() {
-		return programHealth;
-	}
-
-	public void setProgramHealth(String programHealth) {
-		this.programHealth = programHealth;
-	}
 
 	@Transient
 	private String effortsSpent;
@@ -117,27 +77,17 @@ public class Projects implements Serializable {
 	private String programHealth;
 	@Transient
 	private String programValueChain;
-	// @Column(name="last_updated_date")
-	// private Date lastUpdatedDate;
 
-	public String getProgramValueChain() {
-		return programValueChain;
-	}
-
-	public void setProgramValueChain(String programValueChain) {
-		this.programValueChain = programValueChain;
-	}
-
-	@Column(name="created_by", updatable = false)
+	@Column(name = "created_by", updatable = false)
 	private String createdBy;
-	@Column(name="last_modified_by")
+	@Column(name = "last_modified_by")
 	private String lastModifiedBy;
-	
+
 	@Column(name = "created_timestamp", updatable = false)
 	private LocalDateTime createdTimestamp;
-	@Column(name="last_modified_timestamp")
+	@Column(name = "last_modified_timestamp")
 	private LocalDateTime lastModifiedTimestamp;
-	
+
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "program_id")
 	@JsonBackReference
@@ -145,6 +95,14 @@ public class Projects implements Serializable {
 	@OneToMany(fetch = FetchType.EAGER)
 	@JoinColumn(name = "project_id")
 	private List<Tasks> tasks;
+
+	public Long getId() {
+		return id;
+	}
+
+	public void setId(Long id) {
+		this.id = id;
+	}
 
 	public String getProjectName() {
 		return projectName;
@@ -250,12 +208,6 @@ public class Projects implements Serializable {
 		this.access = access;
 	}
 
-	/*
-	 * public Date getLastUpdatedDate() { return lastUpdatedDate; } public void
-	 * setLastUpdatedDate(Date lastUpdatedDate) { this.lastUpdatedDate =
-	 * lastUpdatedDate; }
-	 */
-
 	public Programs getProgram() {
 		return program;
 	}
@@ -303,7 +255,6 @@ public class Projects implements Serializable {
 	public void setLastModifiedTimestamp(LocalDateTime lastModifiedTimestamp) {
 		this.lastModifiedTimestamp = lastModifiedTimestamp;
 	}
-	
 
 	public List<Tasks> getTasks() {
 		return tasks;
@@ -317,15 +268,45 @@ public class Projects implements Serializable {
 		return serialVersionUID;
 	}
 
-	
+	public String getProjectHealth() {
+		return projectHealth;
+	}
 
-	
+	public void setProjectHealth(String projectHealth) {
+		this.projectHealth = projectHealth;
+	}
 
-	
+	public Integer getProjectPercentage() {
+		return projectPercentage;
+	}
 
-	
+	public void setProjectPercentage(Integer projectPercentage) {
+		this.projectPercentage = projectPercentage;
+	}
 
-	
+	public String getProgramValueChain() {
+		return programValueChain;
+	}
+
+	public void setProgramValueChain(String programValueChain) {
+		this.programValueChain = programValueChain;
+	}
+
+	public String getEffortsSpent() {
+		return effortsSpent;
+	}
+
+	public void setEffortsSpent(String effortsSpent) {
+		this.effortsSpent = effortsSpent;
+	}
+
+	public String getProgramHealth() {
+		return programHealth;
+	}
+
+	public void setProgramHealth(String programHealth) {
+		this.programHealth = programHealth;
+	}
 
 	@Override
 	public String toString() {
@@ -344,7 +325,7 @@ public class Projects implements Serializable {
 		super();
 	}
 
-	public Projects(Long id, String projectName, int projectPercentage, String projectHealth, String initiatives,
+	public Projects(Long id, String projectName, Integer projectPercentage, String projectHealth, String initiatives,
 			List<String> resources, String owner, Date startDate, Date endDate, String priority,
 			String measurableMetrics, String mapValueChain, String process, String description, String type,
 			String access, String status, String effortsSpent, String programHealth, String programValueChain,
@@ -378,11 +359,5 @@ public class Projects implements Serializable {
 		this.program = program;
 		this.tasks = tasks;
 	}
-
-
-
-	
-
-	
 
 }
