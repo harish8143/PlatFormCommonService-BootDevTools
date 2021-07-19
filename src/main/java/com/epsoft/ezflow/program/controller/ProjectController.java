@@ -1,5 +1,6 @@
 package com.epsoft.ezflow.program.controller;
 
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -19,8 +20,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.epsoft.ezflow.program.exception.Constants;
+import com.epsoft.ezflow.program.exception.ProgramErrorCodes;
 import com.epsoft.ezflow.program.model.Projects;
 import com.epsoft.ezflow.program.service.ProjectService;
+
 
 
 /**
@@ -103,5 +106,14 @@ public class ProjectController {
         LOGGER.debug("END: fetchProjectsByProjectId() method");
         return new ResponseEntity<>(resources, HttpStatus.OK);
     }
-
+	
+	@PostMapping(value = "/addResources")
+	public ResponseEntity<?> addResourceByProjectId(@RequestBody Projects projects){
+		
+		LOGGER.debug("START: addResourceByProjectId() method");
+		Map<String, Object> response = new HashMap<>();
+		response = projectService.updateResources(projects);
+		LOGGER.debug("END: addResourceByProjectId() method");
+		return new ResponseEntity<Map<String, Object>>(response, HttpStatus.OK);
+		}
 }
