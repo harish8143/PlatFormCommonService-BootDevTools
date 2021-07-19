@@ -56,8 +56,8 @@ public class Tasks implements Serializable {
 	private LocalDateTime lastModifiedTimestamp;
 	@Column(name = "project_id")
 	private Long projectId;
-	@Transient
-	private String percentageComplete;
+	@Column(name = "percentage")
+	private Integer percentageComplete;
 
 	public Long getId() {
 		return id;
@@ -187,11 +187,11 @@ public class Tasks implements Serializable {
 		this.projectId = projectId;
 	}
 
-	public String getPercentageComplete() {
+	public Integer getPercentageComplete() {
 		return percentageComplete;
 	}
 
-	public void setPercentageComplete(String percentageComplete) {
+	public void setPercentageComplete(Integer percentageComplete) {
 		this.percentageComplete = percentageComplete;
 	}
 
@@ -213,7 +213,7 @@ public class Tasks implements Serializable {
 	public Tasks(Long id, String taskCategory, String taskName, String priority, int timeEstimate, Date startDate,
 			Date endDate, String resources, String approvers, String status, String description, String createdBy,
 			String lastModifiedBy, LocalDateTime createdTimestamp, LocalDateTime lastModifiedTimestamp, Long projectId,
-			String percentageComplete) {
+			Integer percentageComplete) {
 		super();
 		this.id = id;
 		this.taskCategory = taskCategory;
