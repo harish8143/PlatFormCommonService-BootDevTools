@@ -35,7 +35,7 @@ public class TaskServiceImpl implements TaskService {
 			task.setLastModifiedBy(userName);
 			task.setCreatedTimestamp(getCurrentTime());
 			task.setLastModifiedTimestamp(getCurrentTime());
-			task.setPercentageComplete("0");
+			task.setPercentageComplete(0);
 			tasksRepository.save(task);
 			response.put(Constants.MESSAGE, Constants.TASK_CREATED);
 		} catch (Exception e) {
@@ -63,7 +63,6 @@ public class TaskServiceImpl implements TaskService {
 					x.setLastModifiedTimestamp(
 							TimezoneConverter.getLocalDateTime(x.getLastModifiedTimestamp(), timezone));
 					x.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(x.getCreatedTimestamp(), timezone));
-					x.setPercentageComplete("0");
 				} catch (Exception e) {
 					e.printStackTrace();
 					LOGGER.error("Error occured while converting timestamp in fetchAll tasks");
@@ -72,6 +71,22 @@ public class TaskServiceImpl implements TaskService {
 
 		}
 		return tasks;
+	}
+
+	@Override
+	public Map<String, Object> deleteProject(List<Tasks> tasks) {
+		Map<String, Object> response = new HashMap<>();
+		try {
+		for (Tasks task : tasks) {
+			tasksRepository.deleteById(task.getId());
+		}
+		response.put(Constants.MESSAGE, Constants.TASK_DELETED);
+		}catch(Exception e) {
+			e.printStackTrace();
+			LOGGER.error(e.getMessage());
+			response.put("messsage", "Failed to delete");
+		}
+		return response;
 	}
 
 }

@@ -5,6 +5,7 @@ public class Constants {
 	 public static final String MESSAGE = "message";
     public static final String PROGRAM_CREATED = "Program created successfully";
     public static final String PROJECT_CREATED = "Project created successfully";
-    public static final String TASK_CREATED = "Task created successfully";
+    public static final String TASK_CREATED = "Task created successfully !!";
+    public static final String TASK_DELETED = "Task deleted successfully !!";
     public static final String RECORD_NOT_FOUND = "No records found";
 }
