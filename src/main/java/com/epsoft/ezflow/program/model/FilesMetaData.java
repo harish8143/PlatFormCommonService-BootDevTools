@@ -1,0 +1,116 @@
+package com.epsoft.ezflow.program.model;
+
+import java.util.Date;
+
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.Table;
+import javax.persistence.Transient;
+
+@Entity
+@Table(name = "files_metadata")
+public class FilesMetaData {
+
+	@Id
+	@GeneratedValue(strategy = GenerationType.SEQUENCE)
+	private Long id;
+	private String category;
+	@Column(name="file_name")
+	private String fileName;
+	@Column(name="uploaded_date")
+    private Date uploadedDate;
+	@Column(name="uploaded_by")
+    private String uploadedBy;
+	@Column(name="file_size")
+    private Long fileSize;
+    private String comments;
+    @Transient
+    private String filePath;
+    @Column(name="project_id")
+    private Long projectId;
+    
+	public String getCategory() {
+		return category;
+	}
+	public void setCategory(String category) {
+		this.category = category;
+	}
+	public String getFileName() {
+		return fileName;
+	}
+	public void setFileName(String fileName) {
+		this.fileName = fileName;
+	}
+	public Date getUploadedDate() {
+		return uploadedDate;
+	}
+	public void setUploadedDate(Date date) {
+		this.uploadedDate = date;
+	}
+	public String getUploadedBy() {
+		return uploadedBy;
+	}
+	public void setUploadedBy(String uploadedBy) {
+		this.uploadedBy = uploadedBy;
+	}
+	public Long getFileSize() {
+		return fileSize;
+	}
+	public void setFileSize(Long fileSize) {
+		this.fileSize = fileSize;
+	}
+	public String getComments() {
+		return comments;
+	}
+	public void setComments(String comments) {
+		this.comments = comments;
+	}
+	public String getFilePath() {
+		return filePath;
+	}
+	public void setFilePath(String filePath) {
+		this.filePath = filePath;
+	}
+	
+	public Long getId() {
+		return id;
+	}
+	public void setId(Long id) {
+		this.id = id;
+	}
+	public Long getProjectId() {
+		return projectId;
+	}
+	public void setProjectId(Long projectId) {
+		this.projectId = projectId;
+	}
+	
+	@Override
+	public String toString() {
+		return "FilesMetaData [id=" + id + ", category=" + category + ", fileName=" + fileName + ", uploadedDate="
+				+ uploadedDate + ", uploadedBy=" + uploadedBy + ", fileSize=" + fileSize + ", comments=" + comments
+				+ ", filePath=" + filePath + ", projectId=" + projectId + "]";
+	}
+	public FilesMetaData() {
+		super();
+		// TODO Auto-generated constructor stub
+	}
+	public FilesMetaData(Long id, String category, String fileName, Date uploadedDate, String uploadedBy,
+			Long fileSize, String comments, String filePath, Long projectId) {
+		super();
+		this.id = id;
+		this.category = category;
+		this.fileName = fileName;
+		this.uploadedDate = uploadedDate;
+		this.uploadedBy = uploadedBy;
+		this.fileSize = fileSize;
+		this.comments = comments;
+		this.filePath = filePath;
+		this.projectId = projectId;
+	}
+	
+    
+}
