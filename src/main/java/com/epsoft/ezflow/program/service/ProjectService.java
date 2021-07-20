@@ -20,5 +20,7 @@ public interface ProjectService {
 
 	Projects fetchResourcesByProjectId(Long projectId);
 
+	Map<String, Object> updateResources(Projects projects);
+
 }
 

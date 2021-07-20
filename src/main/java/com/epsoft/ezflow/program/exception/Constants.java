@@ -8,4 +8,6 @@ public class Constants {
     public static final String TASK_CREATED = "Task created successfully !!";
     public static final String TASK_DELETED = "Task deleted successfully !!";
     public static final String RECORD_NOT_FOUND = "No records found";
+    public static final String RESOURCE_ADDED = "Resource Added Successfully";
+  
 }

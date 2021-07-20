@@ -207,4 +207,38 @@ public class ProjectServiceImpl implements ProjectService{
         Projects project = projectsRepository.findProjectById(projectId);
         return project;
     }
+
+	@Override
+	public Map<String, Object> updateResources(Projects projects) {
+		
+		Map<String, Object> response = new HashMap<>();
+		 String userName = Utils.getUserName();
+		 try {
+			 Long projectId = projects.getId();
+			 Projects projectData = projectsRepository.findProjectById(projectId);
+			 List<String> existingResources = projectData.getResources();
+			 List<String> newResources = new ArrayList<String>();
+			 newResources.addAll(existingResources);
+			 newResources.addAll(projects.getResources()); 
+			 Optional<Projects> project = projectsRepository.findById(projects.getId());
+				if(project.isPresent()) {
+					Projects newProject = project.get();
+					newProject.setResources(projects.getResources());
+					projectsRepository.save(newProject);
+					response.put(Constants.MESSAGE, Constants.RESOURCE_ADDED);
+					response.put("message", "Resource Added Successfully");
+				}
+			 
+		 }catch(Exception e) {
+				e.printStackTrace();
+				LOGGER.error("There is an error while adding resource to  project " +e.getMessage() );
+				response.put("errorCode", ProgramErrorCodes.RESOURCE_FAILED.getErrorCode());
+				response.put("errorMessage", ProgramErrorCodes.RESOURCE_FAILED.getErrorMsg());
+				return response;
+				
+			}
+		 
+		 
+		return response;
+	}
 }
