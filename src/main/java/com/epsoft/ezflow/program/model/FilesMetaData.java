@@ -31,6 +31,11 @@ public class FilesMetaData {
     private String filePath;
     @Column(name="project_id")
     private Long projectId;
+    @Column(name="request_to")
+    private String requestTo;
+    @Column(name="request_from")
+    private String requestFrom;
+    private String status;
     
 	public String getCategory() {
 		return category;
@@ -87,19 +92,37 @@ public class FilesMetaData {
 	public void setProjectId(Long projectId) {
 		this.projectId = projectId;
 	}
+	public String getRequestTo() {
+		return requestTo;
+	}
+	public void setRequestTo(String requestTo) {
+		this.requestTo = requestTo;
+	}
+	public String getRequestFrom() {
+		return requestFrom;
+	}
+	public void setRequestFrom(String requestFrom) {
+		this.requestFrom = requestFrom;
+	}
+	public String getStatus() {
+		return status;
+	}
+	public void setStatus(String status) {
+		this.status = status;
+	}
 	
 	@Override
 	public String toString() {
 		return "FilesMetaData [id=" + id + ", category=" + category + ", fileName=" + fileName + ", uploadedDate="
 				+ uploadedDate + ", uploadedBy=" + uploadedBy + ", fileSize=" + fileSize + ", comments=" + comments
-				+ ", filePath=" + filePath + ", projectId=" + projectId + "]";
+				+ ", filePath=" + filePath + ", projectId=" + projectId + ", requestTo=" + requestTo + ", requestFrom="
+				+ requestFrom + ", status=" + status + "]";
 	}
 	public FilesMetaData() {
 		super();
-		// TODO Auto-generated constructor stub
 	}
-	public FilesMetaData(Long id, String category, String fileName, Date uploadedDate, String uploadedBy,
-			Long fileSize, String comments, String filePath, Long projectId) {
+	public FilesMetaData(Long id, String category, String fileName, Date uploadedDate, String uploadedBy, Long fileSize,
+			String comments, String filePath, Long projectId, String requestTo, String requestFrom, String status) {
 		super();
 		this.id = id;
 		this.category = category;
@@ -110,7 +133,9 @@ public class FilesMetaData {
 		this.comments = comments;
 		this.filePath = filePath;
 		this.projectId = projectId;
+		this.requestTo = requestTo;
+		this.requestFrom = requestFrom;
+		this.status = status;
 	}
-	
     
 }

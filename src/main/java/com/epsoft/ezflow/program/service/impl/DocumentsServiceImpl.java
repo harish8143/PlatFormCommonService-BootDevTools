@@ -4,6 +4,7 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.InputStream;
 import java.nio.file.Files;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -53,12 +54,16 @@ public class DocumentsServiceImpl implements DocumentsService{
 	        	String mimeType = Files.probeContentType(file.toPath());
 	            uploadFile(file, mimeType);
 	            FilesMetaData filesMetaData = new FilesMetaData();
+	            if(filesMetadata.getId()!=null) {
+	            	filesMetaData.setId(filesMetadata.getId());
+	            }
 	            filesMetaData.setCategory(filesMetadata.getCategory());
 	            filesMetaData.setComments(filesMetadata.getComments());
 	            filesMetaData.setFileName(file.getName());
 	            filesMetaData.setFileSize(Files.size(file.toPath()));
 	            filesMetaData.setProjectId(filesMetadata.getProjectId());
 	            filesMetaData.setUploadedBy(Utils.getUserIdFromContext());
+	            filesMetaData.setStatus("ACCEPTED");
 	            filesMetaData.setUploadedDate(new Date());
 	            filesMetaDataRepository.save(filesMetaData);
 	            map.put("message", "Resource Added Successfully");
@@ -68,10 +73,24 @@ public class DocumentsServiceImpl implements DocumentsService{
 	}
 	
 	@Override
-	public List<FilesMetaData> getAllFilesOfProject(Long projectId) {
+	public ResponseEntity<Map<String, Object>> getAllFilesOfProject(Long projectId) {
 		
+		Map<String, Object> map = new HashMap<>();
 		List<FilesMetaData> filesInfo = filesMetaDataRepository.findByProjectId(projectId);
-		return filesInfo;
+		List<FilesMetaData> acceptedFiles = new ArrayList<>();
+		List<FilesMetaData> requestedFiles = new ArrayList<>();
+		for (FilesMetaData filesMetaData : filesInfo) {
+			if(filesMetaData.getStatus().equalsIgnoreCase("ACCEPTED")) {
+				acceptedFiles.add(filesMetaData);
+			}else if(filesMetaData.getStatus().equalsIgnoreCase("REQUESTED")) {
+				requestedFiles.add(filesMetaData);
+			}
+			
+		}
+		map.put("uploadedFiles", acceptedFiles);
+		map.put("requestedFiles", requestedFiles);
+        ResponseEntity<Map<String, Object>> response = new ResponseEntity<Map<String, Object>>(map,HttpStatus.OK);
+		return response;
 	}
 	
 	 private void uploadFile(File file, String mimeType) throws Exception{
@@ -93,6 +112,40 @@ public class DocumentsServiceImpl implements DocumentsService{
 	            session.logout();
 	        }
 	    }
+
+	@Override
+	public ResponseEntity<Map<String, Object>> fileUploadRequest(FilesMetaData filedata) {
+        FilesMetaData filemetadata = new FilesMetaData();
+        filemetadata.setCategory(filedata.getCategory());
+        filemetadata.setProjectId(filedata.getProjectId());
+        filemetadata.setRequestFrom(filedata.getRequestFrom());
+        filemetadata.setRequestTo(filedata.getRequestTo());
+        filemetadata.setComments(filedata.getComments());
+        filemetadata.setStatus("REQUESTED");
+        filemetadata.setUploadedDate(new Date());
+        filesMetaDataRepository.save(filemetadata);
+		Map<String, Object> map = new HashMap<>();
+        map.put("message", "File requested successfully");
+        ResponseEntity<Map<String, Object>> response = new ResponseEntity<Map<String, Object>>(map,HttpStatus.OK);
+		return response;
+	}
+
+	@Override
+	public ResponseEntity<Map<String, Object>> revokeOrDenyRequest(FilesMetaData filedata) {
+
+		Map<String, Object> map = new HashMap<>();
+		if(filedata.getRequestFrom().equalsIgnoreCase(Utils.getUserIdFromContext())) {
+			filedata.setStatus("REVOKED");
+			map.put("message", "Request revoked successfully");
+		}
+		if(filedata.getRequestTo().equalsIgnoreCase(Utils.getUserIdFromContext())) {
+			filedata.setStatus("DENIED");
+			map.put("message", "Request for file has been denied");
+		}
+		filesMetaDataRepository.save(filedata);
+        ResponseEntity<Map<String, Object>> response = new ResponseEntity<Map<String, Object>>(map,HttpStatus.OK);
+		return response;
+	}
 
 	
 
