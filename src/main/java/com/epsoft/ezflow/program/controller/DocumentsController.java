@@ -56,10 +56,22 @@ public class DocumentsController {
     }
 
     @GetMapping("/uploadedFilesInfo/{projectId}")
-    public List<FilesMetaData> uploadedFilesData(@PathVariable Long projectId) {
+    public ResponseEntity<Map<String, Object>> uploadedFilesData(@PathVariable Long projectId) {
     	
     	return documentsService.getAllFilesOfProject(projectId);
     	
+    }
+    
+    @PostMapping("/requestFileToUpload")
+    public ResponseEntity<Map<String, Object>> requestToUpload(@RequestBody FilesMetaData filedata){
+    	
+    	return documentsService.fileUploadRequest(filedata);
+    }
+    
+    @PostMapping("/revokeorDenyFileRequest")
+    public ResponseEntity<Map<String, Object>> revokeOrDeny(@RequestBody FilesMetaData filedata){
+    	
+    	return documentsService.revokeOrDenyRequest(filedata);
     }
 
 }

@@ -12,5 +12,9 @@ public interface DocumentsService {
 	
 	public ResponseEntity<Map<String, Object>> uploadFileToRepo(FilesMetaData filesMetadata) throws IOException, Exception;
 
-	public List<FilesMetaData> getAllFilesOfProject(Long projectId);
+	public ResponseEntity<Map<String, Object>> getAllFilesOfProject(Long projectId);
+
+	public ResponseEntity<Map<String, Object>> fileUploadRequest(FilesMetaData filedata);
+
+	public ResponseEntity<Map<String, Object>> revokeOrDenyRequest(FilesMetaData filedata);
 }
