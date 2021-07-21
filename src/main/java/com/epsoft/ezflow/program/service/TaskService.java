@@ -15,4 +15,6 @@ public interface TaskService {
 
 	public Map<String, Object> updateTask(Tasks tasks);
 
+	public List<Tasks> findTasksByProjectId(Long projectId);
+
 }

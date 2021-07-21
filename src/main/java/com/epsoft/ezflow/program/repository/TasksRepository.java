@@ -1,5 +1,7 @@
 package com.epsoft.ezflow.program.repository;
 
+import java.util.List;
+
 import javax.transaction.Transactional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -16,5 +18,8 @@ public interface TasksRepository extends JpaRepository<Tasks, Long> {
 	@Modifying
 	@Query(value = "update tasks set percentage =?1, priority =?2, description =?3, status =?4, last_modified_by =?5 where id =?6", nativeQuery = true)
 	public void updateTask(Integer percentageComplete, String priority, String description, String status, String userName, Long id);
+
+	@Query(value = "select * from tasks where project_id = ?1", nativeQuery = true)
+	public List<Tasks> findByProjectId(Long projectId);
 
 }

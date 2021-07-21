@@ -31,6 +31,9 @@ public class TaskServiceImpl implements TaskService {
 
 	@Autowired
 	TaskCommentsRepository taskCommentsRepository;
+	
+	//@Autowired
+	//TaskHistoryRepo taskHistoryRepo;
 
 	/**
 	 * this method used for save tasks.
@@ -116,8 +119,10 @@ public class TaskServiceImpl implements TaskService {
 	public Map<String, Object> updateTask(Tasks tasks) {
 		Map<String, Object> response = new HashMap<>();
 		Tasks updateTask = new Tasks();
+		//TaskHistory history = new TaskHistory();
 		String userName = Utils.getUserName();
 		  LocalDateTime modifiedTimestamp = getCurrentTime();
+		  TaskComments existingComment = null;
 		try {
 			Optional<Tasks> task = tasksRepository.findById(tasks.getId());
 			if (task.isPresent()) {
@@ -126,7 +131,9 @@ public class TaskServiceImpl implements TaskService {
 				if (tasks.getComments() != null) {
 					List<TaskComments> comments = tasks.getComments();
 					for (TaskComments comment : comments) {
-						TaskComments existingComment = taskCommentsRepository.findbyComment(comment.getId(),tasks.getId());
+						if(comment.getId()!=null) {
+						 existingComment = taskCommentsRepository.findbyComment(comment.getId(),tasks.getId());
+						}
 						if(existingComment!=null) {
 							taskCommentsRepository.updateComment(comment.getComments(),userName,modifiedTimestamp,comment.getId());
 						}else {
@@ -139,7 +146,33 @@ public class TaskServiceImpl implements TaskService {
 						}
 					}
 				}
-
+				/*
+				 * if(tasks.getPercentageComplete()!=null) { String message =
+				 * userName+" updated the percentage complete on "
+				 * +task.get().getLastModifiedTimestamp(); history.setCreatedBy(userName);
+				 * history.setLastModifiedBy(userName); history.setMessage(message);
+				 * history.setLastModifiedTimestamp(modifiedTimestamp);
+				 * history.setCreatedTimestamp(modifiedTimestamp);
+				 * taskHistoryRepo.save(history); } else if(tasks.getPriority()!=null) { String
+				 * message = userName+" updated the priority on "
+				 * +task.get().getLastModifiedTimestamp(); history.setCreatedBy(userName);
+				 * history.setLastModifiedBy(userName); history.setMessage(message);
+				 * history.setLastModifiedTimestamp(modifiedTimestamp);
+				 * history.setCreatedTimestamp(modifiedTimestamp);
+				 * taskHistoryRepo.save(history); } else if(tasks.getDescription()!=null) {
+				 * String message = userName+" updated the description on "
+				 * +task.get().getLastModifiedTimestamp(); history.setCreatedBy(userName);
+				 * history.setLastModifiedBy(userName); history.setMessage(message);
+				 * history.setLastModifiedTimestamp(modifiedTimestamp);
+				 * history.setCreatedTimestamp(modifiedTimestamp);
+				 * taskHistoryRepo.save(history); } else if(tasks.getStatus()!=null) { String
+				 * message = userName+" updated the description on "
+				 * +task.get().getLastModifiedTimestamp(); history.setCreatedBy(userName);
+				 * history.setLastModifiedBy(userName); history.setMessage(message);
+				 * history.setLastModifiedTimestamp(modifiedTimestamp);
+				 * history.setCreatedTimestamp(modifiedTimestamp);
+				 * taskHistoryRepo.save(history); }
+				 */
 				response.put(Constants.MESSAGE, Constants.TASK_UPDATED);
 			}
 
@@ -149,6 +182,12 @@ public class TaskServiceImpl implements TaskService {
 			response.put("messsage", "Failed to update task");
 		}
 		return response;
+	}
+
+	@Override
+	public List<Tasks> findTasksByProjectId(Long projectId) {
+		List<Tasks> tasks = tasksRepository.findByProjectId(projectId);
+		return tasks;
 	}
 
 }

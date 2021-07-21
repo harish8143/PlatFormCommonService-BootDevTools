@@ -66,4 +66,11 @@ public class TaskController {
 		return new ResponseEntity<Map<String, Object>>(response, HttpStatus.OK);
 	}
 
+	@GetMapping(value ="/fetchTasksByProjectId")
+	public ResponseEntity<?> fetchTask(Long projectId) {
+		List<Tasks> response = new ArrayList<Tasks>();
+		response = taskService.findTasksByProjectId(projectId);
+		return new ResponseEntity<>(response, HttpStatus.OK);
+		
+	}
 }

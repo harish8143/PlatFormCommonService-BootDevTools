@@ -61,6 +61,9 @@ public class Tasks implements Serializable {
 	@OneToMany(fetch = FetchType.EAGER)
 	@JoinColumn(name = "task_id")
 	private List<TaskComments> comments;
+	//@OneToMany(fetch = FetchType.EAGER)
+	//@JoinColumn(name = "task_id")
+	//private List<TaskHistory> history;
 
 	public Long getId() {
 		return id;
@@ -213,6 +216,9 @@ public class Tasks implements Serializable {
 	public void setComments(List<TaskComments> comments) {
 		this.comments = comments;
 	}
+	
+
+	
 
 	public Tasks() {
 		super();
