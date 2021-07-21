@@ -2,24 +2,22 @@ package com.epsoft.ezflow.program.model;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
 import javax.persistence.Column;
-import javax.persistence.Convert;
-import javax.persistence.ElementCollection;
 import javax.persistence.Entity;
+import javax.persistence.FetchType;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.JoinColumn;
+import javax.persistence.OneToMany;
 import javax.persistence.Table;
-import javax.persistence.Transient;
 
 import org.hibernate.annotations.GenericGenerator;
 
 import com.epsoft.ezflow.program.config.CustomSequenceGenerator;
-import com.epsoft.ezflow.program.config.StringToListConverter;
 
 @Entity
 @Table(name = "tasks")
@@ -41,7 +39,7 @@ public class Tasks implements Serializable {
 	@Column(name = "end_date")
 	private Date endDate;
 	@Column(name = "resources")
-	private String resources ;
+	private String resources;
 	@Column(name = "approvers")
 	private String approvers;
 	private String status;
@@ -58,6 +56,11 @@ public class Tasks implements Serializable {
 	private Long projectId;
 	@Column(name = "percentage")
 	private Integer percentageComplete;
+	@Column(name = "summary", columnDefinition = "text")
+	private String summary;
+	@OneToMany(fetch = FetchType.EAGER)
+	@JoinColumn(name = "task_id")
+	private List<TaskComments> comments;
 
 	public Long getId() {
 		return id;
@@ -195,10 +198,28 @@ public class Tasks implements Serializable {
 		this.percentageComplete = percentageComplete;
 	}
 
+	public String getSummary() {
+		return summary;
+	}
+
+	public void setSummary(String summary) {
+		this.summary = summary;
+	}
+
+	public List<TaskComments> getComments() {
+		return comments;
+	}
+
+	public void setComments(List<TaskComments> comments) {
+		this.comments = comments;
+	}
+
 	public Tasks() {
 		super();
 		// TODO Auto-generated constructor stub
 	}
+
+	
 
 	@Override
 	public String toString() {
@@ -207,13 +228,14 @@ public class Tasks implements Serializable {
 				+ ", resources=" + resources + ", approvers=" + approvers + ", status=" + status + ", description="
 				+ description + ", createdBy=" + createdBy + ", lastModifiedBy=" + lastModifiedBy
 				+ ", createdTimestamp=" + createdTimestamp + ", lastModifiedTimestamp=" + lastModifiedTimestamp
-				+ ", projectId=" + projectId + ", percentageComplete=" + percentageComplete + "]";
+				+ ", projectId=" + projectId + ", percentageComplete=" + percentageComplete + ", summary=" + summary
+				+ ", comments=" + comments + "]";
 	}
 
 	public Tasks(Long id, String taskCategory, String taskName, String priority, int timeEstimate, Date startDate,
 			Date endDate, String resources, String approvers, String status, String description, String createdBy,
 			String lastModifiedBy, LocalDateTime createdTimestamp, LocalDateTime lastModifiedTimestamp, Long projectId,
-			Integer percentageComplete) {
+			Integer percentageComplete, String summary, List<TaskComments> comments) {
 		super();
 		this.id = id;
 		this.taskCategory = taskCategory;
@@ -232,6 +254,9 @@ public class Tasks implements Serializable {
 		this.lastModifiedTimestamp = lastModifiedTimestamp;
 		this.projectId = projectId;
 		this.percentageComplete = percentageComplete;
+		this.summary = summary;
+		this.comments = comments;
 	}
 
+	
 }

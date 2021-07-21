@@ -1,11 +1,20 @@
 package com.epsoft.ezflow.program.repository;
 
+import javax.transaction.Transactional;
+
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import com.epsoft.ezflow.program.model.Tasks;
 
 @Repository
-public interface TasksRepository extends JpaRepository<Tasks, Long>{
+public interface TasksRepository extends JpaRepository<Tasks, Long> {
+
+	@Transactional
+	@Modifying
+	@Query(value = "update tasks set percentage =?1, priority =?2, description =?3, status =?4, last_modified_by =?5 where id =?6", nativeQuery = true)
+	public void updateTask(Integer percentageComplete, String priority, String description, String status, String userName, Long id);
 
 }

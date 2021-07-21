@@ -5,6 +5,7 @@ import java.time.ZoneId;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,7 +15,9 @@ import com.aiotal.clientlib.authentication.util.Utils;
 import com.epsoft.ezflow.program.config.TimezoneConverter;
 import com.epsoft.ezflow.program.exception.Constants;
 import com.epsoft.ezflow.program.exception.ProgramErrorCodes;
+import com.epsoft.ezflow.program.model.TaskComments;
 import com.epsoft.ezflow.program.model.Tasks;
+import com.epsoft.ezflow.program.repository.TaskCommentsRepository;
 import com.epsoft.ezflow.program.repository.TasksRepository;
 import com.epsoft.ezflow.program.service.TaskService;
 
@@ -25,6 +28,13 @@ public class TaskServiceImpl implements TaskService {
 
 	@Autowired
 	TasksRepository tasksRepository;
+
+	@Autowired
+	TaskCommentsRepository taskCommentsRepository;
+
+	/**
+	 * this method used for save tasks.
+	 */
 
 	@Override
 	public Map<String, Object> saveTask(Tasks task) {
@@ -49,10 +59,17 @@ public class TaskServiceImpl implements TaskService {
 		return response;
 	}
 
+	/**
+	 * 
+	 * @return data time to UTC format
+	 */
 	public static LocalDateTime getCurrentTime() {
 		return LocalDateTime.now(ZoneId.of("UTC"));
 	}
 
+	/**
+	 * this method used for fetchALL tasks
+	 */
 	@Override
 	public List<Tasks> fetchAll(String timezone) {
 		List<Tasks> tasks = tasksRepository.findAll();
@@ -73,18 +90,63 @@ public class TaskServiceImpl implements TaskService {
 		return tasks;
 	}
 
+	/**
+	 * this method used for delete tasks
+	 */
 	@Override
-	public Map<String, Object> deleteProject(List<Tasks> tasks) {
+	public Map<String, Object> deleteTask(List<Tasks> tasks) {
 		Map<String, Object> response = new HashMap<>();
 		try {
-		for (Tasks task : tasks) {
-			tasksRepository.deleteById(task.getId());
-		}
-		response.put(Constants.MESSAGE, Constants.TASK_DELETED);
-		}catch(Exception e) {
+			for (Tasks task : tasks) {
+				tasksRepository.deleteById(task.getId());
+			}
+			response.put(Constants.MESSAGE, Constants.TASK_DELETED);
+		} catch (Exception e) {
 			e.printStackTrace();
 			LOGGER.error(e.getMessage());
-			response.put("messsage", "Failed to delete");
+			response.put("messsage", "Failed to delete task");
+		}
+		return response;
+	}
+
+	/**
+	 * this method used for update tasks
+	 */
+	@Override
+	public Map<String, Object> updateTask(Tasks tasks) {
+		Map<String, Object> response = new HashMap<>();
+		Tasks updateTask = new Tasks();
+		String userName = Utils.getUserName();
+		  LocalDateTime modifiedTimestamp = getCurrentTime();
+		try {
+			Optional<Tasks> task = tasksRepository.findById(tasks.getId());
+			if (task.isPresent()) {
+				tasksRepository.updateTask(tasks.getPercentageComplete(), tasks.getPriority(), tasks.getDescription(),
+						tasks.getStatus(), userName, tasks.getId());
+				if (tasks.getComments() != null) {
+					List<TaskComments> comments = tasks.getComments();
+					for (TaskComments comment : comments) {
+						TaskComments existingComment = taskCommentsRepository.findbyComment(comment.getId(),tasks.getId());
+						if(existingComment!=null) {
+							taskCommentsRepository.updateComment(comment.getComments(),userName,modifiedTimestamp,comment.getId());
+						}else {
+						comment.setTaskId(tasks.getId());
+						comment.setCreatedTimestamp(getCurrentTime());
+						comment.setLastModifiedTimestamp(getCurrentTime());
+						comment.setCreatedBy(userName);
+						comment.setLastModifiedBy(userName);
+						taskCommentsRepository.save(comment);
+						}
+					}
+				}
+
+				response.put(Constants.MESSAGE, Constants.TASK_UPDATED);
+			}
+
+		} catch (Exception e) {
+			e.printStackTrace();
+			LOGGER.error(e.getMessage());
+			response.put("messsage", "Failed to update task");
 		}
 		return response;
 	}

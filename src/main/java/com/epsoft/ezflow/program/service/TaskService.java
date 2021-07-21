@@ -11,6 +11,8 @@ public interface TaskService {
 
 	public List<Tasks> fetchAll(String timezone);
 
-	public Map<String, Object> deleteProject(List<Tasks> tasks);
+	public Map<String, Object> deleteTask(List<Tasks> tasks);
+
+	public Map<String, Object> updateTask(Tasks tasks);
 
 }
