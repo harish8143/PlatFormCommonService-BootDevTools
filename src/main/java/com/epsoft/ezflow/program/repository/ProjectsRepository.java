@@ -27,6 +27,13 @@ public interface ProjectsRepository extends JpaRepository<Projects, Long> {
 
 	public Projects findProjectById(Long projectId);
 	
+	@Query(value = "select * from projects where program_id is null", nativeQuery = true)
+	public List<Projects> getUnassignedProjects();
+	
+	@Modifying
+	@Transactional
+	@Query(value = "update projects set program_id = ?1 where id = ?2", nativeQuery = true)
+	public void addProjectToProgramById(Long programId,Long Id);
 	
 
 }
