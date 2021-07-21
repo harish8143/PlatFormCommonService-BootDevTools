@@ -116,4 +116,28 @@ public class ProjectController {
 		LOGGER.debug("END: addResourceByProjectId() method");
 		return new ResponseEntity<Map<String, Object>>(response, HttpStatus.OK);
 		}
+	
+	
+	@GetMapping(value = "/getUnassignedProjects")
+	public ResponseEntity<?> getProjects(@RequestHeader("timezone") String timezone){
+		
+		 List<Projects> projects = new ArrayList<>();
+		try {
+			projects = projectService.getProjects(timezone);	
+		}
+		catch (Exception e) {
+		LOGGER.error("Error occured while fetching programs" + e.getMessage());
+		return new ResponseEntity<>(Constants.RECORD_NOT_FOUND, HttpStatus.OK);
+		}
+		return new ResponseEntity<>(projects, HttpStatus.OK);
+	}
+	
+	
+	@PostMapping(value = "/addProjectbyProgramId")
+	public ResponseEntity<Map<String, Object>> addProjectToProgram(@RequestParam("programId") Long programId,@RequestBody Projects project){
+		Map<String, Object> response = new HashMap<>();
+		response = projectService.saveProjectToProgram(project,programId);
+		return new ResponseEntity<Map<String, Object>>(response, HttpStatus.OK);
+		
+	}
 }

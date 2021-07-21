@@ -224,6 +224,8 @@ public class ProjectServiceImpl implements ProjectService{
 				if(project.isPresent()) {
 					Projects newProject = project.get();
 					newProject.setResources(projects.getResources());
+					newProject.setLastModifiedBy(userName);
+					newProject.setLastModifiedTimestamp(getCurrentTime());
 					projectsRepository.save(newProject);
 					response.put(Constants.MESSAGE, Constants.RESOURCE_ADDED);
 					response.put("message", "Resource Added Successfully");
@@ -240,5 +242,55 @@ public class ProjectServiceImpl implements ProjectService{
 		 
 		 
 		return response;
+	}
+
+	@Override
+	public List<Projects> getProjects(String timezone) {
+		List<Projects> projects = new ArrayList<>();
+		
+		try {
+		 projects = projectsRepository.getUnassignedProjects();
+			
+		}catch(Exception e) {
+			e.printStackTrace();
+			LOGGER.error("There is an error while adding resource to  project " +e.getMessage() );
+			
+			
+		}
+		
+		return projects;
+	}
+
+	@Override
+	public Map<String, Object> saveProjectToProgram(Projects project, Long programId) {
+		Map<String, Object> response = new HashMap<>();
+		 String userName = Utils.getUserName();
+		try {
+			Projects projects = projectsRepository.findbyProjectName(project.getProjectName());
+			if(projects != null) {
+				response.put("errorCode", ProgramErrorCodes.PROJECT_EXISTED.getErrorCode());
+				response.put("errorMessage", ProgramErrorCodes.PROJECT_EXISTED.getErrorMsg());
+				return response;
+			}
+			project.setCreatedBy(userName);
+			project.setLastModifiedBy(userName);
+			project.setCreatedTimestamp(getCurrentTime());
+			project.setLastModifiedTimestamp(getCurrentTime());
+			Projects projectId = projectsRepository.save(project);
+			Long Id = projectId.getId();
+			projectsRepository.addProjectToProgramById(programId,Id);
+			response.put(Constants.MESSAGE, Constants.PROJECT_ADDED);
+			response.put("status", "Project Added Successfully");
+			LOGGER.debug(response);
+			}catch(Exception e) {
+				e.printStackTrace();
+				LOGGER.error("There is an error while creating Project " +e.getMessage() );
+				response.put("errorCode", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorCode());
+				response.put("errorMessage", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorMsg());
+				return response;
+				
+			}
+		LOGGER.info(response);
+			return response;
 	}
 }

@@ -22,5 +22,9 @@ public interface ProjectService {
 
 	Map<String, Object> updateResources(Projects projects);
 
+	List<Projects> getProjects(String timezone);
+
+	Map<String, Object> saveProjectToProgram(Projects project, Long programId);
+
 }
 
