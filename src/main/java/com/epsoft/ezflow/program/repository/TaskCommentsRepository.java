@@ -19,7 +19,8 @@ public interface TaskCommentsRepository extends JpaRepository<TaskComments, Long
 
 	@Transactional
 	@Modifying
-	@Query(value = "update task_comments set comments =?1, last_modified_by =?2, last_modified_timestamp=?3 where id =?4", nativeQuery = true)
-	public void updateComment(String comments, String userName, LocalDateTime modifiedTimestamp, Long id);
+	@Query(value = "update task_comments set comments =?1, last_modified_by =?2, last_modified_timestamp=?3, last_modified_user_mail =?4 where id =?5", nativeQuery = true)
+	public void updateComment(String comments, String userName, LocalDateTime modifiedTimestamp, String userEmail,
+			Long id);
 
 }
