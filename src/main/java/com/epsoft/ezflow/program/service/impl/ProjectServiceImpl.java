@@ -216,14 +216,23 @@ public class ProjectServiceImpl implements ProjectService{
 		 try {
 			 Long projectId = projects.getId();
 			 Projects projectData = projectsRepository.findProjectById(projectId);
+			 List<String> finalResources = new ArrayList<String>();
 			 List<String> existingResources = projectData.getResources();
+			 List<String> resources = projects.getResources();
+			 for(String resource : resources) {
+				 if(existingResources.contains(resource)) {
+					 
+				 }else {
+					 finalResources.add(resource);
+				 }
+			 }
 			 List<String> newResources = new ArrayList<String>();
-			 newResources.addAll(existingResources);
+			 finalResources.addAll(existingResources);
 			 newResources.addAll(projects.getResources()); 
 			 Optional<Projects> project = projectsRepository.findById(projects.getId());
 				if(project.isPresent()) {
 					Projects newProject = project.get();
-					newProject.setResources(projects.getResources());
+					newProject.setResources(finalResources);
 					newProject.setLastModifiedBy(userName);
 					newProject.setLastModifiedTimestamp(getCurrentTime());
 					projectsRepository.save(newProject);
