@@ -36,6 +36,11 @@ public class TaskHistory {
 	@Column(name = "last_modified_timestamp")
 	private LocalDateTime lastModifiedTimestamp;
 
+	@Column(name = "last_modified_user_mail")
+	private String lastModifiedUserEmail;
+	@Column(name = "created_user_mail")
+	private String createdUserEmail;
+
 	public Long getId() {
 		return id;
 	}
@@ -92,6 +97,22 @@ public class TaskHistory {
 		this.lastModifiedTimestamp = lastModifiedTimestamp;
 	}
 
+	public String getLastModifiedUserEmail() {
+		return lastModifiedUserEmail;
+	}
+
+	public void setLastModifiedUserEmail(String lastModifiedUserEmail) {
+		this.lastModifiedUserEmail = lastModifiedUserEmail;
+	}
+
+	public String getCreatedUserEmail() {
+		return createdUserEmail;
+	}
+
+	public void setCreatedUserEmail(String createdUserEmail) {
+		this.createdUserEmail = createdUserEmail;
+	}
+
 	public TaskHistory() {
 		super();
 	}
@@ -100,11 +121,13 @@ public class TaskHistory {
 	public String toString() {
 		return "TaskHistory [id=" + id + ", message=" + message + ", taskId=" + taskId + ", createdBy=" + createdBy
 				+ ", lastModifiedBy=" + lastModifiedBy + ", createdTimestamp=" + createdTimestamp
-				+ ", lastModifiedTimestamp=" + lastModifiedTimestamp + "]";
+				+ ", lastModifiedTimestamp=" + lastModifiedTimestamp + ", lastModifiedUserEmail="
+				+ lastModifiedUserEmail + ", createdUserEmail=" + createdUserEmail + "]";
 	}
 
 	public TaskHistory(Long id, String message, Long taskId, String createdBy, String lastModifiedBy,
-			LocalDateTime createdTimestamp, LocalDateTime lastModifiedTimestamp) {
+			LocalDateTime createdTimestamp, LocalDateTime lastModifiedTimestamp, String lastModifiedUserEmail,
+			String createdUserEmail) {
 		super();
 		this.id = id;
 		this.message = message;
@@ -113,6 +136,8 @@ public class TaskHistory {
 		this.lastModifiedBy = lastModifiedBy;
 		this.createdTimestamp = createdTimestamp;
 		this.lastModifiedTimestamp = lastModifiedTimestamp;
+		this.lastModifiedUserEmail = lastModifiedUserEmail;
+		this.createdUserEmail = createdUserEmail;
 	}
 
 }

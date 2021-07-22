@@ -16,7 +16,6 @@ import com.aiotal.clientlib.authentication.util.Utils;
 import com.epsoft.ezflow.program.config.TimezoneConverter;
 import com.epsoft.ezflow.program.exception.Constants;
 import com.epsoft.ezflow.program.exception.ProgramErrorCodes;
-import com.epsoft.ezflow.program.model.FilesMetaData;
 import com.epsoft.ezflow.program.model.TaskCategory;
 import com.epsoft.ezflow.program.model.TaskComments;
 import com.epsoft.ezflow.program.model.TaskHistory;
@@ -44,7 +43,7 @@ public class TaskServiceImpl implements TaskService {
 
 	@Autowired
 	TaskHistoryRepo taskHistoryRepo;
-	
+
 	@Autowired
 	FilesMetaDataRepository filesMetaDataRepository;
 
@@ -131,13 +130,12 @@ public class TaskServiceImpl implements TaskService {
 	@Override
 	public Map<String, Object> updateTask(Tasks tasks) {
 		Map<String, Object> response = new HashMap<>();
-		Tasks updateTask = new Tasks();
 		TaskHistory history = new TaskHistory();
 		String userName = Utils.getUserName();
+		String userEmail = Utils.getUserIdFromContext();
 		LocalDateTime modifiedTimestamp = getCurrentTime();
 		TaskComments existingComment = null;
-		FilesMetaData attachment = new FilesMetaData();
-		
+
 		try {
 			Optional<Tasks> task = tasksRepository.findById(tasks.getId());
 			if (task.isPresent()) {
@@ -151,13 +149,15 @@ public class TaskServiceImpl implements TaskService {
 						}
 						if (existingComment != null) {
 							taskCommentsRepository.updateComment(comment.getComments(), userName, modifiedTimestamp,
-									comment.getId());
+									userEmail, comment.getId());
 						} else {
 							comment.setTaskId(tasks.getId());
 							comment.setCreatedTimestamp(getCurrentTime());
 							comment.setLastModifiedTimestamp(getCurrentTime());
 							comment.setCreatedBy(userName);
 							comment.setLastModifiedBy(userName);
+							comment.setCreatedUserEmail(userEmail);
+							comment.setLastModifiedUserEmail(userEmail);
 							taskCommentsRepository.save(comment);
 						}
 					}
@@ -173,6 +173,8 @@ public class TaskServiceImpl implements TaskService {
 					history.setMessage(message);
 					history.setLastModifiedTimestamp(modifiedTimestamp);
 					history.setCreatedTimestamp(modifiedTimestamp);
+					history.setCreatedUserEmail(userEmail);
+					history.setLastModifiedUserEmail(userEmail);
 					list.add(history);
 				}
 				if (tasks.getPriority() != null) {
@@ -184,6 +186,8 @@ public class TaskServiceImpl implements TaskService {
 					history1.setMessage(message);
 					history1.setLastModifiedTimestamp(modifiedTimestamp);
 					history1.setCreatedTimestamp(modifiedTimestamp);
+					history1.setCreatedUserEmail(userEmail);
+					history1.setLastModifiedUserEmail(userEmail);
 					list.add(history1);
 				}
 				if (tasks.getDescription() != null) {
@@ -195,6 +199,8 @@ public class TaskServiceImpl implements TaskService {
 					history2.setMessage(message);
 					history2.setLastModifiedTimestamp(modifiedTimestamp);
 					history2.setCreatedTimestamp(modifiedTimestamp);
+					history2.setCreatedUserEmail(userEmail);
+					history2.setLastModifiedUserEmail(userEmail);
 					list.add(history2);
 				}
 				if (tasks.getStatus() != null) {
@@ -206,13 +212,15 @@ public class TaskServiceImpl implements TaskService {
 					history3.setMessage(message);
 					history3.setLastModifiedTimestamp(modifiedTimestamp);
 					history3.setCreatedTimestamp(modifiedTimestamp);
+					history3.setCreatedUserEmail(userEmail);
+					history3.setLastModifiedUserEmail(userEmail);
 					list.add(history3);
 				}
 
 				for (TaskHistory thistory : list) {
 					taskHistoryRepo.save(thistory);
 				}
-				
+
 				// taskHistoryRepo.saveAll(list);
 				response.put(Constants.MESSAGE, Constants.TASK_UPDATED);
 			}
