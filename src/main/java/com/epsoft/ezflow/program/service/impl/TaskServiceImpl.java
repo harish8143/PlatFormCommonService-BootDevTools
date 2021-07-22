@@ -2,6 +2,7 @@ package com.epsoft.ezflow.program.service.impl;
 
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -15,9 +16,15 @@ import com.aiotal.clientlib.authentication.util.Utils;
 import com.epsoft.ezflow.program.config.TimezoneConverter;
 import com.epsoft.ezflow.program.exception.Constants;
 import com.epsoft.ezflow.program.exception.ProgramErrorCodes;
+import com.epsoft.ezflow.program.model.FilesMetaData;
+import com.epsoft.ezflow.program.model.TaskCategory;
 import com.epsoft.ezflow.program.model.TaskComments;
+import com.epsoft.ezflow.program.model.TaskHistory;
 import com.epsoft.ezflow.program.model.Tasks;
+import com.epsoft.ezflow.program.repository.FilesMetaDataRepository;
+import com.epsoft.ezflow.program.repository.TaskCategoryRepo;
 import com.epsoft.ezflow.program.repository.TaskCommentsRepository;
+import com.epsoft.ezflow.program.repository.TaskHistoryRepo;
 import com.epsoft.ezflow.program.repository.TasksRepository;
 import com.epsoft.ezflow.program.service.TaskService;
 
@@ -31,9 +38,15 @@ public class TaskServiceImpl implements TaskService {
 
 	@Autowired
 	TaskCommentsRepository taskCommentsRepository;
+
+	@Autowired
+	TaskCategoryRepo taskCategoryRepo;
+
+	@Autowired
+	TaskHistoryRepo taskHistoryRepo;
 	
-	//@Autowired
-	//TaskHistoryRepo taskHistoryRepo;
+	@Autowired
+	FilesMetaDataRepository filesMetaDataRepository;
 
 	/**
 	 * this method used for save tasks.
@@ -64,7 +77,7 @@ public class TaskServiceImpl implements TaskService {
 
 	/**
 	 * 
-	 * @return data time to UTC format
+	 * @return date time to UTC format
 	 */
 	public static LocalDateTime getCurrentTime() {
 		return LocalDateTime.now(ZoneId.of("UTC"));
@@ -119,60 +132,88 @@ public class TaskServiceImpl implements TaskService {
 	public Map<String, Object> updateTask(Tasks tasks) {
 		Map<String, Object> response = new HashMap<>();
 		Tasks updateTask = new Tasks();
-		//TaskHistory history = new TaskHistory();
+		TaskHistory history = new TaskHistory();
 		String userName = Utils.getUserName();
-		  LocalDateTime modifiedTimestamp = getCurrentTime();
-		  TaskComments existingComment = null;
+		LocalDateTime modifiedTimestamp = getCurrentTime();
+		TaskComments existingComment = null;
+		FilesMetaData attachment = new FilesMetaData();
+		
 		try {
 			Optional<Tasks> task = tasksRepository.findById(tasks.getId());
 			if (task.isPresent()) {
 				tasksRepository.updateTask(tasks.getPercentageComplete(), tasks.getPriority(), tasks.getDescription(),
-						tasks.getStatus(), userName, tasks.getId());
+						tasks.getStatus(), tasks.getSummary(), modifiedTimestamp, userName, tasks.getId());
 				if (tasks.getComments() != null) {
 					List<TaskComments> comments = tasks.getComments();
 					for (TaskComments comment : comments) {
-						if(comment.getId()!=null) {
-						 existingComment = taskCommentsRepository.findbyComment(comment.getId(),tasks.getId());
+						if (comment.getId() != null) {
+							existingComment = taskCommentsRepository.findbyComment(comment.getId(), tasks.getId());
 						}
-						if(existingComment!=null) {
-							taskCommentsRepository.updateComment(comment.getComments(),userName,modifiedTimestamp,comment.getId());
-						}else {
-						comment.setTaskId(tasks.getId());
-						comment.setCreatedTimestamp(getCurrentTime());
-						comment.setLastModifiedTimestamp(getCurrentTime());
-						comment.setCreatedBy(userName);
-						comment.setLastModifiedBy(userName);
-						taskCommentsRepository.save(comment);
+						if (existingComment != null) {
+							taskCommentsRepository.updateComment(comment.getComments(), userName, modifiedTimestamp,
+									comment.getId());
+						} else {
+							comment.setTaskId(tasks.getId());
+							comment.setCreatedTimestamp(getCurrentTime());
+							comment.setLastModifiedTimestamp(getCurrentTime());
+							comment.setCreatedBy(userName);
+							comment.setLastModifiedBy(userName);
+							taskCommentsRepository.save(comment);
 						}
 					}
 				}
-				/*
-				 * if(tasks.getPercentageComplete()!=null) { String message =
-				 * userName+" updated the percentage complete on "
-				 * +task.get().getLastModifiedTimestamp(); history.setCreatedBy(userName);
-				 * history.setLastModifiedBy(userName); history.setMessage(message);
-				 * history.setLastModifiedTimestamp(modifiedTimestamp);
-				 * history.setCreatedTimestamp(modifiedTimestamp);
-				 * taskHistoryRepo.save(history); } else if(tasks.getPriority()!=null) { String
-				 * message = userName+" updated the priority on "
-				 * +task.get().getLastModifiedTimestamp(); history.setCreatedBy(userName);
-				 * history.setLastModifiedBy(userName); history.setMessage(message);
-				 * history.setLastModifiedTimestamp(modifiedTimestamp);
-				 * history.setCreatedTimestamp(modifiedTimestamp);
-				 * taskHistoryRepo.save(history); } else if(tasks.getDescription()!=null) {
-				 * String message = userName+" updated the description on "
-				 * +task.get().getLastModifiedTimestamp(); history.setCreatedBy(userName);
-				 * history.setLastModifiedBy(userName); history.setMessage(message);
-				 * history.setLastModifiedTimestamp(modifiedTimestamp);
-				 * history.setCreatedTimestamp(modifiedTimestamp);
-				 * taskHistoryRepo.save(history); } else if(tasks.getStatus()!=null) { String
-				 * message = userName+" updated the description on "
-				 * +task.get().getLastModifiedTimestamp(); history.setCreatedBy(userName);
-				 * history.setLastModifiedBy(userName); history.setMessage(message);
-				 * history.setLastModifiedTimestamp(modifiedTimestamp);
-				 * history.setCreatedTimestamp(modifiedTimestamp);
-				 * taskHistoryRepo.save(history); }
-				 */
+
+				List<TaskHistory> list = new ArrayList<TaskHistory>();
+				if (tasks.getPercentageComplete() != null) {
+					String message = userName + " updated the percentage complete on "
+							+ task.get().getLastModifiedTimestamp();
+					history.setTaskId(tasks.getId());
+					history.setCreatedBy(userName);
+					history.setLastModifiedBy(userName);
+					history.setMessage(message);
+					history.setLastModifiedTimestamp(modifiedTimestamp);
+					history.setCreatedTimestamp(modifiedTimestamp);
+					list.add(history);
+				}
+				if (tasks.getPriority() != null) {
+					TaskHistory history1 = new TaskHistory();
+					String message = userName + " updated the priority on " + task.get().getLastModifiedTimestamp();
+					history1.setTaskId(tasks.getId());
+					history1.setCreatedBy(userName);
+					history1.setLastModifiedBy(userName);
+					history1.setMessage(message);
+					history1.setLastModifiedTimestamp(modifiedTimestamp);
+					history1.setCreatedTimestamp(modifiedTimestamp);
+					list.add(history1);
+				}
+				if (tasks.getDescription() != null) {
+					TaskHistory history2 = new TaskHistory();
+					String message = userName + " updated the description on " + task.get().getLastModifiedTimestamp();
+					history2.setTaskId(tasks.getId());
+					history2.setCreatedBy(userName);
+					history2.setLastModifiedBy(userName);
+					history2.setMessage(message);
+					history2.setLastModifiedTimestamp(modifiedTimestamp);
+					history2.setCreatedTimestamp(modifiedTimestamp);
+					list.add(history2);
+				}
+				if (tasks.getStatus() != null) {
+					TaskHistory history3 = new TaskHistory();
+					String message = userName + " updated the status on " + task.get().getLastModifiedTimestamp();
+					history3.setTaskId(tasks.getId());
+					history3.setCreatedBy(userName);
+					history3.setLastModifiedBy(userName);
+					history3.setMessage(message);
+					history3.setLastModifiedTimestamp(modifiedTimestamp);
+					history3.setCreatedTimestamp(modifiedTimestamp);
+					list.add(history3);
+				}
+
+				for (TaskHistory thistory : list) {
+					taskHistoryRepo.save(thistory);
+				}
+				
+				// taskHistoryRepo.saveAll(list);
 				response.put(Constants.MESSAGE, Constants.TASK_UPDATED);
 			}
 
@@ -188,6 +229,12 @@ public class TaskServiceImpl implements TaskService {
 	public List<Tasks> findTasksByProjectId(Long projectId) {
 		List<Tasks> tasks = tasksRepository.findByProjectId(projectId);
 		return tasks;
+	}
+
+	@Override
+	public List<TaskCategory> fetchCategories() {
+		List<TaskCategory> list = taskCategoryRepo.findAll();
+		return list;
 	}
 
 }

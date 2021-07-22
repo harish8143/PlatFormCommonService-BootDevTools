@@ -36,6 +36,8 @@ public class FilesMetaData {
     @Column(name="request_from")
     private String requestFrom;
     private String status;
+    @Column(name="task_id")
+    private Long taskId;
     
 	public String getCategory() {
 		return category;
@@ -111,18 +113,27 @@ public class FilesMetaData {
 		this.status = status;
 	}
 	
+	
+	public Long getTaskId() {
+		return taskId;
+	}
+	public void setTaskId(Long taskId) {
+		this.taskId = taskId;
+	}
+	
 	@Override
 	public String toString() {
 		return "FilesMetaData [id=" + id + ", category=" + category + ", fileName=" + fileName + ", uploadedDate="
 				+ uploadedDate + ", uploadedBy=" + uploadedBy + ", fileSize=" + fileSize + ", comments=" + comments
 				+ ", filePath=" + filePath + ", projectId=" + projectId + ", requestTo=" + requestTo + ", requestFrom="
-				+ requestFrom + ", status=" + status + "]";
+				+ requestFrom + ", status=" + status + ", taskId=" + taskId + "]";
 	}
 	public FilesMetaData() {
 		super();
 	}
 	public FilesMetaData(Long id, String category, String fileName, Date uploadedDate, String uploadedBy, Long fileSize,
-			String comments, String filePath, Long projectId, String requestTo, String requestFrom, String status) {
+			String comments, String filePath, Long projectId, String requestTo, String requestFrom, String status,
+			Long taskId) {
 		super();
 		this.id = id;
 		this.category = category;
@@ -136,6 +147,8 @@ public class FilesMetaData {
 		this.requestTo = requestTo;
 		this.requestFrom = requestFrom;
 		this.status = status;
+		this.taskId = taskId;
 	}
+	
     
 }

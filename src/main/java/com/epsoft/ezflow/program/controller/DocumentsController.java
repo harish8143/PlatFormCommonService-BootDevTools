@@ -73,5 +73,12 @@ public class DocumentsController {
     	
     	return documentsService.revokeOrDenyRequest(filedata);
     }
+    
+    @GetMapping("/tasksAttachments/{projectId}/{taskId}")
+    public List<FilesMetaData> taskuploadedFilesData(@PathVariable Long projectId, @PathVariable Long taskId) {
+    	
+    	return documentsService.getAllFilesOfProjectTask(projectId, taskId);
+    	
+    }
 
 }

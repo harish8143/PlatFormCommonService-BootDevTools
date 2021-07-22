@@ -15,6 +15,8 @@ import javax.persistence.JoinColumn;
 import javax.persistence.OneToMany;
 import javax.persistence.Table;
 
+import org.hibernate.annotations.Fetch;
+import org.hibernate.annotations.FetchMode;
 import org.hibernate.annotations.GenericGenerator;
 
 import com.epsoft.ezflow.program.config.CustomSequenceGenerator;
@@ -61,9 +63,10 @@ public class Tasks implements Serializable {
 	@OneToMany(fetch = FetchType.EAGER)
 	@JoinColumn(name = "task_id")
 	private List<TaskComments> comments;
-	//@OneToMany(fetch = FetchType.EAGER)
-	//@JoinColumn(name = "task_id")
-	//private List<TaskHistory> history;
+	@OneToMany(fetch = FetchType.EAGER)
+	@Fetch(value = FetchMode.SUBSELECT)
+	@JoinColumn(name = "task_id")
+	private List<TaskHistory> history;
 
 	public Long getId() {
 		return id;
@@ -220,10 +223,20 @@ public class Tasks implements Serializable {
 
 	
 
+	public List<TaskHistory> getHistory() {
+		return history;
+	}
+
+	public void setHistory(List<TaskHistory> history) {
+		this.history = history;
+	}
+
 	public Tasks() {
 		super();
 		// TODO Auto-generated constructor stub
 	}
+
+	
 
 	
 
@@ -235,13 +248,13 @@ public class Tasks implements Serializable {
 				+ description + ", createdBy=" + createdBy + ", lastModifiedBy=" + lastModifiedBy
 				+ ", createdTimestamp=" + createdTimestamp + ", lastModifiedTimestamp=" + lastModifiedTimestamp
 				+ ", projectId=" + projectId + ", percentageComplete=" + percentageComplete + ", summary=" + summary
-				+ ", comments=" + comments + "]";
+				+ ", comments=" + comments + ", history=" + history + "]";
 	}
 
 	public Tasks(Long id, String taskCategory, String taskName, String priority, int timeEstimate, Date startDate,
 			Date endDate, String resources, String approvers, String status, String description, String createdBy,
 			String lastModifiedBy, LocalDateTime createdTimestamp, LocalDateTime lastModifiedTimestamp, Long projectId,
-			Integer percentageComplete, String summary, List<TaskComments> comments) {
+			Integer percentageComplete, String summary, List<TaskComments> comments, List<TaskHistory> history) {
 		super();
 		this.id = id;
 		this.taskCategory = taskCategory;
@@ -262,7 +275,9 @@ public class Tasks implements Serializable {
 		this.percentageComplete = percentageComplete;
 		this.summary = summary;
 		this.comments = comments;
+		this.history = history;
 	}
 
+	
 	
 }

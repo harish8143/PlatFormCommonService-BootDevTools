@@ -57,6 +57,9 @@ public class DocumentsServiceImpl implements DocumentsService{
 	            if(filesMetadata.getId()!=null) {
 	            	filesMetaData.setId(filesMetadata.getId());
 	            }
+	            if(filesMetadata.getTaskId()!=null) {
+	            	filesMetaData.setTaskId(filesMetadata.getTaskId());
+	            }
 	            filesMetaData.setCategory(filesMetadata.getCategory());
 	            filesMetaData.setComments(filesMetadata.getComments());
 	            filesMetaData.setFileName(file.getName());
@@ -145,6 +148,13 @@ public class DocumentsServiceImpl implements DocumentsService{
 		filesMetaDataRepository.save(filedata);
         ResponseEntity<Map<String, Object>> response = new ResponseEntity<Map<String, Object>>(map,HttpStatus.OK);
 		return response;
+	}
+
+	@Override
+	public List<FilesMetaData> getAllFilesOfProjectTask(Long projectId, Long taskId) {
+		Map<String, Object> map = new HashMap<>();
+		List<FilesMetaData> filesInfo = filesMetaDataRepository.findByProjectIdAndTaskId(projectId,taskId);
+		return filesInfo;
 	}
 
 	

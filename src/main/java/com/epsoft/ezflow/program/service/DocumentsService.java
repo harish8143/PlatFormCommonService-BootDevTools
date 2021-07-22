@@ -17,4 +17,6 @@ public interface DocumentsService {
 	public ResponseEntity<Map<String, Object>> fileUploadRequest(FilesMetaData filedata);
 
 	public ResponseEntity<Map<String, Object>> revokeOrDenyRequest(FilesMetaData filedata);
+
+	public List<FilesMetaData> getAllFilesOfProjectTask(Long projectId, Long taskId);
 }
