@@ -212,13 +212,36 @@ public class ProjectServiceImpl implements ProjectService{
 	public Map<String, Object> updateResources(Projects projects) {
 		
 		Map<String, Object> response = new HashMap<>();
-		 String userName = Utils.getUserName();
+		 
 		 try {
 			 Long projectId = projects.getId();
-			 Projects projectData = projectsRepository.findProjectById(projectId);
+			 List<String> resources = new ArrayList<String>();
+			 resources = projects.getResources();
+			 response = addResourceToProject(projectId,resources);
+		 }catch(Exception e) {
+				e.printStackTrace();
+				LOGGER.error("There is an error while adding resource to  project " +e.getMessage() );
+				response.put("errorCode", ProgramErrorCodes.RESOURCE_FAILED.getErrorCode());
+				response.put("errorMessage", ProgramErrorCodes.RESOURCE_FAILED.getErrorMsg());
+				return response;
+				
+			}
+		return response;
+	}
+
+	private Map<String, Object> addResourceToProject(Long projectId, List<String> resources) {
+		Map<String, Object> response = new HashMap<>();
+		LOGGER.debug("Adding Resources to Project By Id : "+projectId);
+		try {
+			Projects projectData = projectsRepository.findProjectById(projectId);
+			if(projectData == null) {
+				response.put("errorCode", ProgramErrorCodes.DATA_NOT_FOUND.getErrorCode());
+				response.put("errorMessage", ProgramErrorCodes.DATA_NOT_FOUND.getErrorMsg()+" for project id "+projectId);
+				return response;
+			}
 			 List<String> finalResources = new ArrayList<String>();
 			 List<String> existingResources = projectData.getResources();
-			 List<String> resources = projects.getResources();
+			
 			 for(String resource : resources) {
 				 if(existingResources.contains(resource)) {
 					 
@@ -228,27 +251,21 @@ public class ProjectServiceImpl implements ProjectService{
 			 }
 			 List<String> newResources = new ArrayList<String>();
 			 finalResources.addAll(existingResources);
-			 newResources.addAll(projects.getResources()); 
-			 Optional<Projects> project = projectsRepository.findById(projects.getId());
-				if(project.isPresent()) {
-					Projects newProject = project.get();
-					newProject.setResources(finalResources);
-					newProject.setLastModifiedBy(userName);
-					newProject.setLastModifiedTimestamp(getCurrentTime());
-					projectsRepository.save(newProject);
-					response.put(Constants.MESSAGE, Constants.RESOURCE_ADDED);
-					response.put("message", "Resource Added Successfully");
-				}
-			 
-		 }catch(Exception e) {
-				e.printStackTrace();
-				LOGGER.error("There is an error while adding resource to  project " +e.getMessage() );
-				response.put("errorCode", ProgramErrorCodes.RESOURCE_FAILED.getErrorCode());
-				response.put("errorMessage", ProgramErrorCodes.RESOURCE_FAILED.getErrorMsg());
-				return response;
-				
-			}
-		 
+			 newResources.addAll(resources); 
+			 String resource = String.join(", ", finalResources);
+			 projectsRepository.addResourceToProjectById(resource, projectId);
+			 response.put(Constants.MESSAGE, Constants.RESOURCE_ADDED);
+			 response.put("status", "Resource Added Successfully");	
+			 LOGGER.debug("Added "+resource+" to Project Sucessfully..!!");
+			
+		}catch(Exception e) {
+			e.printStackTrace();
+			LOGGER.error("There is an error while adding resource to  project " +e.getMessage() );
+			response.put("errorCode", ProgramErrorCodes.RESOURCE_FAILED.getErrorCode());
+			response.put("errorMessage", ProgramErrorCodes.RESOURCE_FAILED.getErrorMsg());
+			return response;
+			
+		}
 		 
 		return response;
 	}

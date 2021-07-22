@@ -35,6 +35,11 @@ public interface ProjectsRepository extends JpaRepository<Projects, Long> {
 	@Query(value = "update projects set program_id = ?1 where id = ?2", nativeQuery = true)
 	public void addProjectToProgramById(Long programId,Long Id);
 	
+	@Modifying
+	@Transactional
+	@Query(value = "update projects set resources= ?1 where id = ?2", nativeQuery = true)
+	public void addResourceToProjectById(String resources,Long Id);
+	
 
 }
 
