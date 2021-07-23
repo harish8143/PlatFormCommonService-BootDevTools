@@ -10,6 +10,8 @@ import javax.persistence.Id;
 import javax.persistence.Table;
 import javax.persistence.Transient;
 
+import org.springframework.web.multipart.MultipartFile;
+
 @Entity
 @Table(name = "files_metadata")
 public class FilesMetaData {
@@ -28,7 +30,7 @@ public class FilesMetaData {
     private Long fileSize;
     private String comments;
     @Transient
-    private String filePath;
+    private MultipartFile filePath;
     @Column(name="project_id")
     private Long projectId;
     @Column(name="request_to")
@@ -75,10 +77,10 @@ public class FilesMetaData {
 	public void setComments(String comments) {
 		this.comments = comments;
 	}
-	public String getFilePath() {
+	public MultipartFile getFilePath() {
 		return filePath;
 	}
-	public void setFilePath(String filePath) {
+	public void setFilePath(MultipartFile filePath) {
 		this.filePath = filePath;
 	}
 	
@@ -132,7 +134,7 @@ public class FilesMetaData {
 		super();
 	}
 	public FilesMetaData(Long id, String category, String fileName, Date uploadedDate, String uploadedBy, Long fileSize,
-			String comments, String filePath, Long projectId, String requestTo, String requestFrom, String status,
+			String comments, MultipartFile filePath, Long projectId, String requestTo, String requestFrom, String status,
 			Long taskId) {
 		super();
 		this.id = id;
