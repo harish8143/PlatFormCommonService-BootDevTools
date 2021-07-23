@@ -243,16 +243,16 @@ public class ProjectServiceImpl implements ProjectService{
 			 List<String> existingResources = projectData.getResources();
 			
 			 for(String resource : resources) {
-				 if(existingResources.contains(resource)) {
+				 if(existingResources.contains(resource.trim())) {
 					 
 				 }else {
-					 finalResources.add(resource);
+					 finalResources.add(resource.trim());
 				 }
 			 }
 			 List<String> newResources = new ArrayList<String>();
 			 finalResources.addAll(existingResources);
 			 newResources.addAll(resources); 
-			 String resource = String.join(", ", finalResources);
+			 String resource = String.join(",", finalResources);
 			 projectsRepository.addResourceToProjectById(resource, projectId);
 			 response.put(Constants.MESSAGE, Constants.RESOURCE_ADDED);
 			 response.put("status", "Resource Added Successfully");	
