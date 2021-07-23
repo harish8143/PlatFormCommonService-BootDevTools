@@ -1,16 +1,20 @@
 package com.epsoft.ezflow.program.service;
 
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 
+import javax.jcr.RepositoryException;
+
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.epsoft.ezflow.program.model.FilesMetaData;
 
 public interface DocumentsService {
 	
-	public ResponseEntity<Map<String, Object>> uploadFileToRepo(FilesMetaData filesMetadata) throws IOException, Exception;
+	public ResponseEntity<Map<String, Object>> uploadFileToRepo(FilesMetaData filesdata) throws IOException, Exception;
 
 	public ResponseEntity<Map<String, Object>> getAllFilesOfProject(Long projectId);
 

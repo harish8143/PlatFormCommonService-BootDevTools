@@ -2,6 +2,8 @@ package com.epsoft.ezflow.program.controller;
 
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.FileNotFoundException;
+import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.util.Date;
@@ -13,6 +15,7 @@ import javax.jcr.Binary;
 import javax.jcr.Node;
 import javax.jcr.PathNotFoundException;
 import javax.jcr.Repository;
+import javax.jcr.RepositoryException;
 import javax.jcr.Session;
 import javax.jcr.SimpleCredentials;
 
@@ -27,12 +30,15 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.aiotal.clientlib.authentication.util.Utils;
 import com.epsoft.ezflow.program.model.FilesMetaData;
@@ -47,9 +53,9 @@ public class DocumentsController {
 	@Autowired
 	DocumentsService documentsService;
 	
-    @PostMapping("/uploadResource")
+    @PostMapping(value = "/uploadResource", consumes =  "multipart/form-data" )
     @ResponseBody
-    public ResponseEntity<Map<String, Object>> uploadResource(@RequestBody FilesMetaData filesdata) throws Exception {
+    public ResponseEntity<Map<String, Object>> uploadResource(@ModelAttribute FilesMetaData filesdata) throws Exception {
     	
     	return documentsService.uploadFileToRepo(filesdata);
        
@@ -78,7 +84,7 @@ public class DocumentsController {
     public List<FilesMetaData> taskuploadedFilesData(@PathVariable Long projectId, @PathVariable Long taskId) {
     	
     	return documentsService.getAllFilesOfProjectTask(projectId, taskId);
-    	
     }
-
+    	
+ 
 }
