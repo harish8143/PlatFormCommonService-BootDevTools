@@ -16,11 +16,13 @@ import com.aiotal.clientlib.authentication.util.Utils;
 import com.epsoft.ezflow.program.config.TimezoneConverter;
 import com.epsoft.ezflow.program.exception.Constants;
 import com.epsoft.ezflow.program.exception.ProgramErrorCodes;
+import com.epsoft.ezflow.program.model.Projects;
 import com.epsoft.ezflow.program.model.TaskCategory;
 import com.epsoft.ezflow.program.model.TaskComments;
 import com.epsoft.ezflow.program.model.TaskHistory;
 import com.epsoft.ezflow.program.model.Tasks;
 import com.epsoft.ezflow.program.repository.FilesMetaDataRepository;
+import com.epsoft.ezflow.program.repository.ProjectsRepository;
 import com.epsoft.ezflow.program.repository.TaskCategoryRepo;
 import com.epsoft.ezflow.program.repository.TaskCommentsRepository;
 import com.epsoft.ezflow.program.repository.TaskHistoryRepo;
@@ -47,6 +49,9 @@ public class TaskServiceImpl implements TaskService {
 	@Autowired
 	FilesMetaDataRepository filesMetaDataRepository;
 
+	@Autowired
+	ProjectsRepository projectsRepository;
+
 	/**
 	 * this method used for save tasks.
 	 */
@@ -62,6 +67,7 @@ public class TaskServiceImpl implements TaskService {
 			task.setLastModifiedTimestamp(getCurrentTime());
 			task.setPercentageComplete(0);
 			tasksRepository.save(task);
+			addResourcetoProject(task.getProjectId(), task.getResources());
 			response.put(Constants.MESSAGE, Constants.TASK_CREATED);
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -72,6 +78,26 @@ public class TaskServiceImpl implements TaskService {
 		}
 
 		return response;
+	}
+
+	private void addResourcetoProject(Long projectId, String resources) {
+		String userName = Utils.getUserName();
+		Projects projectData = projectsRepository.findProjectById(projectId);
+		List<String> finalResources = new ArrayList<String>();
+		List<String> existingResources = projectData.getResources();
+		String resourceList = String.join(", ", existingResources);
+		if (!resourceList.contains(resources)) {
+			finalResources.add(resources);
+		}
+		finalResources.addAll(existingResources);
+		Optional<Projects> project = projectsRepository.findById(projectId);
+		if (project.isPresent()) {
+			Projects newProject = project.get();
+			newProject.setResources(finalResources);
+			newProject.setLastModifiedBy(userName);
+			newProject.setLastModifiedTimestamp(getCurrentTime());
+			projectsRepository.save(newProject);
+		}
 	}
 
 	/**
