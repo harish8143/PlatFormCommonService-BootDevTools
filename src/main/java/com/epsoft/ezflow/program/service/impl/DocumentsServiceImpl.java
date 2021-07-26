@@ -8,6 +8,8 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.file.Files;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
@@ -31,6 +33,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.aiotal.clientlib.authentication.util.Utils;
+import com.epsoft.ezflow.program.config.TimezoneConverter;
 import com.epsoft.ezflow.program.model.FilesMetaData;
 import com.epsoft.ezflow.program.repository.FilesMetaDataRepository;
 import com.epsoft.ezflow.program.service.DocumentsService;
@@ -74,7 +77,7 @@ public class DocumentsServiceImpl implements DocumentsService{
 	            filesMetaData.setProjectId(filesMetadata.getProjectId());
 	            filesMetaData.setUploadedBy(Utils.getUserIdFromContext());
 	            filesMetaData.setStatus("ACCEPTED");
-	            filesMetaData.setUploadedDate(new Date());
+	            filesMetaData.setUploadedDate(getCurrentTime());
 	            filesMetaDataRepository.save(filesMetaData);
 	            map.put("message", "Resource Added Successfully");
 	            response = new ResponseEntity<Map<String, Object>>(map, HttpStatus.OK);
@@ -83,7 +86,7 @@ public class DocumentsServiceImpl implements DocumentsService{
 	}
 	
 	@Override
-	public ResponseEntity<Map<String, Object>> getAllFilesOfProject(Long projectId) {
+	public ResponseEntity<Map<String, Object>> getAllFilesOfProject(Long projectId,String timezone) throws Exception {
 		
 		Map<String, Object> map = new HashMap<>();
 		List<FilesMetaData> filesInfo = filesMetaDataRepository.findByProjectId(projectId);
@@ -91,8 +94,10 @@ public class DocumentsServiceImpl implements DocumentsService{
 		List<FilesMetaData> requestedFiles = new ArrayList<>();
 		for (FilesMetaData filesMetaData : filesInfo) {
 			if(filesMetaData.getStatus().equalsIgnoreCase("ACCEPTED")) {
+				filesMetaData.setUploadedDate(TimezoneConverter.getLocalDateTime(filesMetaData.getUploadedDate(), timezone));
 				acceptedFiles.add(filesMetaData);
 			}else if(filesMetaData.getStatus().equalsIgnoreCase("REQUESTED")) {
+				filesMetaData.setUploadedDate(TimezoneConverter.getLocalDateTime(filesMetaData.getUploadedDate(), timezone));
 				requestedFiles.add(filesMetaData);
 			}
 			
@@ -132,7 +137,7 @@ public class DocumentsServiceImpl implements DocumentsService{
         filemetadata.setRequestTo(filedata.getRequestTo());
         filemetadata.setComments(filedata.getComments());
         filemetadata.setStatus("REQUESTED");
-        filemetadata.setUploadedDate(new Date());
+        filemetadata.setUploadedDate(getCurrentTime());
         filesMetaDataRepository.save(filemetadata);
 		Map<String, Object> map = new HashMap<>();
         map.put("message", "File requested successfully");
@@ -164,5 +169,8 @@ public class DocumentsServiceImpl implements DocumentsService{
 		return filesInfo;
 	}
 
+	public static LocalDateTime getCurrentTime() {
+		return LocalDateTime.now(ZoneId.of("UTC"));
+	}
 
 }
