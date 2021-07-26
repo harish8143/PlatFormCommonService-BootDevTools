@@ -13,6 +13,7 @@ import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.JoinColumn;
 import javax.persistence.OneToMany;
+import javax.persistence.OrderBy;
 import javax.persistence.Table;
 
 import org.hibernate.annotations.Fetch;
@@ -62,6 +63,7 @@ public class Tasks implements Serializable {
 	private String summary;
 	@OneToMany(fetch = FetchType.EAGER)
 	@JoinColumn(name = "task_id")
+	@OrderBy("last_modified_timestamp DESC")
 	private List<TaskComments> comments;
 	@OneToMany(fetch = FetchType.EAGER)
 	@Fetch(value = FetchMode.SUBSELECT)

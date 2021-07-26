@@ -16,7 +16,7 @@ public interface TaskService {
 
 	public Map<String, Object> updateTask(Tasks tasks);
 
-	public List<Tasks> findTasksByProjectId(Long projectId);
+	public List<Tasks> findTasksByProjectId(Long projectId, String timezone) throws Exception;
 
 	public List<TaskCategory> fetchCategories();
 

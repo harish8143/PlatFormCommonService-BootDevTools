@@ -1,5 +1,6 @@
 package com.epsoft.ezflow.program.model;
 
+import java.time.LocalDateTime;
 import java.util.Date;
 
 import javax.persistence.Column;
@@ -23,7 +24,7 @@ public class FilesMetaData {
 	@Column(name="file_name")
 	private String fileName;
 	@Column(name="uploaded_date")
-    private Date uploadedDate;
+    private LocalDateTime uploadedDate;
 	@Column(name="uploaded_by")
     private String uploadedBy;
 	@Column(name="file_size")
@@ -53,10 +54,10 @@ public class FilesMetaData {
 	public void setFileName(String fileName) {
 		this.fileName = fileName;
 	}
-	public Date getUploadedDate() {
+	public LocalDateTime getUploadedDate() {
 		return uploadedDate;
 	}
-	public void setUploadedDate(Date date) {
+	public void setUploadedDate(LocalDateTime date) {
 		this.uploadedDate = date;
 	}
 	public String getUploadedBy() {
@@ -133,7 +134,7 @@ public class FilesMetaData {
 	public FilesMetaData() {
 		super();
 	}
-	public FilesMetaData(Long id, String category, String fileName, Date uploadedDate, String uploadedBy, Long fileSize,
+	public FilesMetaData(Long id, String category, String fileName, LocalDateTime uploadedDate, String uploadedBy, Long fileSize,
 			String comments, MultipartFile filePath, Long projectId, String requestTo, String requestFrom, String status,
 			Long taskId) {
 		super();

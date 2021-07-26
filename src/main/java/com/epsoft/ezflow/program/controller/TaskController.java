@@ -75,9 +75,9 @@ public class TaskController {
 	}
 
 	@GetMapping(value = "/fetchTasksByProjectId")
-	public ResponseEntity<?> fetchTask(Long projectId) {
+	public ResponseEntity<?> fetchTask(Long projectId,@RequestHeader String timezone) throws Exception {
 		List<Tasks> response = new ArrayList<Tasks>();
-		response = taskService.findTasksByProjectId(projectId);
+		response = taskService.findTasksByProjectId(projectId,timezone);
 		return new ResponseEntity<>(response, HttpStatus.OK);
 
 	}

@@ -260,8 +260,30 @@ public class TaskServiceImpl implements TaskService {
 	}
 
 	@Override
-	public List<Tasks> findTasksByProjectId(Long projectId) {
+	public List<Tasks> findTasksByProjectId(Long projectId, String timezone) throws Exception {
 		List<Tasks> tasks = tasksRepository.findByProjectId(projectId);
+		/*
+		 * for (Tasks task : tasks) {
+		 * task.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(task.
+		 * getCreatedTimestamp(), timezone));
+		 * task.setLastModifiedTimestamp(TimezoneConverter.getLocalDateTime(task.
+		 * getLastModifiedTimestamp(), timezone)); }
+		 */
+		if (tasks != null) {
+
+			tasks.forEach(x -> {
+				try {
+					x.setLastModifiedTimestamp(
+							TimezoneConverter.getLocalDateTime(x.getLastModifiedTimestamp(), timezone));
+					x.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(x.getCreatedTimestamp(), timezone));
+				} catch (Exception e) {
+					e.printStackTrace();
+					LOGGER.error("Error occured while converting timestamp in fetchAll tasks");
+				}
+			});
+
+		}
+
 		return tasks;
 	}
 
