@@ -192,17 +192,21 @@ public class TaskServiceImpl implements TaskService {
 						if (existingComment != null) {
 							taskCommentsRepository.updateComment(comment.getComments(), userName, modifiedTimestamp,
 									userEmail, comment.getId());
-							TaskHistory commentHistory1 = new TaskHistory();
-							String message = userName + " updated the comment on ";
-							commentHistory1.setTaskId(tasks.getId());
-							commentHistory1.setCreatedBy(userName);
-							commentHistory1.setLastModifiedBy(userName);
-							commentHistory1.setMessage(message);
-							commentHistory1.setLastModifiedTimestamp(modifiedTimestamp);
-							commentHistory1.setCreatedTimestamp(modifiedTimestamp);
-							commentHistory1.setCreatedUserEmail(userEmail);
-							commentHistory1.setLastModifiedUserEmail(userEmail);
-							list.add(commentHistory1);
+							if (comment.getComments() != null
+									&& !existingComment.getComments().equals(comment.getComments())) {
+								TaskHistory commentHistory1 = new TaskHistory();
+								String message = userName + " updated the comment on ";
+								commentHistory1.setTaskId(tasks.getId());
+								commentHistory1.setCreatedBy(userName);
+								commentHistory1.setLastModifiedBy(userName);
+								commentHistory1.setMessage(message);
+								commentHistory1.setLastModifiedTimestamp(modifiedTimestamp);
+								commentHistory1.setCreatedTimestamp(modifiedTimestamp);
+								commentHistory1.setCreatedUserEmail(userEmail);
+								commentHistory1.setLastModifiedUserEmail(userEmail);
+								list.add(commentHistory1);
+
+							}
 
 						} else {
 							comment.setTaskId(tasks.getId());
@@ -230,7 +234,7 @@ public class TaskServiceImpl implements TaskService {
 
 				int perc = task.get().getPercentageComplete();
 				// if( perc == 0);
-				if (perc != tasks.getPercentageComplete()) {
+				if (tasks.getPercentageComplete() != 0 && perc != tasks.getPercentageComplete()) {
 					String message = userName + " updated the percentage complete on ";
 					history.setTaskId(tasks.getId());
 					history.setCreatedBy(userName);
@@ -242,7 +246,7 @@ public class TaskServiceImpl implements TaskService {
 					history.setLastModifiedUserEmail(userEmail);
 					list.add(history);
 				}
-				if (!task.get().getPriority().equals(tasks.getPriority())) {
+				if (tasks.getPriority() != null && !task.get().getPriority().equals(tasks.getPriority())) {
 					TaskHistory history1 = new TaskHistory();
 					String message = userName + " updated the priority on ";
 					history1.setTaskId(tasks.getId());
@@ -255,7 +259,7 @@ public class TaskServiceImpl implements TaskService {
 					history1.setLastModifiedUserEmail(userEmail);
 					list.add(history1);
 				}
-				if (!task.get().getDescription().equals(tasks.getDescription())) {
+				if (tasks.getDescription() != null && !task.get().getDescription().equals(tasks.getDescription())) {
 					TaskHistory history2 = new TaskHistory();
 					String message = userName + " updated the description on ";
 					history2.setTaskId(tasks.getId());
@@ -268,7 +272,7 @@ public class TaskServiceImpl implements TaskService {
 					history2.setLastModifiedUserEmail(userEmail);
 					list.add(history2);
 				}
-				if (!task.get().getStatus().equals(tasks.getStatus())) {
+				if (tasks.getStatus() != null && !task.get().getStatus().equals(tasks.getStatus())) {
 					TaskHistory history3 = new TaskHistory();
 					String message = userName + " updated the status on ";
 					history3.setTaskId(tasks.getId());
@@ -353,7 +357,7 @@ public class TaskServiceImpl implements TaskService {
 							h.setCreatedTimestamp(
 									TimezoneConverter.getLocalDateTime(h.getCreatedTimestamp(), timezone));
 							h.setLastModifiedTimestamp(
-									TimezoneConverter.getLocalDateTime(h.getCreatedTimestamp(), timezone));
+									TimezoneConverter.getLocalDateTime(h.getLastModifiedTimestamp(), timezone));
 						} catch (Exception e) {
 							e.printStackTrace();
 						}
