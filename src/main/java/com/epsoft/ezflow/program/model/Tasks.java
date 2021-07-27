@@ -58,7 +58,7 @@ public class Tasks implements Serializable {
 	@Column(name = "project_id")
 	private Long projectId;
 	@Column(name = "percentage")
-	private int percentageComplete;
+	private Integer percentageComplete = new Integer(0);
 	@Column(name = "summary")
 	private String summary;
 	@OneToMany(fetch = FetchType.EAGER)
@@ -198,11 +198,11 @@ public class Tasks implements Serializable {
 		this.projectId = projectId;
 	}
 
-	public int getPercentageComplete() {
+	public Integer getPercentageComplete() {
 		return percentageComplete;
 	}
 
-	public void setPercentageComplete(int percentageComplete) {
+	public void setPercentageComplete(Integer percentageComplete) {
 		this.percentageComplete = percentageComplete;
 	}
 
