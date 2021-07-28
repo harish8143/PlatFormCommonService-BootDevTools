@@ -46,6 +46,12 @@ public class DocumentsController {
     	return documentsService.getAllFilesOfProject(projectId,timezone);
     	
     }
+    @GetMapping("/uploadedFilespaged/{projectId}")
+    public ResponseEntity<List<FilesMetaData>> uploadedFilesDatapaged(@PathVariable Long projectId, @RequestHeader String timezone) throws Exception {
+    	
+    	return documentsService.getPagedFilesOfProject(projectId,timezone);
+    	
+    }
     
     @PostMapping("/requestFileToUpload")
     public ResponseEntity<Map<String, Object>> requestToUpload(@RequestBody FilesMetaData filedata){

@@ -92,8 +92,7 @@ public class DocumentsServiceImpl implements DocumentsService{
 	public ResponseEntity<Map<String, Object>> getAllFilesOfProject(Long projectId,String timezone) throws Exception {
 		
 		Map<String, Object> map = new HashMap<>();
-		Pageable sortedByDateDesc = PageRequest.of(0, 5, Sort.by("uploaded_date").descending());
-		List<FilesMetaData> filesInfo = filesMetaDataRepository.findPaged(sortedByDateDesc, projectId);
+		List<FilesMetaData> filesInfo = filesMetaDataRepository.findByProjectId(projectId);
 		List<FilesMetaData> acceptedFiles = new ArrayList<>();
 		List<FilesMetaData> requestedFiles = new ArrayList<>();
 		for (FilesMetaData filesMetaData : filesInfo) {
@@ -112,6 +111,14 @@ public class DocumentsServiceImpl implements DocumentsService{
 		return response;
 	}
 	
+	@Override
+	public ResponseEntity<List<FilesMetaData>> getPagedFilesOfProject(Long projectId,String timezone) throws Exception {
+		
+			Pageable sortedByDateDesc = PageRequest.of(0, 5, Sort.by("uploaded_date").descending());
+		List<FilesMetaData> filesInfo = filesMetaDataRepository.findPaged(sortedByDateDesc, projectId);	
+        ResponseEntity<List<FilesMetaData>> response = new ResponseEntity<List<FilesMetaData>>(filesInfo,HttpStatus.OK);
+		return response;
+	}
 	 private void uploadFile(MultipartFile file, String mimeType) throws Exception{
 	        Repository repository = JcrUtils.getRepository(jackrabbitUrl);
 	        SimpleCredentials creds = new SimpleCredentials("admin",
