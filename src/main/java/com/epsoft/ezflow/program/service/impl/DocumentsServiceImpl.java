@@ -27,6 +27,9 @@ import org.apache.commons.io.IOUtils;
 import org.apache.jackrabbit.commons.JcrUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -89,7 +92,8 @@ public class DocumentsServiceImpl implements DocumentsService{
 	public ResponseEntity<Map<String, Object>> getAllFilesOfProject(Long projectId,String timezone) throws Exception {
 		
 		Map<String, Object> map = new HashMap<>();
-		List<FilesMetaData> filesInfo = filesMetaDataRepository.findByProjectId(projectId);
+		Pageable sortedByDateDesc = PageRequest.of(0, 5, Sort.by("uploaded_date").descending());
+		List<FilesMetaData> filesInfo = filesMetaDataRepository.findPaged(sortedByDateDesc, projectId);
 		List<FilesMetaData> acceptedFiles = new ArrayList<>();
 		List<FilesMetaData> requestedFiles = new ArrayList<>();
 		for (FilesMetaData filesMetaData : filesInfo) {
