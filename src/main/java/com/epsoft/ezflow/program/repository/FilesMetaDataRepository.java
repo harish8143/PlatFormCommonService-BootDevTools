@@ -13,7 +13,7 @@ import com.epsoft.ezflow.program.model.FilesMetaData;
 public interface FilesMetaDataRepository extends JpaRepository<FilesMetaData, Long>{
 	
 	
-    @Query(value = "select * from files_metadata where project_id = ?1", nativeQuery = true)
+    @Query(value = "select * from files_metadata where project_id = ?1 and status='ACCEPTED'", nativeQuery = true)
     public List<FilesMetaData> findPaged(Pageable sortedByDateDesc,Long projectId);	
 	
 
