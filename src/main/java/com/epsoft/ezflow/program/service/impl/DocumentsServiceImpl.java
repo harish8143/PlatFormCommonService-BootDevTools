@@ -184,4 +184,22 @@ public class DocumentsServiceImpl implements DocumentsService{
 		return LocalDateTime.now(ZoneId.of("UTC"));
 	}
 
+	@Override
+    public ResponseEntity<Map<String, Object>> deleteUploadedFile(List<FilesMetaData> filedata) throws RepositoryException {
+		
+		Map<String, Object> map = new HashMap<>();
+		Repository repository = JcrUtils.getRepository(jackrabbitUrl);
+        Session session = repository.login(
+                new SimpleCredentials(username, userPassword.toCharArray()));
+        Node folder = session.getRootNode();
+        for (FilesMetaData filesMetaData : filedata) {
+        	Node file=folder.getNode(filesMetaData.getFileName());
+            file.remove();
+            session.save();
+    		filesMetaDataRepository.deleteById(filesMetaData.getId());
+		}
+        session.logout();
+		map.put("message", "File deleted successfully");
+		return new ResponseEntity<Map<String, Object>>(map,HttpStatus.OK);
+	}
 }

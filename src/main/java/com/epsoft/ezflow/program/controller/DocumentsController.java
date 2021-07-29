@@ -3,6 +3,8 @@ package com.epsoft.ezflow.program.controller;
 import java.util.List;
 import java.util.Map;
 
+import javax.jcr.RepositoryException;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -75,6 +77,12 @@ public class DocumentsController {
     public List<FileCategory> fetchCategories(){
     	return fileCategoryRepo.findAll();
     	
+    }
+    
+    @PostMapping("/deleteUploadedFile")
+    public ResponseEntity<Map<String, Object>> deleteFile(@RequestBody List<FilesMetaData> filedata) throws RepositoryException{
+    	
+    	return documentsService.deleteUploadedFile(filedata);
     }
  
 }
