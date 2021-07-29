@@ -26,4 +26,6 @@ public interface DocumentsService {
 	public ResponseEntity<Map<String, Object>> revokeOrDenyRequest(FilesMetaData filedata);
 
 	public List<FilesMetaData> getAllFilesOfProjectTask(Long projectId, Long taskId);
+
+	public ResponseEntity<Map<String, Object>> deleteUploadedFile(List<FilesMetaData> filedata) throws RepositoryException;
 }
