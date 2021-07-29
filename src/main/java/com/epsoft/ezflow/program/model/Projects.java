@@ -26,9 +26,7 @@ import com.fasterxml.jackson.annotation.JsonBackReference;
 @Table(name = "projects")
 public class Projects implements Serializable {
 
-	/**
-	 * 
-	 */
+	
 	private static final long serialVersionUID = 1L;
 
 	@Id
@@ -71,8 +69,9 @@ public class Projects implements Serializable {
 	private String access;
 	private String status;
 
-	@Transient
+	@Column(name = "efforts_spent")
 	private String effortsSpent;
+	
 	@Transient
 	private String programHealth;
 	@Transient
@@ -95,6 +94,21 @@ public class Projects implements Serializable {
 	@OneToMany(fetch = FetchType.EAGER)
 	@JoinColumn(name = "project_id")
 	private List<Tasks> tasks;
+	
+	// New field added
+	@Column(name = "project_purpose")
+	private String projectPurpose;
+	
+
+	public String getProjectPurpose() {
+		return projectPurpose;
+	}
+
+	public void setProjectPurpose(String projectPurpose) {
+		this.projectPurpose = projectPurpose;
+	}
+	
+	//
 
 	public Long getId() {
 		return id;
@@ -308,7 +322,8 @@ public class Projects implements Serializable {
 		this.programHealth = programHealth;
 	}
 
-	@Override
+	
+
 	public String toString() {
 		return "Projects [id=" + id + ", projectName=" + projectName + ", projectPercentage=" + projectPercentage
 				+ ", projectHealth=" + projectHealth + ", initiatives=" + initiatives + ", resources=" + resources
@@ -318,19 +333,20 @@ public class Projects implements Serializable {
 				+ status + ", effortsSpent=" + effortsSpent + ", programHealth=" + programHealth
 				+ ", programValueChain=" + programValueChain + ", createdBy=" + createdBy + ", lastModifiedBy="
 				+ lastModifiedBy + ", createdTimestamp=" + createdTimestamp + ", lastModifiedTimestamp="
-				+ lastModifiedTimestamp + ", program=" + program + ", tasks=" + tasks + "]";
+				+ lastModifiedTimestamp + ", program=" + program + ", tasks=" + tasks + ", projectPurpose=" + projectPurpose +"]";
 	}
-
+	
+	
 	public Projects() {
 		super();
 	}
-
+	
 	public Projects(Long id, String projectName, Integer projectPercentage, String projectHealth, String initiatives,
 			List<String> resources, String owner, Date startDate, Date endDate, String priority,
 			String measurableMetrics, String mapValueChain, String process, String description, String type,
 			String access, String status, String effortsSpent, String programHealth, String programValueChain,
 			String createdBy, String lastModifiedBy, LocalDateTime createdTimestamp,
-			LocalDateTime lastModifiedTimestamp, Programs program, List<Tasks> tasks) {
+			LocalDateTime lastModifiedTimestamp, Programs program, List<Tasks> tasks,String projectPurpose ) {
 		super();
 		this.id = id;
 		this.projectName = projectName;
@@ -358,6 +374,9 @@ public class Projects implements Serializable {
 		this.lastModifiedTimestamp = lastModifiedTimestamp;
 		this.program = program;
 		this.tasks = tasks;
+		this.projectPurpose = projectPurpose;
 	}
+
+	
 
 }
