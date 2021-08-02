@@ -16,12 +16,13 @@ import com.aiotal.clientlib.authentication.util.Utils;
 import com.epsoft.ezflow.program.config.TimezoneConverter;
 import com.epsoft.ezflow.program.exception.Constants;
 import com.epsoft.ezflow.program.exception.ProgramErrorCodes;
-import com.epsoft.ezflow.program.model.Projects;
+import com.epsoft.ezflow.program.model.Resources;
 import com.epsoft.ezflow.program.model.TaskCategory;
 import com.epsoft.ezflow.program.model.TaskComments;
 import com.epsoft.ezflow.program.model.TaskHistory;
 import com.epsoft.ezflow.program.model.Tasks;
 import com.epsoft.ezflow.program.repository.ProjectsRepository;
+import com.epsoft.ezflow.program.repository.ResourcesRepository;
 import com.epsoft.ezflow.program.repository.TaskCategoryRepo;
 import com.epsoft.ezflow.program.repository.TaskCommentsRepository;
 import com.epsoft.ezflow.program.repository.TaskHistoryRepo;
@@ -54,6 +55,9 @@ public class TaskServiceImpl implements TaskService {
 	@Autowired
 	ProjectsRepository projectsRepository;
 
+	@Autowired
+	ResourcesRepository resourcesRepository;
+
 	/**
 	 * this method used for save tasks.
 	 * 
@@ -71,7 +75,7 @@ public class TaskServiceImpl implements TaskService {
 			task.setLastModifiedTimestamp(getCurrentTime());
 			task.setPercentageComplete(0);
 			tasksRepository.save(task);
-			addResourcetoProject(task.getProjectId(), task.getResources());
+			addResourcetoProject(task.getProjectId(), task.getResources(), task.getId());
 			response.put(Constants.MESSAGE, Constants.TASK_CREATED);
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -89,24 +93,41 @@ public class TaskServiceImpl implements TaskService {
 	 * 
 	 * @param projectId
 	 * @param resources
+	 * @param taskId
 	 */
-	private void addResourcetoProject(Long projectId, String resources) {
+	private void addResourcetoProject(Long projectId, String resources, Long taskId) {
+		/*
+		 * String userName = Utils.getUserName(); Projects projectData =
+		 * projectsRepository.findProjectById(projectId); List<String> finalResources =
+		 * new ArrayList<String>(); List<String> existingResources =
+		 * projectData.getResources(); String resourceList = String.join(", ",
+		 * existingResources); if (!resourceList.contains(resources)) {
+		 * finalResources.add(resources); } finalResources.addAll(existingResources);
+		 * Optional<Projects> project = projectsRepository.findById(projectId); if
+		 * (project.isPresent()) { Projects newProject = project.get();
+		 * newProject.setResources(finalResources);
+		 * newProject.setLastModifiedBy(userName);
+		 * newProject.setLastModifiedTimestamp(getCurrentTime());
+		 * projectsRepository.save(newProject); }
+		 */
+
 		String userName = Utils.getUserName();
-		Projects projectData = projectsRepository.findProjectById(projectId);
-		List<String> finalResources = new ArrayList<String>();
-		List<String> existingResources = projectData.getResources();
+		Resources saveResource = new Resources();
+		List<Resources> resourceData = resourcesRepository.findByProjectId(projectId);
+		List<String> existingResources = new ArrayList<String>();
+		for (Resources resource : resourceData) {
+			existingResources.add(resource.getResource());
+		}
 		String resourceList = String.join(", ", existingResources);
 		if (!resourceList.contains(resources)) {
-			finalResources.add(resources);
-		}
-		finalResources.addAll(existingResources);
-		Optional<Projects> project = projectsRepository.findById(projectId);
-		if (project.isPresent()) {
-			Projects newProject = project.get();
-			newProject.setResources(finalResources);
-			newProject.setLastModifiedBy(userName);
-			newProject.setLastModifiedTimestamp(getCurrentTime());
-			projectsRepository.save(newProject);
+			saveResource.setProjectId(projectId);
+			saveResource.setTaskId(taskId);
+			saveResource.setResource(resources);
+			saveResource.setCreatedBy(userName);
+			saveResource.setLastModifiedBy(userName);
+			saveResource.setCreatedTimestamp(getCurrentTime());
+			saveResource.setLastModifiedTimestamp(getCurrentTime());
+			resourcesRepository.save(saveResource);
 		}
 	}
 
