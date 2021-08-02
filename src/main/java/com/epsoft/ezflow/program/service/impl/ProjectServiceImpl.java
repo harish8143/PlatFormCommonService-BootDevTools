@@ -289,31 +289,31 @@ public class ProjectServiceImpl implements ProjectService {
 		Map<String, Object> response = new HashMap<>();
 		LOGGER.debug("Adding Resources to Project By Id : " + projectId);
 		try {
-			Projects projectData = projectsRepository.findProjectById(projectId);
-			if (projectData == null) {
-				response.put("errorCode", ProgramErrorCodes.DATA_NOT_FOUND.getErrorCode());
-				response.put("errorMessage",
-						ProgramErrorCodes.DATA_NOT_FOUND.getErrorMsg() + " for project id " + projectId);
-				return response;
+			String userName = Utils.getUserName();
+			Resources saveResource = new Resources();
+			List<Resources> resourceData = resourcesRepository.findByProjectId(projectId);
+			List<String> existingResources = new ArrayList<String>();
+			for (Resources resource : resourceData) {
+				existingResources.add(resource.getResource());
 			}
-			List<String> finalResources = new ArrayList<String>();
-			List<String> existingResources = projectData.getResources();
-
+			String resourceList = String.join(", ", existingResources);
+			
 			for (String resource : resources) {
-				if (existingResources.contains(resource.trim())) {
-
-				} else {
-					finalResources.add(resource.trim());
+				if (!resourceList.contains(resource)) {
+					saveResource.setProjectId(projectId);
+					saveResource.setResource(resource);
+					saveResource.setCreatedBy(userName);
+					saveResource.setLastModifiedBy(userName);
+					saveResource.setCreatedTimestamp(getCurrentTime());
+					saveResource.setLastModifiedTimestamp(getCurrentTime());
+					resourcesRepository.save(saveResource);
 				}
+				
 			}
-			List<String> newResources = new ArrayList<String>();
-			finalResources.addAll(existingResources);
-			newResources.addAll(resources);
-			String resource = String.join(",", finalResources);
-			projectsRepository.addResourceToProjectById(resource, projectId);
+			
 			response.put(Constants.MESSAGE, Constants.RESOURCE_ADDED);
 			response.put("status", "Resource Added Successfully");
-			LOGGER.debug("Added " + resource + " to Project Sucessfully..!!");
+			LOGGER.debug("Added " + resources + " to Project Sucessfully..!!");
 
 		} catch (Exception e) {
 			e.printStackTrace();
