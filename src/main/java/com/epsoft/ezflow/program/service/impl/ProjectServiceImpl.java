@@ -3,13 +3,19 @@ package com.epsoft.ezflow.program.service.impl;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Properties;
 
+import org.apache.kafka.clients.admin.AdminClient;
+import org.apache.kafka.clients.admin.AdminClientConfig;
+import org.apache.kafka.clients.admin.NewTopic;
 import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.annotation.CacheConfig;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.CachePut;
@@ -48,6 +54,24 @@ public class ProjectServiceImpl implements ProjectService {
 	@Autowired
 	TasksRepository tasksRepository;
 
+	@Value("${spring.kafka.bootstrap-servers}")
+	private String kafkaServer;
+
+	@Value("${kafka.topic.partitions}")
+	private int topicPartitions;
+
+	@Value("${kafka.topic.replication}")
+	private short replicationFactor;
+
+	@Value("${bps.kafka.topic.prefix}")
+	private String bpsTopicName;
+
+	@Value("${vcm.kafka.topic.prefix}")
+	private String vcmTopicName;
+
+	@Value("${vcm.process.grp.topic.prefix}")
+	private String vcmProcessGrpTopicName;
+
 	@Caching(put = { @CachePut(value = "project", key = "#project.id") }, evict = {
 			@CacheEvict(cacheNames = "projects", allEntries = true) })
 	@Override
@@ -76,7 +100,22 @@ public class ProjectServiceImpl implements ProjectService {
 				}
 			}
 			Projects projectId = projectsRepository.save(project);
-
+			try {
+				// topic creation
+				Properties config = new Properties();
+				config.put(AdminClientConfig.BOOTSTRAP_SERVERS_CONFIG, kafkaServer);
+				AdminClient admin = AdminClient.create(config);
+				// creating new topic- params: 1.topic_name 2.partitions 3.ReplicationFactor
+				admin.createTopics(Arrays.asList(
+						new NewTopic(project.getProjectName() + bpsTopicName, topicPartitions, replicationFactor),
+						new NewTopic(project.getProjectName() + vcmTopicName, topicPartitions, replicationFactor),
+						new NewTopic(project.getProjectName() + vcmProcessGrpTopicName, topicPartitions,
+								replicationFactor)));
+			} catch (Exception e) {
+				e.printStackTrace();
+				LOGGER.error("Error creating Kafka Topics " + e.getMessage());
+				response.put("errorCode", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorCode());
+			}
 			response.put("project", projectId);
 			response.put(Constants.MESSAGE, Constants.PROJECT_CREATED);
 		} catch (Exception e) {
