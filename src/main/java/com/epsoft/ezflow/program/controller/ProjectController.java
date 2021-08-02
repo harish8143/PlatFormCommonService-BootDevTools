@@ -140,4 +140,12 @@ public class ProjectController {
 		return new ResponseEntity<Map<String, Object>>(response, HttpStatus.OK);
 		
 	}
+	
+	@GetMapping(value ="/deleteResource")
+	public ResponseEntity<Map<String, Object>> deleteResource(@RequestParam("projectId") Long projectId, String resource){
+		Map<String, Object> response = new HashMap<>();
+		response = projectService.deleteResourceByProjectId(projectId,resource);
+		return new ResponseEntity<>(response, HttpStatus.OK);
+		
+	}
 }

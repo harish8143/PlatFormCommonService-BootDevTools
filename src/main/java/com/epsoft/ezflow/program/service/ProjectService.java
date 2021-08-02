@@ -26,5 +26,7 @@ public interface ProjectService {
 
 	Map<String, Object> saveProjectToProgram(Projects project, Long programId);
 
+	Map<String, Object> deleteResourceByProjectId(Long projectId, String resource);
+
 }
 

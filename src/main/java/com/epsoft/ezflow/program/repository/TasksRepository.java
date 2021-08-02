@@ -24,4 +24,9 @@ public interface TasksRepository extends JpaRepository<Tasks, Long> {
 	@Query(value = "select * from tasks where project_id = ?1", nativeQuery = true)
 	public List<Tasks> findByProjectId(Long projectId);
 
+	@Transactional
+	@Modifying
+	@Query(value = "update tasks set resources = ?2 where project_id =?1", nativeQuery = true)
+	public void updateResourceByProjectId(Long projectId, String owner);
+
 }

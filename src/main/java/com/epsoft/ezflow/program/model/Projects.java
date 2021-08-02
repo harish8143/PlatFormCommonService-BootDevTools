@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
+import javax.persistence.CascadeType;
 import javax.persistence.Column;
 import javax.persistence.Convert;
 import javax.persistence.Entity;
@@ -19,6 +20,9 @@ import javax.persistence.OneToMany;
 import javax.persistence.Table;
 import javax.persistence.Transient;
 
+import org.hibernate.annotations.Fetch;
+import org.hibernate.annotations.FetchMode;
+
 import com.epsoft.ezflow.program.config.StringToListConverter;
 import com.fasterxml.jackson.annotation.JsonBackReference;
 
@@ -26,7 +30,6 @@ import com.fasterxml.jackson.annotation.JsonBackReference;
 @Table(name = "projects")
 public class Projects implements Serializable {
 
-	
 	private static final long serialVersionUID = 1L;
 
 	@Id
@@ -71,7 +74,7 @@ public class Projects implements Serializable {
 
 	@Column(name = "efforts_spent")
 	private String effortsSpent;
-	
+
 	@Transient
 	private String programHealth;
 	@Transient
@@ -94,11 +97,14 @@ public class Projects implements Serializable {
 	@OneToMany(fetch = FetchType.EAGER)
 	@JoinColumn(name = "project_id")
 	private List<Tasks> tasks;
-	
+	@OneToMany(cascade = CascadeType.ALL, fetch = FetchType.EAGER)
+	@Fetch(value = FetchMode.SUBSELECT)
+	@JoinColumn(name = "project_id",nullable = true)
+	private List<Resources> resource;
+
 	// New field added
 	@Column(name = "project_purpose")
 	private String projectPurpose;
-	
 
 	public String getProjectPurpose() {
 		return projectPurpose;
@@ -107,7 +113,7 @@ public class Projects implements Serializable {
 	public void setProjectPurpose(String projectPurpose) {
 		this.projectPurpose = projectPurpose;
 	}
-	
+
 	//
 
 	public Long getId() {
@@ -322,8 +328,15 @@ public class Projects implements Serializable {
 		this.programHealth = programHealth;
 	}
 
-	
+	public List<Resources> getResource() {
+		return resource;
+	}
 
+	public void setResource(List<Resources> resource) {
+		this.resource = resource;
+	}
+
+	@Override
 	public String toString() {
 		return "Projects [id=" + id + ", projectName=" + projectName + ", projectPercentage=" + projectPercentage
 				+ ", projectHealth=" + projectHealth + ", initiatives=" + initiatives + ", resources=" + resources
@@ -333,20 +346,21 @@ public class Projects implements Serializable {
 				+ status + ", effortsSpent=" + effortsSpent + ", programHealth=" + programHealth
 				+ ", programValueChain=" + programValueChain + ", createdBy=" + createdBy + ", lastModifiedBy="
 				+ lastModifiedBy + ", createdTimestamp=" + createdTimestamp + ", lastModifiedTimestamp="
-				+ lastModifiedTimestamp + ", program=" + program + ", tasks=" + tasks + ", projectPurpose=" + projectPurpose +"]";
+				+ lastModifiedTimestamp + ", program=" + program + ", tasks=" + tasks + ", resource=" + resource
+				+ ", projectPurpose=" + projectPurpose + "]";
 	}
-	
-	
+
 	public Projects() {
 		super();
 	}
-	
+
 	public Projects(Long id, String projectName, Integer projectPercentage, String projectHealth, String initiatives,
 			List<String> resources, String owner, Date startDate, Date endDate, String priority,
 			String measurableMetrics, String mapValueChain, String process, String description, String type,
 			String access, String status, String effortsSpent, String programHealth, String programValueChain,
 			String createdBy, String lastModifiedBy, LocalDateTime createdTimestamp,
-			LocalDateTime lastModifiedTimestamp, Programs program, List<Tasks> tasks,String projectPurpose ) {
+			LocalDateTime lastModifiedTimestamp, Programs program, List<Tasks> tasks, List<Resources> resource,
+			String projectPurpose) {
 		super();
 		this.id = id;
 		this.projectName = projectName;
@@ -374,9 +388,8 @@ public class Projects implements Serializable {
 		this.lastModifiedTimestamp = lastModifiedTimestamp;
 		this.program = program;
 		this.tasks = tasks;
+		this.resource = resource;
 		this.projectPurpose = projectPurpose;
 	}
-
-	
 
 }
