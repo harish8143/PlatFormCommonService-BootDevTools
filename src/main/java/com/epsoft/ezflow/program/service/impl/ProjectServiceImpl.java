@@ -290,16 +290,18 @@ public class ProjectServiceImpl implements ProjectService {
 		LOGGER.debug("Adding Resources to Project By Id : " + projectId);
 		try {
 			String userName = Utils.getUserName();
-			Resources saveResource = new Resources();
+			
 			List<Resources> resourceData = resourcesRepository.findByProjectId(projectId);
 			List<String> existingResources = new ArrayList<String>();
 			for (Resources resource : resourceData) {
 				existingResources.add(resource.getResource());
 			}
 			String resourceList = String.join(", ", existingResources);
+			List<String> addedResources = new ArrayList<String>();
 			
 			for (String resource : resources) {
 				if (!resourceList.contains(resource)) {
+					Resources saveResource = new Resources();
 					saveResource.setProjectId(projectId);
 					saveResource.setResource(resource);
 					saveResource.setCreatedBy(userName);
@@ -307,13 +309,17 @@ public class ProjectServiceImpl implements ProjectService {
 					saveResource.setCreatedTimestamp(getCurrentTime());
 					saveResource.setLastModifiedTimestamp(getCurrentTime());
 					resourcesRepository.save(saveResource);
+					addedResources.add(resource);
+					LOGGER.debug("Added " + resource + "to Project : "+ projectId);
+				}else {
+					LOGGER.debug("Resource " + resource + " already added to Project : "+ projectId);
 				}
 				
 			}
 			
 			response.put(Constants.MESSAGE, Constants.RESOURCE_ADDED);
 			response.put("status", "Resource Added Successfully");
-			LOGGER.debug("Added " + resources + " to Project Sucessfully..!!");
+			LOGGER.debug("Added " + addedResources + " to Project Sucessfully..!!");
 
 		} catch (Exception e) {
 			e.printStackTrace();
