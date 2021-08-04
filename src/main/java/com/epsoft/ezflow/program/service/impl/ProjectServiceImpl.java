@@ -229,11 +229,28 @@ public class ProjectServiceImpl implements ProjectService {
 		try {
 			for (Projects project : projects) {
 				if (project.getType().equalsIgnoreCase("project")) {
-					projectsRepository.deleteByProjectId(project.getId());
-					map.put("message", "Project Deleted Successfully");
+					Optional<Projects> projectData = projectsRepository.findById(project.getId());
+					String projectStatus = projectData.get().getStatus();
+					if (projectStatus.equalsIgnoreCase("New") || projectStatus.equalsIgnoreCase("Pipeline")
+							|| projectStatus.equalsIgnoreCase("Discarded")) {
+						resourcesRepository.deleteByProjectId(project.getId());
+						projectsRepository.deleteByProjectId(project.getId());
+						tasksRepository.deleteByProjectId(project.getId());
+						map.put("message", "Project Deleted Successfully");
+					} else {
+						map.put("message", "Project can not deleted with status " + projectStatus);
+					}
 				} else if (project.getType().equalsIgnoreCase("program")) {
-					programsRepository.deleteById(project.getId());
-					map.put("message", "Program Deleted Successfully");
+					List<Projects> projectsInfo = projectsRepository.findByProgramId(project.getId());
+					Optional<Programs> programData = programsRepository.findById(project.getId());
+					String programStatus = programData.get().getStatus();
+					if (projectsInfo.isEmpty() && programStatus.equalsIgnoreCase("New")) {
+						programsRepository.deleteById(project.getId());
+						map.put("message", "Program Deleted Successfully");
+					} else {
+						map.put("message", "Program can not deleted with status " + programStatus
+								+ " or already projects assigned");
+					}
 				}
 			}
 		} catch (Exception e) {
@@ -390,7 +407,7 @@ public class ProjectServiceImpl implements ProjectService {
 		Resources resources = resourcesRepository.findByProjectId(projectId, resource);
 		if (resources != null) {
 			resourcesRepository.deleteResourceByProjectId(projectId, resource);
-			tasksRepository.updateResourceByProjectId(projectId, owner);
+			tasksRepository.updateResourceByProjectId(projectId, resource, owner);
 			response.put(Constants.MESSAGE, "Resource deleted Successfully");
 		} else {
 			response.put(Constants.MESSAGE, "Resource not found");
