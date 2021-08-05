@@ -163,11 +163,12 @@ public class ProjectServiceImpl implements ProjectService {
 			}
 		} else if (projects.getType().equalsIgnoreCase("program")) {
 			Optional<Programs> program = programsRepository.findById(projects.getId());
+			
 			if (program.get() != null) {
 				Programs newProgram = program.get();
 				newProgram.setInitiatives(projects.getInitiatives());
 				newProgram.setProcess(projects.getProcess());
-				newProgram.setProgramName(projects.getProjectName());
+				newProgram.setProgramName(projects.getProgramName());
 				newProgram.setProgramHealth(projects.getProgramHealth());
 				newProgram.setprogramValueChain(projects.getProgramValueChain());
 				newProgram.setEffortsSpent(projects.getEffortsSpent());
