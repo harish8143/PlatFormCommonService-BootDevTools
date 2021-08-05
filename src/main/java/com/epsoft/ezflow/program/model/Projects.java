@@ -78,6 +78,16 @@ public class Projects implements Serializable {
 	@Transient
 	private String programHealth;
 	@Transient
+	private String programName;
+	public String getProgramName() {
+		return programName;
+	}
+
+	public void setProgramName(String programName) {
+		this.programName = programName;
+	}
+
+	@Transient
 	private String programValueChain;
 
 	@Column(name = "created_by", updatable = false)
@@ -343,18 +353,18 @@ public class Projects implements Serializable {
 				+ ", owner=" + owner + ", startDate=" + startDate + ", endDate=" + endDate + ", priority=" + priority
 				+ ", measurableMetrics=" + measurableMetrics + ", mapValueChain=" + mapValueChain + ", process="
 				+ process + ", description=" + description + ", type=" + type + ", access=" + access + ", status="
-				+ status + ", effortsSpent=" + effortsSpent + ", programHealth=" + programHealth
-				+ ", programValueChain=" + programValueChain + ", createdBy=" + createdBy + ", lastModifiedBy="
-				+ lastModifiedBy + ", createdTimestamp=" + createdTimestamp + ", lastModifiedTimestamp="
-				+ lastModifiedTimestamp + ", program=" + program + ", tasks=" + tasks + ", resource=" + resource
-				+ ", projectPurpose=" + projectPurpose + "]";
+				+ status + ", effortsSpent=" + effortsSpent + ", programHealth=" + programHealth + ", programName="
+				+ programName + ", programValueChain=" + programValueChain + ", createdBy=" + createdBy
+				+ ", lastModifiedBy=" + lastModifiedBy + ", createdTimestamp=" + createdTimestamp
+				+ ", lastModifiedTimestamp=" + lastModifiedTimestamp + ", program=" + program + ", tasks=" + tasks
+				+ ", resource=" + resource + ", projectPurpose=" + projectPurpose + "]";
 	}
 
 	public Projects() {
 		super();
 	}
 
-	public Projects(Long id, String projectName, Integer projectPercentage, String projectHealth, String initiatives,
+	public Projects(Long id, String projectName, String programName,Integer projectPercentage, String projectHealth, String initiatives,
 			List<String> resources, String owner, Date startDate, Date endDate, String priority,
 			String measurableMetrics, String mapValueChain, String process, String description, String type,
 			String access, String status, String effortsSpent, String programHealth, String programValueChain,
@@ -390,6 +400,7 @@ public class Projects implements Serializable {
 		this.tasks = tasks;
 		this.resource = resource;
 		this.projectPurpose = projectPurpose;
+		this.programName = programName;
 	}
 
 }
