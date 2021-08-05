@@ -22,6 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.epsoft.ezflow.program.exception.Constants;
 import com.epsoft.ezflow.program.exception.ProgramErrorCodes;
 import com.epsoft.ezflow.program.model.Projects;
+import com.epsoft.ezflow.program.model.Resources;
 import com.epsoft.ezflow.program.service.ProjectService;
 
 
@@ -145,6 +146,15 @@ public class ProjectController {
 	public ResponseEntity<Map<String, Object>> deleteResource(@RequestParam("projectId") Long projectId, String resource){
 		Map<String, Object> response = new HashMap<>();
 		response = projectService.deleteResourceByProjectId(projectId,resource);
+		return new ResponseEntity<>(response, HttpStatus.OK);
+		
+	}
+	
+	@PostMapping(value ="/deleteResources")
+	public ResponseEntity<Map<String, Object>> deleteResources(@RequestBody List<Resources> resources){
+		Map<String, Object> response = new HashMap<>();
+		response = projectService.deleteResourcesByProjectAndResource(resources);
+		//response = projectService.deleteResourceByProjectId(projectId,resource);
 		return new ResponseEntity<>(response, HttpStatus.OK);
 		
 	}

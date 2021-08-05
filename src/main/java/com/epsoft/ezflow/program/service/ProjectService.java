@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Map;
 
 import com.epsoft.ezflow.program.model.Projects;
+import com.epsoft.ezflow.program.model.Resources;
 
 
 public interface ProjectService {
@@ -27,6 +28,8 @@ public interface ProjectService {
 	Map<String, Object> saveProjectToProgram(Projects project, Long programId);
 
 	Map<String, Object> deleteResourceByProjectId(Long projectId, String resource);
+
+	Map<String, Object> deleteResourcesByProjectAndResource(List<Resources> resources);
 
 }
 

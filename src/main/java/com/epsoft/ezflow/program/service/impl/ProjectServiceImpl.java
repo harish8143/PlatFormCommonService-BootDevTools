@@ -417,4 +417,28 @@ public class ProjectServiceImpl implements ProjectService {
 		}
 		return response;
 	}
+
+	/**
+	 * @param List<Resources>
+	 * this method for multi - delete resources
+	 */
+	@Override
+	public Map<String, Object> deleteResourcesByProjectAndResource(List<Resources> resources) {
+		// TODO Auto-generated method stub
+		Map<String, Object> response = new HashMap<>();
+		for(Resources resource : resources) {
+			Optional<Projects> project = projectsRepository.findById(resource.getProjectId());
+			String owner = project.get().getOwner();
+			Resources res = resourcesRepository.findByProjectId(resource.getProjectId(), resource.getResource());
+			if (res != null) {
+				resourcesRepository.deleteResourceByProjectId(resource.getProjectId(), resource.getResource());
+				tasksRepository.updateResourceByProjectId(resource.getProjectId(), resource.getResource(), owner);
+				response.put(Constants.MESSAGE, "Resource deleted Successfully");
+			} else {
+				response.put(Constants.MESSAGE, "Resource not found");
+			}
+		}
+		
+		return response;
+	}
 }
