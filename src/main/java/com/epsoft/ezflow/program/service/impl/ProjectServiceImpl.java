@@ -93,6 +93,7 @@ public class ProjectServiceImpl implements ProjectService {
 			if (resources != null) {
 				for (Resources resource : resources) {
 					resource.setCreatedTimestamp(getCurrentTime());
+					resource.setAccess("Project");
 					resource.setLastModifiedTimestamp(getCurrentTime());
 					resource.setCreatedBy(userName);
 					resource.setLastModifiedBy(userName);
@@ -290,7 +291,8 @@ public class ProjectServiceImpl implements ProjectService {
 			Long projectId = projects.getId();
 			List<String> resources = new ArrayList<String>();
 			resources = projects.getResources();
-			response = addResourceToProject(projectId, resources);
+			String access = projects.getAccess();
+			response = addResourceToProject(projectId, resources, access);
 		} catch (Exception e) {
 			e.printStackTrace();
 			LOGGER.error("There is an error while adding resource to  project " + e.getMessage());
@@ -302,7 +304,7 @@ public class ProjectServiceImpl implements ProjectService {
 		return response;
 	}
 
-	private Map<String, Object> addResourceToProject(Long projectId, List<String> resources) {
+	private Map<String, Object> addResourceToProject(Long projectId, List<String> resources, String access) {
 		Map<String, Object> response = new HashMap<>();
 		LOGGER.debug("Adding Resources to Project By Id : " + projectId);
 		try {
@@ -320,6 +322,7 @@ public class ProjectServiceImpl implements ProjectService {
 				if (!resourceList.contains(resource)) {
 					Resources saveResource = new Resources();
 					saveResource.setProjectId(projectId);
+					saveResource.setAccess(access);
 					saveResource.setResource(resource);
 					saveResource.setCreatedBy(userName);
 					saveResource.setLastModifiedBy(userName);

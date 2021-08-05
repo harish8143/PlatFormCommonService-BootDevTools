@@ -43,7 +43,7 @@ public class ProjectController {
 	ProjectService projectService;
 	
 	@PostMapping(value = "/create")
-	public ResponseEntity<Map<String, Object>> createProgram(@RequestBody Projects project){
+	public ResponseEntity<Map<String, Object>> createProject(@RequestBody Projects project){
 		Map<String, Object> response = new HashMap<>();
 		response = projectService.saveProject(project);
 		return new ResponseEntity<Map<String, Object>>(response, HttpStatus.OK);
