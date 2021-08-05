@@ -6,7 +6,10 @@ import java.util.List;
 import java.util.Map;
 
 import javax.jcr.RepositoryException;
+import javax.servlet.http.HttpServletResponse;
 
+import org.springframework.core.io.ByteArrayResource;
+import org.springframework.core.io.InputStreamResource;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -28,4 +31,6 @@ public interface DocumentsService {
 	public List<FilesMetaData> getAllFilesOfProjectTask(Long projectId, Long taskId);
 
 	public ResponseEntity<Map<String, Object>> deleteUploadedFile(List<FilesMetaData> filedata) throws RepositoryException;
+
+	public byte[] fileDownload(HttpServletResponse response, String fileName) throws RepositoryException, IOException;
 }

@@ -1,11 +1,15 @@
 package com.epsoft.ezflow.program.controller;
 
+import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
 import javax.jcr.RepositoryException;
+import javax.servlet.http.HttpServletResponse;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.InputStreamResource;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -84,5 +88,15 @@ public class DocumentsController {
     	
     	return documentsService.deleteUploadedFile(filedata);
     }
+    
+    @PostMapping("/downloadFile")
+    public List<byte[]> downloadFile(HttpServletResponse response, @RequestBody List<String> fileNames) throws RepositoryException, IOException{
+    	List<byte[]> list = new ArrayList<>();
+    	for (String fileName : fileNames) {
+    		list.add(documentsService.fileDownload(response,fileName));
+		}
+    	return list; 
+    }
+
  
 }

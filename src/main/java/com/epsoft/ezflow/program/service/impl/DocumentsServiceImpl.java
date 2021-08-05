@@ -22,11 +22,15 @@ import javax.jcr.Repository;
 import javax.jcr.RepositoryException;
 import javax.jcr.Session;
 import javax.jcr.SimpleCredentials;
+import javax.servlet.http.HttpServletResponse;
 
+import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.IOUtils;
 import org.apache.jackrabbit.commons.JcrUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.ByteArrayResource;
+import org.springframework.core.io.InputStreamResource;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -202,4 +206,27 @@ public class DocumentsServiceImpl implements DocumentsService{
 		map.put("message", "File deleted successfully");
 		return new ResponseEntity<Map<String, Object>>(map,HttpStatus.OK);
 	}
+
+	@Override
+	public byte[] fileDownload(HttpServletResponse response, String fileName) throws RepositoryException, IOException {
+
+		Map<String, Object> map = new HashMap<>();
+        Repository repository = JcrUtils.getRepository(jackrabbitUrl);
+        Session session = repository.login(
+                new SimpleCredentials(username, userPassword.toCharArray()));
+        Node folder = session.getRootNode();
+        Node file=folder.getNode(fileName);
+        Node content=file.getNode("jcr:content");
+        String path = content.getPath();
+        Binary bin = session.getNode(path).getProperty("jcr:data").getBinary();
+        InputStream stream = bin.getStream();
+        return IOUtils.toByteArray(stream);
+//        response.setContentType("application/pdf");
+//        response.setHeader("Content-Disposition",
+//            "attachment; filename=" +fileName);
+//		  File f = new File(fileName);
+//	      FileUtils.copyInputStreamToFile(stream, f);
+//	      return new InputStreamResource(new FileInputStream(f));
+	}
+
 }
