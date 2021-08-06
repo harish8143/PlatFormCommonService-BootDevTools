@@ -170,6 +170,7 @@ public class ProjectServiceImpl implements ProjectService {
 				newProgram.setProcess(projects.getProcess());
 				newProgram.setProgramName(projects.getProgramName());
 				newProgram.setProgramHealth(projects.getProgramHealth());
+				newProgram.setPurpose(projects.getProgramPurpose());
 				newProgram.setprogramValueChain(projects.getProgramValueChain());
 				newProgram.setEffortsSpent(projects.getEffortsSpent());
 				newProgram.setprogramValueChain(projects.getProgramValueChain());
