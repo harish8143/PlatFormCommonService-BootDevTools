@@ -144,8 +144,10 @@ public class ProjectServiceImpl implements ProjectService {
 				newProject.setProcess(projects.getProcess());
 				newProject.setProjectName(projects.getProjectName());
 				newProject.setProjectPercentage(projects.getProjectPercentage());
+				newProject.setProjectPurpose(projects.getProjectPurpose());
 				newProject.setProjectHealth(projects.getProjectHealth());
 				newProject.setOwner(projects.getOwner());
+				newProject.setEffortsSpent(projects.getEffortsSpent());
 				newProject.setPriority(projects.getPriority());
 				newProject.setAccess(projects.getAccess());
 				newProject.setResources(projects.getResources());
@@ -170,6 +172,7 @@ public class ProjectServiceImpl implements ProjectService {
 				newProgram.setProcess(projects.getProcess());
 				newProgram.setProgramName(projects.getProgramName());
 				newProgram.setProgramHealth(projects.getProgramHealth());
+				newProgram.setPurpose(projects.getProgramPurpose());
 				newProgram.setprogramValueChain(projects.getProgramValueChain());
 				newProgram.setEffortsSpent(projects.getEffortsSpent());
 				newProgram.setprogramValueChain(projects.getProgramValueChain());
