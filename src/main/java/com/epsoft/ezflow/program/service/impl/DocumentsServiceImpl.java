@@ -67,9 +67,11 @@ public class DocumentsServiceImpl implements DocumentsService{
         map.put("message", "File does not exist");
         ResponseEntity<Map<String, Object>> response = new ResponseEntity<Map<String, Object>>(map,HttpStatus.OK);
 //		File file = new File(filesMetadata.getFilePath());
-        MultipartFile file = filesMetadata.getFilePath();
-	        	String mimeType = file.getContentType();
-	            uploadFile(file, mimeType);
+        List<MultipartFile> file = filesMetadata.getFilePath();
+        for (MultipartFile multipartFile : file) {
+	
+	        	String mimeType = multipartFile.getContentType();
+	            uploadFile(multipartFile, mimeType);
 	            FilesMetaData filesMetaData = new FilesMetaData();
 	            if(filesMetadata.getId()!=null) {
 	            	filesMetaData.setId(filesMetadata.getId());
@@ -79,13 +81,14 @@ public class DocumentsServiceImpl implements DocumentsService{
 	            }
 	            filesMetaData.setCategory(filesMetadata.getCategory());
 	            filesMetaData.setComments(filesMetadata.getComments());
-	            filesMetaData.setFileName(file.getOriginalFilename());
-	            filesMetaData.setFileSize(file.getSize());
+	            filesMetaData.setFileName(multipartFile.getOriginalFilename());
+	            filesMetaData.setFileSize(multipartFile.getSize());
 	            filesMetaData.setProjectId(filesMetadata.getProjectId());
 	            filesMetaData.setUploadedBy(Utils.getUserIdFromContext());
 	            filesMetaData.setStatus("ACCEPTED");
 	            filesMetaData.setUploadedDate(getCurrentTime());
 	            filesMetaDataRepository.save(filesMetaData);
+        }
 	            map.put("message", "Resource Added Successfully");
 	            response = new ResponseEntity<Map<String, Object>>(map, HttpStatus.OK);
 	        

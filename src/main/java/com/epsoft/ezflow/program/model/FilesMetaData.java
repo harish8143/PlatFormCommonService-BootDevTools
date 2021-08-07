@@ -2,6 +2,7 @@ package com.epsoft.ezflow.program.model;
 
 import java.time.LocalDateTime;
 import java.util.Date;
+import java.util.List;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
@@ -31,7 +32,7 @@ public class FilesMetaData {
     private Long fileSize;
     private String comments;
     @Transient
-    private MultipartFile filePath;
+    private List<MultipartFile> filePath;
     @Column(name="project_id")
     private Long projectId;
     @Column(name="request_to")
@@ -78,10 +79,10 @@ public class FilesMetaData {
 	public void setComments(String comments) {
 		this.comments = comments;
 	}
-	public MultipartFile getFilePath() {
+	public List<MultipartFile> getFilePath() {
 		return filePath;
 	}
-	public void setFilePath(MultipartFile filePath) {
+	public void setFilePath(List<MultipartFile> filePath) {
 		this.filePath = filePath;
 	}
 	
@@ -135,7 +136,7 @@ public class FilesMetaData {
 		super();
 	}
 	public FilesMetaData(Long id, String category, String fileName, LocalDateTime uploadedDate, String uploadedBy, Long fileSize,
-			String comments, MultipartFile filePath, Long projectId, String requestTo, String requestFrom, String status,
+			String comments, List<MultipartFile> filePath, Long projectId, String requestTo, String requestFrom, String status,
 			Long taskId) {
 		super();
 		this.id = id;
