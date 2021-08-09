@@ -243,17 +243,17 @@ public class ProjectServiceImpl implements ProjectService {
 						tasksRepository.deleteByProjectId(project.getId());
 						map.put("message", "Project Deleted Successfully");
 					} else {
-						map.put("message", "Project can not deleted with status " + projectStatus);
+						map.put("message", "Project can't be deleted with status " + projectStatus);
 					}
 				} else if (project.getType().equalsIgnoreCase("program")) {
 					List<Projects> projectsInfo = projectsRepository.findByProgramId(project.getId());
 					Optional<Programs> programData = programsRepository.findById(project.getId());
 					String programStatus = programData.get().getStatus();
-					if (projectsInfo.isEmpty() && programStatus.equalsIgnoreCase("New")) {
+					if (projectsInfo.isEmpty() && programStatus.equalsIgnoreCase("New")|| programStatus.equalsIgnoreCase("Pipeline")) {
 						programsRepository.deleteById(project.getId());
 						map.put("message", "Program Deleted Successfully");
 					} else {
-						map.put("message", "Program can not deleted with status " + programStatus
+						map.put("message", "Program can't be deleted with status " + programStatus
 								+ " or already projects assigned");
 					}
 				}
@@ -261,7 +261,7 @@ public class ProjectServiceImpl implements ProjectService {
 		} catch (Exception e) {
 			e.printStackTrace();
 			LOGGER.error(e.getMessage());
-			map.put("messsage", "Failed to delete");
+			map.put("message", "Failed to delete");
 		}
 		return map;
 	}
