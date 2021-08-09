@@ -154,7 +154,6 @@ public class ProjectController {
 	public ResponseEntity<Map<String, Object>> deleteResources(@RequestBody List<Resources> resources){
 		Map<String, Object> response = new HashMap<>();
 		response = projectService.deleteResourcesByProjectAndResource(resources);
-		//response = projectService.deleteResourceByProjectId(projectId,resource);
 		return new ResponseEntity<>(response, HttpStatus.OK);
 		
 	}

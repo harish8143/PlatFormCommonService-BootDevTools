@@ -415,7 +415,7 @@ public class ProjectServiceImpl implements ProjectService {
 		if (resources != null) {
 			resourcesRepository.deleteResourceByProjectId(projectId, resource);
 			tasksRepository.updateResourceByProjectId(projectId, resource, owner);
-			response.put(Constants.MESSAGE, "Resource deleted Successfully");
+			response.put(Constants.MESSAGE, "Resource Deleted Successfully");
 		} else {
 			response.put(Constants.MESSAGE, "Resource not found");
 		}
@@ -437,7 +437,7 @@ public class ProjectServiceImpl implements ProjectService {
 			if (res != null) {
 				resourcesRepository.deleteResourceByProjectId(resource.getProjectId(), resource.getResource());
 				tasksRepository.updateResourceByProjectId(resource.getProjectId(), resource.getResource(), owner);
-				response.put(Constants.MESSAGE, "Resource deleted Successfully");
+				response.put(Constants.MESSAGE, "Resource Deleted Successfully");
 			} else {
 				response.put(Constants.MESSAGE, "Resource not found");
 			}
