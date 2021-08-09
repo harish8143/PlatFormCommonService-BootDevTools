@@ -68,6 +68,7 @@ public class Tasks implements Serializable {
 	@OneToMany(fetch = FetchType.EAGER)
 	@Fetch(value = FetchMode.SUBSELECT)
 	@JoinColumn(name = "task_id")
+	@OrderBy("last_modified_timestamp DESC")
 	private List<TaskHistory> history;
 
 	public Long getId() {
