@@ -52,6 +52,7 @@ public class ProgramServiceImpl implements ProgramService{
 			return response;
 		}
 		program.setCreatedBy(userName);
+		program.setDescription(program.getDescription());
 		program.setLastModifiedBy(userName);
 		program.setCreatedTimestamp(getCurrentTime());
 		program.setLastModifiedTimestamp(getCurrentTime());
