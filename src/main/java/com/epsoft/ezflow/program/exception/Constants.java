@@ -11,5 +11,7 @@ public class Constants {
     public static final String RECORD_NOT_FOUND = "No records found";
     public static final String RESOURCE_ADDED = "Resource Added Successfully";
     public static final String PROJECT_ADDED = "Project Added Successfully";
+    public static final String STATUS_EXISTED =  "Status name already exists";
+   
   
 }
