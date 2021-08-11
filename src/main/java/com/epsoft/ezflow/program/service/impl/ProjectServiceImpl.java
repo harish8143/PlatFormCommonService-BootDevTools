@@ -30,11 +30,15 @@ import com.epsoft.ezflow.program.exception.ProgramErrorCodes;
 import com.epsoft.ezflow.program.model.Programs;
 import com.epsoft.ezflow.program.model.Projects;
 import com.epsoft.ezflow.program.model.Resources;
+import com.epsoft.ezflow.program.model.Status;
+import com.epsoft.ezflow.program.model.TaskCategory;
 import com.epsoft.ezflow.program.repository.ProgramsRepository;
 import com.epsoft.ezflow.program.repository.ProjectsRepository;
 import com.epsoft.ezflow.program.repository.ResourcesRepository;
 import com.epsoft.ezflow.program.repository.TasksRepository;
 import com.epsoft.ezflow.program.service.ProjectService;
+
+import com.epsoft.ezflow.program.repository.StatusRepo;
 
 @Service
 @CacheConfig(cacheNames = "projectCache")
@@ -53,6 +57,9 @@ public class ProjectServiceImpl implements ProjectService {
 
 	@Autowired
 	TasksRepository tasksRepository;
+	
+	@Autowired
+	StatusRepo statusRepo;
 
 	@Value("${spring.kafka.bootstrap-servers}")
 	private String kafkaServer;
@@ -445,5 +452,14 @@ public class ProjectServiceImpl implements ProjectService {
 		}
 		
 		return response;
+	}
+	
+	/**
+	 * this method used for fetch all available status
+	 */
+	@Override
+	public List<Status> fetchAllStatus() {
+		List<Status> list = statusRepo.findAll();
+		return list;
 	}
 }

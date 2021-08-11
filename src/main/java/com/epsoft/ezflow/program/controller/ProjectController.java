@@ -23,7 +23,11 @@ import com.epsoft.ezflow.program.exception.Constants;
 import com.epsoft.ezflow.program.exception.ProgramErrorCodes;
 import com.epsoft.ezflow.program.model.Projects;
 import com.epsoft.ezflow.program.model.Resources;
+import com.epsoft.ezflow.program.model.TaskCategory;
 import com.epsoft.ezflow.program.service.ProjectService;
+
+import com.epsoft.ezflow.program.model.Status;
+import com.epsoft.ezflow.program.repository.StatusRepo;
 
 
 
@@ -38,10 +42,13 @@ import com.epsoft.ezflow.program.service.ProjectService;
 @RequestMapping("/platform-service/project")
 public class ProjectController {
 	
-	public static Logger LOGGER = Logger.getLogger(ProgramController.class);
+	public static Logger LOGGER = Logger.getLogger(ProjectController.class);
 	
 	@Autowired
 	ProjectService projectService;
+	
+	@Autowired
+	StatusRepo statusRepo;
 	
 	@PostMapping(value = "/create")
 	public ResponseEntity<Map<String, Object>> createProject(@RequestBody Projects project){
@@ -156,5 +163,29 @@ public class ProjectController {
 		response = projectService.deleteResourcesByProjectAndResource(resources);
 		return new ResponseEntity<>(response, HttpStatus.OK);
 		
+	}
+	
+	//Status
+	
+	@GetMapping(value = "/fetchAllStatus")
+	public ResponseEntity<?> fetchAllStatus(@RequestHeader("timezone") String timezone) {
+		List<Status> response = new ArrayList<Status>();
+		response = projectService.fetchAllStatus();
+		return new ResponseEntity<>(response, HttpStatus.OK);
+	}
+	
+	@PostMapping(value = "/addNewStatus")
+	public ResponseEntity<?> saveStatus(@RequestBody Status status) {
+		try
+		{
+			statusRepo.save(status);
+		}
+		catch(Exception e)
+		{
+			LOGGER.error("Error occured while adding Status" + e.getMessage());
+			return new ResponseEntity<>(Constants.STATUS_EXISTED, HttpStatus.OK);
+			
+		}
+		return new ResponseEntity<>("saved", HttpStatus.OK);		
 	}
 }
