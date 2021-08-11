@@ -261,7 +261,7 @@ public class ProjectServiceImpl implements ProjectService {
 						programsRepository.deleteById(project.getId());
 						map.put("message", "Program Deleted Successfully");
 					} else {
-						map.put("warningmessage", "Program can't be deleted with status " + programStatus
+						map.put("warningMessage", "Program can't be deleted with status " + programStatus
 								+ " or already projects assigned");
 					}
 				}
@@ -269,7 +269,7 @@ public class ProjectServiceImpl implements ProjectService {
 		} catch (Exception e) {
 			e.printStackTrace();
 			LOGGER.error(e.getMessage());
-			map.put("message", "Failed to delete");
+			map.put("errorMessage", "Failed to delete");
 		}
 		return map;
 	}
