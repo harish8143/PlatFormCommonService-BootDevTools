@@ -20,7 +20,16 @@ public class Status {
 	@Column(name = "status_name")
 	private String statusName;
 	
+	@Column(name = "delete_status")
+	private Boolean deleteStatus;
 	
+	
+	public Boolean getDeleteStatus() {
+		return deleteStatus;
+	}
+	public void setDeleteStatus(Boolean deleteStatus) {
+		this.deleteStatus = deleteStatus;
+	}
 	public Long getId() {
 		return id;
 	}
@@ -38,14 +47,19 @@ public class Status {
 		super();
 		// TODO Auto-generated constructor stub
 	}
-	public Status(Long id, String statusName) {
+	
+	public Status(Long id, String statusName, Boolean deleteStatus) {
 		super();
 		this.id = id;
 		this.statusName = statusName;
+		this.deleteStatus = deleteStatus;
 	}
 	@Override
 	public String toString() {
-		return "Status [id=" + id + ", statusName=" + statusName + "]";
+		return "Status [id=" + id + ", statusName=" + statusName + ", deleteStatus=" + deleteStatus + "]";
 	}
+	
+	
+	
 	
 }

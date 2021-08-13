@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,6 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.epsoft.ezflow.program.exception.Constants;
 import com.epsoft.ezflow.program.exception.ProgramErrorCodes;
+import com.epsoft.ezflow.program.model.Programs;
 import com.epsoft.ezflow.program.model.Projects;
 import com.epsoft.ezflow.program.model.Resources;
 import com.epsoft.ezflow.program.model.TaskCategory;
@@ -176,6 +178,9 @@ public class ProjectController {
 	
 	@PostMapping(value = "/addNewStatus")
 	public ResponseEntity<?> saveStatus(@RequestBody Status status) {
+		System.out.println("status:::"+status);
+		status.setDeleteStatus(true);
+		
 		try
 		{
 			statusRepo.save(status);
@@ -187,5 +192,29 @@ public class ProjectController {
 			
 		}
 		return new ResponseEntity<>("saved", HttpStatus.OK);		
+	}
+	
+	@PostMapping(value ="/deleteStatus")
+	public ResponseEntity<?> deleteStatus(@RequestParam("statusId") Long statusId){	
+		
+		try
+		{
+			Optional<Status> status  = statusRepo.findById(statusId);
+			Boolean deleteStatus= status.get().getDeleteStatus();
+			if(deleteStatus)
+				statusRepo.deleteById(statusId);
+			else
+				return new ResponseEntity<>("Default Status cannot be deleted", HttpStatus.OK);
+		}
+		catch(Exception e)
+		{
+			LOGGER.error("Error occured while deleting Status" + e.getMessage());
+			return new ResponseEntity<>("Fail to delete status", HttpStatus.OK);
+			
+		}
+		return new ResponseEntity<>("deleted", HttpStatus.OK);
+		
+		
+		
 	}
 }
