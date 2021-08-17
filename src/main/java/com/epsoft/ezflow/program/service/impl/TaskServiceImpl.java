@@ -123,6 +123,7 @@ public class TaskServiceImpl implements TaskService {
 			saveResource.setProjectId(projectId);
 			saveResource.setTaskId(taskId);
 			saveResource.setResource(resources);
+			saveResource.setAccess("Task");
 			saveResource.setCreatedBy(userName);
 			saveResource.setLastModifiedBy(userName);
 			saveResource.setCreatedTimestamp(getCurrentTime());

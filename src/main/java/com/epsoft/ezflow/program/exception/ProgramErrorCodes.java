@@ -10,6 +10,7 @@ public enum ProgramErrorCodes {
 	RESOURCE_FAILED(8006, "Failed to add the Reources details to the Project");
 	
 	
+	
 	private final int errorCode;
 	private final String errorMsg;
 

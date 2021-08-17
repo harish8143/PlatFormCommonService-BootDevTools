@@ -30,11 +30,15 @@ import com.epsoft.ezflow.program.exception.ProgramErrorCodes;
 import com.epsoft.ezflow.program.model.Programs;
 import com.epsoft.ezflow.program.model.Projects;
 import com.epsoft.ezflow.program.model.Resources;
+import com.epsoft.ezflow.program.model.Status;
+import com.epsoft.ezflow.program.model.TaskCategory;
 import com.epsoft.ezflow.program.repository.ProgramsRepository;
 import com.epsoft.ezflow.program.repository.ProjectsRepository;
 import com.epsoft.ezflow.program.repository.ResourcesRepository;
 import com.epsoft.ezflow.program.repository.TasksRepository;
 import com.epsoft.ezflow.program.service.ProjectService;
+
+import com.epsoft.ezflow.program.repository.StatusRepo;
 
 @Service
 @CacheConfig(cacheNames = "projectCache")
@@ -53,6 +57,9 @@ public class ProjectServiceImpl implements ProjectService {
 
 	@Autowired
 	TasksRepository tasksRepository;
+	
+	@Autowired
+	StatusRepo statusRepo;
 
 	@Value("${spring.kafka.bootstrap-servers}")
 	private String kafkaServer;
@@ -93,6 +100,7 @@ public class ProjectServiceImpl implements ProjectService {
 			if (resources != null) {
 				for (Resources resource : resources) {
 					resource.setCreatedTimestamp(getCurrentTime());
+					resource.setAccess("Project");
 					resource.setLastModifiedTimestamp(getCurrentTime());
 					resource.setCreatedBy(userName);
 					resource.setLastModifiedBy(userName);
@@ -143,8 +151,10 @@ public class ProjectServiceImpl implements ProjectService {
 				newProject.setProcess(projects.getProcess());
 				newProject.setProjectName(projects.getProjectName());
 				newProject.setProjectPercentage(projects.getProjectPercentage());
+				newProject.setProjectPurpose(projects.getProjectPurpose());
 				newProject.setProjectHealth(projects.getProjectHealth());
 				newProject.setOwner(projects.getOwner());
+				newProject.setEffortsSpent(projects.getEffortsSpent());
 				newProject.setPriority(projects.getPriority());
 				newProject.setAccess(projects.getAccess());
 				newProject.setResources(projects.getResources());
@@ -162,12 +172,15 @@ public class ProjectServiceImpl implements ProjectService {
 			}
 		} else if (projects.getType().equalsIgnoreCase("program")) {
 			Optional<Programs> program = programsRepository.findById(projects.getId());
+			
 			if (program.get() != null) {
 				Programs newProgram = program.get();
 				newProgram.setInitiatives(projects.getInitiatives());
 				newProgram.setProcess(projects.getProcess());
-				newProgram.setProgramName(projects.getProjectName());
+				newProgram.setProgramName(projects.getProgramName());
+				newProgram.setDescription(projects.getDescription());
 				newProgram.setProgramHealth(projects.getProgramHealth());
+				newProgram.setPurpose(projects.getProgramPurpose());
 				newProgram.setprogramValueChain(projects.getProgramValueChain());
 				newProgram.setEffortsSpent(projects.getEffortsSpent());
 				newProgram.setprogramValueChain(projects.getProgramValueChain());
@@ -238,17 +251,17 @@ public class ProjectServiceImpl implements ProjectService {
 						tasksRepository.deleteByProjectId(project.getId());
 						map.put("message", "Project Deleted Successfully");
 					} else {
-						map.put("message", "Project can not deleted with status " + projectStatus);
+						map.put("warningMessage", "Project can't be deleted with status " + projectStatus);
 					}
 				} else if (project.getType().equalsIgnoreCase("program")) {
 					List<Projects> projectsInfo = projectsRepository.findByProgramId(project.getId());
 					Optional<Programs> programData = programsRepository.findById(project.getId());
 					String programStatus = programData.get().getStatus();
-					if (projectsInfo.isEmpty() && programStatus.equalsIgnoreCase("New")) {
+					if (projectsInfo.isEmpty() && programStatus.equalsIgnoreCase("New")|| programStatus.equalsIgnoreCase("Pipeline")) {
 						programsRepository.deleteById(project.getId());
 						map.put("message", "Program Deleted Successfully");
 					} else {
-						map.put("message", "Program can not deleted with status " + programStatus
+						map.put("warningMessage", "Program can't be deleted with status " + programStatus
 								+ " or already projects assigned");
 					}
 				}
@@ -256,7 +269,7 @@ public class ProjectServiceImpl implements ProjectService {
 		} catch (Exception e) {
 			e.printStackTrace();
 			LOGGER.error(e.getMessage());
-			map.put("messsage", "Failed to delete");
+			map.put("errorMessage", "Failed to delete");
 		}
 		return map;
 	}
@@ -290,7 +303,8 @@ public class ProjectServiceImpl implements ProjectService {
 			Long projectId = projects.getId();
 			List<String> resources = new ArrayList<String>();
 			resources = projects.getResources();
-			response = addResourceToProject(projectId, resources);
+			String access = projects.getAccess();
+			response = addResourceToProject(projectId, resources, access);
 		} catch (Exception e) {
 			e.printStackTrace();
 			LOGGER.error("There is an error while adding resource to  project " + e.getMessage());
@@ -302,7 +316,7 @@ public class ProjectServiceImpl implements ProjectService {
 		return response;
 	}
 
-	private Map<String, Object> addResourceToProject(Long projectId, List<String> resources) {
+	private Map<String, Object> addResourceToProject(Long projectId, List<String> resources, String access) {
 		Map<String, Object> response = new HashMap<>();
 		LOGGER.debug("Adding Resources to Project By Id : " + projectId);
 		try {
@@ -320,6 +334,7 @@ public class ProjectServiceImpl implements ProjectService {
 				if (!resourceList.contains(resource)) {
 					Resources saveResource = new Resources();
 					saveResource.setProjectId(projectId);
+					saveResource.setAccess(access);
 					saveResource.setResource(resource);
 					saveResource.setCreatedBy(userName);
 					saveResource.setLastModifiedBy(userName);
@@ -408,10 +423,43 @@ public class ProjectServiceImpl implements ProjectService {
 		if (resources != null) {
 			resourcesRepository.deleteResourceByProjectId(projectId, resource);
 			tasksRepository.updateResourceByProjectId(projectId, resource, owner);
-			response.put(Constants.MESSAGE, "Resource deleted Successfully");
+			response.put(Constants.MESSAGE, "Resource Deleted Successfully");
 		} else {
 			response.put(Constants.MESSAGE, "Resource not found");
 		}
 		return response;
+	}
+
+	/**
+	 * @param List<Resources>
+	 * this method for multi - delete resources
+	 */
+	@Override
+	public Map<String, Object> deleteResourcesByProjectAndResource(List<Resources> resources) {
+		// TODO Auto-generated method stub
+		Map<String, Object> response = new HashMap<>();
+		for(Resources resource : resources) {
+			Optional<Projects> project = projectsRepository.findById(resource.getProjectId());
+			String owner = project.get().getOwner();
+			Resources res = resourcesRepository.findByProjectId(resource.getProjectId(), resource.getResource());
+			if (res != null) {
+				resourcesRepository.deleteResourceByProjectId(resource.getProjectId(), resource.getResource());
+				tasksRepository.updateResourceByProjectId(resource.getProjectId(), resource.getResource(), owner);
+				response.put(Constants.MESSAGE, "Resource Deleted Successfully");
+			} else {
+				response.put(Constants.MESSAGE, "Resource not found");
+			}
+		}
+		
+		return response;
+	}
+	
+	/**
+	 * this method used for fetch all available status
+	 */
+	@Override
+	public List<Status> fetchAllStatus() {
+		List<Status> list = statusRepo.findAll();
+		return list;
 	}
 }

@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,8 +22,14 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.epsoft.ezflow.program.exception.Constants;
 import com.epsoft.ezflow.program.exception.ProgramErrorCodes;
+import com.epsoft.ezflow.program.model.Programs;
 import com.epsoft.ezflow.program.model.Projects;
+import com.epsoft.ezflow.program.model.Resources;
+import com.epsoft.ezflow.program.model.TaskCategory;
 import com.epsoft.ezflow.program.service.ProjectService;
+
+import com.epsoft.ezflow.program.model.Status;
+import com.epsoft.ezflow.program.repository.StatusRepo;
 
 
 
@@ -37,13 +44,16 @@ import com.epsoft.ezflow.program.service.ProjectService;
 @RequestMapping("/platform-service/project")
 public class ProjectController {
 	
-	public static Logger LOGGER = Logger.getLogger(ProgramController.class);
+	public static Logger LOGGER = Logger.getLogger(ProjectController.class);
 	
 	@Autowired
 	ProjectService projectService;
 	
+	@Autowired
+	StatusRepo statusRepo;
+	
 	@PostMapping(value = "/create")
-	public ResponseEntity<Map<String, Object>> createProgram(@RequestBody Projects project){
+	public ResponseEntity<Map<String, Object>> createProject(@RequestBody Projects project){
 		Map<String, Object> response = new HashMap<>();
 		response = projectService.saveProject(project);
 		return new ResponseEntity<Map<String, Object>>(response, HttpStatus.OK);
@@ -146,6 +156,65 @@ public class ProjectController {
 		Map<String, Object> response = new HashMap<>();
 		response = projectService.deleteResourceByProjectId(projectId,resource);
 		return new ResponseEntity<>(response, HttpStatus.OK);
+		
+	}
+	
+	@PostMapping(value ="/deleteResources")
+	public ResponseEntity<Map<String, Object>> deleteResources(@RequestBody List<Resources> resources){
+		Map<String, Object> response = new HashMap<>();
+		response = projectService.deleteResourcesByProjectAndResource(resources);
+		return new ResponseEntity<>(response, HttpStatus.OK);
+		
+	}
+	
+	//Status
+	
+	@GetMapping(value = "/fetchAllStatus")
+	public ResponseEntity<?> fetchAllStatus(@RequestHeader("timezone") String timezone) {
+		List<Status> response = new ArrayList<Status>();
+		response = projectService.fetchAllStatus();
+		return new ResponseEntity<>(response, HttpStatus.OK);
+	}
+	
+	@PostMapping(value = "/addNewStatus")
+	public ResponseEntity<?> saveStatus(@RequestBody Status status) {
+		System.out.println("status:::"+status);
+		status.setDeleteStatus(true);
+		
+		try
+		{
+			statusRepo.save(status);
+		}
+		catch(Exception e)
+		{
+			LOGGER.error("Error occured while adding Status" + e.getMessage());
+			return new ResponseEntity<>(Constants.STATUS_EXISTED, HttpStatus.OK);
+			
+		}
+		return new ResponseEntity<>("saved", HttpStatus.OK);		
+	}
+	
+	@PostMapping(value ="/deleteStatus")
+	public ResponseEntity<?> deleteStatus(@RequestParam("statusId") Long statusId){	
+		
+		try
+		{
+			Optional<Status> status  = statusRepo.findById(statusId);
+			Boolean deleteStatus= status.get().getDeleteStatus();
+			if(deleteStatus)
+				statusRepo.deleteById(statusId);
+			else
+				return new ResponseEntity<>("Default Status cannot be deleted", HttpStatus.OK);
+		}
+		catch(Exception e)
+		{
+			LOGGER.error("Error occured while deleting Status" + e.getMessage());
+			return new ResponseEntity<>("Fail to delete status", HttpStatus.OK);
+			
+		}
+		return new ResponseEntity<>("deleted", HttpStatus.OK);
+		
+		
 		
 	}
 }
