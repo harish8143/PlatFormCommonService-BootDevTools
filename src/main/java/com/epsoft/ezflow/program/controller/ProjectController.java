@@ -217,4 +217,12 @@ public class ProjectController {
 		
 		
 	}
+	@GetMapping(value = "/addProjecttoexistingProgram")
+	public ResponseEntity<Map<String, Object>> addProjectToexistingProgram(@RequestParam Long projectId, @RequestParam Long programId){
+
+		Map<String, Object> response = new HashMap<>();
+		response = projectService.addProjectToexistingProgram(projectId,programId);
+		return new ResponseEntity<Map<String, Object>>(response, HttpStatus.OK);
+	}
+
 }

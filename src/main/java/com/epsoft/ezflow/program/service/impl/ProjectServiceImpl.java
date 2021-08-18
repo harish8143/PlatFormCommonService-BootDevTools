@@ -57,7 +57,7 @@ public class ProjectServiceImpl implements ProjectService {
 
 	@Autowired
 	TasksRepository tasksRepository;
-	
+
 	@Autowired
 	StatusRepo statusRepo;
 
@@ -172,7 +172,7 @@ public class ProjectServiceImpl implements ProjectService {
 			}
 		} else if (projects.getType().equalsIgnoreCase("program")) {
 			Optional<Programs> program = programsRepository.findById(projects.getId());
-			
+
 			if (program.get() != null) {
 				Programs newProgram = program.get();
 				newProgram.setInitiatives(projects.getInitiatives());
@@ -257,7 +257,8 @@ public class ProjectServiceImpl implements ProjectService {
 					List<Projects> projectsInfo = projectsRepository.findByProgramId(project.getId());
 					Optional<Programs> programData = programsRepository.findById(project.getId());
 					String programStatus = programData.get().getStatus();
-					if (projectsInfo.isEmpty() && programStatus.equalsIgnoreCase("New")|| programStatus.equalsIgnoreCase("Pipeline")) {
+					if (projectsInfo.isEmpty() && programStatus.equalsIgnoreCase("New")
+							|| programStatus.equalsIgnoreCase("Pipeline")) {
 						programsRepository.deleteById(project.getId());
 						map.put("message", "Program Deleted Successfully");
 					} else {
@@ -321,7 +322,7 @@ public class ProjectServiceImpl implements ProjectService {
 		LOGGER.debug("Adding Resources to Project By Id : " + projectId);
 		try {
 			String userName = Utils.getUserName();
-			
+
 			List<Resources> resourceData = resourcesRepository.findByProjectId(projectId);
 			List<String> existingResources = new ArrayList<String>();
 			for (Resources resource : resourceData) {
@@ -329,7 +330,7 @@ public class ProjectServiceImpl implements ProjectService {
 			}
 			String resourceList = String.join(", ", existingResources);
 			List<String> addedResources = new ArrayList<String>();
-			
+
 			for (String resource : resources) {
 				if (!resourceList.contains(resource)) {
 					Resources saveResource = new Resources();
@@ -342,13 +343,13 @@ public class ProjectServiceImpl implements ProjectService {
 					saveResource.setLastModifiedTimestamp(getCurrentTime());
 					resourcesRepository.save(saveResource);
 					addedResources.add(resource);
-					LOGGER.debug("Added " + resource + "to Project : "+ projectId);
-				}else {
-					LOGGER.debug("Resource " + resource + " already added to Project : "+ projectId);
+					LOGGER.debug("Added " + resource + "to Project : " + projectId);
+				} else {
+					LOGGER.debug("Resource " + resource + " already added to Project : " + projectId);
 				}
-				
+
 			}
-			
+
 			response.put(Constants.MESSAGE, Constants.RESOURCE_ADDED);
 			response.put("status", "Resource Added Successfully");
 			LOGGER.debug("Added " + addedResources + " to Project Sucessfully..!!");
@@ -431,14 +432,13 @@ public class ProjectServiceImpl implements ProjectService {
 	}
 
 	/**
-	 * @param List<Resources>
-	 * this method for multi - delete resources
+	 * @param List<Resources> this method for multi - delete resources
 	 */
 	@Override
 	public Map<String, Object> deleteResourcesByProjectAndResource(List<Resources> resources) {
 		// TODO Auto-generated method stub
 		Map<String, Object> response = new HashMap<>();
-		for(Resources resource : resources) {
+		for (Resources resource : resources) {
 			Optional<Projects> project = projectsRepository.findById(resource.getProjectId());
 			String owner = project.get().getOwner();
 			Resources res = resourcesRepository.findByProjectId(resource.getProjectId(), resource.getResource());
@@ -450,10 +450,10 @@ public class ProjectServiceImpl implements ProjectService {
 				response.put(Constants.MESSAGE, "Resource not found");
 			}
 		}
-		
+
 		return response;
 	}
-	
+
 	/**
 	 * this method used for fetch all available status
 	 */
@@ -461,5 +461,27 @@ public class ProjectServiceImpl implements ProjectService {
 	public List<Status> fetchAllStatus() {
 		List<Status> list = statusRepo.findAll();
 		return list;
+	}
+
+	@Override
+	public Map<String, Object> addProjectToexistingProgram(Long projectId, Long programId) {
+		Map<String, Object> response = new HashMap<>();
+		String userName = Utils.getUserName();
+		try {
+			Projects projects = projectsRepository.findProjectById(projectId);
+			if (projects != null) {
+				projectsRepository.addProjectToProgramById(programId, projectId);
+				response.put(Constants.MESSAGE, Constants.PROJECT_ADDED);
+				response.put("status", "Project Added Successfully");
+			}
+
+		} catch (Exception e) {
+			e.printStackTrace();
+			LOGGER.error("There is an error while linking Project to program " + e.getMessage());
+			response.put("errorCode", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorCode());
+			response.put("errorMessage", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorMsg());
+		}
+		return response;
+
 	}
 }
