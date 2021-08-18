@@ -163,6 +163,9 @@ public class ProgramServiceImpl implements ProgramService{
 			  process = (String) obj[0];
 		      version = (Integer) obj[1];
 		}
+		if(version ==0) {
+			version=1;
+		}
 		String processName = process+" (V" +version+".0)";
 		String emailOwner = project.getOwner();
 		
@@ -465,7 +468,7 @@ public class ProgramServiceImpl implements ProgramService{
 						+ "where user_id = "+"'"+id+"'"+" ORDER BY created_at DESC LIMIT 1";
 				LocalDateTime datetime = jdbcTemplate.queryForObject(sqlSelect, LocalDateTime.class);
 				try {
-					LocalDateTime activeDate = TimezoneConverter.getLocalDateTime(datetime, "Asia/Calcutta");
+					LocalDateTime activeDate = TimezoneConverter.getLocalDateTime(datetime, timezone);
 					System.out.println("last active " +activeDate);
 					Date date = Date
 					          .from((activeDate.atZone(ZoneId.systemDefault())
@@ -497,7 +500,7 @@ public class ProgramServiceImpl implements ProgramService{
 			  cell.setCellValue(resource.getAccess() != null ? resource.getAccess() : "NA");
 			  
 			  cell = row.createCell(cellIndex++); 
-			  cell.setCellValue(lastActive);
+			  cell.setCellValue(lastActive != null ? lastActive :"NA");
 		  }
 		  
 		  for (int i = 0; i <= 4; i++) {
