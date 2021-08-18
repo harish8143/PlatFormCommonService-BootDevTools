@@ -35,5 +35,7 @@ public interface ProjectService {
 	
 	List<Status> fetchAllStatus();
 
+	Map<String, Object> addProjectToexistingProgram(Long projectId, List<Long> projectids);
+
 }
 
