@@ -67,7 +67,13 @@ public class ProgramController {
 	@GetMapping(value ="/exportProject")
 	public ResponseEntity<Map<String, Object>> exportProjectDetails(Long projectId,@RequestHeader("timezone") String timezone) throws IOException{
 		Map<String, Object> response = new HashMap<>();
+		try {
 		response = programService.exportProject(projectId,timezone);
+		}catch(Exception e) {
+			response.put("errorMessage", "Failed to Export Project Details");
+			LOGGER.error("Error occured while export the project details" + e.getMessage());
+			return new ResponseEntity<>(response, HttpStatus.OK);
+		}
 		return new ResponseEntity<>(response, HttpStatus.OK);
 		
 	}
