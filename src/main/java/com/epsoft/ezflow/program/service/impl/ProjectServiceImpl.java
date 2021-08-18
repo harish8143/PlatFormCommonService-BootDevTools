@@ -464,9 +464,9 @@ public class ProjectServiceImpl implements ProjectService {
 	}
 
 	@Override
-	public Map<String, Object> addProjectToexistingProgram(Long projectId, Long programId) {
+	public Map<String, Object> addProjectToexistingProgram(Long programId, List<Long> projectids) {
 		Map<String, Object> response = new HashMap<>();
-		String userName = Utils.getUserName();
+		for (Long projectId : projectids) {
 		try {
 			Projects projects = projectsRepository.findProjectById(projectId);
 			if (projects != null) {
@@ -480,6 +480,7 @@ public class ProjectServiceImpl implements ProjectService {
 			LOGGER.error("There is an error while linking Project to program " + e.getMessage());
 			response.put("errorCode", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorCode());
 			response.put("errorMessage", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorMsg());
+		}
 		}
 		return response;
 
