@@ -1,5 +1,6 @@
 package com.epsoft.ezflow.program.controller;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -63,7 +64,13 @@ public class ProgramController {
 		return new ResponseEntity<>(programs, HttpStatus.OK);
 	}
 	
-	
+	@GetMapping(value ="/exportProject")
+	public ResponseEntity<Map<String, Object>> exportProjectDetails(Long projectId,@RequestHeader("timezone") String timezone) throws IOException{
+		Map<String, Object> response = new HashMap<>();
+		response = programService.exportProject(projectId,timezone);
+		return new ResponseEntity<>(response, HttpStatus.OK);
+		
+	}
 
 }
 
