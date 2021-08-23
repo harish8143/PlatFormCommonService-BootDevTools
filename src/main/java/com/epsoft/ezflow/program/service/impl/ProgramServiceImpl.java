@@ -19,6 +19,8 @@ import javax.persistence.PersistenceContext;
 import javax.persistence.Query;
 
 import org.apache.log4j.Logger;
+import org.apache.poi.hssf.usermodel.HSSFPalette;
+import org.apache.poi.hssf.usermodel.HSSFWorkbook;
 import org.apache.poi.hssf.util.HSSFColor;
 import org.apache.poi.ss.usermodel.BorderStyle;
 import org.apache.poi.ss.usermodel.Cell;
@@ -27,6 +29,7 @@ import org.apache.poi.ss.usermodel.FillPatternType;
 import org.apache.poi.ss.usermodel.HorizontalAlignment;
 import org.apache.poi.ss.usermodel.IndexedColors;
 import org.apache.poi.ss.util.CellRangeAddress;
+import org.apache.poi.ss.util.RegionUtil;
 import org.apache.poi.xssf.usermodel.XSSFFont;
 import org.apache.poi.xssf.usermodel.XSSFRow;
 import org.apache.poi.xssf.usermodel.XSSFSheet;
@@ -185,6 +188,7 @@ public class ProgramServiceImpl implements ProgramService{
 		CellStyle headStyle;
 		CellStyle style1;//for Main Header
 		CellStyle style2;//for Column Header
+		CellStyle borderStyle;
 		CellStyle columnHeaderStyle;
 		XSSFFont headFont,font1,font2;
 				
@@ -201,13 +205,20 @@ public class ProgramServiceImpl implements ProgramService{
         font2.setFontHeightInPoints((short)12);
         
         headStyle = workbook.createCellStyle();
-        headStyle.setFillForegroundColor(IndexedColors.INDIGO.index);
+        HSSFWorkbook hwb = new HSSFWorkbook();
+        HSSFPalette palette = hwb.getCustomPalette();
+        HSSFColor myColor = palette.findSimilarColor(0, 28, 71);
+        short palIndex = myColor.getIndex();
+        headStyle.setFillForegroundColor(palIndex);
         headStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
         headStyle.setFont(headFont);
         headStyle.setAlignment(HorizontalAlignment.CENTER);
-        
         columnHeaderStyle = workbook.createCellStyle();
-        columnHeaderStyle.setFillForegroundColor(IndexedColors.ORANGE.index);
+        HSSFWorkbook swb = new HSSFWorkbook();
+        HSSFPalette secPallate = swb.getCustomPalette();
+        HSSFColor secColor = secPallate.findSimilarColor(221,221,221);
+        short secIndex = secColor.getIndex();
+        columnHeaderStyle.setFillForegroundColor(secIndex);
         columnHeaderStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
         columnHeaderStyle.setFont(font1);
         columnHeaderStyle.setAlignment(HorizontalAlignment.CENTER);
@@ -218,9 +229,23 @@ public class ProgramServiceImpl implements ProgramService{
         
         style1 = workbook.createCellStyle();
         style1.setFont(font1);
+        style1.setBorderTop(BorderStyle.MEDIUM);
+        style1.setBorderRight(BorderStyle.MEDIUM);
+        style1.setBorderBottom(BorderStyle.MEDIUM);
+        style1.setBorderLeft(BorderStyle.MEDIUM);
         
         style2 = workbook.createCellStyle();
         style2.setFont(font2);
+        style2.setBorderTop(BorderStyle.MEDIUM);
+        style2.setBorderRight(BorderStyle.MEDIUM);
+        style2.setBorderBottom(BorderStyle.MEDIUM);
+        style2.setBorderLeft(BorderStyle.MEDIUM);
+        
+        borderStyle = workbook.createCellStyle();
+        borderStyle.setBorderTop(BorderStyle.MEDIUM);
+        borderStyle.setBorderRight(BorderStyle.MEDIUM);
+        borderStyle.setBorderBottom(BorderStyle.MEDIUM);
+        borderStyle.setBorderLeft(BorderStyle.MEDIUM);
         
        SimpleDateFormat sd =  new SimpleDateFormat("MMM dd,yyyy");
         //project details
@@ -286,7 +311,7 @@ public class ProgramServiceImpl implements ProgramService{
         for (int i = 0; i <= str.length; i++) {
 			spreadsheet.autoSizeColumn(i);
 		}
-        
+       
       //Tasks Sheet
         LOGGER.debug("creating tasks sheet");
         int cellIndex =0,rowIndex = 0;
@@ -371,36 +396,47 @@ public class ProgramServiceImpl implements ProgramService{
 				  
 				  cell = row.createCell(cellIndex++); 
 				  cell.setCellValue(task.getTaskName());
+				  cell.setCellStyle(borderStyle);
 				  
 				  cell = row.createCell(cellIndex++); 
 				  cell.setCellValue(task.getTaskCategory());
+				  cell.setCellStyle(borderStyle);
 				  
 				  cell = row.createCell(cellIndex++); 
 				  cell.setCellValue(finalName);
+				  cell.setCellStyle(borderStyle);
 				  
 				  cell = row.createCell(cellIndex++); 
 				  cell.setCellValue(startDate);
+				  cell.setCellStyle(borderStyle);
 				  
 				  cell = row.createCell(cellIndex++); 
 				  cell.setCellValue(endDate);
+				  cell.setCellStyle(borderStyle);
 				  
 				  cell = row.createCell(cellIndex++); 
 				  cell.setCellValue(task.getStatus());
+				  cell.setCellStyle(borderStyle);
 				  
 				  cell = row.createCell(cellIndex++); 
 				  cell.setCellValue(task.getPriority());
+				  cell.setCellStyle(borderStyle);
 				  
 				  cell = row.createCell(cellIndex++); 
 				  cell.setCellValue(task.getSummary() != null ?task.getSummary():"NA");
+				  cell.setCellStyle(borderStyle);
 				  
 				  cell = row.createCell(cellIndex++); 
 				  cell.setCellValue(task.getDescription() != null ? task.getDescription() : "NA");
+				  cell.setCellStyle(borderStyle);
 				  
 				  cell = row.createCell(cellIndex++); 
 				  cell.setCellValue(task.getPercentageComplete() +"%");
+				  cell.setCellStyle(borderStyle);
 				  
 				  cell = row.createCell(cellIndex++); 
 				  cell.setCellValue(filename);
+				  cell.setCellStyle(borderStyle);
 				  
 				  
 			  }
@@ -435,7 +471,7 @@ public class ProgramServiceImpl implements ProgramService{
 		  cell.setCellStyle(columnHeaderStyle);
 		  
 		  cell = row.createCell(cellIndex++); 
-		  cell.setCellValue("Acess");
+		  cell.setCellValue("Access");
 		  cell.setCellStyle(columnHeaderStyle);
 		  
 		  cell = row.createCell(cellIndex++); 
@@ -489,18 +525,23 @@ public class ProgramServiceImpl implements ProgramService{
 			  
 			  cell = row.createCell(cellIndex++); 
 			  cell.setCellValue(finalName);
+			  cell.setCellStyle(borderStyle);
 			  
 			  cell = row.createCell(cellIndex++); 
 			  cell.setCellValue(roles);
+			  cell.setCellStyle(borderStyle);
 			  
 			  cell = row.createCell(cellIndex++); 
 			  cell.setCellValue(resource.getResource());
+			  cell.setCellStyle(borderStyle);
 			  
 			  cell = row.createCell(cellIndex++); 
 			  cell.setCellValue(resource.getAccess() != null ? resource.getAccess() : "NA");
+			  cell.setCellStyle(borderStyle);
 			  
 			  cell = row.createCell(cellIndex++); 
 			  cell.setCellValue(lastActive != null ? lastActive :"NA");
+			  cell.setCellStyle(borderStyle);
 		  }
 		  
 		  for (int i = 0; i <= 4; i++) {
@@ -582,24 +623,31 @@ public class ProgramServiceImpl implements ProgramService{
 				  
 				  cell = row.createCell(cellIndex++); 
 				  cell.setCellValue(metaData.getCategory());
+				  cell.setCellStyle(borderStyle);
 				  
 				  cell = row.createCell(cellIndex++); 
 				  cell.setCellValue(metaData.getFileName());
+				  cell.setCellStyle(borderStyle);
 				  
 				  cell = row.createCell(cellIndex++); 
 				  cell.setCellValue(fileSize);
+				  cell.setCellStyle(borderStyle);
 				  
 				  cell = row.createCell(cellIndex++); 
 				  cell.setCellValue(uploadedDate);
+				  cell.setCellStyle(borderStyle);
 				  
 				  cell = row.createCell(cellIndex++); 
 				  cell.setCellValue(finalName);
+				  cell.setCellStyle(borderStyle);
 				  
 				  cell = row.createCell(cellIndex++); 
 				  cell.setCellValue(metaData.getComments() != null ? metaData.getComments() : "NA");
+				  cell.setCellStyle(borderStyle);
 				  
 				  cell = row.createCell(cellIndex++); 
 				  cell.setCellValue("NA");
+				  cell.setCellStyle(borderStyle);
 				  
 				  
 			  }
