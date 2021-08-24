@@ -218,7 +218,7 @@ public class ProjectController {
 		
 		
 	}
-	@GetMapping(value = "/addProjecttoexistingProgram/{programId}")
+	@PostMapping(value = "/addProjecttoexistingProgram/{programId}")
 	public ResponseEntity<Map<String, Object>> addProjectToexistingProgram(@PathVariable Long programId, @RequestBody List<Long> projectids){
 
 		Map<String, Object> response = new HashMap<>();
