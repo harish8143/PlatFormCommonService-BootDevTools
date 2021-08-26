@@ -146,7 +146,7 @@ public class ProgramServiceImpl implements ProgramService{
 
 	/**
 	 * this method for export project details information
-	 * @params projectId, timezone
+	 * @param projectId, timezone
 	 * @author harish.reddi
 	 * 
 	 */
@@ -156,20 +156,21 @@ public class ProgramServiceImpl implements ProgramService{
 		JdbcTemplate jdbcTemplate = new JdbcTemplate();
 		jdbcTemplate.setDataSource(getDatasoureConfig());
 		Projects project = projectsRepository.findProjectById(projectId);
-		String query = "select process.bpmn_process_name,process.version from bpmn_process_info process where id = "+project.getProcess();
+		/*
+		 * String query =
+		 * "select process.bpmn_process_name,process.version from bpmn_process_info process where id = "
+		 * +project.getProcess(); Query q = entityManager.createNativeQuery(query);
+		 * List<Object[]> list = q.getResultList(); //String processName =
+		 * name.toString(); String process = null; Integer version = null; for (Object[]
+		 * obj : list) { process = (String) obj[0]; version = (Integer) obj[1]; }
+		 * if(version ==0) { version=1; } String processName = process+" (V"
+		 * +version+".0)";
+		 */
+		
+		String query = "select process_info_id from vcm_process_grp_info where process_info_name = '" +project.getProcess()+"'";
 		Query q = entityManager.createNativeQuery(query);
-		List<Object[]> list = q.getResultList();
-		//String processName = name.toString();
-		String process = null;
-		Integer version = null;
-		for (Object[] obj : list) {
-			  process = (String) obj[0];
-		      version = (Integer) obj[1];
-		}
-		if(version ==0) {
-			version=1;
-		}
-		String processName = process+" (V" +version+".0)";
+		 Object processIdObj = q.getResultList().get(0);
+		String processId = processIdObj.toString();
 		String emailOwner = project.getOwner();
 		
 		String queryownerFirstName = "SELECT first_name\r\n"
@@ -268,11 +269,11 @@ public class ProgramServiceImpl implements ProgramService{
         		+ "Initiative-S1:"
         		+ project.getInitiatives()+"-S2:"
         		+ "Process-S1:"
-        		+ processName+"-S2:"
+        		+ project.getProcess()+"-S2:"
         		+ "Project Owner-S1:"
         		+ ownerfinalName+"-S2:"
         		+ "Process ID-S1:"
-        		+ project.getProcess()+"-S2:"
+        		+ processId+"-S2:"
         		+ "Start Date-S1:"
         		+ startDate+"-S2:"
         		+ " Resources-S1:"
