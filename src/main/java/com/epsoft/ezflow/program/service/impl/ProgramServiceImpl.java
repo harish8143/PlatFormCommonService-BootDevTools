@@ -284,7 +284,7 @@ public class ProgramServiceImpl implements ProgramService{
         		+ project.getProjectHealth()+"-S2:"
         		+ "Progress Percentage-S1:"
         		+ project.getProjectPercentage()+"%-S2:"
-        		+ "Effirts Spent-S1:"
+        		+ "Efforts Spent-S1:"
         		+ project.getEffortsSpent()+"H-S2:"
         		+ "Project Priority-S1:"
         		+ project.getPriority()+"-S2:"
@@ -503,18 +503,25 @@ public class ProgramServiceImpl implements ProgramService{
 				String sqlSelect="SELECT created_at\r\n"
 						+ "FROM public.user_session\r\n"
 						+ "where user_id = "+"'"+id+"'"+" ORDER BY created_at DESC LIMIT 1";
-				LocalDateTime datetime = jdbcTemplate.queryForObject(sqlSelect, LocalDateTime.class);
-				try {
-					LocalDateTime activeDate = TimezoneConverter.getLocalDateTime(datetime, timezone);
-					System.out.println("last active " +activeDate);
-					Date date = Date
-					          .from((activeDate.atZone(ZoneId.systemDefault())
-					          .toInstant()));
-							   lastActive = sd.format(date);
-				} catch (Exception e) {
-					// TODO Auto-generated catch block
-					e.printStackTrace();
-				}
+				
+				Date date = null;
+			
+					try {
+						LocalDateTime datetime = jdbcTemplate.queryForObject(sqlSelect, LocalDateTime.class);
+						LocalDateTime activeDate = TimezoneConverter.getLocalDateTime(datetime, timezone);
+						LOGGER.debug("last active " +activeDate);
+						 date = Date
+						          .from((activeDate.atZone(ZoneId.systemDefault())
+						          .toInstant()));
+								   lastActive = sd.format(date);
+					} catch (Exception e) {
+						// TODO Auto-generated catch block
+						String errorMsg = e.getMessage();
+						LOGGER.debug("Error while getting Last active in Resourcs : " +errorMsg);
+					}
+					
+				
+				
 			  
 				 String queryRole ="SELECT string_agg(name,' , ') FROM public.roles where role_id in (SELECT role_id FROM public.user_application_roles where user_id='"+email+"')";
 				 String roles = jdbcTemplate.queryForObject(queryRole, String.class);
