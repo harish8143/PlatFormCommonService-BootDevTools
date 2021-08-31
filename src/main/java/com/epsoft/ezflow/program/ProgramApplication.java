@@ -19,7 +19,7 @@ import org.apache.log4j.Logger;
  */
 
 @SpringBootApplication(exclude = DataSourceAutoConfiguration.class)
-@ComponentScan(basePackages = {"com.epsoft.ezflow.program", "com.aiotal.clientlib.authentication.*","com.aiotal.clientlib.multitenancy.*"})
+@ComponentScan(basePackages = {"com.epsoft.ezflow.program.*", "com.aiotal.clientlib.authentication.*","com.aiotal.clientlib.multitenancy.*"})
 public class ProgramApplication {
 	public static Logger LOGGER = Logger.getLogger(ProgramController.class);
 
