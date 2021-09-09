@@ -1,0 +1,703 @@
+package com.epsoft.ezflow.program.service.impl;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.text.DecimalFormat;
+import java.text.SimpleDateFormat;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.util.Base64;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
+import javax.persistence.Query;
+
+import org.apache.log4j.Logger;
+import org.apache.poi.hssf.usermodel.HSSFPalette;
+import org.apache.poi.hssf.usermodel.HSSFWorkbook;
+import org.apache.poi.hssf.util.HSSFColor;
+import org.apache.poi.ss.usermodel.BorderStyle;
+import org.apache.poi.ss.usermodel.Cell;
+import org.apache.poi.ss.usermodel.CellStyle;
+import org.apache.poi.ss.usermodel.FillPatternType;
+import org.apache.poi.ss.usermodel.HorizontalAlignment;
+import org.apache.poi.ss.usermodel.IndexedColors;
+import org.apache.poi.ss.util.CellRangeAddress;
+import org.apache.poi.ss.util.RegionUtil;
+import org.apache.poi.xssf.usermodel.XSSFFont;
+import org.apache.poi.xssf.usermodel.XSSFRow;
+import org.apache.poi.xssf.usermodel.XSSFSheet;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cache.annotation.CacheConfig;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.CachePut;
+import org.springframework.cache.annotation.Caching;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Service;
+
+import com.aiotal.clientlib.authentication.util.Utils;
+import com.epsoft.ezflow.program.config.TimezoneConverter;
+import com.epsoft.ezflow.program.exception.Constants;
+import com.epsoft.ezflow.program.exception.ProgramErrorCodes;
+import com.epsoft.ezflow.program.model.FilesMetaData;
+import com.epsoft.ezflow.program.model.Programs;
+import com.epsoft.ezflow.program.model.Projects;
+import com.epsoft.ezflow.program.model.Resources;
+import com.epsoft.ezflow.program.model.Tasks;
+import com.epsoft.ezflow.program.repository.FilesMetaDataRepository;
+import com.epsoft.ezflow.program.repository.ProgramsRepository;
+import com.epsoft.ezflow.program.repository.ProjectsRepository;
+import com.epsoft.ezflow.program.service.ProgramService;
+import com.zaxxer.hikari.HikariDataSource;
+
+@Service
+@CacheConfig(cacheNames = "programCache")
+public class ProgramServiceImpl implements ProgramService{
+	
+	public static Logger LOGGER = Logger.getLogger(ProgramServiceImpl.class);
+	
+	@Autowired
+	ProgramsRepository programsRepository;
+
+	@Autowired
+	ProjectsRepository projectsRepository;
+	
+	@Autowired
+    FilesMetaDataRepository filesMetaDataRepository;
+	
+	@PersistenceContext(unitName = "entityManagerFactory")
+	EntityManager entityManager;
+	
+	@Value("${environment}")
+	String environment;
+
+	@Value("${envusername}")
+	String envusername;
+
+	@Value("${envpassword}")
+	String envpassword;
+
+	@Value("${envdb}")
+	String envdb;
+	
+	
+	@Caching(put= {@CachePut(value = "program", key = "#program.id") },
+	         evict= {@CacheEvict(cacheNames = "projects", allEntries = true)})
+	@Override
+	public Map<String, Object> saveProgram(Programs program) {
+		Map<String, Object> response = new HashMap<>();
+		 String userName = Utils.getUserName();
+		try {
+		Programs programs = programsRepository.findbyProgram(program.getProgramName());
+		if(programs != null) {
+			response.put("errorCode", ProgramErrorCodes.PROGRAM_EXISTED.getErrorCode());
+			response.put("errorMessage", ProgramErrorCodes.PROGRAM_EXISTED.getErrorMsg());
+			return response;
+		}
+		program.setCreatedBy(userName);
+		program.setDescription(program.getDescription());
+		program.setLastModifiedBy(userName);
+		program.setCreatedTimestamp(getCurrentTime());
+		program.setLastModifiedTimestamp(getCurrentTime());
+		Programs programid = programsRepository.save(program);
+		response.put(Constants.MESSAGE, Constants.PROGRAM_CREATED);
+		response.put("program", programid);
+		}catch(Exception e) {
+			e.printStackTrace();
+			LOGGER.error("There is an error while creating program " +e.getMessage() );
+			response.put("errorCode", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorCode());
+			response.put("errorMessage", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorMsg());
+			return response;
+		}
+		return response;
+	}
+
+//	@Cacheable(cacheNames = "programs")
+	@Override
+	public List<Programs> fetchAll(String timezone) {
+		List<Programs> programs = programsRepository.findAll();
+		programs.forEach(p -> {		
+		p.setType("Program");
+		try {
+			p.setLastModifiedTimestamp(TimezoneConverter.getLocalDateTime(p.getLastModifiedTimestamp(), timezone));
+			p.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(p.getCreatedTimestamp(), timezone));
+		} catch (Exception e) {
+			e.printStackTrace();
+			LOGGER.error("Error occured while converting timestamp");
+		}
+	});
+		return programs;
+	}
+
+	public static LocalDateTime getCurrentTime() {
+		 return LocalDateTime.now(ZoneId.of("UTC"));
+	}
+
+	/**
+	 * this method for export project details information
+	 * @param projectId, timezone
+	 * @author harish.reddi
+	 * 
+	 */
+	@Override
+	public Map<String, Object> exportProject(Long projectId, String timezone) throws IOException {
+		Map<String, Object> response = new HashMap<>();
+		JdbcTemplate jdbcTemplate = new JdbcTemplate();
+		jdbcTemplate.setDataSource(getDatasoureConfig());
+		Projects project = projectsRepository.findProjectById(projectId);
+		/*
+		 * String query =
+		 * "select process.bpmn_process_name,process.version from bpmn_process_info process where id = "
+		 * +project.getProcess(); Query q = entityManager.createNativeQuery(query);
+		 * List<Object[]> list = q.getResultList(); //String processName =
+		 * name.toString(); String process = null; Integer version = null; for (Object[]
+		 * obj : list) { process = (String) obj[0]; version = (Integer) obj[1]; }
+		 * if(version ==0) { version=1; } String processName = process+" (V"
+		 * +version+".0)";
+		 */
+		
+		String query = "select process_info_id from vcm_process_grp_info where process_info_name = '" +project.getProcess()+"'";
+		Query q = entityManager.createNativeQuery(query);
+		 Object processIdObj = q.getResultList().get(0);
+		String processId = processIdObj.toString();
+		String emailOwner = project.getOwner();
+		
+		String queryownerFirstName = "SELECT first_name\r\n"
+				+ "FROM public.users\r\n"
+				+ "where user_id = "+"'"+emailOwner+"'";
+		String ownerfirstName = jdbcTemplate.queryForObject(queryownerFirstName, String.class);
+		
+		String queryOwnerLastName = "SELECT last_name\r\n"
+				+ "FROM public.users\r\n"
+				+ "where user_id = "+"'"+emailOwner+"'";
+		String ownerlastName = jdbcTemplate.queryForObject(queryOwnerLastName, String.class);
+		String ownerfinalName = ownerfirstName+" "+ownerlastName;
+		LOGGER.debug("creating workbook");
+		XSSFWorkbook workbook = new XSSFWorkbook();
+		XSSFSheet spreadsheet = workbook.createSheet(" Project Details ");
+		CellStyle headStyle;
+		CellStyle style1;//for Main Header
+		CellStyle style2;//for Column Header
+		CellStyle borderStyle;
+		CellStyle columnHeaderStyle;
+		XSSFFont headFont,font1,font2;
+				
+		headFont = workbook.createFont();
+		headFont.setBold(true);
+		headFont.setColor(HSSFColor.HSSFColorPredefined.WHITE.getIndex());
+		headFont.setFontHeightInPoints((short)12);
+		
+        font1 = workbook.createFont();
+        font1.setBold(true);
+        font1.setFontHeightInPoints((short)12);
+        
+        font2 = workbook.createFont();
+        font2.setFontHeightInPoints((short)12);
+        
+        headStyle = workbook.createCellStyle();
+        HSSFWorkbook hwb = new HSSFWorkbook();
+        HSSFPalette palette = hwb.getCustomPalette();
+        HSSFColor myColor = palette.findSimilarColor(0, 28, 71);
+        short palIndex = myColor.getIndex();
+        headStyle.setFillForegroundColor(palIndex);
+        headStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+        headStyle.setFont(headFont);
+        headStyle.setAlignment(HorizontalAlignment.CENTER);
+        columnHeaderStyle = workbook.createCellStyle();
+        HSSFWorkbook swb = new HSSFWorkbook();
+        HSSFPalette secPallate = swb.getCustomPalette();
+        HSSFColor secColor = secPallate.findSimilarColor(221,221,221);
+        short secIndex = secColor.getIndex();
+        columnHeaderStyle.setFillForegroundColor(secIndex);
+        columnHeaderStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+        columnHeaderStyle.setFont(font1);
+        columnHeaderStyle.setAlignment(HorizontalAlignment.CENTER);
+        columnHeaderStyle.setBorderTop(BorderStyle.MEDIUM);
+        columnHeaderStyle.setBorderRight(BorderStyle.MEDIUM);
+        columnHeaderStyle.setBorderBottom(BorderStyle.MEDIUM);
+        columnHeaderStyle.setBorderLeft(BorderStyle.MEDIUM);
+        
+        style1 = workbook.createCellStyle();
+        style1.setFont(font1);
+        style1.setBorderTop(BorderStyle.MEDIUM);
+        style1.setBorderRight(BorderStyle.MEDIUM);
+        style1.setBorderBottom(BorderStyle.MEDIUM);
+        style1.setBorderLeft(BorderStyle.MEDIUM);
+        
+        style2 = workbook.createCellStyle();
+        style2.setFont(font2);
+        style2.setBorderTop(BorderStyle.MEDIUM);
+        style2.setBorderRight(BorderStyle.MEDIUM);
+        style2.setBorderBottom(BorderStyle.MEDIUM);
+        style2.setBorderLeft(BorderStyle.MEDIUM);
+        
+        borderStyle = workbook.createCellStyle();
+        borderStyle.setBorderTop(BorderStyle.MEDIUM);
+        borderStyle.setBorderRight(BorderStyle.MEDIUM);
+        borderStyle.setBorderBottom(BorderStyle.MEDIUM);
+        borderStyle.setBorderLeft(BorderStyle.MEDIUM);
+        
+       SimpleDateFormat sd =  new SimpleDateFormat("MMM dd,yyyy");
+        //project details
+       LOGGER.debug("creating projectdetails sheet");
+		XSSFRow row;
+		row = spreadsheet.createRow(0);
+		Cell cell = row.createCell(0);
+        cell.setCellValue("Project Details");
+        cell.setCellStyle(headStyle);
+        spreadsheet.addMergedRegion(new CellRangeAddress(0,0,0,1));
+       
+        String startDate =sd.format(project.getStartDate());
+        String endDate = sd.format(project.getEndDate());
+        String data = "Name-S1:"
+        		+(project.getProjectName() != null && !project.getProjectName().equals("") ? project.getProjectName() : "NA") +"-S2:"
+        		+ "Description-S1:"
+        		+ (project.getDescription() != null && !project.getDescription().equals("") ? project.getDescription() : "NA")+"-S2:"
+        		+ "Value Chain-S1:"
+        		+ project.getMapValueChain()+"-S2:"
+        		+ "Initiative-S1:"
+        		+ project.getInitiatives()+"-S2:"
+        		+ "Process-S1:"
+        		+ project.getProcess()+"-S2:"
+        		+ "Project Owner-S1:"
+        		+ ownerfinalName+"-S2:"
+        		+ "Process ID-S1:"
+        		+ processId+"-S2:"
+        		+ "Start Date-S1:"
+        		+ startDate+"-S2:"
+        		+ " Resources-S1:"
+        		+ "2-S2:"
+        		+ "End Date-S1:"
+        		+ endDate+"-S2:"
+        		+ "Project Health-S1:"
+        		+ project.getProjectHealth()+"-S2:"
+        		+ "Progress Percentage-S1:"
+        		+ project.getProjectPercentage()+"%-S2:"
+        		+ "Efforts Spent-S1:"
+        		+ project.getEffortsSpent()+"H-S2:"
+        		+ "Project Priority-S1:"
+        		+ project.getPriority()+"-S2:"
+        		+ "Project Purpose-S1:"
+        		+ project.getProjectPurpose()+"-S2:"
+        		+ "Status-S1:"
+        		+ project.getStatus()+"-S2";
+        //System.out.println("String " +data);
+        String str[] = data.split(":");
+        
+        for(int i = 0;i<str.length;i++) {
+        	 //System.out.println("String array " +str[i]);
+        	String params[] = str[i].split("-");
+        	if(i%2 == 0)
+        	row = spreadsheet.createRow((i/2)+1);	
+        	cell = row.createCell(i%2);
+        	cell.setCellValue(params[0]);
+        	if(params[1].equals("S1"))
+        		cell.setCellStyle(style1);
+        	else
+        		cell.setCellStyle(style2);
+        	
+        }
+        
+        for (int i = 0; i <= str.length; i++) {
+			spreadsheet.autoSizeColumn(i);
+		}
+       
+      //Tasks Sheet
+        LOGGER.debug("creating tasks sheet");
+        int cellIndex =0,rowIndex = 0;
+        XSSFSheet tasksSheet = workbook.createSheet(" Tasks ");
+		row = tasksSheet.createRow(rowIndex++);
+		 cell = row.createCell(0);
+        cell.setCellValue("Task Details");
+        cell.setCellStyle(headStyle);
+        tasksSheet.addMergedRegion(new CellRangeAddress(0,0,0,10));
+        
+			  row = tasksSheet.createRow(rowIndex++); 
+			  cell = row.createCell(cellIndex++);
+			  cell.setCellValue("Task Name"); 
+			  cell.setCellStyle(columnHeaderStyle);
+			  
+			  cell = row.createCell(cellIndex++); 
+			  cell.setCellValue("Category");
+			  cell.setCellStyle(columnHeaderStyle);
+			  
+			  cell = row.createCell(cellIndex++); 
+			  cell.setCellValue("Assignee");
+			  cell.setCellStyle(columnHeaderStyle);
+			  
+			  cell = row.createCell(cellIndex++); 
+			  cell.setCellValue("Start Date");
+			  cell.setCellStyle(columnHeaderStyle);
+			  
+			  cell = row.createCell(cellIndex++); 
+			  cell.setCellValue("End Date");
+			  cell.setCellStyle(columnHeaderStyle);
+			 
+			  cell = row.createCell(cellIndex++); 
+			  cell.setCellValue("Status");
+			  cell.setCellStyle(columnHeaderStyle);
+			  
+			  cell = row.createCell(cellIndex++); 
+			  cell.setCellValue("Priority");
+			  cell.setCellStyle(columnHeaderStyle);
+			  
+			  cell = row.createCell(cellIndex++); 
+			  cell.setCellValue("Summary");
+			  cell.setCellStyle(columnHeaderStyle);
+			  
+			  cell = row.createCell(cellIndex++); 
+			  cell.setCellValue("Description");
+			  cell.setCellStyle(columnHeaderStyle);
+			  
+			  cell = row.createCell(cellIndex++); 
+			  cell.setCellValue("Percentage Completed");
+			  cell.setCellStyle(columnHeaderStyle);
+			  
+			  cell = row.createCell(cellIndex++); 
+			  cell.setCellValue("Attachments");
+			  cell.setCellStyle(columnHeaderStyle);
+		
+			  LOGGER.debug("inserting data into tasks sheet");
+			  for(Tasks task : project.getTasks()) {
+				  List<FilesMetaData> filesInfo = filesMetaDataRepository.findByProjectIdAndTaskId(projectId,task.getId());
+				  String filename = "NA";
+				  
+				  for(FilesMetaData file : filesInfo) {
+					  filename += !filename.equalsIgnoreCase("NA") ? ", "+file.getFileName():file.getFileName();
+				  }
+				  
+				  String email = task.getResources();
+					
+					String queryFirstName = "SELECT first_name\r\n"
+							+ "FROM public.users\r\n"
+							+ "where user_id = "+"'"+email+"'";
+					String firstName = jdbcTemplate.queryForObject(queryFirstName, String.class);
+					
+					String queryLastName = "SELECT last_name\r\n"
+							+ "FROM public.users\r\n"
+							+ "where user_id = "+"'"+email+"'";
+					String lastName = jdbcTemplate.queryForObject(queryLastName, String.class);
+					String finalName = firstName+" "+lastName;
+				  
+				  startDate =sd.format(task.getStartDate());
+			      endDate = sd.format(task.getEndDate());
+				  row = tasksSheet.createRow(rowIndex++); 
+				  cellIndex =0;
+				  
+				  cell = row.createCell(cellIndex++); 
+				  cell.setCellValue(task.getTaskName());
+				  cell.setCellStyle(borderStyle);
+				  
+				  cell = row.createCell(cellIndex++); 
+				  cell.setCellValue(task.getTaskCategory());
+				  cell.setCellStyle(borderStyle);
+				  
+				  cell = row.createCell(cellIndex++); 
+				  cell.setCellValue(finalName);
+				  cell.setCellStyle(borderStyle);
+				  
+				  cell = row.createCell(cellIndex++); 
+				  cell.setCellValue(startDate);
+				  cell.setCellStyle(borderStyle);
+				  
+				  cell = row.createCell(cellIndex++); 
+				  cell.setCellValue(endDate);
+				  cell.setCellStyle(borderStyle);
+				  
+				  cell = row.createCell(cellIndex++); 
+				  cell.setCellValue(task.getStatus());
+				  cell.setCellStyle(borderStyle);
+				  
+				  cell = row.createCell(cellIndex++); 
+				  cell.setCellValue(task.getPriority());
+				  cell.setCellStyle(borderStyle);
+				  
+				  cell = row.createCell(cellIndex++); 
+				  cell.setCellValue(task.getSummary() != null ?task.getSummary():"NA");
+				  cell.setCellStyle(borderStyle);
+				  
+				  cell = row.createCell(cellIndex++); 
+				  cell.setCellValue(task.getDescription() != null ? task.getDescription() : "NA");
+				  cell.setCellStyle(borderStyle);
+				  
+				  cell = row.createCell(cellIndex++); 
+				  cell.setCellValue(task.getPercentageComplete() +"%");
+				  cell.setCellStyle(borderStyle);
+				  
+				  cell = row.createCell(cellIndex++); 
+				  cell.setCellValue(filename);
+				  cell.setCellStyle(borderStyle);
+				  
+				  
+			  }
+		
+        for (int i = 0; i <= 10; i++) {
+        	tasksSheet.autoSizeColumn(i);
+		}
+        
+      //Resources Sheet
+        
+        LOGGER.debug("creating resources sheet");
+        rowIndex = 0;
+        cellIndex = 0;
+        XSSFSheet resourcesSheet = workbook.createSheet(" Resources ");
+		row = resourcesSheet.createRow(rowIndex++);
+		cell = row.createCell(0);
+        cell.setCellValue("Resources");
+        cell.setCellStyle(headStyle);
+        resourcesSheet.addMergedRegion(new CellRangeAddress(0,0,0,4));
+        
+        row = resourcesSheet.createRow(rowIndex++); 
+		  cell = row.createCell(cellIndex++);
+		  cell.setCellValue("Name"); 
+		  cell.setCellStyle(columnHeaderStyle);
+		  
+		  cell = row.createCell(cellIndex++); 
+		  cell.setCellValue("Role");
+		  cell.setCellStyle(columnHeaderStyle);
+		  
+		  cell = row.createCell(cellIndex++); 
+		  cell.setCellValue("Email");
+		  cell.setCellStyle(columnHeaderStyle);
+		  
+		  cell = row.createCell(cellIndex++); 
+		  cell.setCellValue("Access");
+		  cell.setCellStyle(columnHeaderStyle);
+		  
+		  cell = row.createCell(cellIndex++); 
+		  cell.setCellValue("Last Active");
+		  cell.setCellStyle(columnHeaderStyle);
+		  
+		  LOGGER.debug("inserting data into resources sheet");
+		  
+		  for(Resources resource : project.getResource()) {
+			  String lastActive = null;
+			  
+			  String email = resource.getResource();
+				String s = "SELECT id\r\n"
+						+ "FROM public.users\r\n"
+						+ "where user_id = "+"'"+email+"'";
+				Integer id=jdbcTemplate.queryForObject(s, Integer.class);
+				
+				String queryFirstName = "SELECT first_name\r\n"
+						+ "FROM public.users\r\n"
+						+ "where user_id = "+"'"+email+"'";
+				String firstName = jdbcTemplate.queryForObject(queryFirstName, String.class);
+				
+				String queryLastName = "SELECT last_name\r\n"
+						+ "FROM public.users\r\n"
+						+ "where user_id = "+"'"+email+"'";
+				String lastName = jdbcTemplate.queryForObject(queryLastName, String.class);
+				String finalName = firstName+" "+lastName;
+				String sqlSelect="SELECT created_at\r\n"
+						+ "FROM public.user_session\r\n"
+						+ "where user_id = "+"'"+id+"'"+" ORDER BY created_at DESC LIMIT 1";
+				
+				Date date = null;
+			
+					try {
+						LocalDateTime datetime = jdbcTemplate.queryForObject(sqlSelect, LocalDateTime.class);
+						LocalDateTime activeDate = TimezoneConverter.getLocalDateTime(datetime, timezone);
+						LOGGER.debug("last active " +activeDate);
+						 date = Date
+						          .from((activeDate.atZone(ZoneId.systemDefault())
+						          .toInstant()));
+								   lastActive = sd.format(date);
+					} catch (Exception e) {
+						// TODO Auto-generated catch block
+						String errorMsg = e.getMessage();
+						LOGGER.debug("Error while getting Last active in Resourcs : " +errorMsg);
+					}
+					
+				
+				
+			  
+				 String queryRole ="SELECT string_agg(name,' , ') FROM public.roles where role_id in (SELECT role_id FROM public.user_application_roles where user_id='"+email+"')";
+				 String roles = jdbcTemplate.queryForObject(queryRole, String.class);
+			  
+			  
+			  
+			  row = resourcesSheet.createRow(rowIndex++); 
+			  cellIndex =0;
+			  
+			  cell = row.createCell(cellIndex++); 
+			  cell.setCellValue(finalName);
+			  cell.setCellStyle(borderStyle);
+			  
+			  cell = row.createCell(cellIndex++); 
+			  cell.setCellValue(roles);
+			  cell.setCellStyle(borderStyle);
+			  
+			  cell = row.createCell(cellIndex++); 
+			  cell.setCellValue(resource.getResource());
+			  cell.setCellStyle(borderStyle);
+			  
+			  cell = row.createCell(cellIndex++); 
+			  cell.setCellValue(resource.getAccess() != null ? resource.getAccess() : "NA");
+			  cell.setCellStyle(borderStyle);
+			  
+			  cell = row.createCell(cellIndex++); 
+			  cell.setCellValue(lastActive != null ? lastActive :"NA");
+			  cell.setCellStyle(borderStyle);
+		  }
+		  
+		  for (int i = 0; i <= 4; i++) {
+			  resourcesSheet.autoSizeColumn(i);
+			}
+		  
+         //Documents sheet
+		  LOGGER.debug("creating documents sheet");
+		  
+		  Pageable sortedByDateDesc = PageRequest.of(0, 5, Sort.by("uploaded_date").descending());
+			List<FilesMetaData> filesInfo = filesMetaDataRepository.findPaged(sortedByDateDesc, projectId);	
+		  
+		    rowIndex = 0;
+	        cellIndex = 0;
+	        XSSFSheet documentsSheet = workbook.createSheet(" Documents ");
+			row = documentsSheet.createRow(rowIndex++);
+			cell = row.createCell(0);
+	        cell.setCellValue("Documents In Project");
+	        cell.setCellStyle(headStyle);
+	        documentsSheet.addMergedRegion(new CellRangeAddress(0,0,0,6));
+	        
+	        row = documentsSheet.createRow(rowIndex++); 
+			  cell = row.createCell(cellIndex++);
+			  cell.setCellValue("Category"); 
+			  cell.setCellStyle(columnHeaderStyle);
+			  
+			  cell = row.createCell(cellIndex++); 
+			  cell.setCellValue("File Name");
+			  cell.setCellStyle(columnHeaderStyle);
+			  
+			  cell = row.createCell(cellIndex++); 
+			  cell.setCellValue("File Size");
+			  cell.setCellStyle(columnHeaderStyle);
+			  
+			  cell = row.createCell(cellIndex++); 
+			  cell.setCellValue("Uploaded Date");
+			  cell.setCellStyle(columnHeaderStyle);
+			  
+			  cell = row.createCell(cellIndex++); 
+			  cell.setCellValue("Uploaded by");
+			  cell.setCellStyle(columnHeaderStyle);
+			  
+			  cell = row.createCell(cellIndex++); 
+			  cell.setCellValue("Comments");
+			  cell.setCellStyle(columnHeaderStyle);
+			  
+			  cell = row.createCell(cellIndex++); 
+			  cell.setCellValue("Download Link");
+			  cell.setCellStyle(columnHeaderStyle);
+			  
+			  LOGGER.debug("inserting data into documents sheet");
+			  for(FilesMetaData metaData : filesInfo) {
+				  
+				  String email = metaData.getUploadedBy();
+					
+					String queryFirstName = "SELECT first_name\r\n"
+							+ "FROM public.users\r\n"
+							+ "where user_id = "+"'"+email+"'";
+					String firstName = jdbcTemplate.queryForObject(queryFirstName, String.class);
+					
+					String queryLastName = "SELECT last_name\r\n"
+							+ "FROM public.users\r\n"
+							+ "where user_id = "+"'"+email+"'";
+					String lastName = jdbcTemplate.queryForObject(queryLastName, String.class);
+					String finalName = firstName+" "+lastName;
+				  
+				  
+				  Date date = Date
+		          .from((metaData.getUploadedDate().atZone(ZoneId.systemDefault())
+		          .toInstant()));
+				  String uploadedDate = sd.format(date);
+				  
+				  DecimalFormat dec = new DecimalFormat("0.00");
+				  Double s = metaData.getFileSize().doubleValue()/1048576;
+				  String fileSize = dec.format(s).concat("MB");
+				 
+				  row = documentsSheet.createRow(rowIndex++); 
+				  cellIndex =0;
+				  
+				  cell = row.createCell(cellIndex++); 
+				  cell.setCellValue(metaData.getCategory());
+				  cell.setCellStyle(borderStyle);
+				  
+				  cell = row.createCell(cellIndex++); 
+				  cell.setCellValue(metaData.getFileName());
+				  cell.setCellStyle(borderStyle);
+				  
+				  cell = row.createCell(cellIndex++); 
+				  cell.setCellValue(fileSize);
+				  cell.setCellStyle(borderStyle);
+				  
+				  cell = row.createCell(cellIndex++); 
+				  cell.setCellValue(uploadedDate);
+				  cell.setCellStyle(borderStyle);
+				  
+				  cell = row.createCell(cellIndex++); 
+				  cell.setCellValue(finalName);
+				  cell.setCellStyle(borderStyle);
+				  
+				  cell = row.createCell(cellIndex++); 
+				  cell.setCellValue(metaData.getComments() != null ? metaData.getComments() : "NA");
+				  cell.setCellStyle(borderStyle);
+				  
+				  cell = row.createCell(cellIndex++); 
+				  cell.setCellValue("NA");
+				  cell.setCellStyle(borderStyle);
+				  
+				  
+			  }
+			  
+			  for (int i = 0; i <= 6; i++) {
+				  documentsSheet.autoSizeColumn(i);
+				}
+        
+			  LOGGER.debug("creating excel sheet in temp folder");
+			  
+				File file = File.createTempFile("projectdetails", ".xlsx");
+				LOGGER.info("save the file location"  +file.getAbsolutePath());
+				System.out.println("File Path" + file.getAbsolutePath());
+				FileOutputStream out = new FileOutputStream(file);
+				workbook.write(out);
+				out.close();
+				LOGGER.debug("moving the file into convertion of base64 string");
+				String encryptedString = encodeFileToBase64(file);
+				LOGGER.debug("encryptedString  " +encryptedString);
+				//System.out.println("encrypted " + encryptedString);
+				response.put("encryptedString", encryptedString);
+				response.put("message", "Project details exported successfully !!");
+				return response;
+	}
+
+	private String encodeFileToBase64(File file) {
+		try {
+			byte[] fileContent = Files.readAllBytes(file.toPath());
+			return Base64.getEncoder().encodeToString(fileContent);
+		} catch (IOException e) {
+			throw new IllegalStateException("could not encode file " + file, e);
+		}
+	}
+
+	private HikariDataSource getDatasoureConfig() {
+		HikariDataSource ds = new HikariDataSource();
+		ds.setUsername(envusername);
+		ds.setPassword(envpassword);
+		String url = "jdbc:postgresql://" + environment + ":5432/" + envdb + "?currentSchema=public";
+		ds.setJdbcUrl(url);
+		ds.setSchema("public");
+		ds.setDriverClassName("org.postgresql.Driver");
+		return ds;
+	}
+}

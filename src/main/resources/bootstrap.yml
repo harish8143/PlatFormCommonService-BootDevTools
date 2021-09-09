@@ -1,0 +1,9 @@
+spring:
+  application:
+    name: devDB
+  cloud:
+    vault:
+      host: 10.11.0.107
+      port: 8200
+      scheme: http
+      token: s.TS7ltP2f1v5s2qgrTO5JxPkd

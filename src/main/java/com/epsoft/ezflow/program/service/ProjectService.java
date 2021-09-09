@@ -1,0 +1,41 @@
+package com.epsoft.ezflow.program.service;
+
+import java.util.List;
+import java.util.Map;
+
+import com.epsoft.ezflow.program.model.Projects;
+import com.epsoft.ezflow.program.model.Resources;
+import com.epsoft.ezflow.program.model.Status;
+
+
+
+public interface ProjectService {
+
+	Map<String, Object> saveProject(Projects project);
+
+	Map<String, Object> updateProject(Projects projects);
+
+	List<Object> fetchAll(String timezone);
+	
+	Map<String, Object> deleteProject(List<Projects> projects);
+
+	List<Projects> fetchAllByProgramId(Long programId);
+
+	Projects fetchResourcesByProjectId(Long projectId);
+
+	Map<String, Object> updateResources(Projects projects);
+
+	List<Projects> getProjects(String timezone);
+
+	Map<String, Object> saveProjectToProgram(Projects project, Long programId);
+
+	Map<String, Object> deleteResourceByProjectId(Long projectId, String resource);
+
+	Map<String, Object> deleteResourcesByProjectAndResource(List<Resources> resources);
+	
+	List<Status> fetchAllStatus();
+
+	Map<String, Object> addProjectToexistingProgram(Long projectId, List<Long> projectids);
+
+}
+

@@ -1,0 +1,38 @@
+package com.epsoft.ezflow.program.repository;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+import javax.transaction.Transactional;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.stereotype.Repository;
+
+import com.epsoft.ezflow.program.model.Tasks;
+
+@Repository
+public interface TasksRepository extends JpaRepository<Tasks, Long> {
+
+	@Transactional
+	@Modifying
+	@Query(value = "update tasks set percentage =?1, priority =?2, description =?3, status =?4, summary =?5, last_modified_timestamp =?6 , last_modified_by =?7 where id =?8", nativeQuery = true)
+	public void updateTask(Integer percentageComplete, String priority, String description, String status,
+			String summary, LocalDateTime modifiedTimestamp, String userName, Long id);
+
+	@Query(value = "select * from tasks where project_id = ?1", nativeQuery = true)
+	public List<Tasks> findByProjectId(Long projectId);
+
+	@Transactional
+	@Modifying
+	@Query(value = "update tasks set resources = ?3 where project_id =?1 and resources = ?2", nativeQuery = true)
+	public void updateResourceByProjectId(Long projectId, String resource, String owner);
+
+	@Transactional
+	@Modifying
+	@Query(value = "delete from tasks where project_id = ?1", nativeQuery = true)
+	public void deleteByProjectId(Long projectId);
+
+
+}

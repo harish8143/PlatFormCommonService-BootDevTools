@@ -1,0 +1,488 @@
+package com.epsoft.ezflow.program.service.impl;
+
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Properties;
+
+import org.apache.kafka.clients.admin.AdminClient;
+import org.apache.kafka.clients.admin.AdminClientConfig;
+import org.apache.kafka.clients.admin.NewTopic;
+import org.apache.log4j.Logger;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cache.annotation.CacheConfig;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.CachePut;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.Caching;
+import org.springframework.stereotype.Service;
+
+import com.aiotal.clientlib.authentication.util.Utils;
+import com.epsoft.ezflow.program.config.TimezoneConverter;
+import com.epsoft.ezflow.program.exception.Constants;
+import com.epsoft.ezflow.program.exception.ProgramErrorCodes;
+import com.epsoft.ezflow.program.model.Programs;
+import com.epsoft.ezflow.program.model.Projects;
+import com.epsoft.ezflow.program.model.Resources;
+import com.epsoft.ezflow.program.model.Status;
+import com.epsoft.ezflow.program.model.TaskCategory;
+import com.epsoft.ezflow.program.repository.ProgramsRepository;
+import com.epsoft.ezflow.program.repository.ProjectsRepository;
+import com.epsoft.ezflow.program.repository.ResourcesRepository;
+import com.epsoft.ezflow.program.repository.TasksRepository;
+import com.epsoft.ezflow.program.service.ProjectService;
+
+import com.epsoft.ezflow.program.repository.StatusRepo;
+
+@Service
+@CacheConfig(cacheNames = "projectCache")
+public class ProjectServiceImpl implements ProjectService {
+
+	public static Logger LOGGER = Logger.getLogger(ProjectServiceImpl.class);
+
+	@Autowired
+	ProjectsRepository projectsRepository;
+
+	@Autowired
+	ProgramsRepository programsRepository;
+
+	@Autowired
+	ResourcesRepository resourcesRepository;
+
+	@Autowired
+	TasksRepository tasksRepository;
+
+	@Autowired
+	StatusRepo statusRepo;
+
+	@Value("${spring.kafka.bootstrap-servers}")
+	private String kafkaServer;
+
+	@Value("${kafka.topic.partitions}")
+	private int topicPartitions;
+
+	@Value("${kafka.topic.replication}")
+	private short replicationFactor;
+
+	@Value("${bps.kafka.topic.prefix}")
+	private String bpsTopicName;
+
+	@Value("${vcm.kafka.topic.prefix}")
+	private String vcmTopicName;
+
+	@Value("${vcm.process.grp.topic.prefix}")
+	private String vcmProcessGrpTopicName;
+
+	@Caching(put = { @CachePut(value = "project", key = "#project.id") }, evict = {
+			@CacheEvict(cacheNames = "projects", allEntries = true) })
+	@Override
+	public Map<String, Object> saveProject(Projects project) {
+		Map<String, Object> response = new HashMap<>();
+		String userName = Utils.getUserName();
+		try {
+			Projects projects = projectsRepository.findbyProjectName(project.getProjectName());
+			if (projects != null) {
+				response.put("errorCode", ProgramErrorCodes.PROJECT_EXISTED.getErrorCode());
+				response.put("errorMessage", ProgramErrorCodes.PROJECT_EXISTED.getErrorMsg());
+				return response;
+			}
+			project.setCreatedBy(userName);
+			project.setLastModifiedBy(userName);
+			project.setCreatedTimestamp(getCurrentTime());
+			project.setLastModifiedTimestamp(getCurrentTime());
+			List<Resources> resources = project.getResource();
+			if (resources != null) {
+				for (Resources resource : resources) {
+					resource.setCreatedTimestamp(getCurrentTime());
+					resource.setAccess("Project");
+					resource.setLastModifiedTimestamp(getCurrentTime());
+					resource.setCreatedBy(userName);
+					resource.setLastModifiedBy(userName);
+
+				}
+			}
+			Projects projectId = projectsRepository.save(project);
+			try {
+				// topic creation
+				Properties config = new Properties();
+				config.put(AdminClientConfig.BOOTSTRAP_SERVERS_CONFIG, kafkaServer);
+				AdminClient admin = AdminClient.create(config);
+				// creating new topic- params: 1.topic_name 2.partitions 3.ReplicationFactor
+				admin.createTopics(Arrays.asList(
+						new NewTopic(project.getProjectName() + bpsTopicName, topicPartitions, replicationFactor),
+						new NewTopic(project.getProjectName() + vcmTopicName, topicPartitions, replicationFactor),
+						new NewTopic(project.getProjectName() + vcmProcessGrpTopicName, topicPartitions,
+								replicationFactor)));
+			} catch (Exception e) {
+				e.printStackTrace();
+				LOGGER.error("Error creating Kafka Topics " + e.getMessage());
+				response.put("errorCode", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorCode());
+			}
+			response.put("project", projectId);
+			response.put(Constants.MESSAGE, Constants.PROJECT_CREATED);
+		} catch (Exception e) {
+			e.printStackTrace();
+			LOGGER.error("There is an error while creating program " + e.getMessage());
+			response.put("errorCode", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorCode());
+			response.put("errorMessage", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorMsg());
+			return response;
+
+		}
+		return response;
+	}
+
+	@Caching(put = { @CachePut(value = "project", key = "#projects.id") }, evict = {
+			@CacheEvict(cacheNames = "projects", allEntries = true) })
+	@Override
+	public Map<String, Object> updateProject(Projects projects) {
+		Map<String, Object> map = new HashMap<>();
+		String userName = Utils.getUserName();
+		if (projects.getType().equalsIgnoreCase("project")) {
+			Optional<Projects> project = projectsRepository.findById(projects.getId());
+			if (project.isPresent()) {
+				Projects newProject = project.get();
+				newProject.setInitiatives(projects.getInitiatives());
+				newProject.setProcess(projects.getProcess());
+				newProject.setProjectName(projects.getProjectName());
+				newProject.setProjectPercentage(projects.getProjectPercentage());
+				newProject.setProjectPurpose(projects.getProjectPurpose());
+				newProject.setProjectHealth(projects.getProjectHealth());
+				newProject.setOwner(projects.getOwner());
+				newProject.setEffortsSpent(projects.getEffortsSpent());
+				newProject.setPriority(projects.getPriority());
+				newProject.setAccess(projects.getAccess());
+				newProject.setResources(projects.getResources());
+				newProject.setMapValueChain(projects.getMapValueChain());
+				newProject.setMeasurableMetrics(projects.getMeasurableMetrics());
+				newProject.setStatus(projects.getStatus());
+				newProject.setStartDate(projects.getStartDate());
+				newProject.setEndDate(projects.getEndDate());
+				newProject.setLastModifiedBy(userName);
+				newProject.setLastModifiedTimestamp(getCurrentTime());
+				// newProject.setLastUpdatedDate(new Date());
+				projectsRepository.save(newProject);
+				map.put("project", newProject);
+				map.put("message", "Project Updated Successfully");
+			}
+		} else if (projects.getType().equalsIgnoreCase("program")) {
+			Optional<Programs> program = programsRepository.findById(projects.getId());
+
+			if (program.get() != null) {
+				Programs newProgram = program.get();
+				newProgram.setInitiatives(projects.getInitiatives());
+				newProgram.setProcess(projects.getProcess());
+				newProgram.setProgramName(projects.getProgramName());
+				newProgram.setDescription(projects.getDescription());
+				newProgram.setProgramHealth(projects.getProgramHealth());
+				newProgram.setPurpose(projects.getProgramPurpose());
+				newProgram.setprogramValueChain(projects.getProgramValueChain());
+				newProgram.setEffortsSpent(projects.getEffortsSpent());
+				newProgram.setprogramValueChain(projects.getProgramValueChain());
+				newProgram.setOwner(projects.getOwner());
+				newProgram.setPriority(projects.getPriority());
+				newProgram.setAccess(projects.getAccess());
+				newProgram.setMeasurableMetrics(projects.getMeasurableMetrics());
+				newProgram.setLastModifiedBy(userName);
+				newProgram.setStatus(projects.getStatus());
+				newProgram.setLastModifiedTimestamp(getCurrentTime());
+				// newProgram.setLastUpdatedDate(new Date());
+				programsRepository.save(newProgram);
+				map.put("message", "Program Updated Successfully");
+			}
+		}
+		return map;
+	}
+
+	@Cacheable(cacheNames = "projects")
+	@Override
+	public List<Object> fetchAll(String timezone) {
+		List<Projects> projects = projectsRepository.findAll();
+		projects.forEach(x -> {
+			if (x.getProgram() != null)
+				x.setType("Project");
+			try {
+				x.setLastModifiedTimestamp(TimezoneConverter.getLocalDateTime(x.getLastModifiedTimestamp(), timezone));
+				x.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(x.getCreatedTimestamp(), timezone));
+			} catch (Exception e) {
+				e.printStackTrace();
+				LOGGER.error("Error occured while converting timestamp");
+			}
+
+		});
+		List<Programs> programs = programsRepository.findAll();
+		programs.forEach(x -> {
+			x.setType("Program");
+			try {
+				x.setLastModifiedTimestamp(TimezoneConverter.getLocalDateTime(x.getLastModifiedTimestamp(), timezone));
+				x.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(x.getCreatedTimestamp(), timezone));
+			} catch (Exception e) {
+				e.printStackTrace();
+				LOGGER.error("Error occured while converting timestamp");
+			}
+
+		});
+		List<Object> list = new ArrayList<>();
+		list.add(programs);
+		list.add(1, projects);
+
+		return list;
+	}
+
+	@CacheEvict(cacheNames = "projects", allEntries = true)
+	@Override
+	public Map<String, Object> deleteProject(List<Projects> projects) {
+
+		Map<String, Object> map = new HashMap<>();
+		try {
+			for (Projects project : projects) {
+				if (project.getType().equalsIgnoreCase("project")) {
+					Optional<Projects> projectData = projectsRepository.findById(project.getId());
+					String projectStatus = projectData.get().getStatus();
+					if (projectStatus.equalsIgnoreCase("New") || projectStatus.equalsIgnoreCase("Pipeline")
+							|| projectStatus.equalsIgnoreCase("Discarded")) {
+						resourcesRepository.deleteByProjectId(project.getId());
+						projectsRepository.deleteByProjectId(project.getId());
+						tasksRepository.deleteByProjectId(project.getId());
+						map.put("message", "Project Deleted Successfully");
+					} else {
+						map.put("warningMessage", "Project can't be deleted with status " + projectStatus);
+					}
+				} else if (project.getType().equalsIgnoreCase("program")) {
+					List<Projects> projectsInfo = projectsRepository.findByProgramId(project.getId());
+					Optional<Programs> programData = programsRepository.findById(project.getId());
+					String programStatus = programData.get().getStatus();
+					if (projectsInfo.isEmpty() && programStatus.equalsIgnoreCase("New")
+							|| programStatus.equalsIgnoreCase("Pipeline")) {
+						programsRepository.deleteById(project.getId());
+						map.put("message", "Program Deleted Successfully");
+					} else {
+						map.put("warningMessage", "Program can't be deleted with status " + programStatus
+								+ " or already projects assigned");
+					}
+				}
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+			LOGGER.error(e.getMessage());
+			map.put("errorMessage", "Failed to delete");
+		}
+		return map;
+	}
+
+//	@Cacheable(cacheNames = "projects", key = "#id", unless = "#result == null")
+	@Override
+	public List<Projects> fetchAllByProgramId(Long programId) {
+
+		List<Projects> projects = projectsRepository.findByProgramId(programId);
+
+		return projects;
+	}
+
+	public static LocalDateTime getCurrentTime() {
+		return LocalDateTime.now(ZoneId.of("UTC"));
+	}
+
+	@Override
+	public Projects fetchResourcesByProjectId(Long projectId) {
+
+		Projects project = projectsRepository.findProjectById(projectId);
+		return project;
+	}
+
+	@Override
+	public Map<String, Object> updateResources(Projects projects) {
+
+		Map<String, Object> response = new HashMap<>();
+
+		try {
+			Long projectId = projects.getId();
+			List<String> resources = new ArrayList<String>();
+			resources = projects.getResources();
+			String access = projects.getAccess();
+			response = addResourceToProject(projectId, resources, access);
+		} catch (Exception e) {
+			e.printStackTrace();
+			LOGGER.error("There is an error while adding resource to  project " + e.getMessage());
+			response.put("errorCode", ProgramErrorCodes.RESOURCE_FAILED.getErrorCode());
+			response.put("errorMessage", ProgramErrorCodes.RESOURCE_FAILED.getErrorMsg());
+			return response;
+
+		}
+		return response;
+	}
+
+	private Map<String, Object> addResourceToProject(Long projectId, List<String> resources, String access) {
+		Map<String, Object> response = new HashMap<>();
+		LOGGER.debug("Adding Resources to Project By Id : " + projectId);
+		try {
+			String userName = Utils.getUserName();
+
+			List<Resources> resourceData = resourcesRepository.findByProjectId(projectId);
+			List<String> existingResources = new ArrayList<String>();
+			for (Resources resource : resourceData) {
+				existingResources.add(resource.getResource());
+			}
+			String resourceList = String.join(", ", existingResources);
+			List<String> addedResources = new ArrayList<String>();
+
+			for (String resource : resources) {
+				if (!resourceList.contains(resource)) {
+					Resources saveResource = new Resources();
+					saveResource.setProjectId(projectId);
+					saveResource.setAccess(access);
+					saveResource.setResource(resource);
+					saveResource.setCreatedBy(userName);
+					saveResource.setLastModifiedBy(userName);
+					saveResource.setCreatedTimestamp(getCurrentTime());
+					saveResource.setLastModifiedTimestamp(getCurrentTime());
+					resourcesRepository.save(saveResource);
+					addedResources.add(resource);
+					LOGGER.debug("Added " + resource + "to Project : " + projectId);
+				} else {
+					LOGGER.debug("Resource " + resource + " already added to Project : " + projectId);
+				}
+
+			}
+
+			response.put(Constants.MESSAGE, Constants.RESOURCE_ADDED);
+			response.put("status", "Resource Added Successfully");
+			LOGGER.debug("Added " + addedResources + " to Project Sucessfully..!!");
+
+		} catch (Exception e) {
+			e.printStackTrace();
+			LOGGER.error("There is an error while adding resource to  project " + e.getMessage());
+			response.put("errorCode", ProgramErrorCodes.RESOURCE_FAILED.getErrorCode());
+			response.put("errorMessage", ProgramErrorCodes.RESOURCE_FAILED.getErrorMsg());
+			return response;
+
+		}
+
+		return response;
+	}
+
+	@Override
+	public List<Projects> getProjects(String timezone) {
+		List<Projects> projects = new ArrayList<>();
+
+		try {
+			projects = projectsRepository.getUnassignedProjects();
+
+		} catch (Exception e) {
+			e.printStackTrace();
+			LOGGER.error("There is an error while adding resource to  project " + e.getMessage());
+
+		}
+
+		return projects;
+	}
+
+	@Override
+	public Map<String, Object> saveProjectToProgram(Projects project, Long programId) {
+		Map<String, Object> response = new HashMap<>();
+		String userName = Utils.getUserName();
+		try {
+			Projects projects = projectsRepository.findbyProjectName(project.getProjectName());
+			if (projects != null) {
+				response.put("errorCode", ProgramErrorCodes.PROJECT_EXISTED.getErrorCode());
+				response.put("errorMessage", ProgramErrorCodes.PROJECT_EXISTED.getErrorMsg());
+				return response;
+			}
+			project.setCreatedBy(userName);
+			project.setLastModifiedBy(userName);
+			project.setCreatedTimestamp(getCurrentTime());
+			project.setLastModifiedTimestamp(getCurrentTime());
+			Projects projectId = projectsRepository.save(project);
+			Long Id = projectId.getId();
+			projectsRepository.addProjectToProgramById(programId, Id);
+			response.put(Constants.MESSAGE, Constants.PROJECT_ADDED);
+			response.put("status", "Project Added Successfully");
+			LOGGER.debug(response);
+		} catch (Exception e) {
+			e.printStackTrace();
+			LOGGER.error("There is an error while creating Project " + e.getMessage());
+			response.put("errorCode", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorCode());
+			response.put("errorMessage", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorMsg());
+			return response;
+
+		}
+		LOGGER.info(response);
+		return response;
+	}
+
+	@Override
+	public Map<String, Object> deleteResourceByProjectId(Long projectId, String resource) {
+		Map<String, Object> response = new HashMap<>();
+		Optional<Projects> project = projectsRepository.findById(projectId);
+		String owner = project.get().getOwner();
+		Resources resources = resourcesRepository.findByProjectId(projectId, resource);
+		if (resources != null) {
+			resourcesRepository.deleteResourceByProjectId(projectId, resource);
+			tasksRepository.updateResourceByProjectId(projectId, resource, owner);
+			response.put(Constants.MESSAGE, "Resource Deleted Successfully");
+		} else {
+			response.put(Constants.MESSAGE, "Resource not found");
+		}
+		return response;
+	}
+
+	/**
+	 * @param List<Resources> this method for multi - delete resources
+	 */
+	@Override
+	public Map<String, Object> deleteResourcesByProjectAndResource(List<Resources> resources) {
+		// TODO Auto-generated method stub
+		Map<String, Object> response = new HashMap<>();
+		for (Resources resource : resources) {
+			Optional<Projects> project = projectsRepository.findById(resource.getProjectId());
+			String owner = project.get().getOwner();
+			Resources res = resourcesRepository.findByProjectId(resource.getProjectId(), resource.getResource());
+			if (res != null) {
+				resourcesRepository.deleteResourceByProjectId(resource.getProjectId(), resource.getResource());
+				tasksRepository.updateResourceByProjectId(resource.getProjectId(), resource.getResource(), owner);
+				response.put(Constants.MESSAGE, "Resource Deleted Successfully");
+			} else {
+				response.put(Constants.MESSAGE, "Resource not found");
+			}
+		}
+
+		return response;
+	}
+
+	/**
+	 * this method used for fetch all available status
+	 */
+	@Override
+	public List<Status> fetchAllStatus() {
+		List<Status> list = statusRepo.findAll();
+		return list;
+	}
+
+	@Override
+	public Map<String, Object> addProjectToexistingProgram(Long programId, List<Long> projectids) {
+		Map<String, Object> response = new HashMap<>();
+		for (Long projectId : projectids) {
+		try {
+			Projects projects = projectsRepository.findProjectById(projectId);
+			if (projects != null) {
+				projectsRepository.addProjectToProgramById(programId, projectId);
+				response.put(Constants.MESSAGE, Constants.PROJECT_ADDED);
+				response.put("status", "Project Added Successfully");
+			}
+
+		} catch (Exception e) {
+			e.printStackTrace();
+			LOGGER.error("There is an error while linking Project to program " + e.getMessage());
+			response.put("errorCode", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorCode());
+			response.put("errorMessage", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorMsg());
+		}
+		}
+		return response;
+
+	}
+}
