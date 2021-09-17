@@ -199,7 +199,7 @@ public class ProjectServiceImpl implements ProjectService {
 		return map;
 	}
 
-	@Cacheable(cacheNames = "projects")
+	//@Cacheable(cacheNames = "projects")
 	@Override
 	public List<Object> fetchAll(String timezone) {
 		List<Projects> projects = projectsRepository.findAll();
@@ -247,8 +247,9 @@ public class ProjectServiceImpl implements ProjectService {
 					if (projectStatus.equalsIgnoreCase("New") || projectStatus.equalsIgnoreCase("Pipeline")
 							|| projectStatus.equalsIgnoreCase("Discarded")) {
 						resourcesRepository.deleteByProjectId(project.getId());
-						projectsRepository.deleteByProjectId(project.getId());
 						tasksRepository.deleteByProjectId(project.getId());
+						projectsRepository.deleteByProjectId(project.getId());
+						
 						map.put("message", "Project Deleted Successfully");
 					} else {
 						map.put("warningMessage", "Project can't be deleted with status " + projectStatus);
