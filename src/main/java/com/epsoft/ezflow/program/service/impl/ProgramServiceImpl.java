@@ -156,7 +156,7 @@ public class ProgramServiceImpl implements ProgramService{
 		JdbcTemplate jdbcTemplate = new JdbcTemplate();
 		jdbcTemplate.setDataSource(getDatasoureConfig());
 		Projects project = projectsRepository.findProjectById(projectId);
-		
+		int resourcesCount = project.getResource().size();
 		  String query =
 		  "select process.bpmn_process_name,process.version from bpmn_process_info process where id = "
 		  +project.getProcess(); 
@@ -286,7 +286,7 @@ public class ProgramServiceImpl implements ProgramService{
         		+ "Start Date-S1:"
         		+ startDate+"-S2:"
         		+ " Resources-S1:"
-        		+ "2-S2:"
+        		+ resourcesCount+"-S2:"
         		+ "End Date-S1:"
         		+ endDate+"-S2:"
         		+ "Project Health-S1:"
