@@ -5,6 +5,8 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration;
 import org.springframework.context.annotation.ComponentScan;
 import com.epsoft.ezflow.program.controller.ProgramController;
+import org.springframework.web.client.RestTemplate;
+import org.springframework.context.annotation.Bean;
 
 import org.apache.log4j.Logger;
 
@@ -26,5 +28,9 @@ public class ProgramApplication {
 		SpringApplication.run(ProgramApplication.class, args);
 		LOGGER.info("\n\n\t\t <<<=============--------------- Platform Common Service is configured and Running Successfully!! ---------------=============>>> \n\n");
 	}
+	@Bean
+	   public RestTemplate getRestTemplate() {
+	      return new RestTemplate();
+	   }
 
 }
