@@ -201,8 +201,9 @@ public class ProjectServiceImpl implements ProjectService {
 
 	//@Cacheable(cacheNames = "projects")
 	@Override
-	public List<Object> fetchAll(String timezone) {
-		List<Projects> projects = projectsRepository.findAll();
+	public List<Object> fetchAll(String timezone,String roles, String name) {
+		if(roles != null &&roles.contains("Process Owner") ||roles.contains("Process Architect")) {
+		List<Projects> projects = projectsRepository.findByName(name);
 		projects.forEach(x -> {
 			if (x.getProgram() != null)
 				x.setType("Project");
@@ -215,7 +216,7 @@ public class ProjectServiceImpl implements ProjectService {
 			}
 
 		});
-		List<Programs> programs = programsRepository.findAll();
+		List<Programs> programs = programsRepository.findByName(name);
 		programs.forEach(x -> {
 			x.setType("Program");
 			try {
@@ -232,6 +233,44 @@ public class ProjectServiceImpl implements ProjectService {
 		list.add(1, projects);
 
 		return list;
+		}else if(roles.contains("RPA Developer") || roles.contains("Process Analyst")) {
+			List<Object> list = new ArrayList<>();
+			return list;
+		}
+		
+		else {
+			List<Projects> projects = projectsRepository.findAll();
+			projects.forEach(x -> {
+				if (x.getProgram() != null)
+					x.setType("Project");
+				try {
+					x.setLastModifiedTimestamp(TimezoneConverter.getLocalDateTime(x.getLastModifiedTimestamp(), timezone));
+					x.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(x.getCreatedTimestamp(), timezone));
+				} catch (Exception e) {
+					e.printStackTrace();
+					LOGGER.error("Error occured while converting timestamp");
+				}
+
+			});
+			List<Programs> programs = programsRepository.findAll();
+			programs.forEach(x -> {
+				x.setType("Program");
+				try {
+					x.setLastModifiedTimestamp(TimezoneConverter.getLocalDateTime(x.getLastModifiedTimestamp(), timezone));
+					x.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(x.getCreatedTimestamp(), timezone));
+				} catch (Exception e) {
+					e.printStackTrace();
+					LOGGER.error("Error occured while converting timestamp");
+				}
+
+			});
+			List<Object> list = new ArrayList<>();
+			list.add(programs);
+			list.add(1, projects);
+
+			return list;
+		}
+		//return null;
 	}
 
 	@CacheEvict(cacheNames = "projects", allEntries = true)
