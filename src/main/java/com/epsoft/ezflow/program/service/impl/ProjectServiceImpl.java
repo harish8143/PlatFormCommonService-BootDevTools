@@ -201,9 +201,11 @@ public class ProjectServiceImpl implements ProjectService {
 
 	//@Cacheable(cacheNames = "projects")
 	@Override
-	public List<Object> fetchAll(String timezone,String roles, String name) {
+	public List<Object> fetchAll(String timezone,String roles, String name,String email) {
+		List<Object> list = new ArrayList<>();
+		List<Projects> projects = new ArrayList();
 		if(roles != null &&roles.contains("Process Owner") ||roles.contains("Process Architect")) {
-		List<Projects> projects = projectsRepository.findByName(name);
+		 projects = projectsRepository.findByNameAndResource(name,email);
 		projects.forEach(x -> {
 			if (x.getProgram() != null)
 				x.setType("Project");
@@ -228,18 +230,32 @@ public class ProjectServiceImpl implements ProjectService {
 			}
 
 		});
-		List<Object> list = new ArrayList<>();
+		//List<Object> list = new ArrayList<>();
 		list.add(programs);
 		list.add(1, projects);
 
 		return list;
 		}else if(roles.contains("RPA Developer") || roles.contains("Process Analyst")) {
-			List<Object> list = new ArrayList<>();
+			//List<Object> list = new ArrayList<>();
+			projects = projectsRepository.findByNameAndResource("NA",email);
+			projects.forEach(x -> {
+				if (x.getProgram() != null)
+					x.setType("Project");
+				try {
+					x.setLastModifiedTimestamp(TimezoneConverter.getLocalDateTime(x.getLastModifiedTimestamp(), timezone));
+					x.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(x.getCreatedTimestamp(), timezone));
+				} catch (Exception e) {
+					e.printStackTrace();
+					LOGGER.error("Error occured while converting timestamp");
+				}
+
+			});
+			list.add(projects);
 			return list;
 		}
 		
 		else {
-			List<Projects> projects = projectsRepository.findAll();
+			 projects = projectsRepository.findAll();
 			projects.forEach(x -> {
 				if (x.getProgram() != null)
 					x.setType("Project");
@@ -264,12 +280,14 @@ public class ProjectServiceImpl implements ProjectService {
 				}
 
 			});
-			List<Object> list = new ArrayList<>();
+			//List<Object> list = new ArrayList<>();
 			list.add(programs);
 			list.add(1, projects);
 
 			return list;
 		}
+		
+		
 		//return null;
 	}
 

@@ -69,11 +69,11 @@ public class ProjectController {
 	}
 
 	@GetMapping(value = "/fetchAll")
-	public ResponseEntity<?> fetchAllProjects(@RequestHeader("timezone") String timezone,String roles,String name){
+	public ResponseEntity<?> fetchAllProjects(@RequestHeader("timezone") String timezone,String roles,String name,String email){
 		LOGGER.debug("START: fetchAllPrograms() method");
 		 List<Object> projects = new ArrayList<>();
 		try {
-			projects = projectService.fetchAll(timezone,roles,name);	
+			projects = projectService.fetchAll(timezone,roles,name,email);	
 		}
 		catch (Exception e) {
 		LOGGER.error("Error occured while fetching programs" + e.getMessage());
