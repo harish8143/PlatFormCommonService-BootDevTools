@@ -250,7 +250,22 @@ public class ProjectServiceImpl implements ProjectService {
 				}
 
 			});
-			list.add(projects);
+			//list.add(projects);
+			List<Programs> programs = programsRepository.findByName("NA");
+			programs.forEach(x -> {
+				x.setType("Program");
+				try {
+					x.setLastModifiedTimestamp(TimezoneConverter.getLocalDateTime(x.getLastModifiedTimestamp(), timezone));
+					x.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(x.getCreatedTimestamp(), timezone));
+				} catch (Exception e) {
+					e.printStackTrace();
+					LOGGER.error("Error occured while converting timestamp");
+				}
+
+			});
+			//List<Object> list = new ArrayList<>();
+			list.add(programs);
+			list.add(1, projects);
 			return list;
 		}
 		
