@@ -10,7 +10,7 @@ networks:
 
 services:
   platform-common-service:
-    image: nexus.epsoftinc.in/platform-common-service:${DOCKER_TAG}
+    image: ${DOCKER_REGISTRY_URL}/platform-common-service:${DOCKER_TAG}
     deploy:
       mode: global
     networks:
