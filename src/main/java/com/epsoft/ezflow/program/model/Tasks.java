@@ -71,6 +71,17 @@ public class Tasks implements Serializable {
 	@OrderBy("last_modified_timestamp DESC")
 	private List<TaskHistory> history;
 
+	@Column(name = "correlation_id")
+	private String correlationID;
+	
+	public String getCorrelationID() {
+		return correlationID;
+	}
+
+	public void setCorrelationID(String correlationID) {
+		this.correlationID = correlationID;
+	}
+	
 	public Long getId() {
 		return id;
 	}
