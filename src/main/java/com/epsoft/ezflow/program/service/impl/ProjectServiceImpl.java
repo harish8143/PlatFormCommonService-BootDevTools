@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Properties;
+import java.util.stream.Collectors;
 
 import org.apache.kafka.clients.admin.AdminClient;
 import org.apache.kafka.clients.admin.AdminClientConfig;
@@ -19,7 +20,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.annotation.CacheConfig;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.CachePut;
-import org.springframework.cache.annotation.Cacheable;
 import org.springframework.cache.annotation.Caching;
 import org.springframework.stereotype.Service;
 
@@ -31,14 +31,15 @@ import com.epsoft.ezflow.program.model.Programs;
 import com.epsoft.ezflow.program.model.Projects;
 import com.epsoft.ezflow.program.model.Resources;
 import com.epsoft.ezflow.program.model.Status;
-import com.epsoft.ezflow.program.model.TaskCategory;
+import com.epsoft.ezflow.program.model.Tasks;
 import com.epsoft.ezflow.program.repository.ProgramsRepository;
 import com.epsoft.ezflow.program.repository.ProjectsRepository;
 import com.epsoft.ezflow.program.repository.ResourcesRepository;
+import com.epsoft.ezflow.program.repository.StatusRepo;
+import com.epsoft.ezflow.program.repository.TaskCommentsRepository;
+import com.epsoft.ezflow.program.repository.TaskHistoryRepo;
 import com.epsoft.ezflow.program.repository.TasksRepository;
 import com.epsoft.ezflow.program.service.ProjectService;
-
-import com.epsoft.ezflow.program.repository.StatusRepo;
 
 @Service
 @CacheConfig(cacheNames = "projectCache")
@@ -57,6 +58,12 @@ public class ProjectServiceImpl implements ProjectService {
 
 	@Autowired
 	TasksRepository tasksRepository;
+
+	@Autowired
+	TaskCommentsRepository taskCommentsRepo;
+
+	@Autowired
+	TaskHistoryRepo taskHistoryRepo;
 
 	@Autowired
 	StatusRepo statusRepo;
@@ -329,7 +336,14 @@ public class ProjectServiceImpl implements ProjectService {
 					if (projectStatus.equalsIgnoreCase("New") || projectStatus.equalsIgnoreCase("Pipeline")
 							|| projectStatus.equalsIgnoreCase("Discarded")) {
 						resourcesRepository.deleteByProjectId(project.getId());
+						List<Tasks> tasksList = tasksRepository.findByProjectId(project.getId());
+						List<Long> taskId = tasksList.stream().map(x -> x.getId()).collect(Collectors.toList());
+						for (Long id : taskId) {
+							taskCommentsRepo.deleteByTaskId(id);
+							taskHistoryRepo.deleteByTaskId(id);
+						}
 						tasksRepository.deleteByProjectId(project.getId());
+
 						projectsRepository.deleteByProjectId(project.getId());
 
 						map.put("message", "Project Deleted Successfully");
