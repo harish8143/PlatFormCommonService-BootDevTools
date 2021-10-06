@@ -23,4 +23,9 @@ public interface TaskCommentsRepository extends JpaRepository<TaskComments, Long
 	public void updateComment(String comments, String userName, LocalDateTime modifiedTimestamp, String userEmail,
 			Long id);
 
+	@Transactional
+	@Modifying
+	@Query(value = "delete from task_comments where task_id = ?1 ", nativeQuery = true)
+	public void deleteByTaskId(Long id);
+
 }
