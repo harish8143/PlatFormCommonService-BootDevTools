@@ -1,10 +1,19 @@
 package com.epsoft.ezflow.program.repository;
 
+import javax.transaction.Transactional;
+
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import com.epsoft.ezflow.program.model.TaskHistory;
 @Repository
 public interface TaskHistoryRepo extends JpaRepository<TaskHistory, Long> {
+
+	@Transactional
+	@Modifying
+	@Query(value = "delete from task_history where task_id = ?1", nativeQuery = true)
+	public void deleteByTaskId(Long id);
 
 }
