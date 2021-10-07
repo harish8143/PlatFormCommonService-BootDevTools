@@ -15,7 +15,7 @@ public interface ProjectService {
 
 	Map<String, Object> updateProject(Projects projects);
 
-	List<Object> fetchAll(String timezone);
+	List<Object> fetchAll(String timezone, String roles, String name,String email);
 	
 	Map<String, Object> deleteProject(List<Projects> projects);
 
