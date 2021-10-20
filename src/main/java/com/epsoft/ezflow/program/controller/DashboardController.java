@@ -1,0 +1,34 @@
+package com.epsoft.ezflow.program.controller;
+
+import org.apache.log4j.Logger;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.epsoft.ezflow.program.service.DashboardService;
+
+@CrossOrigin
+@RestController
+@RequestMapping("/platform-service/dashboard")
+public class DashboardController {
+	
+	public static Logger LOGGER = Logger.getLogger(DashboardController.class);
+	
+	@Autowired
+	private DashboardService dashboardService;
+	
+	@GetMapping(value = "/getAllProjectStatus")
+	public ResponseEntity<?> getAllProjectStatus() throws Exception {
+		return dashboardService.getAllProjectStatus();
+	}
+	
+	@GetMapping(value = "/getAllProjectProgress")
+	public ResponseEntity<?> getAllProjectProgress() throws Exception {
+		return dashboardService.getAllProjectProgress();
+	}
+	
+
+}
