@@ -6,6 +6,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.epsoft.ezflow.program.service.DashboardService;
@@ -26,9 +27,13 @@ public class DashboardController {
 	}
 	
 	@GetMapping(value = "/getAllProjectProgress")
-	public ResponseEntity<?> getAllProjectProgress() throws Exception {
-		return dashboardService.getAllProjectProgress();
+	public ResponseEntity<?> getAllProjectProgress(@RequestParam Long duration) throws Exception {
+		return dashboardService.getProjectProgressByDuration(duration);
 	}
 	
+	@GetMapping(value = "/getProjectCompletionDuration")
+	public ResponseEntity<?> getProjectCompletionDuration(@RequestParam Long duration) throws Exception {
+		return dashboardService.getProjectCompletionDuration(duration);
+	}
 
 }
