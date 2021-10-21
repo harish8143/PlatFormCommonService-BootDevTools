@@ -7,4 +7,4 @@ FROM picoded/ubuntu-openjdk-8-jdk:latest
 COPY target/platform-common-service-*.jar /app.jar 
 
 # run application with this command line 
-CMD ["/usr/bin/java", "-jar", "-Dspring.profiles.active=demo", "/app.jar"]
+CMD ["/usr/bin/java", "-jar", "-Dspring.profiles.active=cloud", "/app.jar"]
