@@ -35,5 +35,15 @@ public class DashboardController {
 	public ResponseEntity<?> getProjectCompletionDuration(@RequestParam Long duration) throws Exception {
 		return dashboardService.getProjectCompletionDuration(duration);
 	}
+	
+	@GetMapping(value = "/getUpcomingDueDates")
+	public ResponseEntity<?> getUpcomingDueDates() throws Exception {
+		return dashboardService.getUpcomingDueDates();
+	}
+	
+	@GetMapping(value = "/getEffortExpenditureAnalysis")
+	public ResponseEntity<?> getEffortExpenditureAnalysis() throws Exception {
+		return dashboardService.getEffortExpenditureAnalysis();
+	}
 
 }

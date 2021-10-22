@@ -10,4 +10,8 @@ public interface DashboardService {
 
 	ResponseEntity<?> getProjectCompletionDuration(Long duration) throws Exception;
 
+	ResponseEntity<?> getUpcomingDueDates() throws Exception;
+
+	ResponseEntity<?> getEffortExpenditureAnalysis() throws Exception;
+
 }
