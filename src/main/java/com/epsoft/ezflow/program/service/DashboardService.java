@@ -13,5 +13,11 @@ public interface DashboardService {
 	ResponseEntity<?> getUpcomingDueDates() throws Exception;
 
 	ResponseEntity<?> getEffortExpenditureAnalysis() throws Exception;
+	
+	Long getProcessChanged() throws Exception;
+
+	ResponseEntity<?> getPendingApprovals(Long duration) throws Exception;
+
+	ResponseEntity<?> getActivityStream() throws Exception;
 
 }

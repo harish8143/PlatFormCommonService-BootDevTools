@@ -46,4 +46,18 @@ public class DashboardController {
 		return dashboardService.getEffortExpenditureAnalysis();
 	}
 
+	@GetMapping(value = "/getProcessChanged")
+	public Long getProcessChanged() throws Exception {
+		return dashboardService.getProcessChanged();
+	}
+	
+	@GetMapping(value = "/getPendingApprovals")
+	public ResponseEntity<?> getPendingApprovals(@RequestParam Long duration) throws Exception {
+		return dashboardService.getPendingApprovals(duration);
+	}
+	
+	@GetMapping(value = "/getActivityStream")
+	public ResponseEntity<?> getActivityStream() throws Exception {
+		return dashboardService.getActivityStream();
+	}
 }
