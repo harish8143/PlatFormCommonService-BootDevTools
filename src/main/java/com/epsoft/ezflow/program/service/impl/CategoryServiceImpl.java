@@ -16,9 +16,10 @@ import com.epsoft.ezflow.program.controller.DepartmentController;
 import com.epsoft.ezflow.program.model.Category;
 import com.epsoft.ezflow.program.repository.CategoryRepository;
 import com.epsoft.ezflow.program.service.CategoryService;
+
 @Service
-public class CategoryServiceImpl implements CategoryService{
-	
+public class CategoryServiceImpl implements CategoryService {
+
 	@Autowired
 	private CategoryRepository categoryRepo;
 
@@ -61,7 +62,8 @@ public class CategoryServiceImpl implements CategoryService{
 	public Category updateCategory(Category category) throws Exception {
 		Optional<Category> categoryList = categoryRepo.findById(category.getCategoryId());
 		Category existingCategory = categoryList.get();
-		if (existingCategory.getCategoryName().equalsIgnoreCase(category.getCategoryName())) {
+		if (existingCategory.getCategoryName().equalsIgnoreCase(category.getCategoryName())
+				&& existingCategory.getOwner().equalsIgnoreCase(category.getOwner())) {
 			return existingCategory;
 		}
 		category.setCreatedBy(Utils.getUserName());
@@ -82,30 +84,31 @@ public class CategoryServiceImpl implements CategoryService{
 	@Override
 	public List<Category> deleteCategory(List<Category> categoryList) throws Exception {
 		List<Category> list = new ArrayList();
-		for(Category category : categoryList ) {
-		Optional<Category> categoryLists = categoryRepo.findById(category.getCategoryId());
-		Category existingCategory = categoryLists.get();
-		existingCategory.setActive("false");
-		existingCategory.setCategoryId(category.getCategoryId());
-		Category savedCategory = categoryRepo.save(existingCategory);
-		list.add(savedCategory);
+		for (Category category : categoryList) {
+			Optional<Category> categoryLists = categoryRepo.findById(category.getCategoryId());
+			Category existingCategory = categoryLists.get();
+			existingCategory.setActive("false");
+			existingCategory.setCategoryId(category.getCategoryId());
+			Category savedCategory = categoryRepo.save(existingCategory);
+			list.add(savedCategory);
 		}
 		return list;
 
 	}
 
 	@Override
-	public Category findById(Long id,String timezone) {
+	public Category findById(Long id, String timezone) {
 		Optional<Category> category = categoryRepo.findById(id);
 		Category existingCategory = category.get();
 		try {
 			existingCategory.setCreatedAt(TimezoneConverter.getLocalDateTime(category.get().getCreatedAt(), timezone));
-			existingCategory.setModifiedAt(TimezoneConverter.getLocalDateTime(category.get().getModifiedAt(), timezone));
+			existingCategory
+					.setModifiedAt(TimezoneConverter.getLocalDateTime(category.get().getModifiedAt(), timezone));
 		} catch (Exception e) {
 			LOGGER.error("Error occured while parsing time:" + e.getMessage());
 			e.printStackTrace();
 		}
-		
+
 		return existingCategory;
 	}
 
