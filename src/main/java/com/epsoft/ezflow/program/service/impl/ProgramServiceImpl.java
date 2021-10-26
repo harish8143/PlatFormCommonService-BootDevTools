@@ -699,13 +699,12 @@ public class ProgramServiceImpl implements ProgramService{
 		}
 	}
 
-	private HikariDataSource getDatasoureConfig() {
+	public HikariDataSource getDatasoureConfig() {
 		HikariDataSource ds = new HikariDataSource();
 		ds.setUsername(envusername);
 		ds.setPassword(envpassword);
 		String url = "jdbc:postgresql://" + environment + ":5432/" + envdb + "?currentSchema=public";
 		ds.setJdbcUrl(url);
-		ds.setSchema("public");
 		ds.setDriverClassName("org.postgresql.Driver");
 		return ds;
 	}
