@@ -36,6 +36,9 @@ public class Category {
 
 	@Column(name = "active")
 	private String active;
+	
+	@Column(name = "owner")
+	private String owner;
 
 	public Long getCategoryId() {
 		return categoryId;
@@ -93,11 +96,31 @@ public class Category {
 		this.active = active;
 	}
 
-	@Override
-	public String toString() {
-		return "Category [categoryId=" + categoryId + ", categoryName=" + categoryName + ", createdAt=" + createdAt
-				+ ", createdBy=" + createdBy + ", modifiedAt=" + modifiedAt + ", modifiedBy=" + modifiedBy + ", active="
-				+ active + "]";
+	
+	public String getOwner() {
+		return owner;
+	}
+
+	public void setOwner(String owner) {
+		this.owner = owner;
+	}
+
+	public Category() {
+		super();
+		// TODO Auto-generated constructor stub
+	}
+
+	public Category(Long categoryId, String categoryName, LocalDateTime createdAt, String createdBy,
+			LocalDateTime modifiedAt, String modifiedBy, String active, String owner) {
+		super();
+		this.categoryId = categoryId;
+		this.categoryName = categoryName;
+		this.createdAt = createdAt;
+		this.createdBy = createdBy;
+		this.modifiedAt = modifiedAt;
+		this.modifiedBy = modifiedBy;
+		this.active = active;
+		this.owner = owner;
 	}
 
 }
