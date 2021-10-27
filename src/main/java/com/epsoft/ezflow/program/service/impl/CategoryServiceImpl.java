@@ -62,9 +62,11 @@ public class CategoryServiceImpl implements CategoryService {
 	public Category updateCategory(Category category) throws Exception {
 		Optional<Category> categoryList = categoryRepo.findById(category.getCategoryId());
 		Category existingCategory = categoryList.get();
+		if(existingCategory.getCategoryName() !=null && existingCategory.getOwner() !=null) {
 		if (existingCategory.getCategoryName().equalsIgnoreCase(category.getCategoryName())
 				&& existingCategory.getOwner().equalsIgnoreCase(category.getOwner())) {
-			return existingCategory;
+			return null;
+		}
 		}
 		category.setCreatedBy(Utils.getUserName());
 		category.setActive(existingCategory.getActive());

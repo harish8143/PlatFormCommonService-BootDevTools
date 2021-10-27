@@ -27,15 +27,15 @@ import com.epsoft.ezflow.program.model.Programs;
 import com.epsoft.ezflow.program.model.Projects;
 import com.epsoft.ezflow.program.model.Resources;
 import com.epsoft.ezflow.program.model.TaskCategory;
+import com.epsoft.ezflow.program.model.Users;
 import com.epsoft.ezflow.program.service.ProjectService;
 
 import com.epsoft.ezflow.program.model.Status;
 import com.epsoft.ezflow.program.repository.StatusRepo;
 
-
-
 /**
  * Rest Controller class for handling Program related Operations.
+ * 
  * @author harish.reddi
  *
  */
@@ -44,186 +44,224 @@ import com.epsoft.ezflow.program.repository.StatusRepo;
 @RestController
 @RequestMapping("/platform-service/project")
 public class ProjectController {
-	
+
 	public static Logger LOGGER = Logger.getLogger(ProjectController.class);
-	
+
 	@Autowired
 	ProjectService projectService;
-	
+
 	@Autowired
 	StatusRepo statusRepo;
-	
+
 	@PostMapping(value = "/create")
-	public ResponseEntity<Map<String, Object>> createProject(@RequestBody Projects project){
+	public ResponseEntity<Map<String, Object>> createProject(@RequestBody Projects project) {
 		Map<String, Object> response = new HashMap<>();
 		response = projectService.saveProject(project);
 		return new ResponseEntity<Map<String, Object>>(response, HttpStatus.OK);
-		
+
 	}
-	
+
 	@PostMapping(value = "/updateproject")
-	public ResponseEntity<Map<String, Object>> updateProject(@RequestBody Projects projects){
+	public ResponseEntity<Map<String, Object>> updateProject(@RequestBody Projects projects) {
 		Map<String, Object> response = new HashMap<>();
 		response = projectService.updateProject(projects);
 		return new ResponseEntity<Map<String, Object>>(response, HttpStatus.OK);
 	}
 
 	@GetMapping(value = "/fetchAll")
-	public ResponseEntity<?> fetchAllProjects(@RequestHeader("timezone") String timezone,String roles,String name,String email){
+	public ResponseEntity<?> fetchAllProjects(@RequestHeader("timezone") String timezone, String roles, String name,
+			String email) {
 		LOGGER.debug("START: fetchAllPrograms() method");
-		 List<Object> projects = new ArrayList<>();
+		List<Object> projects = new ArrayList<>();
 		try {
-			projects = projectService.fetchAll(timezone,roles,name,email);	
-		}
-		catch (Exception e) {
-		LOGGER.error("Error occured while fetching programs" + e.getMessage());
-		return new ResponseEntity<>(Constants.RECORD_NOT_FOUND, HttpStatus.OK);
+			projects = projectService.fetchAll(timezone, roles, name, email);
+		} catch (Exception e) {
+			LOGGER.error("Error occured while fetching programs" + e.getMessage());
+			return new ResponseEntity<>(Constants.RECORD_NOT_FOUND, HttpStatus.OK);
 		}
 		return new ResponseEntity<>(projects, HttpStatus.OK);
 	}
-	
+	@GetMapping(value = "/fetchAllByDept")
+	public ResponseEntity<?> fetchAllProjectsByDept(@RequestHeader("timezone") String timezone, String roles, String name,
+			String email) {
+		LOGGER.debug("START: fetchAllPrograms() method");
+		List<Object> projects = new ArrayList<>();
+		try {
+			projects = projectService.fetchAllByDept(timezone, roles, name, email);
+		} catch (Exception e) {
+			LOGGER.error("Error occured while fetching programs" + e.getMessage());
+			return new ResponseEntity<>(Constants.RECORD_NOT_FOUND, HttpStatus.OK);
+		}
+		return new ResponseEntity<>(projects, HttpStatus.OK);
+	}
+
 	@PostMapping(value = "/deleteproject")
-	public ResponseEntity<Map<String, Object>> deleteProject(@RequestBody List<Projects> projects){
+	public ResponseEntity<Map<String, Object>> deleteProject(@RequestBody List<Projects> projects) {
 		Map<String, Object> response = new HashMap<>();
 		response = projectService.deleteProject(projects);
 		return new ResponseEntity<Map<String, Object>>(response, HttpStatus.OK);
 	}
 
 	@GetMapping(value = "/findByProgramId")
-	public ResponseEntity<?> fetchAllProjectsByProgramId(@RequestParam("programId") Long programId){
+	public ResponseEntity<?> fetchAllProjectsByProgramId(@RequestParam("programId") Long programId) {
 		LOGGER.debug("START: fetchAllPrograms() method");
 		List<Projects> projects = new ArrayList<>();
 		try {
 			projects = projectService.fetchAllByProgramId(programId);
-		}
-		catch (Exception e) {
-		LOGGER.error("Error occured while fetching programs" + e.getMessage());
-		return new ResponseEntity<>(Constants.RECORD_NOT_FOUND, HttpStatus.OK);
+		} catch (Exception e) {
+			LOGGER.error("Error occured while fetching programs" + e.getMessage());
+			return new ResponseEntity<>(Constants.RECORD_NOT_FOUND, HttpStatus.OK);
 		}
 		return new ResponseEntity<>(projects, HttpStatus.OK);
 	}
-	
+
 	@GetMapping(value = "/findProjectById")
-    public ResponseEntity<?> fetchProjectsByProjectId(Long projectId){
-        LOGGER.debug("START: fetchProjectsByProjectId() method");
-        Projects resources = null;
-        try {
-            resources = projectService.fetchResourcesByProjectId(projectId);   
-        }
-        catch (Exception e) {
-        LOGGER.error("Error occured while fetching programs" + e.getMessage());
-        return new ResponseEntity<>(Constants.RECORD_NOT_FOUND, HttpStatus.OK);
-        }
-        LOGGER.debug("END: fetchProjectsByProjectId() method");
-        return new ResponseEntity<>(resources, HttpStatus.OK);
-    }
-	
+	public ResponseEntity<?> fetchProjectsByProjectId(Long projectId) {
+		LOGGER.debug("START: fetchProjectsByProjectId() method");
+		Projects resources = null;
+		try {
+			resources = projectService.fetchResourcesByProjectId(projectId);
+		} catch (Exception e) {
+			LOGGER.error("Error occured while fetching programs" + e.getMessage());
+			return new ResponseEntity<>(Constants.RECORD_NOT_FOUND, HttpStatus.OK);
+		}
+		LOGGER.debug("END: fetchProjectsByProjectId() method");
+		return new ResponseEntity<>(resources, HttpStatus.OK);
+	}
+
 	@PostMapping(value = "/addResources")
-	public ResponseEntity<?> addResourceByProjectId(@RequestBody Projects projects){
-		
+	public ResponseEntity<?> addResourceByProjectId(@RequestBody Projects projects) {
+
 		LOGGER.debug("START: addResourceByProjectId() method");
 		Map<String, Object> response = new HashMap<>();
 		response = projectService.updateResources(projects);
 		LOGGER.debug("END: addResourceByProjectId() method");
 		return new ResponseEntity<Map<String, Object>>(response, HttpStatus.OK);
-		}
-	
-	
-	@GetMapping(value = "/getUnassignedProjects")
-	public ResponseEntity<?> getProjects(@RequestHeader("timezone") String timezone){
-		
-		 List<Projects> projects = new ArrayList<>();
+	}
+
+	/**
+	 * Delete later this is old one
+	 * 
+	 * @param timezone
+	 * @return
+	 */
+	@GetMapping(value = "/getUnassignedProjectsOld")
+	public ResponseEntity<?> getProjectsOld(@RequestHeader("timezone") String timezone) {
+
+		List<Projects> projects = new ArrayList<>();
 		try {
-			projects = projectService.getProjects(timezone);	
-		}
-		catch (Exception e) {
-		LOGGER.error("Error occured while fetching programs" + e.getMessage());
-		return new ResponseEntity<>(Constants.RECORD_NOT_FOUND, HttpStatus.OK);
+			projects = projectService.getProjectsOld(timezone);
+		} catch (Exception e) {
+			LOGGER.error("Error occured while fetching programs" + e.getMessage());
+			return new ResponseEntity<>(Constants.RECORD_NOT_FOUND, HttpStatus.OK);
 		}
 		return new ResponseEntity<>(projects, HttpStatus.OK);
 	}
-	
-	
+
+	@GetMapping(value = "/getUnassignedProjects")
+	public ResponseEntity<?> getProjects(@RequestHeader("timezone") String timezone) {
+
+		List<Projects> projects = new ArrayList<>();
+		try {
+			projects = projectService.getProjects(timezone);
+		} catch (Exception e) {
+			LOGGER.error("Error occured while fetching programs" + e.getMessage());
+			return new ResponseEntity<>(Constants.RECORD_NOT_FOUND, HttpStatus.OK);
+		}
+		return new ResponseEntity<>(projects, HttpStatus.OK);
+	}
+
 	@PostMapping(value = "/addProjectbyProgramId")
-	public ResponseEntity<Map<String, Object>> addProjectToProgram(@RequestParam("programId") Long programId,@RequestBody Projects project){
+	public ResponseEntity<Map<String, Object>> addProjectToProgram(@RequestParam("programId") Long programId,
+			@RequestBody Projects project) {
 		Map<String, Object> response = new HashMap<>();
-		response = projectService.saveProjectToProgram(project,programId);
+		response = projectService.saveProjectToProgram(project, programId);
 		return new ResponseEntity<Map<String, Object>>(response, HttpStatus.OK);
-		
+
 	}
-	
-	@GetMapping(value ="/deleteResource")
-	public ResponseEntity<Map<String, Object>> deleteResource(@RequestParam("projectId") Long projectId, String resource){
+
+	@GetMapping(value = "/deleteResource")
+	public ResponseEntity<Map<String, Object>> deleteResource(@RequestParam("projectId") Long projectId,
+			String resource) {
 		Map<String, Object> response = new HashMap<>();
-		response = projectService.deleteResourceByProjectId(projectId,resource);
+		response = projectService.deleteResourceByProjectId(projectId, resource);
 		return new ResponseEntity<>(response, HttpStatus.OK);
-		
+
 	}
-	
-	@PostMapping(value ="/deleteResources")
-	public ResponseEntity<Map<String, Object>> deleteResources(@RequestBody List<Resources> resources){
+
+	@PostMapping(value = "/deleteResources")
+	public ResponseEntity<Map<String, Object>> deleteResources(@RequestBody List<Resources> resources) {
 		Map<String, Object> response = new HashMap<>();
 		response = projectService.deleteResourcesByProjectAndResource(resources);
 		return new ResponseEntity<>(response, HttpStatus.OK);
-		
+
 	}
-	
-	//Status
-	
+
+	// Status
+
 	@GetMapping(value = "/fetchAllStatus")
 	public ResponseEntity<?> fetchAllStatus(@RequestHeader("timezone") String timezone) {
 		List<Status> response = new ArrayList<Status>();
 		response = projectService.fetchAllStatus();
 		return new ResponseEntity<>(response, HttpStatus.OK);
 	}
-	
+
 	@PostMapping(value = "/addNewStatus")
 	public ResponseEntity<?> saveStatus(@RequestBody Status status) {
-		System.out.println("status:::"+status);
+		System.out.println("status:::" + status);
 		status.setDeleteStatus(true);
-		
-		try
-		{
+
+		try {
 			statusRepo.save(status);
-		}
-		catch(Exception e)
-		{
+		} catch (Exception e) {
 			LOGGER.error("Error occured while adding Status" + e.getMessage());
 			return new ResponseEntity<>(Constants.STATUS_EXISTED, HttpStatus.OK);
-			
+
 		}
-		return new ResponseEntity<>("saved", HttpStatus.OK);		
+		return new ResponseEntity<>("saved", HttpStatus.OK);
 	}
-	
-	@PostMapping(value ="/deleteStatus")
-	public ResponseEntity<?> deleteStatus(@RequestParam("statusId") Long statusId){	
-		
-		try
-		{
-			Optional<Status> status  = statusRepo.findById(statusId);
-			Boolean deleteStatus= status.get().getDeleteStatus();
-			if(deleteStatus)
+
+	@PostMapping(value = "/deleteStatus")
+	public ResponseEntity<?> deleteStatus(@RequestParam("statusId") Long statusId) {
+
+		try {
+			Optional<Status> status = statusRepo.findById(statusId);
+			Boolean deleteStatus = status.get().getDeleteStatus();
+			if (deleteStatus)
 				statusRepo.deleteById(statusId);
 			else
 				return new ResponseEntity<>("Default Status cannot be deleted", HttpStatus.OK);
-		}
-		catch(Exception e)
-		{
+		} catch (Exception e) {
 			LOGGER.error("Error occured while deleting Status" + e.getMessage());
 			return new ResponseEntity<>("Fail to delete status", HttpStatus.OK);
-			
+
 		}
 		return new ResponseEntity<>("deleted", HttpStatus.OK);
-		
-		
-		
+
 	}
+
 	@PostMapping(value = "/addProjecttoexistingProgram/{programId}")
-	public ResponseEntity<Map<String, Object>> addProjectToexistingProgram(@PathVariable Long programId, @RequestBody List<Long> projectids){
+	public ResponseEntity<Map<String, Object>> addProjectToexistingProgram(@PathVariable Long programId,
+			@RequestBody List<Long> projectids) {
 
 		Map<String, Object> response = new HashMap<>();
-		response = projectService.addProjectToexistingProgram(programId,projectids);
+		response = projectService.addProjectToexistingProgram(programId, projectids);
 		return new ResponseEntity<Map<String, Object>>(response, HttpStatus.OK);
+	}
+
+	@GetMapping(value = "/getallUsersByDept")
+	public ResponseEntity<?> getAllUsersByDept() {
+		List<Users> resp;
+		try {
+			resp = projectService.getAllUsersByDept();
+			return new ResponseEntity<List<Users>>(resp, HttpStatus.OK);
+		} catch (Exception e) {
+			LOGGER.error("Error occured " + e.getMessage());
+
+			return new ResponseEntity<>("Could not get users due to :" + e.getMessage(), HttpStatus.OK);
+
+		}
+
 	}
 
 }
