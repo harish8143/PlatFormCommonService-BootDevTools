@@ -1,10 +1,13 @@
 package com.epsoft.ezflow.program.controller;
 
+import java.util.HashMap;
+
 import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -22,38 +25,41 @@ public class DashboardController {
 	private DashboardService dashboardService;
 	
 	@GetMapping(value = "/getAllProjectStatus")
-	public ResponseEntity<?> getAllProjectStatus() throws Exception {
-		return dashboardService.getAllProjectStatus();
+	public ResponseEntity<?> getAllProjectStatus(@RequestParam String roles, @RequestParam String name,
+			@RequestParam String email) throws Exception {
+		return dashboardService.getAllProjectStatus(roles,name,email);
 	}
 	
 	@GetMapping(value = "/getAllProjectProgress")
-	public ResponseEntity<?> getAllProjectProgress(@RequestParam Long duration) throws Exception {
-		return dashboardService.getProjectProgressByDuration(duration);
+	public ResponseEntity<?> getAllProjectProgress(@RequestParam String duration, @RequestParam String roles ,@RequestParam String name,
+			@RequestParam String email) throws Exception {
+		return dashboardService.getProjectProgressByDuration(duration,roles,name,email);
 	}
 	
 	@GetMapping(value = "/getProjectCompletionDuration")
-	public ResponseEntity<?> getProjectCompletionDuration(@RequestParam Long duration) throws Exception {
-		return dashboardService.getProjectCompletionDuration(duration);
+	public ResponseEntity<?> getProjectCompletionDuration(@RequestParam String duration, @RequestParam String roles, @RequestParam String name,
+			@RequestParam String email) throws Exception {
+		return dashboardService.getProjectCompletionDuration(duration,roles,name,email);
 	}
 	
 	@GetMapping(value = "/getUpcomingDueDates")
-	public ResponseEntity<?> getUpcomingDueDates() throws Exception {
+	public ResponseEntity<?> getUpcomingDueDates(@RequestParam String roles) throws Exception {
 		return dashboardService.getUpcomingDueDates();
 	}
 	
 	@GetMapping(value = "/getEffortExpenditureAnalysis")
-	public ResponseEntity<?> getEffortExpenditureAnalysis() throws Exception {
+	public ResponseEntity<?> getEffortExpenditureAnalysis(@RequestParam String roles) throws Exception {
 		return dashboardService.getEffortExpenditureAnalysis();
 	}
 
-	@GetMapping(value = "/getProcessChanged")
-	public Long getProcessChanged() throws Exception {
-		return dashboardService.getProcessChanged();
+	@GetMapping(value = "/getProjectsTasksProcessChanged")
+	public HashMap<String,Integer> getProjectsTasksProcessChanged(@RequestParam String roles, @RequestParam String name, @RequestParam String email) throws Exception {
+		return dashboardService.getProjectsTasksProcessChanged(roles,name,email);
 	}
 	
 	@GetMapping(value = "/getPendingApprovals")
-	public ResponseEntity<?> getPendingApprovals(@RequestParam Long duration) throws Exception {
-		return dashboardService.getPendingApprovals(duration);
+	public ResponseEntity<?> getPendingApprovals(@RequestParam String roles,@RequestParam String duration) throws Exception {
+		return dashboardService.getPendingApprovals( roles,duration);
 	}
 	
 	@GetMapping(value = "/getActivityStream")
