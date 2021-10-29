@@ -32,6 +32,7 @@ import com.aiotal.clientlib.authentication.util.Utils;
 import com.epsoft.ezflow.program.config.TimezoneConverter;
 import com.epsoft.ezflow.program.exception.Constants;
 import com.epsoft.ezflow.program.exception.ProgramErrorCodes;
+import com.epsoft.ezflow.program.model.Initiatives;
 import com.epsoft.ezflow.program.model.Programs;
 import com.epsoft.ezflow.program.model.Projects;
 import com.epsoft.ezflow.program.model.Resources;
@@ -40,6 +41,7 @@ import com.epsoft.ezflow.program.model.Tasks;
 import com.epsoft.ezflow.program.model.Users;
 import com.epsoft.ezflow.program.repository.BpmnProcessInfoRepo;
 import com.epsoft.ezflow.program.repository.CategoryRepository;
+import com.epsoft.ezflow.program.repository.InitiativesRepo;
 import com.epsoft.ezflow.program.repository.ProgramsRepository;
 import com.epsoft.ezflow.program.repository.ProjectsRepository;
 import com.epsoft.ezflow.program.repository.ResourcesRepository;
@@ -84,6 +86,9 @@ public class ProjectServiceImpl implements ProjectService {
 
 	@Autowired
 	StatusRepo statusRepo;
+	
+	@Autowired
+	InitiativesRepo initiativesRepo;
 
 	@Value("${spring.kafka.bootstrap-servers}")
 	private String kafkaServer;
@@ -805,5 +810,11 @@ public class ProjectServiceImpl implements ProjectService {
 		Connection con = dataSource.getConnection();
 		return con;
 	}
+	
+	public List<Initiatives>fetchAllInitiatives(){
+		List<Initiatives>list=initiativesRepo.findAll();
+		return list;
+	}
+	
 
 }
