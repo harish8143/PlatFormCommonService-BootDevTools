@@ -14,13 +14,15 @@ public interface DashboardService {
 
 	ResponseEntity<?> getUpcomingDueDates(String roles, String name, String email) throws Exception;
 
-	ResponseEntity<?> getEffortExpenditureAnalysis() throws Exception;
+	ResponseEntity<?> getEffortExpenditureAnalysis(String roles, String name, String email) throws Exception;
 	
 	HashMap<String,Integer> getProjectsTasksProcessChanged(String roles, String name,String email) throws Exception;
 
 	ResponseEntity<?> getPendingApprovals(String roles,String duration) throws Exception;
 
 	ResponseEntity<?> getActivityStream(String duration) throws Exception;
+
+	ResponseEntity<?> gettotalEffortExpenditure(String roles, String name, String email);
 
 	
 

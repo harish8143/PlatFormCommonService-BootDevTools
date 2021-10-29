@@ -47,8 +47,13 @@ public class DashboardController {
 	}
 	
 	@GetMapping(value = "/getEffortExpenditureAnalysis")
-	public ResponseEntity<?> getEffortExpenditureAnalysis(@RequestParam String roles) throws Exception {
-		return dashboardService.getEffortExpenditureAnalysis();
+	public ResponseEntity<?> getEffortExpenditureAnalysis(@RequestParam String roles,@RequestParam String name,@RequestParam String email) throws Exception {
+		return dashboardService.getEffortExpenditureAnalysis(roles, name, email);
+	}
+	
+	@GetMapping(value = "/gettotalEffortExpenditure")
+	public ResponseEntity<?> gettotalEffortExpenditure(@RequestParam String roles,@RequestParam String name,@RequestParam String email) throws Exception {
+		return dashboardService.gettotalEffortExpenditure(roles, name, email);
 	}
 
 	@GetMapping(value = "/getProjectsTasksProcessChanged")

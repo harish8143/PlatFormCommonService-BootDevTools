@@ -6,11 +6,12 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
+
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
+import java.util.Map.Entry;
 import java.util.stream.Collectors;
-
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.persistence.Query;
@@ -19,6 +20,7 @@ import javax.persistence.Query;
 import java.time.temporal.ChronoUnit;
 import java.util.function.Predicate;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Date;
 
 import org.json.simple.JSONObject;
@@ -228,19 +230,28 @@ public class DashboardServiceImpl implements DashboardService {
 	// Effort Expenditure Analysis
 	@SuppressWarnings({ "rawtypes", "unchecked" })
 	@Override
-	public ResponseEntity<?> getEffortExpenditureAnalysis() throws Exception {
+	public ResponseEntity<?> getEffortExpenditureAnalysis(String roles, String name, String email) throws Exception {
 		List<Resources> resourceSet = new ArrayList();
-		Map<String, Long> resultSet = new HashMap<>();
-
-		resourceSet = resourcesRepository.findAll().stream()
-				.filter(resource -> resource.getResource() != null && resource.getTaskId() != null)
-				.collect(Collectors.toList());
+		HashMap<String, Long> resultSet = new HashMap<>();
+		HashMap<String, Long> finalresultSet = new HashMap<>();
+		List<Projects> projects = projectsRepository.findByNameAndResource(name, email);
+		List<Long> projectids = new ArrayList<>();
+		List<Long> taskids = new ArrayList<>();
+		
+		projects.forEach(project -> {
+			projectids.add(project.getId());
+		});
+	List<Tasks> tasks = tasksRepository.findAllTasksByList(projectids);
+	tasks.forEach(task -> {
+		taskids.add(task.getId());
+	});
+		resourceSet = resourcesRepository.findByTaskIds(taskids);
 
 		resourceSet.forEach(resource -> {
-			Optional<Tasks> task = tasksRepository.findById(resource.getTaskId());
-			if (task.isPresent()) {
-				Long hours = ChronoUnit.HOURS.between(task.get().getStartDate().toInstant(),
-						task.get().getEndDate().toInstant());
+			Tasks task = tasksRepository.findByTaskidAndStatus(resource.getTaskId());
+			if (null!=task) {
+				Long hours = ChronoUnit.HOURS.between(task.getStartDate().toInstant(),
+						task.getEndDate().toInstant());
 				if (!resultSet.containsKey(resource.getResource()))
 					resultSet.put(resource.getResource(), hours);
 				else {
@@ -249,8 +260,66 @@ public class DashboardServiceImpl implements DashboardService {
 				}
 			}
 		});
-		return new ResponseEntity<>(resultSet, HttpStatus.OK);
+		if(resultSet.entrySet().size()<5)
+		{
+	        finalresultSet = resultSet.entrySet().stream().sorted(java.util.Collections.reverseOrder(Map.Entry.comparingByValue())).collect(Collectors.toMap(
+                            Map.Entry::getKey,Map.Entry::getValue,(e1, e2) -> e1,LinkedHashMap::new));
+		}else {
+			finalresultSet = resultSet.entrySet().stream().sorted(java.util.Collections.reverseOrder(Map.Entry.comparingByValue())).limit(5).collect(Collectors.toMap(
+                            Map.Entry::getKey,Map.Entry::getValue,(e1, e2) -> e1,LinkedHashMap::new));
+			
+		}
+		
+	return new ResponseEntity<>(finalresultSet, HttpStatus.OK);
 	}
+	
+	@Override
+	public ResponseEntity<?> gettotalEffortExpenditure(String roles, String name, String email) {
+		List<Resources> resourceSet = new ArrayList();
+		HashMap<String, Long> resultSet = new HashMap<>();
+		HashMap<String, Long> finalresultSet = new HashMap<>();
+		List<Projects> projects = projectsRepository.findByNameAndResource(name, email);
+		List<Long> projectids = new ArrayList<>();
+		List<Long> taskids = new ArrayList<>();
+		
+		projects.forEach(project -> {
+			projectids.add(project.getId());
+		});
+	List<Tasks> tasks = tasksRepository.findAllTasksByList(projectids);
+	tasks.forEach(task -> {
+		taskids.add(task.getId());
+	});
+		resourceSet = resourcesRepository.findByTaskIds(taskids);
+
+		resourceSet.forEach(resource -> {
+			Tasks task = tasksRepository.findByTaskidAndStatus(resource.getTaskId());
+			if (null!=task) {
+				Long hours = ChronoUnit.HOURS.between(task.getStartDate().toInstant(),
+						task.getEndDate().toInstant());
+				if (!resultSet.containsKey(resource.getResource()))
+					resultSet.put(resource.getResource(), hours);
+				else {
+					Long oldhours = resultSet.get(resource.getResource());
+					resultSet.put(resource.getResource(), oldhours + hours);
+				}
+			}
+		});
+		Long i = 0L;
+		for(Entry<String, Long> entry: resultSet.entrySet())
+		{
+			i=i+ resultSet.get(entry.getKey());
+		}
+		
+		finalresultSet.put("Total Resources", (long) resultSet.entrySet().size());
+		finalresultSet.put("Total Hours", i);
+		
+			
+		
+		
+	return new ResponseEntity<>(finalresultSet, HttpStatus.OK);
+	}
+	
+	
 
 	// Upcoming Due Dates
 	// TODO - apply the same filter for projects and for tasks instead of findall
@@ -278,7 +347,7 @@ public class DashboardServiceImpl implements DashboardService {
 			resultset = tasksRepository.findByProjects(projectids).stream().filter(task -> task.getEndDate() != null)
 					.filter(TasksDueDeadline).collect(Collectors.toMap(Tasks::getTaskName, Tasks::getEndDate));
 
-			projectSet = projectsRepository.findAllById(projectids).stream()
+			projectSet = projects.stream()
 					.filter(project -> project.getEndDate() != null).filter(ProjectsDueDeadline)
 					.collect(Collectors.toMap(Projects::getProjectName, Projects::getEndDate));
 
@@ -344,5 +413,7 @@ public class DashboardServiceImpl implements DashboardService {
 		ds.setDriverClassName("org.postgresql.Driver");
 		return ds;
 	}
+
+	
 
 }

@@ -46,6 +46,10 @@ public interface ProjectsRepository extends JpaRepository<Projects, Long> {
 	@Query(value = "select * from projects p,project_resources r \r\n"
 			+ "where p.id=r.project_id and (p.created_by = ?1 or r.resource = ?2)", nativeQuery = true)
 	public List<Projects> findByNameAndResource(String name, String email);
+	
+	@Query(value = "select * from projects p,project_resources r \r\n"
+			+ "where p.id=r.project_id and (p.created_by = ?1 or r.resource = ?2) and status = ", nativeQuery = true)
+	public List<Projects> findByNameAndResourceAndStatus(String name, String email);
 
 	@Query(nativeQuery = true, value = "select * from projects where program_id is null and owner IN (?1)")
 	public List<Projects> getUnassignedProjectsByUserInDept(List<String> userids);
