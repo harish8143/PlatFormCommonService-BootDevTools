@@ -2,7 +2,6 @@ package com.epsoft.ezflow.program.service.impl;
 
 import java.sql.Timestamp;
 import java.time.Instant;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
@@ -29,8 +28,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
-import org.springframework.web.bind.annotation.RequestHeader;
-import org.springframework.web.bind.annotation.RequestParam;
 
 import com.epsoft.ezflow.program.model.Projects;
 import com.epsoft.ezflow.program.model.Resources;
@@ -74,75 +71,77 @@ public class DashboardServiceImpl implements DashboardService {
 
 	List<Projects> projects;
 
-	
 	// Get Processes Changed
 	@SuppressWarnings("unchecked")
 	@Override
-	public HashMap<String,Integer> getProjectsTasksProcessChanged(String roles,String name,String email) throws Exception {
+	public HashMap<String, Integer> getProjectsTasksProcessChanged(String roles, String name, String email)
+			throws Exception {
 
-		HashMap<String,Integer> map = new HashMap<>();
-		if(roles.contains("Process Owner"));
-		{
-		List<Projects> projects = projectsRepository.findByNameAndResource(name,email);
-		List<Long> projectids = new ArrayList<>();
-		map.put("Total Projects",projects.size());
-		projects.forEach(project -> {projectids.add(project.getId());});
-	    map.put("Tasks",tasksRepository.findByList(projectids).intValue());
-		JdbcTemplate jdbcTemplate = new JdbcTemplate();
-		jdbcTemplate.setDataSource(getDatasoureConfig());
-		LocalDateTime now = getCurrentTime();
-		int year = now.getYear();
-		int month = now.getMonthValue();
-		int day = now.getDayOfMonth();
-        String query = "select process.modified_timestamp from bpmn_process_info process ";
-		Query q = entityManager.createNativeQuery(query);
-		List<Timestamp> list = q.getResultList();
-	    Long count = list.stream().map(timestamp -> timestamp.toLocalDateTime())
-				.filter(date -> date.getYear() == year && date.getMonthValue() == month)
-				.filter(date -> Math.abs(date.getDayOfMonth() - day) <= 7).collect(Collectors.counting());
-		System.out.println("No.of processes changed: {}" + count);
-		map.put("Processes Changed",count.intValue());
-		return map;
+		HashMap<String, Integer> map = new HashMap<>();
+		if (roles.contains("Process Owner")) {
+			List<Projects> projects = projectsRepository.findByNameAndResource(name, email);
+			List<Long> projectids = new ArrayList<>();
+			map.put("Total Projects", projects.size());
+			projects.forEach(project -> {
+				projectids.add(project.getId());
+			});
+			map.put("Tasks", tasksRepository.findByList(projectids).intValue());
+			JdbcTemplate jdbcTemplate = new JdbcTemplate();
+			jdbcTemplate.setDataSource(getDatasoureConfig());
+			LocalDateTime now = getCurrentTime();
+			int year = now.getYear();
+			int month = now.getMonthValue();
+			int day = now.getDayOfMonth();
+			String query = "select process.modified_timestamp from bpmn_process_info process ";
+			Query q = entityManager.createNativeQuery(query);
+			List<Timestamp> list = q.getResultList();
+			Long count = list.stream().map(timestamp -> timestamp.toLocalDateTime())
+					.filter(date -> date.getYear() == year && date.getMonthValue() == month)
+					.filter(date -> Math.abs(date.getDayOfMonth() - day) <= 7).collect(Collectors.counting());
+			System.out.println("No.of processes changed: {}" + count);
+			map.put("Processes Changed", count.intValue());
 		}
+		return map;
 	}
 
 	// Pending Approvals
+	// TODO - Change this to bpmn_approval_workflow - Since this table doesn't have
+	// info about created_by and created_timestamp - TBD
 	@SuppressWarnings({ "unchecked", "rawtypes" })
 	@Override
-	public ResponseEntity<?> getPendingApprovals(String roles,String duration) throws Exception {
+	public ResponseEntity<?> getPendingApprovals(String roles, String duration) throws Exception {
 		JSONObject r = null;
 		List<JSONObject> response = new ArrayList();
 		JdbcTemplate jdbcTemplate = new JdbcTemplate();
 		jdbcTemplate.setDataSource(getDatasoureConfig());
 		// TODO - modify query to return only required objects filter by
 		// modified_timestamp
-		if(roles.contains("Process Owner"))
-		{
-		String query = "select process.bpmn_process_name, process.created_timestamp, process.created_by, process.bpmn_process_status, process.modified_timestamp from bpmn_process_info process ";
-		Query q = entityManager.createNativeQuery(query);
-		List<Object[]> list = q.getResultList();
-		if(duration.equalsIgnoreCase("all"))
-		{
-			for (Object[] obj : list) {
-				if (((String) obj[3]).equals("PENDING")) {
-					r = new JSONObject();
-					r.put("Process Name", (String) obj[0]);
-					r.put("Created Date", (Timestamp) obj[1]);
-					r.put("Submitted by", (String) obj[2]);
-					response.add(r);
+		if (roles.contains("Process Owner")) {
+			String query = "select process.bpmn_process_name, process.created_timestamp, process.created_by, process.bpmn_process_status, process.modified_timestamp from bpmn_process_info process ";
+			Query q = entityManager.createNativeQuery(query);
+			List<Object[]> list = q.getResultList();
+			if (duration.equalsIgnoreCase("all")) {
+				for (Object[] obj : list) {
+					if (((String) obj[3]).equals("PENDING")) {
+						r = new JSONObject();
+						r.put("Process Name", (String) obj[0]);
+						r.put("Created Date", (Timestamp) obj[1]);
+						r.put("Submitted by", (String) obj[2]);
+						response.add(r);
+					}
 				}
-		}
-		}else {
-			
-			for (Object[] obj : list) {
-				if (((String) obj[3]).equals("PENDING") && ChronoUnit.DAYS.between(((Timestamp)obj[4]).toLocalDateTime(),getCurrentTime())< Integer.parseInt(duration)) {
-					r = new JSONObject();
-					r.put("Process Name", (String) obj[0]);
-					r.put("Created Date", (Timestamp) obj[1]);
-					r.put("Submitted by", (String) obj[2]);
-					response.add(r);
+			} else {
+				for (Object[] obj : list) {
+					if (((String) obj[3]).equals("PENDING")
+							&& ChronoUnit.DAYS.between(((Timestamp) obj[4]).toLocalDateTime(),
+									getCurrentTime()) < Integer.parseInt(duration)) {
+						r = new JSONObject();
+						r.put("Process Name", (String) obj[0]);
+						r.put("Created Date", (Timestamp) obj[1]);
+						r.put("Submitted by", (String) obj[2]);
+						response.add(r);
+					}
 				}
-			}
 			}
 		}
 		return new ResponseEntity<>(response, HttpStatus.OK);
@@ -150,75 +149,74 @@ public class DashboardServiceImpl implements DashboardService {
 
 	// Project Completion Duration
 	@Override
-	public ResponseEntity<?> getProjectCompletionDuration( String duration, String roles,  String name,
-			 String email ) throws Exception {
+	public ResponseEntity<?> getProjectCompletionDuration(String duration, String roles, String name, String email)
+			throws Exception {
 		Map<String, Long> resultSet = new HashMap<>();
-		if(roles.contains("Process Owner"))
-		{
-			projects = projectsRepository.findByNameAndResource(name,email);
-		
-			if(duration.equalsIgnoreCase("all"))
-			{	projects.forEach(project -> {
-				resultSet.put(project.getProjectName(),
-						ChronoUnit.DAYS.between(project.getStartDate().toInstant(), project.getEndDate().toInstant()));
-			});	
-		}else {
-			if (!Collections.isEmpty(projects)) {
-				projects = projects.stream()
-						.filter(project -> project.getStartDate() != null && project.getEndDate() != null)
-						.filter(project -> ChronoUnit.DAYS.between(project.getStartDate().toInstant(),
-								project.getEndDate().toInstant()) <= Integer.parseInt(duration))
-						.collect(Collectors.toList());
-			}
-	        projects.forEach(project -> {
-					resultSet.put(project.getProjectName(),
-							ChronoUnit.DAYS.between(project.getStartDate().toInstant(), project.getEndDate().toInstant()));
+		if (roles.contains("Process Owner")) {
+			projects = projectsRepository.findByNameAndResource(name, email);
+
+			if (duration.equalsIgnoreCase("all")) {
+				projects.forEach(project -> {
+					resultSet.put(project.getProjectName(), ChronoUnit.DAYS.between(project.getStartDate().toInstant(),
+							project.getEndDate().toInstant()));
+				});
+			} else {
+				if (!Collections.isEmpty(projects)) {
+					projects = projects.stream()
+							.filter(project -> project.getStartDate() != null && project.getEndDate() != null)
+							.filter(project -> ChronoUnit.DAYS.between(project.getStartDate().toInstant(),
+									project.getEndDate().toInstant()) <= Integer.parseInt(duration))
+							.collect(Collectors.toList());
+				}
+				projects.forEach(project -> {
+					resultSet.put(project.getProjectName(), ChronoUnit.DAYS.between(project.getStartDate().toInstant(),
+							project.getEndDate().toInstant()));
 				});
 			}
-		
-			 
+
 		}
 		return new ResponseEntity<>(resultSet, HttpStatus.OK);
 	}
 
 	// Project Progress
 	@Override
-	public ResponseEntity<?> getProjectProgressByDuration(String duration, String roles, String name, String email) throws Exception {
+	public ResponseEntity<?> getProjectProgressByDuration(String duration, String roles, String name, String email)
+			throws Exception {
 		Map<String, Integer> resultSet = new HashMap<>();
-		projects = projectsRepository.findByNameAndResource(name,email);
-		if(roles.contains("Process Owner")) {
-			if(duration.equalsIgnoreCase("all")) {
+		projects = projectsRepository.findByNameAndResource(name, email);
+		if (roles.contains("Process Owner")) {
+			if (duration.equalsIgnoreCase("all")) {
 				if (!Collections.isEmpty(projects)) {
-					resultSet = projects.stream().collect(Collectors.toMap(Projects::getProjectName, Projects::getProjectPercentage));
-	                System.out.println("resultSet = " + resultSet);
+					resultSet = projects.stream()
+							.collect(Collectors.toMap(Projects::getProjectName, Projects::getProjectPercentage));
+					System.out.println("resultSet = " + resultSet);
 				}
-		}else {
-			if (!Collections.isEmpty(projects)) {
-				resultSet = projects.stream().filter(x -> x.getCreatedTimestamp() != null)
-						.filter(x -> ChronoUnit.DAYS.between(x.getCreatedTimestamp(), getCurrentTime()) <= Integer.parseInt(duration))
-						.collect(Collectors.toMap(Projects::getProjectName, Projects::getProjectPercentage));
+			} else {
+				if (!Collections.isEmpty(projects)) {
+					resultSet = projects.stream().filter(x -> x.getCreatedTimestamp() != null)
+							.filter(x -> ChronoUnit.DAYS.between(x.getCreatedTimestamp(), getCurrentTime()) <= Integer
+									.parseInt(duration))
+							.collect(Collectors.toMap(Projects::getProjectName, Projects::getProjectPercentage));
 
-				System.out.println("resultSet = " + resultSet);
+					System.out.println("resultSet = " + resultSet);
+				}
 			}
+			return new ResponseEntity<>(resultSet, HttpStatus.OK);
+		} else {
+			return null;
 		}
-		return new ResponseEntity<>(resultSet, HttpStatus.OK);
-	}else {
-		return null;
-	}
 	}
 
 	// Project Status
 	@Override
 	public ResponseEntity<?> getAllProjectStatus(String roles, String name, String email) throws Exception {
-		
-		if(roles.contains("Process Owner"))
-		{
-		Map<String, Long> resultSet = projectsRepository.findByNameAndResource(name,email).stream()
-				.collect(Collectors.groupingBy(Projects::getStatus, Collectors.counting()));
-		
-		return new ResponseEntity<Map<String, Long>>(resultSet, HttpStatus.OK);
-		}else
-		{
+
+		if (roles.contains("Process Owner")) {
+			Map<String, Long> resultSet = projectsRepository.findByNameAndResource(name, email).stream()
+					.collect(Collectors.groupingBy(Projects::getStatus, Collectors.counting()));
+
+			return new ResponseEntity<Map<String, Long>>(resultSet, HttpStatus.OK);
+		} else {
 			return null;
 		}
 	}
@@ -227,7 +225,6 @@ public class DashboardServiceImpl implements DashboardService {
 		return LocalDateTime.now(ZoneId.of("UTC"));
 	}
 
-	// TODO - Make second argument of resourceSet List<Long> to avoid Duplicate Key
 	// Effort Expenditure Analysis
 	@SuppressWarnings({ "rawtypes", "unchecked" })
 	@Override
@@ -244,11 +241,11 @@ public class DashboardServiceImpl implements DashboardService {
 			if (task.isPresent()) {
 				Long hours = ChronoUnit.HOURS.between(task.get().getStartDate().toInstant(),
 						task.get().getEndDate().toInstant());
-				if(!resultSet.containsKey(resource.getResource()))
+				if (!resultSet.containsKey(resource.getResource()))
 					resultSet.put(resource.getResource(), hours);
 				else {
 					Long oldhours = resultSet.get(resource.getResource());
-					resultSet.put(resource.getResource(), oldhours+hours);
+					resultSet.put(resource.getResource(), oldhours + hours);
 				}
 			}
 		});
@@ -256,16 +253,37 @@ public class DashboardServiceImpl implements DashboardService {
 	}
 
 	// Upcoming Due Dates
-	//todo apply the same filter for projects and for tasks instead of findall get the tasks related to those project ids
+	// TODO - apply the same filter for projects and for tasks instead of findall
+	// get -- UPDATE -- done
+	// Tasks and projects are retrieved and stored separately providing drop downs
+	// in the future
+	// the tasks related to those project ids
 	@Override
-	public ResponseEntity<?> getUpcomingDueDates() throws Exception {
+	public ResponseEntity<?> getUpcomingDueDates(String roles, String name, String email) throws Exception {
 		Map<String, Date> resultset = new HashMap<>();
+		Map<String, Date> projectSet = new HashMap<>();
 		Instant instant = getCurrentTime().toInstant(ZoneOffset.UTC);
-		Predicate<Tasks> dueDeadline = task -> ChronoUnit.DAYS.between(task.getEndDate().toInstant(), instant) <= 5;
+		Predicate<Tasks> TasksDueDeadline = task -> ChronoUnit.DAYS.between(task.getEndDate().toInstant(),
+				instant) <= 5;
+		Predicate<Projects> ProjectsDueDeadline = project -> ChronoUnit.DAYS.between(project.getEndDate().toInstant(),
+				instant) <= 5;
 
-		resultset = tasksRepository.findAll().stream().filter(task -> task.getEndDate() != null).filter(dueDeadline)
-				.collect(Collectors.toMap(Tasks::getTaskName, Tasks::getEndDate));
+		if (roles.contains("Process Owner")) {
+			List<Projects> projects = projectsRepository.findByNameAndResource(name, email);
+			List<Long> projectids = new ArrayList<>();
+			projects.forEach(project -> {
+				projectids.add(project.getId());
+			});
 
+			resultset = tasksRepository.findByProjects(projectids).stream().filter(task -> task.getEndDate() != null)
+					.filter(TasksDueDeadline).collect(Collectors.toMap(Tasks::getTaskName, Tasks::getEndDate));
+
+			projectSet = projectsRepository.findAllById(projectids).stream()
+					.filter(project -> project.getEndDate() != null).filter(ProjectsDueDeadline)
+					.collect(Collectors.toMap(Projects::getProjectName, Projects::getEndDate));
+
+		}
+		resultset.putAll(projectSet);
 		return new ResponseEntity<>(resultset, HttpStatus.OK);
 	}
 
@@ -275,33 +293,45 @@ public class DashboardServiceImpl implements DashboardService {
 		return null;
 	}
 
-	//TODO - Send information about Pending Approvals
 	// Activity Stream
 	@SuppressWarnings({ "unchecked" })
 	@Override
-	public ResponseEntity<?> getActivityStream() throws Exception {
-		List<Process> process = new ArrayList<>();
+	public ResponseEntity<?> getActivityStream(String duration) throws Exception {
+		List<Process> pendingApprovals = new ArrayList<>();
+		List<Process> recentApprovals = new ArrayList<>();
 		Process p = null;
 		JdbcTemplate jdbcTemplate = new JdbcTemplate();
 		jdbcTemplate.setDataSource(getDatasoureConfig());
-//		LocalDateTime now = getCurrentTime();
 
-		// TODO - modify query to return only required objects filter by modified_timestamp
-		String query = "select process.bpmn_process_name, process.bpmn_process_status, process.created_by, process.approver_name, process.review_comments from bpmn_process_info process ";
+		String query = "select process.bpmn_process_name, process.bpmn_process_status, process.created_by, process.approver_name, process.review_comments, process.modified_timestamp from bpmn_process_info process ";
 		Query q = entityManager.createNativeQuery(query);
 		List<Object[]> list = q.getResultList();
 
 		for (Object[] obj : list) {
-			p = new Process();
-			p.setProcessName((String) obj[0]);
-			p.setStatus((String) obj[1]);
-			p.setCreatedBy((String) obj[2]);
-			p.setApproverName((String) obj[3]);
-			p.setReviewComments((String) obj[4]);
 
-			process.add(p);
+			Timestamp modifiedTimestamp = (Timestamp) obj[5];
+			if (ChronoUnit.DAYS.between(modifiedTimestamp.toLocalDateTime(), getCurrentTime()) <= Integer.parseInt(duration)) {
+				if (((String) obj[1]).equals("PENDING")) {
+					p = new Process();
+					p.setProcessName((String) obj[0]);
+					p.setCreatedBy((String) obj[2]);
+					p.setApproverName((String) obj[3]);
+					p.setReviewComments((String) obj[4]);
+					pendingApprovals.add(p);
+				} else if (((String) obj[1]).equals("APPROVED")) {
+					p = new Process();
+					p.setProcessName((String) obj[0]);
+					p.setCreatedBy((String) obj[2]);
+					p.setApproverName((String) obj[3]);
+					p.setReviewComments((String) obj[4]);
+					recentApprovals.add(p);
+				}
+			}
 		}
-		return new ResponseEntity<>(process, HttpStatus.OK);
+		Map<String, List<Process>> resultSet = new HashMap<>();
+		resultSet.put("Pending Approvals : ", pendingApprovals);
+		resultSet.put("Recent Approvals : ", recentApprovals);
+		return new ResponseEntity<>(resultSet, HttpStatus.OK);
 	}
 
 	private HikariDataSource getDatasoureConfig() {

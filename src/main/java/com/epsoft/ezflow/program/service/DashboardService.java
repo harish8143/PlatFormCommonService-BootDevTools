@@ -12,7 +12,7 @@ public interface DashboardService {
 
 	ResponseEntity<?> getProjectCompletionDuration(String duration, String roles, String name, String email) throws Exception;
 
-	ResponseEntity<?> getUpcomingDueDates() throws Exception;
+	ResponseEntity<?> getUpcomingDueDates(String roles, String name, String email) throws Exception;
 
 	ResponseEntity<?> getEffortExpenditureAnalysis() throws Exception;
 	
@@ -20,7 +20,7 @@ public interface DashboardService {
 
 	ResponseEntity<?> getPendingApprovals(String roles,String duration) throws Exception;
 
-	ResponseEntity<?> getActivityStream() throws Exception;
+	ResponseEntity<?> getActivityStream(String duration) throws Exception;
 
 	
 

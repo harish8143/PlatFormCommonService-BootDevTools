@@ -8,8 +8,6 @@ public class Process {
 
 	private String createdBy;
 
-	private String status;
-
 	private String approverName;
 
 	private String reviewComments;
@@ -34,14 +32,6 @@ public class Process {
 
 	public void setCreatedBy(String createdBy) {
 		this.createdBy = createdBy;
-	}
-
-	public String getStatus() {
-		return status;
-	}
-
-	public void setStatus(String status) {
-		this.status = status;
 	}
 
 	public String getApproverName() {

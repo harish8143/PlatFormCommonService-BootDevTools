@@ -7,7 +7,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -43,8 +42,8 @@ public class DashboardController {
 	}
 	
 	@GetMapping(value = "/getUpcomingDueDates")
-	public ResponseEntity<?> getUpcomingDueDates(@RequestParam String roles) throws Exception {
-		return dashboardService.getUpcomingDueDates();
+	public ResponseEntity<?> getUpcomingDueDates(@RequestParam String roles,@RequestParam String name,@RequestParam String email) throws Exception {
+		return dashboardService.getUpcomingDueDates(roles, name, email);
 	}
 	
 	@GetMapping(value = "/getEffortExpenditureAnalysis")
@@ -63,7 +62,7 @@ public class DashboardController {
 	}
 	
 	@GetMapping(value = "/getActivityStream")
-	public ResponseEntity<?> getActivityStream() throws Exception {
-		return dashboardService.getActivityStream();
+	public ResponseEntity<?> getActivityStream(@RequestParam String duration) throws Exception {
+		return dashboardService.getActivityStream(duration);
 	}
 }
