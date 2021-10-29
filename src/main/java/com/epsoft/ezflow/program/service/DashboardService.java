@@ -20,7 +20,7 @@ public interface DashboardService {
 
 	ResponseEntity<?> getPendingApprovals(String roles,String duration) throws Exception;
 
-	ResponseEntity<?> getActivityStream(String duration) throws Exception;
+	ResponseEntity<?> getActivityStream(String roles,String duration) throws Exception;
 
 	ResponseEntity<?> gettotalEffortExpenditure(String roles, String name, String email);
 

@@ -67,7 +67,7 @@ public class DashboardController {
 	}
 	
 	@GetMapping(value = "/getActivityStream")
-	public ResponseEntity<?> getActivityStream(@RequestParam String duration) throws Exception {
-		return dashboardService.getActivityStream(duration);
+	public ResponseEntity<?> getActivityStream(@RequestParam String roles,@RequestParam String duration) throws Exception {
+		return dashboardService.getActivityStream(roles,duration);
 	}
 }

@@ -7,7 +7,7 @@ import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
-
+import com.aiotal.clientlib.authentication.util.Utils;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -34,6 +34,7 @@ import org.springframework.stereotype.Service;
 import com.epsoft.ezflow.program.model.Projects;
 import com.epsoft.ezflow.program.model.Resources;
 import com.epsoft.ezflow.program.model.Tasks;
+import com.aiotal.clientlib.multitenancy.multitenant.TenantContextHolder;
 import com.epsoft.ezflow.program.model.Process;
 import com.epsoft.ezflow.program.repository.ProgramsRepository;
 import com.epsoft.ezflow.program.repository.ProjectsRepository;
@@ -41,6 +42,7 @@ import com.epsoft.ezflow.program.repository.ResourcesRepository;
 import com.epsoft.ezflow.program.repository.TasksRepository;
 import com.epsoft.ezflow.program.service.DashboardService;
 import com.zaxxer.hikari.HikariDataSource;
+
 
 import io.jsonwebtoken.lang.Collections;
 
@@ -312,11 +314,7 @@ public class DashboardServiceImpl implements DashboardService {
 		
 		finalresultSet.put("Total Resources", (long) resultSet.entrySet().size());
 		finalresultSet.put("Total Hours", i);
-		
-			
-		
-		
-	return new ResponseEntity<>(finalresultSet, HttpStatus.OK);
+		return new ResponseEntity<>(finalresultSet, HttpStatus.OK);
 	}
 	
 	
@@ -365,10 +363,13 @@ public class DashboardServiceImpl implements DashboardService {
 	// Activity Stream
 	@SuppressWarnings({ "unchecked" })
 	@Override
-	public ResponseEntity<?> getActivityStream(String duration) throws Exception {
+	public ResponseEntity<?> getActivityStream(String roles,String duration) throws Exception {
 		List<Process> pendingApprovals = new ArrayList<>();
 		List<Process> recentApprovals = new ArrayList<>();
+		Map<String, List<Process>> resultSet = new HashMap<>();
 		Process p = null;
+		if(roles.contains("Process Owner"))
+		{
 		JdbcTemplate jdbcTemplate = new JdbcTemplate();
 		jdbcTemplate.setDataSource(getDatasoureConfig());
 
@@ -397,9 +398,10 @@ public class DashboardServiceImpl implements DashboardService {
 				}
 			}
 		}
-		Map<String, List<Process>> resultSet = new HashMap<>();
+		
 		resultSet.put("Pending Approvals : ", pendingApprovals);
 		resultSet.put("Recent Approvals : ", recentApprovals);
+		}
 		return new ResponseEntity<>(resultSet, HttpStatus.OK);
 	}
 
@@ -407,7 +409,7 @@ public class DashboardServiceImpl implements DashboardService {
 		HikariDataSource ds = new HikariDataSource();
 		ds.setUsername(envusername);
 		ds.setPassword(envpassword);
-		String url = "jdbc:postgresql://" + environment + ":5432/" + envdb + "?currentSchema=public";
+		String url = "jdbc:postgresql://" + environment + ":5432/" + envdb + "?currentSchema="+Utils.getTenantId();
 		ds.setJdbcUrl(url);
 		ds.setSchema("public");
 		ds.setDriverClassName("org.postgresql.Driver");
