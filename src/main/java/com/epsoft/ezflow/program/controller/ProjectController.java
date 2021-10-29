@@ -23,6 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.epsoft.ezflow.program.exception.Constants;
 import com.epsoft.ezflow.program.exception.ProgramErrorCodes;
+import com.epsoft.ezflow.program.model.Initiatives;
 import com.epsoft.ezflow.program.model.Programs;
 import com.epsoft.ezflow.program.model.Projects;
 import com.epsoft.ezflow.program.model.Resources;
@@ -31,6 +32,7 @@ import com.epsoft.ezflow.program.model.Users;
 import com.epsoft.ezflow.program.service.ProjectService;
 
 import com.epsoft.ezflow.program.model.Status;
+import com.epsoft.ezflow.program.repository.InitiativesRepo;
 import com.epsoft.ezflow.program.repository.StatusRepo;
 
 /**
@@ -52,6 +54,9 @@ public class ProjectController {
 
 	@Autowired
 	StatusRepo statusRepo;
+	
+	@Autowired
+	InitiativesRepo initiativesRepo;
 
 	@PostMapping(value = "/create")
 	public ResponseEntity<Map<String, Object>> createProject(@RequestBody Projects project) {
@@ -262,6 +267,24 @@ public class ProjectController {
 
 		}
 
+	}//initiatives
+	
+	@GetMapping(value = "/get-initiatives")
+	public ResponseEntity<?> getInitiativeList(@RequestHeader("timezone") String timezone) {
+		List<Initiatives> response = new ArrayList<>();
+		response = projectService.fetchAllInitiatives();
+		return new ResponseEntity<>(response, HttpStatus.OK);
+	}
+	@PostMapping(value = "/add-initiatives")
+	public ResponseEntity<?> saveInitiatives(@RequestBody Initiatives initiatives) {
+		try {
+			initiativesRepo.save(initiatives);
+		} catch (Exception e) {
+			LOGGER.error("Error occured while adding initiatives" + e.getMessage());
+			return new ResponseEntity<>(Constants.INITIATIVES_ADDED, HttpStatus.OK);
+
+		}
+		return new ResponseEntity<>("saved", HttpStatus.OK);
 	}
 
 }
