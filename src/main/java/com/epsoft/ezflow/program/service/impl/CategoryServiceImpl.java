@@ -39,7 +39,7 @@ public class CategoryServiceImpl implements CategoryService {
 
 		});
 		// to get categories in order
-		categories.sort((u1, u2) -> u1.getCategoryId().compareTo(u2.getCategoryId()));
+		//categories.sort((u1, u2) -> u1.getCategoryId().compareTo(u2.getCategoryId()));
 
 		return categories;
 
@@ -53,6 +53,8 @@ public class CategoryServiceImpl implements CategoryService {
 		category.setCreatedAt(LocalDateTime.now(ZoneId.of("UTC")));
 		category.setActive("true");
 		category.setCreatedBy(Utils.getUserName());
+		category.setModifiedBy(Utils.getUserName());
+		category.setModifiedAt(LocalDateTime.now(ZoneId.of("UTC")));
 		Category savedCategory = categoryRepo.save(category);
 		return savedCategory;
 
