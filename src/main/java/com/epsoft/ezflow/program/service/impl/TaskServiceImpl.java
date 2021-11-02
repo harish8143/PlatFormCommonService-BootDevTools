@@ -204,7 +204,8 @@ public class TaskServiceImpl implements TaskService {
 			Optional<Tasks> task = tasksRepository.findById(tasks.getId());
 			if (task.isPresent()) {
 				tasksRepository.updateTask(tasks.getPercentageComplete(), tasks.getPriority(), tasks.getDescription(),
-						tasks.getStatus(), tasks.getSummary(), modifiedTimestamp, userName, tasks.getId(),tasks.getEndDate(),tasks.getResources(),tasks.getTaskName());
+						tasks.getStatus(), tasks.getSummary(), modifiedTimestamp, userName, tasks.getId(),tasks.getEndDate(),
+						tasks.getResources(),tasks.getTaskName(), tasks.getTaskCategory(),tasks.getCorrelationID() );
 				if (tasks.getComments() != null) {
 					List<TaskComments> comments = tasks.getComments();
 					for (TaskComments comment : comments) {
@@ -358,8 +359,22 @@ public class TaskServiceImpl implements TaskService {
 				}
 				
 				if (tasks.getTaskName() != null && !task.get().getTaskName().equals(tasks.getTaskName())) {
-					TaskHistory history7 = new TaskHistory();
+					TaskHistory history8 = new TaskHistory();
 					String message = userName + " updated the taskname on ";
+					history8.setTaskId(tasks.getId());
+					history8.setCreatedBy(userName);
+					history8.setLastModifiedBy(userName);
+					history8.setMessage(message);
+					history8.setLastModifiedTimestamp(modifiedTimestamp);
+					history8.setCreatedTimestamp(modifiedTimestamp);
+					history8.setCreatedUserEmail(userEmail);
+					history8.setLastModifiedUserEmail(userEmail);
+					list.add(history8);
+				}
+				
+				if (tasks.getTaskCategory() != null && !task.get().getTaskCategory().equals(tasks.getTaskCategory())) {
+					TaskHistory history7 = new TaskHistory();
+					String message = userName + " updated the Task Category on ";
 					history7.setTaskId(tasks.getId());
 					history7.setCreatedBy(userName);
 					history7.setLastModifiedBy(userName);

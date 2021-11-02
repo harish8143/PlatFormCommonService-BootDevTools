@@ -3,9 +3,11 @@ package com.epsoft.ezflow.program.service;
 import java.util.List;
 import java.util.Map;
 
+import com.epsoft.ezflow.program.model.Initiatives;
 import com.epsoft.ezflow.program.model.Projects;
 import com.epsoft.ezflow.program.model.Resources;
 import com.epsoft.ezflow.program.model.Status;
+import com.epsoft.ezflow.program.model.Users;
 
 
 
@@ -36,6 +38,14 @@ public interface ProjectService {
 	List<Status> fetchAllStatus();
 
 	Map<String, Object> addProjectToexistingProgram(Long projectId, List<Long> projectids);
+
+	List<Projects> getProjectsOld(String timezone);
+	
+	List<Users> getAllUsersByDept();
+
+	List<Object> fetchAllByDept(String timezone, String roles, String name, String email);
+
+	List<Initiatives> fetchAllInitiatives();
 
 }
 
