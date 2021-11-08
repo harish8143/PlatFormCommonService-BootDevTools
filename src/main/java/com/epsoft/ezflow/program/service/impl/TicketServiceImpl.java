@@ -69,7 +69,7 @@ public class TicketServiceImpl implements TicketService
 		dbConfig.setJdbcUrl(jdbcurl);
 		dbConfig.setUsername("postgres");
 		dbConfig.setPassword("Litchi2005");
-		dbConfig.setMinimumIdle(1);
+		dbConfig.setMinimumIdle(0);
 		dbConfig.setMaximumPoolSize(2);
 		dbConfig.setIdleTimeout(10000);
 		dbConfig.setMaxLifetime(1000);
@@ -116,7 +116,7 @@ public class TicketServiceImpl implements TicketService
 		dbConfig.setJdbcUrl(jdbcurl);
 		dbConfig.setUsername("postgres");
 		dbConfig.setPassword("Litchi2005");
-		dbConfig.setMinimumIdle(1);
+		dbConfig.setMinimumIdle(0);
 		dbConfig.setMaximumPoolSize(2);
 		dbConfig.setIdleTimeout(10000);
 		dbConfig.setMaxLifetime(1000);
@@ -192,7 +192,7 @@ public class TicketServiceImpl implements TicketService
 		dbConfig.setJdbcUrl(jdbcurl);
 		dbConfig.setUsername("postgres");
 		dbConfig.setPassword("Litchi2005");
-		dbConfig.setMinimumIdle(1);
+		dbConfig.setMinimumIdle(0);
 		dbConfig.setMaximumPoolSize(2);
 		dbConfig.setIdleTimeout(10000);
 		dbConfig.setMaxLifetime(1000);
