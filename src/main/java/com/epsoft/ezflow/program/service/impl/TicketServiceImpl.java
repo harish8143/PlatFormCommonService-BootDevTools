@@ -69,10 +69,10 @@ public class TicketServiceImpl implements TicketService
 		dbConfig.setJdbcUrl(jdbcurl);
 		dbConfig.setUsername("postgres");
 		dbConfig.setPassword("Litchi2005");
-		dbConfig.setMinimumIdle(1);
-		dbConfig.setMaximumPoolSize(2);
-		dbConfig.setIdleTimeout(10000);
-		dbConfig.setMaxLifetime(1000);
+		dbConfig.setIdleTimeout(6000);
+        dbConfig.setMaxLifetime(60000);
+        dbConfig.setMinimumIdle(0);
+        dbConfig.setMaximumPoolSize(5);
 		dbConfig.setDriverClassName("org.postgresql.Driver");
 		if (ds1 == null) {
 			ds1 = new HikariDataSource(dbConfig);
@@ -116,10 +116,10 @@ public class TicketServiceImpl implements TicketService
 		dbConfig.setJdbcUrl(jdbcurl);
 		dbConfig.setUsername("postgres");
 		dbConfig.setPassword("Litchi2005");
-		dbConfig.setMinimumIdle(1);
-		dbConfig.setMaximumPoolSize(2);
-		dbConfig.setIdleTimeout(10000);
-		dbConfig.setMaxLifetime(1000);
+		dbConfig.setIdleTimeout(6000);
+        dbConfig.setMaxLifetime(60000);
+        dbConfig.setMinimumIdle(0);
+        dbConfig.setMaximumPoolSize(5);
 		dbConfig.setDriverClassName("org.postgresql.Driver");
 		if (ds1 == null) {
 			ds1 = new HikariDataSource(dbConfig);
@@ -192,10 +192,10 @@ public class TicketServiceImpl implements TicketService
 		dbConfig.setJdbcUrl(jdbcurl);
 		dbConfig.setUsername("postgres");
 		dbConfig.setPassword("Litchi2005");
-		dbConfig.setMinimumIdle(1);
-		dbConfig.setMaximumPoolSize(2);
-		dbConfig.setIdleTimeout(10000);
-		dbConfig.setMaxLifetime(1000);
+		dbConfig.setIdleTimeout(6000);
+        dbConfig.setMaxLifetime(60000);
+        dbConfig.setMinimumIdle(0);
+        dbConfig.setMaximumPoolSize(5);
 		dbConfig.setDriverClassName("org.postgresql.Driver");
 		if (ds1 == null) {
 			ds1 = new HikariDataSource(dbConfig);
