@@ -706,6 +706,10 @@ public class ProgramServiceImpl implements ProgramService{
 		String url = "jdbc:postgresql://" + environment + ":5432/" + envdb + "?currentSchema=public";
 		ds.setJdbcUrl(url);
 		ds.setDriverClassName("org.postgresql.Driver");
+		ds.setIdleTimeout(6000);
+		ds.setMaxLifetime(60000);
+		ds.setMinimumIdle(0);
+		ds.setMaximumPoolSize(5);
 		return ds;
 	}
 }

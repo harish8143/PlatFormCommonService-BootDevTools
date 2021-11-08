@@ -806,6 +806,10 @@ public class ProjectServiceImpl implements ProjectService {
 		config.setUsername(envusername);
 		config.setPassword(envpassword);
 		config.setDriverClassName("org.postgresql.Driver");
+		config.setIdleTimeout(6000);
+		config.setMaxLifetime(60000);
+		config.setMinimumIdle(0);
+		config.setMaximumPoolSize(5);
 		HikariDataSource dataSource = new HikariDataSource(config);
 		Connection con = dataSource.getConnection();
 		return con;
