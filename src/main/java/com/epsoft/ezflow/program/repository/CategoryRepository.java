@@ -15,6 +15,7 @@ public interface CategoryRepository extends JpaRepository<Category, Long> {
 
 	Category findByCategoryNameAndActive(String categoryName, String active);
 
+	@Query(nativeQuery = true, value = "SELECT * FROM category where active = ?1 order by modified_at desc")
 	List<Category> findAllByActive(String active);
 
 	@Query(nativeQuery = true, value = "SELECT category_name FROM category where category_id IN (?1)")
