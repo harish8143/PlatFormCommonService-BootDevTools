@@ -89,12 +89,13 @@ public class CategoryServiceImpl implements CategoryService {
 	public List<Category> deleteCategory(List<Category> categoryList) throws Exception {
 		List<Category> list = new ArrayList();
 		for (Category category : categoryList) {
-			Optional<Category> categoryLists = categoryRepo.findById(category.getCategoryId());
+			categoryRepo.deleteById(category.getCategoryId());
+			/*Optional<Category> categoryLists = categoryRepo.findById(category.getCategoryId());
 			Category existingCategory = categoryLists.get();
 			existingCategory.setActive("false");
 			existingCategory.setCategoryId(category.getCategoryId());
 			Category savedCategory = categoryRepo.save(existingCategory);
-			list.add(savedCategory);
+			list.add(savedCategory);*/
 		}
 		return list;
 
