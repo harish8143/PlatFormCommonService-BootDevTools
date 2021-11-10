@@ -86,7 +86,7 @@ public class ProjectServiceImpl implements ProjectService {
 
 	@Autowired
 	StatusRepo statusRepo;
-	
+
 	@Autowired
 	InitiativesRepo initiativesRepo;
 
@@ -119,7 +119,7 @@ public class ProjectServiceImpl implements ProjectService {
 
 	@Value("${envdb}")
 	String envdb;
-	
+
 	@Autowired
 	BpmnProcessInfoRepo bpmnProcessInfoRepo;
 
@@ -250,11 +250,11 @@ public class ProjectServiceImpl implements ProjectService {
 		List<Programs> programs = new ArrayList();
 
 		List<String> catgoryList = categoryRepo.getCategoryNameById(Utils.getDepartments());
-		
+
 		List<String> processNames = bpmnProcessInfoRepo.getProcessNameByCategory(catgoryList);
 
 		if (roles != null && roles.contains("Process Owner") || roles.contains("Process Architect")) {
-			projects = projectsRepository.findByNameAndResourceAndCategory(name, email,processNames);
+			projects = projectsRepository.findByNameAndResourceAndCategory(name, email, processNames);
 			projects.forEach(x -> {
 				if (x.getProgram() != null)
 					x.setType("Project");
@@ -268,7 +268,7 @@ public class ProjectServiceImpl implements ProjectService {
 				}
 
 			});
-			programs = programsRepository.findByNameAndProcess(name,processNames);
+			programs = programsRepository.findByNameAndProcess(name, processNames);
 			programs.forEach(x -> {
 				x.setType("Program");
 				try {
@@ -288,7 +288,7 @@ public class ProjectServiceImpl implements ProjectService {
 			return list;
 		} else if (roles.contains("RPA Developer") || roles.contains("Process Analyst")) {
 			// List<Object> list = new ArrayList<>();
-			projects = projectsRepository.findByNameAndResourceAndCategory("NA", email,processNames);
+			projects = projectsRepository.findByNameAndResourceAndCategory("NA", email, processNames);
 			projects.forEach(x -> {
 				if (x.getProgram() != null)
 					x.setType("Project");
@@ -303,7 +303,7 @@ public class ProjectServiceImpl implements ProjectService {
 
 			});
 			// list.add(projects);
-			programs = programsRepository.findByNameAndProcess("NA",processNames);
+			programs = programsRepository.findByNameAndProcess("NA", processNames);
 			programs.forEach(x -> {
 				x.setType("Program");
 				try {
@@ -814,11 +814,10 @@ public class ProjectServiceImpl implements ProjectService {
 		Connection con = dataSource.getConnection();
 		return con;
 	}
-	
-	public List<Initiatives>fetchAllInitiatives(){
-		List<Initiatives>list=initiativesRepo.findAll();
+
+	public List<Initiatives> fetchAllInitiatives() {
+		List<Initiatives> list = initiativesRepo.findAll();
 		return list;
 	}
-	
 
 }

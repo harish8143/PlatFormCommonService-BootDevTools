@@ -59,6 +59,9 @@ public class Projects implements Serializable {
 
 	private String priority;
 
+	@Column(name = "process_owner")
+	private String processOwner;
+
 	@Column(name = "measurable_metrics")
 	private String measurableMetrics;
 
@@ -77,11 +80,18 @@ public class Projects implements Serializable {
 
 	@Transient
 	private String programHealth;
-	
+
 	@Transient
 	private String programPurpose;
-	
-	
+
+	public String getProcessOwner() {
+		return processOwner;
+	}
+
+	public void setProcessOwner(String processOwner) {
+		this.processOwner = processOwner;
+	}
+
 	public String getProgramPurpose() {
 		return programPurpose;
 	}
@@ -92,6 +102,7 @@ public class Projects implements Serializable {
 
 	@Transient
 	private String programName;
+
 	public String getProgramName() {
 		return programName;
 	}
@@ -122,7 +133,7 @@ public class Projects implements Serializable {
 	private List<Tasks> tasks;
 	@OneToMany(cascade = CascadeType.ALL, fetch = FetchType.EAGER)
 	@Fetch(value = FetchMode.SUBSELECT)
-	@JoinColumn(name = "project_id",nullable = true)
+	@JoinColumn(name = "project_id", nullable = true)
 	private List<Resources> resource;
 
 	// New field added
@@ -359,31 +370,32 @@ public class Projects implements Serializable {
 		this.resource = resource;
 	}
 
+	public Projects() {
+		super();
+	}
+
 	@Override
 	public String toString() {
 		return "Projects [id=" + id + ", projectName=" + projectName + ", projectPercentage=" + projectPercentage
 				+ ", projectHealth=" + projectHealth + ", initiatives=" + initiatives + ", resources=" + resources
 				+ ", owner=" + owner + ", startDate=" + startDate + ", endDate=" + endDate + ", priority=" + priority
-				+ ", measurableMetrics=" + measurableMetrics + ", mapValueChain=" + mapValueChain + ", process="
-				+ process + ", description=" + description + ", type=" + type + ", access=" + access + ", status="
-				+ status + ", effortsSpent=" + effortsSpent + ", programHealth=" + programHealth + ", programPurpose="
-				+ programPurpose + ", programName=" + programName + ", programValueChain=" + programValueChain
-				+ ", createdBy=" + createdBy + ", lastModifiedBy=" + lastModifiedBy + ", createdTimestamp="
-				+ createdTimestamp + ", lastModifiedTimestamp=" + lastModifiedTimestamp + ", program=" + program
-				+ ", tasks=" + tasks + ", resource=" + resource + ", projectPurpose=" + projectPurpose + "]";
+				+ ", processOwner=" + processOwner + ", measurableMetrics=" + measurableMetrics + ", mapValueChain="
+				+ mapValueChain + ", process=" + process + ", description=" + description + ", type=" + type
+				+ ", access=" + access + ", status=" + status + ", effortsSpent=" + effortsSpent + ", programHealth="
+				+ programHealth + ", programPurpose=" + programPurpose + ", programName=" + programName
+				+ ", programValueChain=" + programValueChain + ", createdBy=" + createdBy + ", lastModifiedBy="
+				+ lastModifiedBy + ", createdTimestamp=" + createdTimestamp + ", lastModifiedTimestamp="
+				+ lastModifiedTimestamp + ", program=" + program + ", tasks=" + tasks + ", resource=" + resource
+				+ ", projectPurpose=" + projectPurpose + "]";
 	}
 
-	public Projects() {
-		super();
-	}
-
-	public Projects(Long id, String projectName, String programName,String programPurpose,Integer projectPercentage, String projectHealth, String initiatives,
-			List<String> resources, String owner, Date startDate, Date endDate, String priority,
+	public Projects(Long id, String projectName, Integer projectPercentage, String projectHealth, String initiatives,
+			List<String> resources, String owner, Date startDate, Date endDate, String priority, String processOwner,
 			String measurableMetrics, String mapValueChain, String process, String description, String type,
-			String access, String status, String effortsSpent, String programHealth, String programValueChain,
-			String createdBy, String lastModifiedBy, LocalDateTime createdTimestamp,
-			LocalDateTime lastModifiedTimestamp, Programs program, List<Tasks> tasks, List<Resources> resource,
-			String projectPurpose) {
+			String access, String status, String effortsSpent, String programHealth, String programPurpose,
+			String programName, String programValueChain, String createdBy, String lastModifiedBy,
+			LocalDateTime createdTimestamp, LocalDateTime lastModifiedTimestamp, Programs program, List<Tasks> tasks,
+			List<Resources> resource, String projectPurpose) {
 		super();
 		this.id = id;
 		this.projectName = projectName;
@@ -395,6 +407,7 @@ public class Projects implements Serializable {
 		this.startDate = startDate;
 		this.endDate = endDate;
 		this.priority = priority;
+		this.processOwner = processOwner;
 		this.measurableMetrics = measurableMetrics;
 		this.mapValueChain = mapValueChain;
 		this.process = process;
@@ -404,6 +417,8 @@ public class Projects implements Serializable {
 		this.status = status;
 		this.effortsSpent = effortsSpent;
 		this.programHealth = programHealth;
+		this.programPurpose = programPurpose;
+		this.programName = programName;
 		this.programValueChain = programValueChain;
 		this.createdBy = createdBy;
 		this.lastModifiedBy = lastModifiedBy;
@@ -413,8 +428,6 @@ public class Projects implements Serializable {
 		this.tasks = tasks;
 		this.resource = resource;
 		this.projectPurpose = projectPurpose;
-		this.programName = programName;
-		this.programPurpose = programPurpose;
 	}
 
 }

@@ -42,20 +42,20 @@ public interface ProjectsRepository extends JpaRepository<Projects, Long> {
 
 	@Query(value = "select * from projects where created_by = ?1", nativeQuery = true)
 	public List<Projects> findByName(String name);
-	
+
 	@Query(value = "select * from projects p,project_resources r \r\n"
-			+ "where p.id=r.project_id and (p.created_by = ?1 or r.resource = ?2)", nativeQuery = true)
+			+ "where p.id=r.project_id and (p.created_by = ?1 or r.resource = ?2 or p.process_owner=?2)", nativeQuery = true)
 	public List<Projects> findByNameAndResource(String name, String email);
-	
+
 	@Query(value = "select * from projects p,project_resources r \r\n"
-			+ "where p.id=r.project_id and (p.created_by = ?1 or r.resource = ?2) and status = ", nativeQuery = true)
+			+ "where p.id=r.project_id and (p.created_by = ?1 or r.resource = ?2 or p.process_owner=?2) and status = ", nativeQuery = true)
 	public List<Projects> findByNameAndResourceAndStatus(String name, String email);
 
 	@Query(nativeQuery = true, value = "select * from projects where program_id is null and owner IN (?1)")
 	public List<Projects> getUnassignedProjectsByUserInDept(List<String> userids);
 
 	@Query(value = "select  Distinct on (project_name) * from projects p,project_resources r \r\n"
-			+ "where p.id=r.project_id and process IN (?3) and (p.created_by = ?1 or r.resource = ?2)", nativeQuery = true)
+			+ "where p.id=r.project_id and process IN (?3) and (p.created_by = ?1 or r.resource = ?2 or p.process_owner=?2)", nativeQuery = true)
 	public List<Projects> findByNameAndResourceAndCategory(String name, String email, List<String> processNames);
 
 }
