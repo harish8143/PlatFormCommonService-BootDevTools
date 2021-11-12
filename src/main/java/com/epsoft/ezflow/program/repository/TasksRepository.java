@@ -32,6 +32,9 @@ public interface TasksRepository extends JpaRepository<Tasks, Long> {
 	public Long findByList(List<Long> projectids);
 	
 	@Query(value = "select * from tasks where project_id IN (?1)", nativeQuery = true)
+	public List<Tasks> findTasksByList(List<Long> projectids);
+	
+	@Query(value = "select * from tasks where project_id IN (?1)", nativeQuery = true)
 	public List<Tasks> findAllTasksByList(List<Long> projectids);
 	
 	@Query(value = "select * from tasks where project_id IN (?1)", nativeQuery = true)

@@ -253,7 +253,42 @@ public class ProjectServiceImpl implements ProjectService {
 
 		List<String> processNames = bpmnProcessInfoRepo.getProcessNameByCategory(catgoryList);
 
-		if (roles != null && roles.contains("Process Owner") || roles.contains("Process Architect")) {
+		if (roles != null && roles.contains("Process Owner")) {
+			projects = projectsRepository.findByNameAndResourceAndCategoryAndOwner(name, email, processNames);
+			projects.forEach(x -> {
+				if (x.getProgram() != null)
+					x.setType("Project");
+				try {
+					x.setLastModifiedTimestamp(
+							TimezoneConverter.getLocalDateTime(x.getLastModifiedTimestamp(), timezone));
+					x.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(x.getCreatedTimestamp(), timezone));
+				} catch (Exception e) {
+					e.printStackTrace();
+					LOGGER.error("Error occured while converting timestamp");
+				}
+
+			});
+			programs = programsRepository.findByNameAndProcess(name, processNames);
+			programs.forEach(x -> {
+				x.setType("Program");
+				try {
+					x.setLastModifiedTimestamp(
+							TimezoneConverter.getLocalDateTime(x.getLastModifiedTimestamp(), timezone));
+					x.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(x.getCreatedTimestamp(), timezone));
+				} catch (Exception e) {
+					e.printStackTrace();
+					LOGGER.error("Error occured while converting timestamp");
+				}
+
+			});
+			// List<Object> list = new ArrayList<>();
+			list.add(programs);
+			list.add(1, projects);
+
+			return list;
+		}else if(roles != null && roles.contains("Process Architect") )
+			{
+			
 			projects = projectsRepository.findByNameAndResourceAndCategory(name, email, processNames);
 			projects.forEach(x -> {
 				if (x.getProgram() != null)
@@ -286,9 +321,10 @@ public class ProjectServiceImpl implements ProjectService {
 			list.add(1, projects);
 
 			return list;
-		} else if (roles.contains("RPA Developer") || roles.contains("Process Analyst")) {
+			
+			}else if (roles != null && (roles.contains("RPA Developer") || roles.contains("Process Analyst"))) {
 			// List<Object> list = new ArrayList<>();
-			projects = projectsRepository.findByNameAndResourceAndCategory("NA", email, processNames);
+			projects = projectsRepository.findByResourceAndCategory( email, processNames);
 			projects.forEach(x -> {
 				if (x.getProgram() != null)
 					x.setType("Project");
