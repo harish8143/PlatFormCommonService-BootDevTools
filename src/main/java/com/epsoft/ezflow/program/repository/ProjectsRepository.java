@@ -56,6 +56,15 @@ public interface ProjectsRepository extends JpaRepository<Projects, Long> {
 
 	@Query(value = "select  Distinct on (project_name) * from projects p,project_resources r \r\n"
 			+ "where p.id=r.project_id and process IN (?3) and (p.created_by = ?1 or r.resource = ?2 or p.process_owner=?2)", nativeQuery = true)
+	public List<Projects> findByNameAndResourceAndCategoryAndOwner(String name, String email, List<String> processNames);
+	
+	@Query(value = "select  Distinct on (project_name) * from projects p,project_resources r \r\n"
+			+ "where p.id=r.project_id and process IN (?3) and (p.created_by = ?1 or r.resource = ?2)", nativeQuery = true)
 	public List<Projects> findByNameAndResourceAndCategory(String name, String email, List<String> processNames);
-
+	
+	@Query(value = "select  Distinct on (project_name) * from projects p,project_resources r \r\n"
+			+ "where p.id=r.project_id and process IN (?2) and (r.resource = ?1)", nativeQuery = true)
+	public List<Projects> findByResourceAndCategory(String email, List<String> processNames);
+	
+	
 }

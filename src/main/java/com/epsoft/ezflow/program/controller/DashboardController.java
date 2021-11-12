@@ -29,10 +29,22 @@ public class DashboardController {
 		return dashboardService.getAllProjectStatus(roles,name,email);
 	}
 	
+	@GetMapping(value = "/getAllTaskStatus")
+	public ResponseEntity<?> getAllTaskStatus(@RequestParam String roles, @RequestParam String name,
+			@RequestParam String email) throws Exception {
+		return dashboardService.getAllTaskStatus(roles,name,email);
+	}
+	
 	@GetMapping(value = "/getAllProjectProgress")
 	public ResponseEntity<?> getAllProjectProgress(@RequestParam String duration, @RequestParam String roles ,@RequestParam String name,
 			@RequestParam String email) throws Exception {
 		return dashboardService.getProjectProgressByDuration(duration,roles,name,email);
+	}
+	
+	@GetMapping(value = "/getAllTasksProgress")
+	public ResponseEntity<?> getAllTasksProgress(@RequestParam String duration, @RequestParam String roles ,@RequestParam String name,
+			@RequestParam String email) throws Exception {
+		return dashboardService.getAllTasksProgressByDuration(duration,roles,name,email);
 	}
 	
 	@GetMapping(value = "/getProjectCompletionDuration")
