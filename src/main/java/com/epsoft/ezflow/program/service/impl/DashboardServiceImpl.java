@@ -20,7 +20,6 @@ import javax.persistence.Query;
 import java.time.temporal.ChronoUnit;
 import java.util.function.Predicate;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.Date;
 
 import org.json.simple.JSONObject;
@@ -34,7 +33,6 @@ import org.springframework.stereotype.Service;
 import com.epsoft.ezflow.program.model.Projects;
 import com.epsoft.ezflow.program.model.Resources;
 import com.epsoft.ezflow.program.model.Tasks;
-import com.aiotal.clientlib.multitenancy.multitenant.TenantContextHolder;
 import com.epsoft.ezflow.program.model.Process;
 import com.epsoft.ezflow.program.repository.BpmnProcessInfoRepo;
 import com.epsoft.ezflow.program.repository.CategoryRepository;
@@ -44,7 +42,6 @@ import com.epsoft.ezflow.program.repository.ResourcesRepository;
 import com.epsoft.ezflow.program.repository.TasksRepository;
 import com.epsoft.ezflow.program.service.DashboardService;
 import com.zaxxer.hikari.HikariDataSource;
-
 
 import io.jsonwebtoken.lang.Collections;
 
@@ -65,13 +62,13 @@ public class DashboardServiceImpl implements DashboardService {
 
 	@Value("${envdb}")
 	String envdb;
-	
+
 	@Autowired
 	BpmnProcessInfoRepo bpmnProcessInfoRepo;
-	
+
 	@Autowired
 	CategoryRepository categoryRepo;
-    @Autowired
+	@Autowired
 	ProjectsRepository projectsRepository;
 	@Autowired
 	TasksRepository tasksRepository;
@@ -92,7 +89,8 @@ public class DashboardServiceImpl implements DashboardService {
 		if (roles != null && roles.contains("Process Owner")) {
 			List<String> catgoryList = categoryRepo.getCategoryNameById(Utils.getDepartments());
 			List<String> processNames = bpmnProcessInfoRepo.getProcessNameByCategory(catgoryList);
-			List<Projects> projects = projectsRepository.findByNameAndResourceAndCategoryAndOwner(name, email, processNames);
+			List<Projects> projects = projectsRepository.findByNameAndResourceAndCategoryAndOwner(name, email,
+					processNames);
 			List<Long> projectids = new ArrayList<>();
 			map.put("Total Projects", projects.size());
 			projects.forEach(project -> {
@@ -113,8 +111,8 @@ public class DashboardServiceImpl implements DashboardService {
 					.filter(date -> Math.abs(date.getDayOfMonth() - day) <= 7).collect(Collectors.counting());
 			System.out.println("No.of processes changed: {}" + count);
 			map.put("Processes Changed", count.intValue());
-		}else if(roles != null && roles.contains("Process Architect")){
-			
+		} else if (roles != null && roles.contains("Process Architect")) {
+
 			List<String> catgoryList = categoryRepo.getCategoryNameById(Utils.getDepartments());
 			List<String> processNames = bpmnProcessInfoRepo.getProcessNameByCategory(catgoryList);
 			List<Projects> projects = projectsRepository.findByNameAndResourceAndCategory(name, email, processNames);
@@ -138,9 +136,8 @@ public class DashboardServiceImpl implements DashboardService {
 					.filter(date -> Math.abs(date.getDayOfMonth() - day) <= 7).collect(Collectors.counting());
 			System.out.println("No.of processes changed: {}" + count);
 			map.put("Processes Changed", count.intValue());
-			
-		}else if(roles != null && (roles.contains("RPA Developer") || roles.contains("Process Analyst")))
-		{
+
+		} else if (roles != null && (roles.contains("RPA Developer") || roles.contains("Process Analyst"))) {
 			List<String> catgoryList = categoryRepo.getCategoryNameById(Utils.getDepartments());
 			List<String> processNames = bpmnProcessInfoRepo.getProcessNameByCategory(catgoryList);
 			List<Projects> projects = projectsRepository.findByResourceAndCategory(email, processNames);
@@ -164,7 +161,7 @@ public class DashboardServiceImpl implements DashboardService {
 					.filter(date -> Math.abs(date.getDayOfMonth() - day) <= 7).collect(Collectors.counting());
 			System.out.println("No.of processes changed: {}" + count);
 			map.put("Processes Changed", count.intValue());
-			
+
 		}
 		return map;
 	}
@@ -181,34 +178,34 @@ public class DashboardServiceImpl implements DashboardService {
 		jdbcTemplate.setDataSource(getDatasoureConfig());
 		// TODO - modify query to return only required objects filter by
 		// modified_timestamp
-	
-			String query = "select process.bpmn_process_name, process.created_timestamp, process.created_by, process.bpmn_process_status, process.modified_timestamp from bpmn_process_info process ";
-			Query q = entityManager.createNativeQuery(query);
-			List<Object[]> list = q.getResultList();
-			if (duration.equalsIgnoreCase("all")) {
-				for (Object[] obj : list) {
-					if (((String) obj[3]).equals("PENDING")) {
-						r = new JSONObject();
-						r.put("Process Name", (String) obj[0]);
-						r.put("Created Date", (Timestamp) obj[1]);
-						r.put("Submitted by", (String) obj[2]);
-						response.add(r);
-					}
-				}
-			} else {
-				for (Object[] obj : list) {
-					if (((String) obj[3]).equals("PENDING")
-							&& ChronoUnit.DAYS.between(((Timestamp) obj[4]).toLocalDateTime(),
-									getCurrentTime()) < Integer.parseInt(duration)) {
-						r = new JSONObject();
-						r.put("Process Name", (String) obj[0]);
-						r.put("Created Date", (Timestamp) obj[1]);
-						r.put("Submitted by", (String) obj[2]);
-						response.add(r);
-					}
+
+		String query = "select process.bpmn_process_name, process.created_timestamp, process.created_by, process.bpmn_process_status, process.modified_timestamp from bpmn_process_info process ";
+		Query q = entityManager.createNativeQuery(query);
+		List<Object[]> list = q.getResultList();
+		if (duration.equalsIgnoreCase("all")) {
+			for (Object[] obj : list) {
+				if (((String) obj[3]).equals("PENDING")) {
+					r = new JSONObject();
+					r.put("Process Name", (String) obj[0]);
+					r.put("Created Date", (Timestamp) obj[1]);
+					r.put("Submitted by", (String) obj[2]);
+					response.add(r);
 				}
 			}
-		
+		} else {
+			for (Object[] obj : list) {
+				if (((String) obj[3]).equals("PENDING")
+						&& ChronoUnit.DAYS.between(((Timestamp) obj[4]).toLocalDateTime(), getCurrentTime()) < Integer
+								.parseInt(duration)) {
+					r = new JSONObject();
+					r.put("Process Name", (String) obj[0]);
+					r.put("Created Date", (Timestamp) obj[1]);
+					r.put("Submitted by", (String) obj[2]);
+					response.add(r);
+				}
+			}
+		}
+
 		return new ResponseEntity<>(response, HttpStatus.OK);
 	}
 
@@ -220,7 +217,8 @@ public class DashboardServiceImpl implements DashboardService {
 		if (roles != null && roles.contains("Process Owner")) {
 			List<String> catgoryList = categoryRepo.getCategoryNameById(Utils.getDepartments());
 			List<String> processNames = bpmnProcessInfoRepo.getProcessNameByCategory(catgoryList);
-			List<Projects> projects = projectsRepository.findByNameAndResourceAndCategoryAndOwner(name, email, processNames);
+			List<Projects> projects = projectsRepository.findByNameAndResourceAndCategoryAndOwner(name, email,
+					processNames);
 
 			if (duration.equalsIgnoreCase("all")) {
 				projects.forEach(project -> {
@@ -241,8 +239,8 @@ public class DashboardServiceImpl implements DashboardService {
 				});
 			}
 
-		}else if(roles != null && roles.contains("Process Architect")) {
-			
+		} else if (roles != null && roles.contains("Process Architect")) {
+
 			List<String> catgoryList = categoryRepo.getCategoryNameById(Utils.getDepartments());
 			List<String> processNames = bpmnProcessInfoRepo.getProcessNameByCategory(catgoryList);
 			List<Projects> projects = projectsRepository.findByNameAndResourceAndCategory(name, email, processNames);
@@ -265,9 +263,8 @@ public class DashboardServiceImpl implements DashboardService {
 							project.getEndDate().toInstant()));
 				});
 			}
-			
-		}else if(roles != null && (roles.contains("RPA Developer") || roles.contains("Process Analyst")))
-		{
+
+		} else if (roles != null && (roles.contains("RPA Developer") || roles.contains("Process Analyst"))) {
 			List<String> catgoryList = categoryRepo.getCategoryNameById(Utils.getDepartments());
 			List<String> processNames = bpmnProcessInfoRepo.getProcessNameByCategory(catgoryList);
 			List<Projects> projects = projectsRepository.findByResourceAndCategory(email, processNames);
@@ -290,7 +287,7 @@ public class DashboardServiceImpl implements DashboardService {
 							project.getEndDate().toInstant()));
 				});
 			}
-			
+
 		}
 		return new ResponseEntity<>(resultSet, HttpStatus.OK);
 	}
@@ -300,12 +297,12 @@ public class DashboardServiceImpl implements DashboardService {
 	public ResponseEntity<?> getProjectProgressByDuration(String duration, String roles, String name, String email)
 			throws Exception {
 		Map<String, Integer> resultSet = new HashMap<>();
-		
-		
-		if (roles != null && roles.contains("Process Owner")){
+
+		if (roles != null && roles.contains("Process Owner")) {
 			List<String> catgoryList = categoryRepo.getCategoryNameById(Utils.getDepartments());
 			List<String> processNames = bpmnProcessInfoRepo.getProcessNameByCategory(catgoryList);
-			List<Projects> projects = projectsRepository.findByNameAndResourceAndCategoryAndOwner(name, email, processNames);
+			List<Projects> projects = projectsRepository.findByNameAndResourceAndCategoryAndOwner(name, email,
+					processNames);
 			if (duration.equalsIgnoreCase("all")) {
 				if (!Collections.isEmpty(projects)) {
 					resultSet = projects.stream()
@@ -322,8 +319,8 @@ public class DashboardServiceImpl implements DashboardService {
 					System.out.println("resultSet = " + resultSet);
 				}
 			}
-			
-		}else if(roles != null && roles.contains("Process Architect")) {
+
+		} else if (roles != null && roles.contains("Process Architect")) {
 			List<String> catgoryList = categoryRepo.getCategoryNameById(Utils.getDepartments());
 			List<String> processNames = bpmnProcessInfoRepo.getProcessNameByCategory(catgoryList);
 			List<Projects> projects = projectsRepository.findByNameAndResourceAndCategory(name, email, processNames);
@@ -343,10 +340,8 @@ public class DashboardServiceImpl implements DashboardService {
 					System.out.println("resultSet = " + resultSet);
 				}
 			}
-			
-			
-		}else if(roles != null && (roles.contains("RPA Developer") || roles.contains("Process Analyst")))
-		{
+
+		} else if (roles != null && (roles.contains("RPA Developer") || roles.contains("Process Analyst"))) {
 			List<String> catgoryList = categoryRepo.getCategoryNameById(Utils.getDepartments());
 			List<String> processNames = bpmnProcessInfoRepo.getProcessNameByCategory(catgoryList);
 			List<Projects> projects = projectsRepository.findByResourceAndCategory(email, processNames);
@@ -366,12 +361,11 @@ public class DashboardServiceImpl implements DashboardService {
 					System.out.println("resultSet = " + resultSet);
 				}
 			}
-			
-			
+
 		}
 		return new ResponseEntity<>(resultSet, HttpStatus.OK);
 	}
-	
+
 	@Override
 	public ResponseEntity<?> getAllTasksProgressByDuration(String duration, String roles, String name, String email) {
 		Map<String, Integer> resultSet = new HashMap<>();
@@ -413,34 +407,29 @@ public class DashboardServiceImpl implements DashboardService {
 		if (roles != null && roles.contains("Process Owner")) {
 			List<String> catgoryList = categoryRepo.getCategoryNameById(Utils.getDepartments());
 			List<String> processNames = bpmnProcessInfoRepo.getProcessNameByCategory(catgoryList);
-			 resultSet = projectsRepository.findByNameAndResourceAndCategoryAndOwner(name, email, processNames).stream()
+			resultSet = projectsRepository.findByNameAndResourceAndCategoryAndOwner(name, email, processNames).stream()
 					.collect(Collectors.groupingBy(Projects::getStatus, Collectors.counting()));
 
-			
-		}else if(roles != null && roles.contains("Process Architect"))
-		{
+		} else if (roles != null && roles.contains("Process Architect")) {
 			List<String> catgoryList = categoryRepo.getCategoryNameById(Utils.getDepartments());
 			List<String> processNames = bpmnProcessInfoRepo.getProcessNameByCategory(catgoryList);
 			resultSet = projectsRepository.findByNameAndResourceAndCategory(name, email, processNames).stream()
 					.collect(Collectors.groupingBy(Projects::getStatus, Collectors.counting()));
 
-			
-		}else if(roles != null && (roles.contains("RPA Developer") || roles.contains("Process Analyst"))) {
+		} else if (roles != null && (roles.contains("RPA Developer") || roles.contains("Process Analyst"))) {
 			List<String> catgoryList = categoryRepo.getCategoryNameById(Utils.getDepartments());
 			List<String> processNames = bpmnProcessInfoRepo.getProcessNameByCategory(catgoryList);
 			resultSet = projectsRepository.findByResourceAndCategory(email, processNames).stream()
 					.collect(Collectors.groupingBy(Projects::getStatus, Collectors.counting()));
 
-			
 		}
 		return new ResponseEntity<Map<String, Long>>(resultSet, HttpStatus.OK);
 	}
-	
+
 	@Override
 	public ResponseEntity<?> getAllTaskStatus(String roles, String name, String email) {
-		
-		if (roles != null && (roles.contains("RPA Developer") || roles.contains("Process Analyst")))
-		{
+
+		if (roles != null && (roles.contains("RPA Developer") || roles.contains("Process Analyst"))) {
 			List<String> catgoryList = categoryRepo.getCategoryNameById(Utils.getDepartments());
 			List<String> processNames = bpmnProcessInfoRepo.getProcessNameByCategory(catgoryList);
 			List<Projects> projects = projectsRepository.findByResourceAndCategory(email, processNames);
@@ -448,15 +437,14 @@ public class DashboardServiceImpl implements DashboardService {
 			projects.forEach(project -> {
 				projectids.add(project.getId());
 			});
-			
+
 			Map<String, Long> resultSet = tasksRepository.findTasksByList(projectids).stream()
 					.collect(Collectors.groupingBy(Tasks::getStatus, Collectors.counting()));
 			return new ResponseEntity<Map<String, Long>>(resultSet, HttpStatus.OK);
-		}else {
-		return null;
+		} else {
+			return null;
 		}
 	}
-
 
 	public static LocalDateTime getCurrentTime() {
 		return LocalDateTime.now(ZoneId.of("UTC"));
@@ -470,198 +458,226 @@ public class DashboardServiceImpl implements DashboardService {
 		HashMap<String, Long> resultSet = new HashMap<>();
 		HashMap<String, Long> finalresultSet = new HashMap<>();
 		if (roles != null && roles.contains("Process Owner")) {
-	    List<String> catgoryList = categoryRepo.getCategoryNameById(Utils.getDepartments());
-		List<String> processNames = bpmnProcessInfoRepo.getProcessNameByCategory(catgoryList);
-		List<Projects> projects = projectsRepository.findByNameAndResourceAndCategoryAndOwner(name, email, processNames);
-		List<Long> projectids = new ArrayList<>();
-		List<Long> taskids = new ArrayList<>();
-		
-		projects.forEach(project -> {
-			projectids.add(project.getId());
-		});
-	List<Tasks> tasks = tasksRepository.findAllTasksByList(projectids);
-	tasks.forEach(task -> {
-		taskids.add(task.getId());
-	});
-		resourceSet = resourcesRepository.findByTaskIds(taskids);
+			List<String> catgoryList = categoryRepo.getCategoryNameById(Utils.getDepartments());
+			List<String> processNames = bpmnProcessInfoRepo.getProcessNameByCategory(catgoryList);
+			List<Projects> projects = projectsRepository.findByNameAndResourceAndCategoryAndOwner(name, email,
+					processNames);
+			List<Long> projectids = new ArrayList<>();
+			List<Long> taskids = new ArrayList<>();
 
-		resourceSet.forEach(resource -> {
-			Tasks task = tasksRepository.findByTaskidAndStatus(resource.getTaskId());
-			if (null!=task) {
-				Long hours = ChronoUnit.HOURS.between(task.getStartDate().toInstant(),
-						task.getEndDate().toInstant());
-				if (!resultSet.containsKey(resource.getResource()))
-					resultSet.put(resource.getResource(), hours);
-				else {
-					Long oldhours = resultSet.get(resource.getResource());
-					resultSet.put(resource.getResource(), oldhours + hours);
+			projects.forEach(project -> {
+				projectids.add(project.getId());
+			});
+			List<Tasks> tasks = tasksRepository.findAllTasksByList(projectids);
+			tasks.forEach(task -> {
+				taskids.add(task.getId());
+			});
+			resourceSet = resourcesRepository.findByTaskIds(taskids);
+
+			resourceSet.forEach(resource -> {
+				Tasks task = tasksRepository.findByTaskidAndStatus(resource.getTaskId());
+				if (null != task) {
+					Long daysSpent = ChronoUnit.DAYS.between(task.getStartDate().toInstant(),
+							task.getEndDate().toInstant());
+					if (!resultSet.containsKey(resource.getResource()))
+						resultSet.put(resource.getResource(), daysSpent);
+					else {
+						Long currentEffortInDays = resultSet.get(resource.getResource());
+						resultSet.put(resource.getResource(), currentEffortInDays + daysSpent);
+					}
 				}
+			});
+			if (resultSet.entrySet().size() < 10) {
+				finalresultSet = resultSet.entrySet().stream()
+						.sorted(java.util.Collections.reverseOrder(Map.Entry.comparingByValue())).collect(Collectors
+								.toMap(Map.Entry::getKey, Map.Entry::getValue, (e1, e2) -> e1, LinkedHashMap::new));
+			} else {
+				finalresultSet = resultSet.entrySet().stream()
+						.sorted(java.util.Collections.reverseOrder(Map.Entry.comparingByValue())).limit(10)
+						.collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue, (e1, e2) -> e1,
+								LinkedHashMap::new));
+
 			}
-		});
-		if(resultSet.entrySet().size()<5)
-		{
-	        finalresultSet = resultSet.entrySet().stream().sorted(java.util.Collections.reverseOrder(Map.Entry.comparingByValue())).collect(Collectors.toMap(
-                            Map.Entry::getKey,Map.Entry::getValue,(e1, e2) -> e1,LinkedHashMap::new));
-		}else {
-			finalresultSet = resultSet.entrySet().stream().sorted(java.util.Collections.reverseOrder(Map.Entry.comparingByValue())).limit(5).collect(Collectors.toMap(
-                            Map.Entry::getKey,Map.Entry::getValue,(e1, e2) -> e1,LinkedHashMap::new));
-			
-		}
-		
-	return new ResponseEntity<>(finalresultSet, HttpStatus.OK);
-		}else if(roles != null && roles.contains("Process Analyst"))
-		{
-	return null;
-		}else if(roles != null && (roles.contains("RPA Developer") || roles.contains("Process Analyst"))) {
-			
+
+			return new ResponseEntity<>(finalresultSet, HttpStatus.OK);
+		} else if (roles != null && roles.contains("Process Analyst")) {
+			List<String> catgoryList = categoryRepo.getCategoryNameById(Utils.getDepartments());
+			List<String> processNames = bpmnProcessInfoRepo.getProcessNameByCategory(catgoryList);
+			List<Projects> projects = projectsRepository.findByNameAndResourceAndCategoryAndOwner(name, email,
+					processNames);
+			List<Long> projectids = new ArrayList<>();
+
+			projects.forEach(project -> {
+				projectids.add(project.getId());
+			});
+			resourceSet = resourcesRepository.findByProjectIds(projectids);
+
+			resourceSet.forEach(resource -> {
+				Projects project = projectsRepository.findByProjectIdAndStatus(resource.getTaskId());
+				if (null != project) {
+					Long daysSpent = ChronoUnit.DAYS.between(project.getStartDate().toInstant(),
+							project.getEndDate().toInstant());
+					if (!resultSet.containsKey(resource.getResource()))
+						resultSet.put(resource.getResource(), daysSpent);
+					else {
+						Long currentEffortInDays = resultSet.get(resource.getResource());
+						resultSet.put(resource.getResource(), currentEffortInDays + daysSpent);
+					}
+				}
+			});
+			if (resultSet.entrySet().size() < 5) {
+				finalresultSet = resultSet.entrySet().stream()
+						.sorted(java.util.Collections.reverseOrder(Map.Entry.comparingByValue())).collect(Collectors
+								.toMap(Map.Entry::getKey, Map.Entry::getValue, (e1, e2) -> e1, LinkedHashMap::new));
+			} else {
+				finalresultSet = resultSet.entrySet().stream()
+						.sorted(java.util.Collections.reverseOrder(Map.Entry.comparingByValue())).limit(5)
+						.collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue, (e1, e2) -> e1,
+								LinkedHashMap::new));
+
+			}
+			return new ResponseEntity<>(finalresultSet, HttpStatus.OK);
+		} else if (roles != null && (roles.contains("RPA Developer") || roles.contains("Process Analyst"))) {
+
 			return null;
-			
-		}else {
+
+		} else {
 			return null;
 		}
 	}
-	
+
 	@Override
 	public ResponseEntity<?> gettotalEffortExpenditure(String roles, String name, String email) {
 		List<Resources> resourceSet = new ArrayList();
 		HashMap<String, Long> resultSet = new HashMap<>();
 		HashMap<String, Long> finalresultSet = new HashMap<>();
-		if (roles != null && roles.contains("Process Owner")){
-		List<String> catgoryList = categoryRepo.getCategoryNameById(Utils.getDepartments());
-		List<String> processNames = bpmnProcessInfoRepo.getProcessNameByCategory(catgoryList);
-		List<Projects> projects = projectsRepository.findByNameAndResourceAndCategoryAndOwner(name, email, processNames);
-		List<Long> projectids = new ArrayList<>();
-		List<Long> taskids = new ArrayList<>();
-		
-		projects.forEach(project -> {
-			projectids.add(project.getId());
-		});
-	List<Tasks> tasks = tasksRepository.findAllTasksByList(projectids);
-	tasks.forEach(task -> {
-		taskids.add(task.getId());
-	});
-		resourceSet = resourcesRepository.findByTaskIds(taskids);
+		if (roles != null && roles.contains("Process Owner")) {
+			List<String> catgoryList = categoryRepo.getCategoryNameById(Utils.getDepartments());
+			List<String> processNames = bpmnProcessInfoRepo.getProcessNameByCategory(catgoryList);
+			List<Projects> projects = projectsRepository.findByNameAndResourceAndCategoryAndOwner(name, email,
+					processNames);
+			List<Long> projectids = new ArrayList<>();
+			List<Long> taskids = new ArrayList<>();
 
-		resourceSet.forEach(resource -> {
-			Tasks task = tasksRepository.findByTaskidAndStatus(resource.getTaskId());
-			if (null!=task) {
-				Long hours = ChronoUnit.HOURS.between(task.getStartDate().toInstant(),
-						task.getEndDate().toInstant());
-				if (!resultSet.containsKey(resource.getResource()))
-					resultSet.put(resource.getResource(), hours);
-				else {
-					Long oldhours = resultSet.get(resource.getResource());
-					resultSet.put(resource.getResource(), oldhours + hours);
-				}
-			}
-		});
-		Long i = 0L;
-		for(Entry<String, Long> entry: resultSet.entrySet())
-		{
-			i=i+ resultSet.get(entry.getKey());
-		}
-		
-		finalresultSet.put("Total Resources", (long) resultSet.entrySet().size());
-		finalresultSet.put("Total Hours", i);
-		return new ResponseEntity<>(finalresultSet, HttpStatus.OK);
-	}else if(roles != null && roles.contains("Process Analyst"))
-			{
-		List<String> catgoryList = categoryRepo.getCategoryNameById(Utils.getDepartments());
-		List<String> processNames = bpmnProcessInfoRepo.getProcessNameByCategory(catgoryList);
-		List<Projects> projects = projectsRepository.findByNameAndResourceAndCategory(name, email, processNames);
-		List<Long> projectids = new ArrayList<>();
-		List<Long> taskids = new ArrayList<>();
-		
-		projects.forEach(project -> {
-			projectids.add(project.getId());
-		});
-	List<Tasks> tasks = tasksRepository.findAllTasksByList(projectids);
-	tasks.forEach(task -> {
-		taskids.add(task.getId());
-	});
-		resourceSet = resourcesRepository.findByTaskIds(taskids);
-
-		resourceSet.forEach(resource -> {
-			Tasks task = tasksRepository.findByTaskidAndStatus(resource.getTaskId());
-			if (null!=task) {
-				Long hours = ChronoUnit.HOURS.between(task.getStartDate().toInstant(),
-						task.getEndDate().toInstant());
-				if (!resultSet.containsKey(resource.getResource()))
-					resultSet.put(resource.getResource(), hours);
-				else {
-					Long oldhours = resultSet.get(resource.getResource());
-					resultSet.put(resource.getResource(), oldhours + hours);
-				}
-			}
-		});
-		Long i = 0L;
-		for(Entry<String, Long> entry: resultSet.entrySet())
-		{
-			i=i+ resultSet.get(entry.getKey());
-		}
-		
-		finalresultSet.put("Total Resources", (long) resultSet.entrySet().size());
-		finalresultSet.put("Total Hours", i);
-		return new ResponseEntity<>(finalresultSet, HttpStatus.OK);
-			}else if(roles != null && (roles.contains("RPA Developer") || roles.contains("Process Analyst"))) {
-				
-				List<String> catgoryList = categoryRepo.getCategoryNameById(Utils.getDepartments());
-				List<String> processNames = bpmnProcessInfoRepo.getProcessNameByCategory(catgoryList);
-				List<Projects> projects = projectsRepository.findByResourceAndCategory(email, processNames);
-				List<Long> projectids = new ArrayList<>();
-				List<Long> taskids = new ArrayList<>();
-				
-				projects.forEach(project -> {
-					projectids.add(project.getId());
-				});
+			projects.forEach(project -> {
+				projectids.add(project.getId());
+			});
 			List<Tasks> tasks = tasksRepository.findAllTasksByList(projectids);
 			tasks.forEach(task -> {
 				taskids.add(task.getId());
 			});
-				resourceSet = resourcesRepository.findByTaskIds(taskids);
+			resourceSet = resourcesRepository.findByTaskIds(taskids);
 
-				resourceSet.forEach(resource -> {
-					Tasks task = tasksRepository.findByTaskidAndStatus(resource.getTaskId());
-					if (null!=task) {
-						Long hours = ChronoUnit.HOURS.between(task.getStartDate().toInstant(),
-								task.getEndDate().toInstant());
-						if (!resultSet.containsKey(resource.getResource()))
-							resultSet.put(resource.getResource(), hours);
-						else {
-							Long oldhours = resultSet.get(resource.getResource());
-							resultSet.put(resource.getResource(), oldhours + hours);
-						}
+			resourceSet.forEach(resource -> {
+				Tasks task = tasksRepository.findByTaskidAndStatus(resource.getTaskId());
+				if (null != task) {
+					Long currentEffort = ChronoUnit.DAYS.between(task.getStartDate().toInstant(),
+							task.getEndDate().toInstant());
+					if (!resultSet.containsKey(resource.getResource()))
+						resultSet.put(resource.getResource(), currentEffort);
+					else {
+						Long previousEffort = resultSet.get(resource.getResource());
+						resultSet.put(resource.getResource(), previousEffort + currentEffort);
 					}
-				});
-				Long i = 0L;
-				for(Entry<String, Long> entry: resultSet.entrySet())
-				{
-					i=i+ resultSet.get(entry.getKey());
 				}
-				
-				finalresultSet.put("Total Resources", (long) resultSet.entrySet().size());
-				finalresultSet.put("Total Hours", i);
-				return new ResponseEntity<>(finalresultSet, HttpStatus.OK);
-				
-			}else {
-				return null;
+			});
+			Long i = 0L;
+			for (Entry<String, Long> entry : resultSet.entrySet()) {
+				i = i + resultSet.get(entry.getKey());
 			}
+
+			finalresultSet.put("Total Resources", (long) resultSet.entrySet().size());
+			finalresultSet.put("Total Days", i);
+			return new ResponseEntity<>(finalresultSet, HttpStatus.OK);
+		} else if (roles != null && roles.contains("Process Analyst")) {
+			List<String> catgoryList = categoryRepo.getCategoryNameById(Utils.getDepartments());
+			List<String> processNames = bpmnProcessInfoRepo.getProcessNameByCategory(catgoryList);
+			List<Projects> projects = projectsRepository.findByNameAndResourceAndCategory(name, email, processNames);
+			List<Long> projectids = new ArrayList<>();
+			List<Long> taskids = new ArrayList<>();
+
+			projects.forEach(project -> {
+				projectids.add(project.getId());
+			});
+			List<Tasks> tasks = tasksRepository.findAllTasksByList(projectids);
+			tasks.forEach(task -> {
+				taskids.add(task.getId());
+			});
+			resourceSet = resourcesRepository.findByTaskIds(taskids);
+
+			resourceSet.forEach(resource -> {
+				Tasks task = tasksRepository.findByTaskidAndStatus(resource.getTaskId());
+				if (null != task) {
+					Long currentEffort = ChronoUnit.DAYS.between(task.getStartDate().toInstant(),
+							task.getEndDate().toInstant());
+					if (!resultSet.containsKey(resource.getResource()))
+						resultSet.put(resource.getResource(), currentEffort);
+					else {
+						Long previousEffort = resultSet.get(resource.getResource());
+						resultSet.put(resource.getResource(), previousEffort + currentEffort);
+					}
+				}
+			});
+			Long i = 0L;
+			for (Entry<String, Long> entry : resultSet.entrySet()) {
+				i = i + resultSet.get(entry.getKey());
+			}
+
+			finalresultSet.put("Total Resources", (long) resultSet.entrySet().size());
+			finalresultSet.put("Total Days", i);
+			return new ResponseEntity<>(finalresultSet, HttpStatus.OK);
+		} else if (roles != null && (roles.contains("RPA Developer") || roles.contains("Process Analyst"))) {
+
+			List<String> catgoryList = categoryRepo.getCategoryNameById(Utils.getDepartments());
+			List<String> processNames = bpmnProcessInfoRepo.getProcessNameByCategory(catgoryList);
+			List<Projects> projects = projectsRepository.findByResourceAndCategory(email, processNames);
+			List<Long> projectids = new ArrayList<>();
+			List<Long> taskids = new ArrayList<>();
+
+			projects.forEach(project -> {
+				projectids.add(project.getId());
+			});
+			List<Tasks> tasks = tasksRepository.findAllTasksByList(projectids);
+			tasks.forEach(task -> {
+				taskids.add(task.getId());
+			});
+			resourceSet = resourcesRepository.findByTaskIds(taskids);
+
+			resourceSet.forEach(resource -> {
+				Tasks task = tasksRepository.findByTaskidAndStatus(resource.getTaskId());
+				if (null != task) {
+					Long currentEffort = ChronoUnit.DAYS.between(task.getStartDate().toInstant(),
+							task.getEndDate().toInstant());
+					if (!resultSet.containsKey(resource.getResource()))
+						resultSet.put(resource.getResource(), currentEffort);
+					else {
+						Long previousEffort = resultSet.get(resource.getResource());
+						resultSet.put(resource.getResource(), previousEffort + currentEffort);
+					}
+				}
+			});
+			Long i = 0L;
+			for (Entry<String, Long> entry : resultSet.entrySet()) {
+				i = i + resultSet.get(entry.getKey());
+			}
+
+			finalresultSet.put("Total Resources", (long) resultSet.entrySet().size());
+			finalresultSet.put("Total Days", i);
+			return new ResponseEntity<>(finalresultSet, HttpStatus.OK);
+
+		} else {
+			return null;
 		}
-	
-	
-	
-	
+	}
 
 	// Upcoming Due Dates
-	// TODO - apply the same filter for projects and for tasks instead of findall
-	// get -- UPDATE -- done
-	// Tasks and projects are retrieved and stored separately providing drop downs
-	// in the future
-	// the tasks related to those project ids
+	@SuppressWarnings({ "unchecked", "rawtypes" })
 	@Override
 	public ResponseEntity<?> getUpcomingDueDates(String roles, String name, String email) throws Exception {
 		Map<String, Date> resultset = new HashMap<>();
 		Map<String, Date> projectSet = new HashMap<>();
+		JSONObject r = null;
+		List<JSONObject> response = new ArrayList();
 		Instant instant = getCurrentTime().toInstant(ZoneOffset.UTC);
 		Predicate<Tasks> TasksDueDeadline = task -> ChronoUnit.DAYS.between(task.getEndDate().toInstant(),
 				instant) <= 5;
@@ -671,7 +687,8 @@ public class DashboardServiceImpl implements DashboardService {
 		if (roles != null && roles.contains("Process Owner")) {
 			List<String> catgoryList = categoryRepo.getCategoryNameById(Utils.getDepartments());
 			List<String> processNames = bpmnProcessInfoRepo.getProcessNameByCategory(catgoryList);
-			List<Projects> projects = projectsRepository.findByNameAndResourceAndCategoryAndOwner(name, email, processNames);
+			List<Projects> projects = projectsRepository.findByNameAndResourceAndCategoryAndOwner(name, email,
+					processNames);
 			List<Long> projectids = new ArrayList<>();
 			projects.forEach(project -> {
 				projectids.add(project.getId());
@@ -680,12 +697,10 @@ public class DashboardServiceImpl implements DashboardService {
 			resultset = tasksRepository.findByProjects(projectids).stream().filter(task -> task.getEndDate() != null)
 					.filter(TasksDueDeadline).collect(Collectors.toMap(Tasks::getTaskName, Tasks::getEndDate));
 
-			projectSet = projects.stream()
-					.filter(project -> project.getEndDate() != null).filter(ProjectsDueDeadline)
+			projectSet = projects.stream().filter(project -> project.getEndDate() != null).filter(ProjectsDueDeadline)
 					.collect(Collectors.toMap(Projects::getProjectName, Projects::getEndDate));
-			resultset.putAll(projectSet);
-		}else if(roles != null && roles.contains("Process Architect"))
-		{
+
+		} else if (roles != null && roles.contains("Process Architect")) {
 			List<String> catgoryList = categoryRepo.getCategoryNameById(Utils.getDepartments());
 			List<String> processNames = bpmnProcessInfoRepo.getProcessNameByCategory(catgoryList);
 			List<Projects> projects = projectsRepository.findByNameAndResourceAndCategory(name, email, processNames);
@@ -697,13 +712,11 @@ public class DashboardServiceImpl implements DashboardService {
 			resultset = tasksRepository.findByProjects(projectids).stream().filter(task -> task.getEndDate() != null)
 					.filter(TasksDueDeadline).collect(Collectors.toMap(Tasks::getTaskName, Tasks::getEndDate));
 
-			projectSet = projects.stream()
-					.filter(project -> project.getEndDate() != null).filter(ProjectsDueDeadline)
+			projectSet = projects.stream().filter(project -> project.getEndDate() != null).filter(ProjectsDueDeadline)
 					.collect(Collectors.toMap(Projects::getProjectName, Projects::getEndDate));
-			resultset.putAll(projectSet);
-			
-		}else if(roles != null && (roles.contains("RPA Developer") || roles.contains("Process Analyst"))) {
-			
+
+		} else if (roles != null && (roles.contains("RPA Developer") || roles.contains("Process Analyst"))) {
+
 			List<String> catgoryList = categoryRepo.getCategoryNameById(Utils.getDepartments());
 			List<String> processNames = bpmnProcessInfoRepo.getProcessNameByCategory(catgoryList);
 			List<Projects> projects = projectsRepository.findByResourceAndCategory(email, processNames);
@@ -715,66 +728,55 @@ public class DashboardServiceImpl implements DashboardService {
 			resultset = tasksRepository.findByProjects(projectids).stream().filter(task -> task.getEndDate() != null)
 					.filter(TasksDueDeadline).collect(Collectors.toMap(Tasks::getTaskName, Tasks::getEndDate));
 
-			projectSet = projects.stream()
-					.filter(project -> project.getEndDate() != null).filter(ProjectsDueDeadline)
+			projectSet = projects.stream().filter(project -> project.getEndDate() != null).filter(ProjectsDueDeadline)
 					.collect(Collectors.toMap(Projects::getProjectName, Projects::getEndDate));
-			resultset.putAll(projectSet);
-			
-			
-		}
-		return new ResponseEntity<>(resultset, HttpStatus.OK);
-	}
 
+		}
+
+		if (!resultset.isEmpty()) {
+			for (Map.Entry<String, Date> entry : resultset.entrySet()) {
+				r = new JSONObject();
+				r.put("Task Name", entry.getKey());
+				r.put("End Date", entry.getValue());
+				r.put("Type", "task");
+				response.add(r);
+			}
+		}
+
+		if (!projectSet.isEmpty()) {
+			for (Map.Entry<String, Date> entry : projectSet.entrySet()) {
+				r = new JSONObject();
+				r.put("Project Name", entry.getKey());
+				r.put("End Date", entry.getValue());
+				r.put("Type", "project");
+				response.add(r);
+			}
+		}
+		return new ResponseEntity<>(response, HttpStatus.OK);
+	}
 
 	// Activity Stream
 	@SuppressWarnings({ "unchecked" })
 	@Override
-	public ResponseEntity<?> getActivityStream(String roles,String duration) throws Exception {
+	public ResponseEntity<?> getActivityStream(String roles, String duration) throws Exception {
 		List<Process> pendingApprovals = new ArrayList<>();
 		List<Process> recentApprovals = new ArrayList<>();
 		Map<String, List<Process>> resultSet = new HashMap<>();
 		Process p = null;
-		
+
 		JdbcTemplate jdbcTemplate = new JdbcTemplate();
 		jdbcTemplate.setDataSource(getDatasoureConfig());
 
 		String query = "select process.bpmn_process_name, process.bpmn_process_status, process.created_by, process.approver_name, process.review_comments, process.modified_timestamp from bpmn_process_info process ";
 		Query q = entityManager.createNativeQuery(query);
 		List<Object[]> list = q.getResultList();
-		
+
 		if (duration.equalsIgnoreCase("all")) {
-			
+
 			for (Object[] obj : list) {
 
 				Timestamp modifiedTimestamp = (Timestamp) obj[5];
-				 
-					if (((String) obj[1]).equals("PENDING")) {
-						p = new Process();
-						p.setProcessName((String) obj[0]);
-						p.setCreatedBy((String) obj[2]);
-						p.setApproverName((String) obj[3]);
-						p.setReviewComments((String) obj[4]);
-						pendingApprovals.add(p);
-					} else if (((String) obj[1]).equals("APPROVED")) {
-						p = new Process();
-						p.setProcessName((String) obj[0]);
-						p.setCreatedBy((String) obj[2]);
-						p.setApproverName((String) obj[3]);
-						p.setReviewComments((String) obj[4]);
-						recentApprovals.add(p);
-					}
-				
-			
-			
-			resultSet.put("Pending Approvals : ", pendingApprovals);
-			resultSet.put("Recent Approvals : ", recentApprovals);
-			
-		}}else {
 
-		for (Object[] obj : list) {
-
-			Timestamp modifiedTimestamp = (Timestamp) obj[5];
-			if (ChronoUnit.DAYS.between(modifiedTimestamp.toLocalDateTime(), getCurrentTime()) <= Integer.parseInt(duration)) {
 				if (((String) obj[1]).equals("PENDING")) {
 					p = new Process();
 					p.setProcessName((String) obj[0]);
@@ -790,12 +792,39 @@ public class DashboardServiceImpl implements DashboardService {
 					p.setReviewComments((String) obj[4]);
 					recentApprovals.add(p);
 				}
+
+				resultSet.put("Pending Approvals : ", pendingApprovals);
+				resultSet.put("Recent Approvals : ", recentApprovals);
+
 			}
-		
-		
-		resultSet.put("Pending Approvals : ", pendingApprovals);
-		resultSet.put("Recent Approvals : ", recentApprovals);
-		}}
+		} else {
+
+			for (Object[] obj : list) {
+
+				Timestamp modifiedTimestamp = (Timestamp) obj[5];
+				if (ChronoUnit.DAYS.between(modifiedTimestamp.toLocalDateTime(), getCurrentTime()) <= Integer
+						.parseInt(duration)) {
+					if (((String) obj[1]).equals("PENDING")) {
+						p = new Process();
+						p.setProcessName((String) obj[0]);
+						p.setCreatedBy((String) obj[2]);
+						p.setApproverName((String) obj[3]);
+						p.setReviewComments((String) obj[4]);
+						pendingApprovals.add(p);
+					} else if (((String) obj[1]).equals("APPROVED")) {
+						p = new Process();
+						p.setProcessName((String) obj[0]);
+						p.setCreatedBy((String) obj[2]);
+						p.setApproverName((String) obj[3]);
+						p.setReviewComments((String) obj[4]);
+						recentApprovals.add(p);
+					}
+				}
+
+				resultSet.put("Pending Approvals : ", pendingApprovals);
+				resultSet.put("Recent Approvals : ", recentApprovals);
+			}
+		}
 		return new ResponseEntity<>(resultSet, HttpStatus.OK);
 	}
 
@@ -803,7 +832,7 @@ public class DashboardServiceImpl implements DashboardService {
 		HikariDataSource ds = new HikariDataSource();
 		ds.setUsername(envusername);
 		ds.setPassword(envpassword);
-		String url = "jdbc:postgresql://" + environment + ":5432/" + envdb + "?currentSchema="+Utils.getTenantId();
+		String url = "jdbc:postgresql://" + environment + ":5432/" + envdb + "?currentSchema=" + Utils.getTenantId();
 		ds.setJdbcUrl(url);
 		ds.setSchema("public");
 		ds.setDriverClassName("org.postgresql.Driver");
@@ -813,10 +842,5 @@ public class DashboardServiceImpl implements DashboardService {
 		ds.setMaximumPoolSize(5);
 		return ds;
 	}
-
-	
-
-	
-	
 
 }

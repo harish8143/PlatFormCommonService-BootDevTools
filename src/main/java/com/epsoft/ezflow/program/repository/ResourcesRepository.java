@@ -24,6 +24,9 @@ public interface ResourcesRepository extends JpaRepository<Resources, Long>{
 	
 	@Query(value = " select * from project_resources where task_id IN (?1)", nativeQuery = true)
 	public List<Resources> findByTaskIds(List<Long> taskIds) ;
+	
+	@Query(value = " select * from project_resources where project_id IN (?1)", nativeQuery = true)
+	public List<Resources> findByProjectIds(List<Long> projectIds) ;
 
 	@Query(value = " select * from project_resources where project_id = ?1 ", nativeQuery = true)
 	public List<Resources> findByProjectId(Long projectId);
