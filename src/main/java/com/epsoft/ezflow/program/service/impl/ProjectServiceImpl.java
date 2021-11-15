@@ -13,10 +13,14 @@ import java.util.Optional;
 import java.util.Properties;
 import java.util.stream.Collectors;
 
+import javax.servlet.http.HttpServletRequest;
+
 import org.apache.kafka.clients.admin.AdminClient;
 import org.apache.kafka.clients.admin.AdminClientConfig;
 import org.apache.kafka.clients.admin.NewTopic;
 import org.apache.log4j.Logger;
+import org.json.JSONArray;
+import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.annotation.CacheConfig;
@@ -27,6 +31,8 @@ import org.springframework.jdbc.core.BeanPropertyRowMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.SingleConnectionDataSource;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestTemplate;
+import org.springframework.web.util.UriComponentsBuilder;
 
 import com.aiotal.clientlib.authentication.util.Utils;
 import com.epsoft.ezflow.program.config.TimezoneConverter;
@@ -51,6 +57,10 @@ import com.epsoft.ezflow.program.repository.TaskHistoryRepo;
 import com.epsoft.ezflow.program.repository.TasksRepository;
 import com.epsoft.ezflow.program.repository.UserCategoryRepo;
 import com.epsoft.ezflow.program.service.ProjectService;
+
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 
@@ -89,6 +99,10 @@ public class ProjectServiceImpl implements ProjectService {
 
 	@Autowired
 	InitiativesRepo initiativesRepo;
+	
+	@Autowired
+	HttpServletRequest request;
+
 
 	@Value("${spring.kafka.bootstrap-servers}")
 	private String kafkaServer;
@@ -119,12 +133,15 @@ public class ProjectServiceImpl implements ProjectService {
 
 	@Value("${envdb}")
 	String envdb;
+	
+	@Value("${authorization.service.role.url}")
+	private String roleURL;
 
 	@Autowired
 	BpmnProcessInfoRepo bpmnProcessInfoRepo;
 
-	@Caching(put = { @CachePut(value = "project", key = "#project.id") }, evict = {
-			@CacheEvict(cacheNames = "projects", allEntries = true) })
+	//@Caching(put = { @CachePut(value = "project", key = "#project.id") }, evict = {
+			//@CacheEvict(cacheNames = "projects", allEntries = true) })
 	@Override
 	public Map<String, Object> saveProject(Projects project) {
 		Map<String, Object> response = new HashMap<>();
@@ -180,9 +197,48 @@ public class ProjectServiceImpl implements ProjectService {
 		}
 		return response;
 	}
+	
+	@Override
+	public int verifyUserRoleToCreateNewProject() {
+		LOGGER.info("START : Verifying User Role to add new Projects");
+		String userId = Utils.getUserIdFromContext();
+		String userName =Utils.getUserName();
+				
+		String token = request.getHeader("Authorization").replace("Bearer ", "");
+		String authKey = request.getHeader("authKey");
+		//String url = "http://authdev.epsoftinc.in/authorizationservice/api/v1/user/role/userId/"+userId;
+		String url = roleURL+userId;
+		
+		RestTemplate restTemplate = new RestTemplate();
+		HttpHeaders headers = new HttpHeaders();
+		headers.set("Accept", MediaType.APPLICATION_JSON_VALUE);
+		headers.setBearerAuth(token);
+		headers.set("authKey", authKey);
+		
+		UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(url);
+		org.springframework.http.HttpEntity<?> entity = new org.springframework.http.HttpEntity<>(headers);
+		String uri = builder.build().encode().toString();
+		uri = uri.replace("%20", " ");
+		org.springframework.http.HttpEntity<String> response = restTemplate.exchange(uri, HttpMethod.GET, entity,
+		String.class);
+				
+		JSONObject objJsonObject = new JSONObject(response.getBody().toString());
+		JSONArray jsonArray = (JSONArray)objJsonObject.get("message");
+		String userRole =null;
+		for (Object o : jsonArray) {
+			JSONObject jsonLineItem = (JSONObject) o;
+			userRole = jsonLineItem.getString("displayName");
+		}
+		
+		int userProjectCount =0;
+		if(userRole.contains("User")) {
+			userProjectCount = projectsRepository.getCreatedProjectCount(userName);
+		}
+		return userProjectCount;
+		}
 
-	@Caching(put = { @CachePut(value = "project", key = "#projects.id") }, evict = {
-			@CacheEvict(cacheNames = "projects", allEntries = true) })
+	//@Caching(put = { @CachePut(value = "project", key = "#projects.id") }, evict = {
+			//@CacheEvict(cacheNames = "projects", allEntries = true) })
 	@Override
 	public Map<String, Object> updateProject(Projects projects) {
 		Map<String, Object> map = new HashMap<>();
@@ -286,7 +342,7 @@ public class ProjectServiceImpl implements ProjectService {
 			list.add(1, projects);
 
 			return list;
-		}else if(roles != null && roles.contains("Process Architect") )
+		}else if(roles != null && roles.contains("Process Architect")||roles.contains("User") )
 			{
 			
 			projects = projectsRepository.findByNameAndResourceAndCategory(name, email, processNames);

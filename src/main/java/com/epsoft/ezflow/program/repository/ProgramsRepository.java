@@ -20,6 +20,9 @@ public interface ProgramsRepository extends JpaRepository<Programs, Long> {
 
 	@Query(value = "select * from programs where created_by = ?1 and process IN (?2)", nativeQuery = true)
 	public List<Programs> findByNameAndProcess(String name, List<String> processes);
+	
+	@Query(value = "SELECT count(*) FROM programs where created_by =?1", nativeQuery = true)
+	public int getCreatedProgramCount(String userName);
 
 
 }

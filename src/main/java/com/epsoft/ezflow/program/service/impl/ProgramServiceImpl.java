@@ -17,6 +17,7 @@ import java.util.Map;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.persistence.Query;
+import javax.servlet.http.HttpServletRequest;
 
 import org.apache.log4j.Logger;
 import org.apache.poi.hssf.usermodel.HSSFPalette;
@@ -34,6 +35,8 @@ import org.apache.poi.xssf.usermodel.XSSFFont;
 import org.apache.poi.xssf.usermodel.XSSFRow;
 import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.json.JSONArray;
+import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.annotation.CacheConfig;
@@ -43,8 +46,13 @@ import org.springframework.cache.annotation.Caching;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestTemplate;
+import org.springframework.web.util.UriComponentsBuilder;
 
 import com.aiotal.clientlib.authentication.util.Utils;
 import com.epsoft.ezflow.program.config.TimezoneConverter;
@@ -76,6 +84,9 @@ public class ProgramServiceImpl implements ProgramService{
 	@Autowired
     FilesMetaDataRepository filesMetaDataRepository;
 	
+	@Autowired
+	HttpServletRequest request;
+	
 	@PersistenceContext(unitName = "entityManagerFactory")
 	EntityManager entityManager;
 	
@@ -91,9 +102,12 @@ public class ProgramServiceImpl implements ProgramService{
 	@Value("${envdb}")
 	String envdb;
 	
+	@Value("${authorization.service.role.url}")
+	private String roleURL;
 	
-	@Caching(put= {@CachePut(value = "program", key = "#program.id") },
-	         evict= {@CacheEvict(cacheNames = "projects", allEntries = true)})
+	
+	//@Caching(put= {@CachePut(value = "program", key = "#program.id") },
+	         //evict= {@CacheEvict(cacheNames = "projects", allEntries = true)})
 	@Override
 	public Map<String, Object> saveProgram(Programs program) {
 		Map<String, Object> response = new HashMap<>();
@@ -712,4 +726,41 @@ public class ProgramServiceImpl implements ProgramService{
 		ds.setMaximumPoolSize(5);
 		return ds;
 	}
+	
+	@Override
+	public int verifyUserRoleToCreateNewProgram() {
+		LOGGER.info("START : Verifying User Role to add new Programs");
+		String userId = Utils.getUserIdFromContext();
+		String userName =Utils.getUserName();
+				
+		String token = request.getHeader("Authorization").replace("Bearer ", "");
+		String authKey = request.getHeader("authKey");
+		//String url = "http://authdev.epsoftinc.in/authorizationservice/api/v1/user/role/userId/"+userId;
+		String url = roleURL+userId;
+		
+		RestTemplate restTemplate = new RestTemplate();
+		HttpHeaders headers = new HttpHeaders();
+		headers.set("Accept", MediaType.APPLICATION_JSON_VALUE);
+		headers.setBearerAuth(token);
+		headers.set("authKey", authKey);
+		UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(url);
+		org.springframework.http.HttpEntity<?> entity = new org.springframework.http.HttpEntity<>(headers);
+		String uri = builder.build().encode().toString();
+		uri = uri.replace("%20", " ");
+		org.springframework.http.HttpEntity<String> response = restTemplate.exchange(uri, HttpMethod.GET, entity,
+		String.class);
+				
+		JSONObject objJsonObject = new JSONObject(response.getBody().toString());
+		JSONArray jsonArray = (JSONArray)objJsonObject.get("message");
+		String userRole =null;
+		for (Object o : jsonArray) {
+			JSONObject jsonLineItem = (JSONObject) o;
+			userRole = jsonLineItem.getString("displayName");
+		}
+		int userProjectCount =0;
+		if(userRole.contains("User")) {
+			userProjectCount = programsRepository.getCreatedProgramCount(userName);
+		}
+		return userProjectCount;
+		}
 }

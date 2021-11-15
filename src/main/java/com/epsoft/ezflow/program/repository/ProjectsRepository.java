@@ -70,5 +70,8 @@ public interface ProjectsRepository extends JpaRepository<Projects, Long> {
 	@Query(value = "select * from projects where id= ?1 and status IN ('In Progress','Done')", nativeQuery = true)
 	public Projects findByProjectIdAndStatus(Long projectId);
 	
+	@Query(value = "SELECT count(*) FROM projects where created_by =?1", nativeQuery = true)
+	public int getCreatedProjectCount(String userName);
+	
 	
 }
