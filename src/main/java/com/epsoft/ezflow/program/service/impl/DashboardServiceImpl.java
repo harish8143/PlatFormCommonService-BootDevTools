@@ -541,7 +541,7 @@ public class DashboardServiceImpl implements DashboardService {
 			}
 
 			return new ResponseEntity<>(finalresultSet, HttpStatus.OK);
-		} else if (roles != null && roles.contains("Process Analyst")) {
+		} else if (roles != null && roles.contains("Process Architect")) {
 			List<String> catgoryList = categoryRepo.getCategoryNameById(Utils.getDepartments());
 			List<String> processNames = bpmnProcessInfoRepo.getProcessNameByCategory(catgoryList);
 			List<Projects> projects = projectsRepository.findByNameAndResourceAndCategoryAndOwner(name, email,
@@ -630,7 +630,7 @@ public class DashboardServiceImpl implements DashboardService {
 			finalresultSet.put("Total Resources", (long) resultSet.entrySet().size());
 			finalresultSet.put("Total Days", i);
 			return new ResponseEntity<>(finalresultSet, HttpStatus.OK);
-		} else if (roles != null && roles.contains("Process Analyst")) {
+		} else if (roles != null && roles.contains("Process Architect")) {
 			List<String> catgoryList = categoryRepo.getCategoryNameById(Utils.getDepartments());
 			List<String> processNames = bpmnProcessInfoRepo.getProcessNameByCategory(catgoryList);
 			List<Projects> projects = projectsRepository.findByNameAndResourceAndCategory(name, email, processNames);
@@ -741,7 +741,7 @@ public class DashboardServiceImpl implements DashboardService {
 			}
 
 			return new ResponseEntity<>(finalresultSet, HttpStatus.OK);
-		} else if (roles != null && roles.contains("Process Analyst")) {
+		} else if (roles != null && roles.contains("Process Architect")) {
 			List<String> catgoryList = categoryRepo.getCategoryNameById(Utils.getDepartments());
 			List<String> processNames = bpmnProcessInfoRepo.getProcessNameByCategory(catgoryList);
 			List<Projects> projects = projectsRepository.findByNameAndResourceAndCategory(name, email, processNames);
