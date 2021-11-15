@@ -13,5 +13,7 @@ public interface ProgramService {
 	public List<Programs> fetchAll(String timezone);
 
 	public Map<String, Object> exportProject(Long projectId, String timezone) throws IOException;
+	
+	public int verifyUserRoleToCreateNewProgram();
 
 }

@@ -47,5 +47,7 @@ public interface ProjectService {
 
 	List<Initiatives> fetchAllInitiatives();
 
+	int verifyUserRoleToCreateNewProject();
+
 }
 

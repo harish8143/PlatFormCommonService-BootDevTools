@@ -42,6 +42,12 @@ public class ProgramController {
 	@PostMapping(value = "/create")
 	public ResponseEntity<Map<String, Object>> createProgram(@RequestBody Programs program){
 		Map<String, Object> response = new HashMap<>();
+		//Usage Limitation for User Role!!
+		int  userProjectCount = programService.verifyUserRoleToCreateNewProgram();
+		if(userProjectCount == 1) {
+			response.put("message", "You have limited access to this product. Please contact EZFlow support team for more details");
+			return new ResponseEntity<Map<String, Object>>(response, HttpStatus.OK);
+		}
 		response = programService.saveProgram(program);
 		return new ResponseEntity<Map<String, Object>>(response, HttpStatus.OK);
 		
