@@ -28,6 +28,8 @@ public interface DashboardService {
 
 	ResponseEntity<?> getAllTasksProgressByDuration(String duration, String roles, String name, String email);
 
+	ResponseEntity<?> gettopEffortsSpent(String roles, String name, String email);
+
 	
 
 }

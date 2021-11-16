@@ -67,6 +67,12 @@ public class DashboardController {
 	public ResponseEntity<?> gettotalEffortExpenditure(@RequestParam String roles,@RequestParam String name,@RequestParam String email) throws Exception {
 		return dashboardService.gettotalEffortExpenditure(roles, name, email);
 	}
+	
+	@GetMapping(value = "/gettopEffortsSpent")
+	public ResponseEntity<?> gettopEffortsSpent(@RequestParam String roles,@RequestParam String name,@RequestParam String email) throws Exception {
+		return dashboardService.gettopEffortsSpent(roles, name, email);
+	}
+
 
 	@GetMapping(value = "/getProjectsTasksProcessChanged")
 	public HashMap<String,Integer> getProjectsTasksProcessChanged(@RequestParam String roles, @RequestParam String name, @RequestParam String email) throws Exception {
