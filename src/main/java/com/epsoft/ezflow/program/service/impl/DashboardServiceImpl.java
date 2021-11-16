@@ -181,14 +181,15 @@ public class DashboardServiceImpl implements DashboardService {
 	// info about created_by and created_timestamp - TBD
 	@SuppressWarnings({ "unchecked", "rawtypes" })
 	@Override
-	public ResponseEntity<?> getPendingApprovals(String roles, String duration) throws Exception {
+	public ResponseEntity<?> getPendingApprovals(String roles, String email, String duration) throws Exception {
 		JSONObject r = null;
 		List<JSONObject> response = new ArrayList();
 		JdbcTemplate jdbcTemplate = new JdbcTemplate();
 		jdbcTemplate.setDataSource(getDatasoureConfig());
 		// TODO - modify query to return only required objects filter by
 		// modified_timestamp
-
+		if (roles != null && roles.contains("Process Owner") || roles.contains("Process Architect"))
+		{
 		String query = "select process.bpmn_process_name, process.created_timestamp, process.created_by, process.bpmn_process_status, process.modified_timestamp from bpmn_process_info process ";
 		Query q = entityManager.createNativeQuery(query);
 		List<Object[]> list = q.getResultList();
@@ -215,8 +216,38 @@ public class DashboardServiceImpl implements DashboardService {
 				}
 			}
 		}
-
-		return new ResponseEntity<>(response, HttpStatus.OK);
+		}else if (roles != null && roles.contains("RPA Developer") || roles.contains("Process Analyst"))
+		{
+			String query = "select process.bpmn_process_name, process.created_timestamp, process.created_by, process.bpmn_process_status, process.modified_timestamp from bpmn_process_info process  where process.approver_email = ?1";
+			Query q = entityManager.createNativeQuery(query);
+			q.setParameter(1, email);
+			List<Object[]> list = q.getResultList();
+			if (duration.equalsIgnoreCase("all")) {
+				for (Object[] obj : list) {
+					if (((String) obj[3]).equals("PENDING")) {
+						r = new JSONObject();
+						r.put("Process Name", (String) obj[0]);
+						r.put("Created Date", (Timestamp) obj[1]);
+						r.put("Submitted by", (String) obj[2]);
+						response.add(r);
+					}
+				}
+			} else {
+				for (Object[] obj : list) {
+					if (((String) obj[3]).equals("PENDING")
+							&& ChronoUnit.DAYS.between(((Timestamp) obj[4]).toLocalDateTime(), getCurrentTime()) < Integer
+									.parseInt(duration)) {
+						r = new JSONObject();
+						r.put("Process Name", (String) obj[0]);
+						r.put("Created Date", (Timestamp) obj[1]);
+						r.put("Submitted by", (String) obj[2]);
+						response.add(r);
+					}
+				}
+			}
+			
+		}
+			return new ResponseEntity<>(response, HttpStatus.OK);
 	}
 
 	// Project Completion Duration
@@ -532,17 +563,17 @@ public class DashboardServiceImpl implements DashboardService {
 					}
 				}
 			});
-			if (resultSet.entrySet().size() < 10) {
+		//	if (resultSet.entrySet().size() < 10) {
 				finalresultSet = resultSet.entrySet().stream()
 						.sorted(java.util.Collections.reverseOrder(Map.Entry.comparingByValue())).collect(Collectors
 								.toMap(Map.Entry::getKey, Map.Entry::getValue, (e1, e2) -> e1, LinkedHashMap::new));
-			} else {
+		/*	} else {
 				finalresultSet = resultSet.entrySet().stream()
 						.sorted(java.util.Collections.reverseOrder(Map.Entry.comparingByValue())).limit(10)
 						.collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue, (e1, e2) -> e1,
 								LinkedHashMap::new));
 
-			}
+			}*/
 
 			return new ResponseEntity<>(finalresultSet, HttpStatus.OK);
 		} else if (roles != null && roles.contains("Process Architect")) {
@@ -570,17 +601,17 @@ public class DashboardServiceImpl implements DashboardService {
 					}
 				}
 			});
-			if (resultSet.entrySet().size() < 10) {
+		//	if (resultSet.entrySet().size() < 10) {
 				finalresultSet = resultSet.entrySet().stream()
 						.sorted(java.util.Collections.reverseOrder(Map.Entry.comparingByValue())).collect(Collectors
 								.toMap(Map.Entry::getKey, Map.Entry::getValue, (e1, e2) -> e1, LinkedHashMap::new));
-			} else {
+		/*	} else {
 				finalresultSet = resultSet.entrySet().stream()
 						.sorted(java.util.Collections.reverseOrder(Map.Entry.comparingByValue())).limit(10)
 						.collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue, (e1, e2) -> e1,
 								LinkedHashMap::new));
 
-			}
+			}*/
 			return new ResponseEntity<>(finalresultSet, HttpStatus.OK);
 		} else if (roles != null && (roles.contains("RPA Developer") || roles.contains("Process Analyst"))) {
 
@@ -732,17 +763,17 @@ public class DashboardServiceImpl implements DashboardService {
 				resultSet.put(project.getProjectName(), efforts);
 			});
 
-			if (resultSet.entrySet().size() < 10) {
+			//if (resultSet.entrySet().size() < 10) {
 				finalresultSet = resultSet.entrySet().stream()
 						.sorted(java.util.Collections.reverseOrder(Map.Entry.comparingByValue())).collect(Collectors
 								.toMap(Map.Entry::getKey, Map.Entry::getValue, (e1, e2) -> e1, LinkedHashMap::new));
-			} else {
+		/*	} else {
 				finalresultSet = resultSet.entrySet().stream()
 						.sorted(java.util.Collections.reverseOrder(Map.Entry.comparingByValue())).limit(10)
 						.collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue, (e1, e2) -> e1,
 								LinkedHashMap::new));
 
-			}
+			}*/
 
 			return new ResponseEntity<>(finalresultSet, HttpStatus.OK);
 		} else if (roles != null && roles.contains("Process Architect")) {
@@ -763,17 +794,17 @@ public class DashboardServiceImpl implements DashboardService {
 				resultSet.put(project.getProjectName(), efforts);
 			});
 
-			if (resultSet.entrySet().size() < 10) {
+			//if (resultSet.entrySet().size() < 10) {
 				finalresultSet = resultSet.entrySet().stream()
 						.sorted(java.util.Collections.reverseOrder(Map.Entry.comparingByValue())).collect(Collectors
 								.toMap(Map.Entry::getKey, Map.Entry::getValue, (e1, e2) -> e1, LinkedHashMap::new));
-			} else {
+			/*} else {
 				finalresultSet = resultSet.entrySet().stream()
 						.sorted(java.util.Collections.reverseOrder(Map.Entry.comparingByValue())).limit(10)
 						.collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue, (e1, e2) -> e1,
 								LinkedHashMap::new));
 
-			}
+			}*/
 
 			return new ResponseEntity<>(finalresultSet, HttpStatus.OK);
 
@@ -797,17 +828,17 @@ public class DashboardServiceImpl implements DashboardService {
 				resultSet.put(project.getProjectName(), efforts);
 			});
 
-			if (resultSet.entrySet().size() < 10) {
+			//if (resultSet.entrySet().size() < 10) {
 				finalresultSet = resultSet.entrySet().stream()
 						.sorted(java.util.Collections.reverseOrder(Map.Entry.comparingByValue())).collect(Collectors
 								.toMap(Map.Entry::getKey, Map.Entry::getValue, (e1, e2) -> e1, LinkedHashMap::new));
-			} else {
+		/*	} else {
 				finalresultSet = resultSet.entrySet().stream()
 						.sorted(java.util.Collections.reverseOrder(Map.Entry.comparingByValue())).limit(10)
 						.collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue, (e1, e2) -> e1,
 								LinkedHashMap::new));
 
-			}
+			}*/
 
 			return new ResponseEntity<>(finalresultSet, HttpStatus.OK);
 		}

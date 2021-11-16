@@ -80,8 +80,8 @@ public class DashboardController {
 	}
 	
 	@GetMapping(value = "/getPendingApprovals")
-	public ResponseEntity<?> getPendingApprovals(@RequestParam String roles,@RequestParam String duration) throws Exception {
-		return dashboardService.getPendingApprovals( roles,duration);
+	public ResponseEntity<?> getPendingApprovals(@RequestParam String roles, @RequestParam String email, @RequestParam String duration) throws Exception {
+		return dashboardService.getPendingApprovals( roles,email,duration);
 	}
 	
 	@GetMapping(value = "/getActivityStream")

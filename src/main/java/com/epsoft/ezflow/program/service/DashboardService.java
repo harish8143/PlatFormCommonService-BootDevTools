@@ -18,7 +18,7 @@ public interface DashboardService {
 	
 	HashMap<String,Integer> getProjectsTasksProcessChanged(String roles, String name,String email) throws Exception;
 
-	ResponseEntity<?> getPendingApprovals(String roles,String duration) throws Exception;
+	ResponseEntity<?> getPendingApprovals(String roles,String email,String duration) throws Exception;
 
 	ResponseEntity<?> getActivityStream(String roles,String duration) throws Exception;
 
