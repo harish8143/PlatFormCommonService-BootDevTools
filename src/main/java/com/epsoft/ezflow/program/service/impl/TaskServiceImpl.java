@@ -10,6 +10,8 @@ import java.util.Optional;
 
 import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cloud.context.config.annotation.RefreshScope;
+import org.springframework.context.annotation.Configuration;
 import org.springframework.stereotype.Service;
 
 import com.aiotal.clientlib.authentication.util.Utils;
@@ -36,6 +38,8 @@ import com.epsoft.ezflow.program.service.TaskService;
  *
  */
 @Service
+@Configuration
+@RefreshScope
 public class TaskServiceImpl implements TaskService {
 
 	public static Logger LOGGER = Logger.getLogger(TaskServiceImpl.class);

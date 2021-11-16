@@ -5,35 +5,37 @@ import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
+//import java.util.concurrent.atomic.AtomicReference;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
-import com.aiotal.clientlib.authentication.util.Utils;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
+
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.persistence.Query;
 
-//import java.util.concurrent.atomic.AtomicReference;
-import java.time.temporal.ChronoUnit;
-import java.util.function.Predicate;
-import java.util.ArrayList;
-import java.util.Date;
-
 import org.json.simple.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cloud.context.config.annotation.RefreshScope;
+import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
+import com.aiotal.clientlib.authentication.util.Utils;
+import com.epsoft.ezflow.program.model.Process;
 import com.epsoft.ezflow.program.model.Projects;
 import com.epsoft.ezflow.program.model.Resources;
 import com.epsoft.ezflow.program.model.Tasks;
-import com.epsoft.ezflow.program.model.Process;
 import com.epsoft.ezflow.program.repository.BpmnProcessInfoRepo;
 import com.epsoft.ezflow.program.repository.CategoryRepository;
 import com.epsoft.ezflow.program.repository.ProgramsRepository;
@@ -46,6 +48,8 @@ import com.zaxxer.hikari.HikariDataSource;
 import io.jsonwebtoken.lang.Collections;
 
 @Service
+@Configuration
+@RefreshScope
 public class DashboardServiceImpl implements DashboardService {
 
 	@PersistenceContext(unitName = "entityManagerFactory")
