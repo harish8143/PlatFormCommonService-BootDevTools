@@ -187,6 +187,13 @@ public class ProjectController {
 	public ResponseEntity<Map<String, Object>> addProjectToProgram(@RequestParam("programId") Long programId,
 			@RequestBody Projects project) {
 		Map<String, Object> response = new HashMap<>();
+		
+		//Usage Limitation for User Role!!
+		int  userProjectCount = projectService.verifyUserRoleToCreateNewProject();
+		if(userProjectCount == 1) {
+		response.put(Constants.MESSAGE, Constants.USAGE_LIMITATION);
+		return new ResponseEntity<Map<String, Object>>(response, HttpStatus.OK);
+		}
 		response = projectService.saveProjectToProgram(project, programId);
 		return new ResponseEntity<Map<String, Object>>(response, HttpStatus.OK);
 
