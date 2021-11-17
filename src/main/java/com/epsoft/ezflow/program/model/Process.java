@@ -1,6 +1,6 @@
 package com.epsoft.ezflow.program.model;
 
-import java.time.LocalDateTime;
+import java.sql.Timestamp;
 
 public class Process {
 
@@ -8,11 +8,9 @@ public class Process {
 
 	private String createdBy;
 
-	private String approverName;
-
 	private String reviewComments;
 
-	private LocalDateTime createdTimestamp;
+	private Timestamp lastModifiedTimestamp;
 
 	public Process() {
 		super();
@@ -34,20 +32,12 @@ public class Process {
 		this.createdBy = createdBy;
 	}
 
-	public String getApproverName() {
-		return approverName;
+	public Timestamp getLastModifiedTimestamp() {
+		return lastModifiedTimestamp;
 	}
 
-	public void setApproverName(String approverName) {
-		this.approverName = approverName;
-	}
-
-	public LocalDateTime getCreatedTimestamp() {
-		return createdTimestamp;
-	}
-
-	public void setCreatedTimestamp(LocalDateTime createdTimestamp) {
-		this.createdTimestamp = createdTimestamp;
+	public void setLastModifiedTimestamp(Timestamp lastModifiedTimestamp) {
+		this.lastModifiedTimestamp = lastModifiedTimestamp;
 	}
 
 	public String getReviewComments() {
