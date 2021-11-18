@@ -35,12 +35,14 @@ import com.aiotal.clientlib.authentication.util.Utils;
 import com.epsoft.ezflow.program.model.Process;
 import com.epsoft.ezflow.program.model.Projects;
 import com.epsoft.ezflow.program.model.Resources;
+import com.epsoft.ezflow.program.model.TaskHistory;
 import com.epsoft.ezflow.program.model.Tasks;
 import com.epsoft.ezflow.program.repository.BpmnProcessInfoRepo;
 import com.epsoft.ezflow.program.repository.CategoryRepository;
 import com.epsoft.ezflow.program.repository.ProgramsRepository;
 import com.epsoft.ezflow.program.repository.ProjectsRepository;
 import com.epsoft.ezflow.program.repository.ResourcesRepository;
+import com.epsoft.ezflow.program.repository.TaskHistoryRepo;
 import com.epsoft.ezflow.program.repository.TasksRepository;
 import com.epsoft.ezflow.program.service.DashboardService;
 import com.zaxxer.hikari.HikariDataSource;
@@ -80,11 +82,12 @@ public class DashboardServiceImpl implements DashboardService {
 	ResourcesRepository resourcesRepository;
 	@Autowired
 	ProgramsRepository programsRepository;
+	@Autowired
+	TaskHistoryRepo taskHistoryRepository;
 
 	List<Projects> projects;
 
-	// Get Processes Changed
-	@SuppressWarnings("unchecked")
+	// Get Projects, Tasks and Processes
 	@Override
 	public HashMap<String, Integer> getProjectsTasksProcessChanged(String roles, String name, String email)
 			throws Exception {
@@ -103,22 +106,8 @@ public class DashboardServiceImpl implements DashboardService {
 			map.put("Tasks", tasksRepository.findByList(projectids).intValue());
 			List<String> processlist = processNames.stream().distinct().collect(Collectors.toList());
 			map.put("Processes", processlist.size());
-			/*
-			 * JdbcTemplate jdbcTemplate = new JdbcTemplate();
-			 * jdbcTemplate.setDataSource(getDatasoureConfig()); LocalDateTime now =
-			 * getCurrentTime(); int year = now.getYear(); int month = now.getMonthValue();
-			 * int day = now.getDayOfMonth(); String query =
-			 * "select process.modified_timestamp from bpmn_process_info process "; Query q
-			 * = entityManager.createNativeQuery(query); List<Timestamp> list =
-			 * q.getResultList(); Long count = list.stream().map(timestamp ->
-			 * timestamp.toLocalDateTime()) .filter(date -> date.getYear() == year &&
-			 * date.getMonthValue() == month) .filter(date -> Math.abs(date.getDayOfMonth()
-			 * - day) <= 7).collect(Collectors.counting());
-			 * System.out.println("No.of processes changed: {}" + count);
-			 * map.put("Processes Changed", count.intValue());
-			 */
-		} else if (roles != null && roles.contains("Process Architect")) {
 
+		} else if (roles != null && roles.contains("Process Architect")) {
 			List<String> catgoryList = categoryRepo.getCategoryNameById(Utils.getDepartments());
 			List<String> processNames = bpmnProcessInfoRepo.getProcessNameByCategory(catgoryList);
 			List<Projects> projects = projectsRepository.findByNameAndResourceAndCategory(name, email, processNames);
@@ -128,20 +117,6 @@ public class DashboardServiceImpl implements DashboardService {
 				projectids.add(project.getId());
 			});
 			map.put("Tasks", tasksRepository.findByList(projectids).intValue());
-			/*
-			 * JdbcTemplate jdbcTemplate = new JdbcTemplate();
-			 * jdbcTemplate.setDataSource(getDatasoureConfig()); LocalDateTime now =
-			 * getCurrentTime(); int year = now.getYear(); int month = now.getMonthValue();
-			 * int day = now.getDayOfMonth(); String query =
-			 * "select process.modified_timestamp from bpmn_process_info process "; Query q
-			 * = entityManager.createNativeQuery(query); List<Timestamp> list =
-			 * q.getResultList(); Long count = list.stream().map(timestamp ->
-			 * timestamp.toLocalDateTime()) .filter(date -> date.getYear() == year &&
-			 * date.getMonthValue() == month) .filter(date -> Math.abs(date.getDayOfMonth()
-			 * - day) <= 7).collect(Collectors.counting());
-			 * System.out.println("No.of processes changed: {}" + count);
-			 * map.put("Processes Changed", count.intValue());
-			 */
 			List<String> processlist = processNames.stream().distinct().collect(Collectors.toList());
 			map.put("Processes", processlist.size());
 
@@ -155,23 +130,8 @@ public class DashboardServiceImpl implements DashboardService {
 				projectids.add(project.getId());
 			});
 			map.put("Tasks", tasksRepository.findByList(projectids).intValue());
-			/*
-			 * JdbcTemplate jdbcTemplate = new JdbcTemplate();
-			 * jdbcTemplate.setDataSource(getDatasoureConfig()); LocalDateTime now =
-			 * getCurrentTime(); int year = now.getYear(); int month = now.getMonthValue();
-			 * int day = now.getDayOfMonth(); String query =
-			 * "select process.modified_timestamp from bpmn_process_info process "; Query q
-			 * = entityManager.createNativeQuery(query); List<Timestamp> list =
-			 * q.getResultList(); Long count = list.stream().map(timestamp ->
-			 * timestamp.toLocalDateTime()) .filter(date -> date.getYear() == year &&
-			 * date.getMonthValue() == month) .filter(date -> Math.abs(date.getDayOfMonth()
-			 * - day) <= 7).collect(Collectors.counting());
-			 * System.out.println("No.of processes changed: {}" + count);
-			 * map.put("Processes Changed", count.intValue());
-			 */
 			List<String> processlist = processNames.stream().distinct().collect(Collectors.toList());
 			map.put("Processes", processlist.size());
-
 		}
 		return map;
 	}
@@ -181,46 +141,15 @@ public class DashboardServiceImpl implements DashboardService {
 	// info about created_by and created_timestamp - TBD
 	@SuppressWarnings({ "unchecked", "rawtypes" })
 	@Override
-	public ResponseEntity<?> getPendingApprovals(String roles, String email, String duration) throws Exception {
+	public ResponseEntity<?> getPendingApprovals(String name, String roles, String email, String duration) throws Exception {
 		JSONObject r = null;
 		List<JSONObject> response = new ArrayList();
 		JdbcTemplate jdbcTemplate = new JdbcTemplate();
 		jdbcTemplate.setDataSource(getDatasoureConfig());
-		// TODO - modify query to return only required objects filter by
-		// modified_timestamp
-		if (roles != null && roles.contains("Process Owner") || roles.contains("Process Architect"))
-		{
-		String query = "select process.bpmn_process_name, process.created_timestamp, process.created_by, process.bpmn_process_status, process.modified_timestamp from bpmn_process_info process ";
-		Query q = entityManager.createNativeQuery(query);
-		List<Object[]> list = q.getResultList();
-		if (duration.equalsIgnoreCase("all")) {
-			for (Object[] obj : list) {
-				if (((String) obj[3]).equals("PENDING")) {
-					r = new JSONObject();
-					r.put("Process Name", (String) obj[0]);
-					r.put("Created Date", (Timestamp) obj[1]);
-					r.put("Submitted by", (String) obj[2]);
-					response.add(r);
-				}
-			}
-		} else {
-			for (Object[] obj : list) {
-				if (((String) obj[3]).equals("PENDING")
-						&& ChronoUnit.DAYS.between(((Timestamp) obj[4]).toLocalDateTime(), getCurrentTime()) < Integer
-								.parseInt(duration)) {
-					r = new JSONObject();
-					r.put("Process Name", (String) obj[0]);
-					r.put("Created Date", (Timestamp) obj[1]);
-					r.put("Submitted by", (String) obj[2]);
-					response.add(r);
-				}
-			}
-		}
-		}else if (roles != null && roles.contains("RPA Developer") || roles.contains("Process Analyst"))
-		{
-			String query = "select process.bpmn_process_name, process.created_timestamp, process.created_by, process.bpmn_process_status, process.modified_timestamp from bpmn_process_info process  where process.approver_email = ?1";
+		if (roles != null && roles.contains("Process Owner") || roles.contains("Process Architect")) {
+			String query = "select process.bpmn_process_name, process.created_timestamp, process.created_by, process.bpmn_process_status, process.modified_timestamp from bpmn_process_info process where process.approver_email = "
+					+ "'" + email + "'";
 			Query q = entityManager.createNativeQuery(query);
-			q.setParameter(1, email);
 			List<Object[]> list = q.getResultList();
 			if (duration.equalsIgnoreCase("all")) {
 				for (Object[] obj : list) {
@@ -235,8 +164,8 @@ public class DashboardServiceImpl implements DashboardService {
 			} else {
 				for (Object[] obj : list) {
 					if (((String) obj[3]).equals("PENDING")
-							&& ChronoUnit.DAYS.between(((Timestamp) obj[4]).toLocalDateTime(), getCurrentTime()) < Integer
-									.parseInt(duration)) {
+							&& ChronoUnit.DAYS.between(((Timestamp) obj[4]).toLocalDateTime(),
+									getCurrentTime()) < Integer.parseInt(duration)) {
 						r = new JSONObject();
 						r.put("Process Name", (String) obj[0]);
 						r.put("Created Date", (Timestamp) obj[1]);
@@ -245,9 +174,37 @@ public class DashboardServiceImpl implements DashboardService {
 					}
 				}
 			}
-			
+		} else if (roles != null && roles.contains("RPA Developer") || roles.contains("Process Analyst")) {
+			String query = "select process.bpmn_process_name, process.created_timestamp, process.created_by, process.bpmn_process_status, process.modified_timestamp from bpmn_process_info process  where process.created_by = ?1";
+			Query q = entityManager.createNativeQuery(query);
+			q.setParameter(1, name);
+			List<Object[]> list = q.getResultList();
+			if (duration.equalsIgnoreCase("all")) {
+				for (Object[] obj : list) {
+					if (((String) obj[3]).equals("PENDING")) {
+						r = new JSONObject();
+						r.put("Process Name", (String) obj[0]);
+						r.put("Created Date", (Timestamp) obj[1]);
+						r.put("Submitted by", (String) obj[2]);
+						response.add(r);
+					}
+				}
+			} else {
+				for (Object[] obj : list) {
+					if (((String) obj[3]).equals("PENDING")
+							&& ChronoUnit.DAYS.between(((Timestamp) obj[4]).toLocalDateTime(),
+									getCurrentTime()) < Integer.parseInt(duration)) {
+						r = new JSONObject();
+						r.put("Process Name", (String) obj[0]);
+						r.put("Created Date", (Timestamp) obj[1]);
+						r.put("Submitted by", (String) obj[2]);
+						response.add(r);
+					}
+				}
+			}
+
 		}
-			return new ResponseEntity<>(response, HttpStatus.OK);
+		return new ResponseEntity<>(response, HttpStatus.OK);
 	}
 
 	// Project Completion Duration
@@ -563,17 +520,18 @@ public class DashboardServiceImpl implements DashboardService {
 					}
 				}
 			});
-		//	if (resultSet.entrySet().size() < 10) {
-				finalresultSet = resultSet.entrySet().stream()
-						.sorted(java.util.Collections.reverseOrder(Map.Entry.comparingByValue())).collect(Collectors
-								.toMap(Map.Entry::getKey, Map.Entry::getValue, (e1, e2) -> e1, LinkedHashMap::new));
-		/*	} else {
-				finalresultSet = resultSet.entrySet().stream()
-						.sorted(java.util.Collections.reverseOrder(Map.Entry.comparingByValue())).limit(10)
-						.collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue, (e1, e2) -> e1,
-								LinkedHashMap::new));
-
-			}*/
+			// if (resultSet.entrySet().size() < 10) {
+			finalresultSet = resultSet.entrySet().stream()
+					.sorted(java.util.Collections.reverseOrder(Map.Entry.comparingByValue())).collect(Collectors
+							.toMap(Map.Entry::getKey, Map.Entry::getValue, (e1, e2) -> e1, LinkedHashMap::new));
+			/*
+			 * } else { finalresultSet = resultSet.entrySet().stream()
+			 * .sorted(java.util.Collections.reverseOrder(Map.Entry.comparingByValue())).
+			 * limit(10) .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue,
+			 * (e1, e2) -> e1, LinkedHashMap::new));
+			 * 
+			 * }
+			 */
 
 			return new ResponseEntity<>(finalresultSet, HttpStatus.OK);
 		} else if (roles != null && roles.contains("Process Architect")) {
@@ -601,17 +559,18 @@ public class DashboardServiceImpl implements DashboardService {
 					}
 				}
 			});
-		//	if (resultSet.entrySet().size() < 10) {
-				finalresultSet = resultSet.entrySet().stream()
-						.sorted(java.util.Collections.reverseOrder(Map.Entry.comparingByValue())).collect(Collectors
-								.toMap(Map.Entry::getKey, Map.Entry::getValue, (e1, e2) -> e1, LinkedHashMap::new));
-		/*	} else {
-				finalresultSet = resultSet.entrySet().stream()
-						.sorted(java.util.Collections.reverseOrder(Map.Entry.comparingByValue())).limit(10)
-						.collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue, (e1, e2) -> e1,
-								LinkedHashMap::new));
-
-			}*/
+			// if (resultSet.entrySet().size() < 10) {
+			finalresultSet = resultSet.entrySet().stream()
+					.sorted(java.util.Collections.reverseOrder(Map.Entry.comparingByValue())).collect(Collectors
+							.toMap(Map.Entry::getKey, Map.Entry::getValue, (e1, e2) -> e1, LinkedHashMap::new));
+			/*
+			 * } else { finalresultSet = resultSet.entrySet().stream()
+			 * .sorted(java.util.Collections.reverseOrder(Map.Entry.comparingByValue())).
+			 * limit(10) .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue,
+			 * (e1, e2) -> e1, LinkedHashMap::new));
+			 * 
+			 * }
+			 */
 			return new ResponseEntity<>(finalresultSet, HttpStatus.OK);
 		} else if (roles != null && (roles.contains("RPA Developer") || roles.contains("Process Analyst"))) {
 
@@ -763,17 +722,18 @@ public class DashboardServiceImpl implements DashboardService {
 				resultSet.put(project.getProjectName(), efforts);
 			});
 
-			//if (resultSet.entrySet().size() < 10) {
-				finalresultSet = resultSet.entrySet().stream()
-						.sorted(java.util.Collections.reverseOrder(Map.Entry.comparingByValue())).collect(Collectors
-								.toMap(Map.Entry::getKey, Map.Entry::getValue, (e1, e2) -> e1, LinkedHashMap::new));
-		/*	} else {
-				finalresultSet = resultSet.entrySet().stream()
-						.sorted(java.util.Collections.reverseOrder(Map.Entry.comparingByValue())).limit(10)
-						.collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue, (e1, e2) -> e1,
-								LinkedHashMap::new));
-
-			}*/
+			// if (resultSet.entrySet().size() < 10) {
+			finalresultSet = resultSet.entrySet().stream()
+					.sorted(java.util.Collections.reverseOrder(Map.Entry.comparingByValue())).collect(Collectors
+							.toMap(Map.Entry::getKey, Map.Entry::getValue, (e1, e2) -> e1, LinkedHashMap::new));
+			/*
+			 * } else { finalresultSet = resultSet.entrySet().stream()
+			 * .sorted(java.util.Collections.reverseOrder(Map.Entry.comparingByValue())).
+			 * limit(10) .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue,
+			 * (e1, e2) -> e1, LinkedHashMap::new));
+			 * 
+			 * }
+			 */
 
 			return new ResponseEntity<>(finalresultSet, HttpStatus.OK);
 		} else if (roles != null && roles.contains("Process Architect")) {
@@ -794,17 +754,18 @@ public class DashboardServiceImpl implements DashboardService {
 				resultSet.put(project.getProjectName(), efforts);
 			});
 
-			//if (resultSet.entrySet().size() < 10) {
-				finalresultSet = resultSet.entrySet().stream()
-						.sorted(java.util.Collections.reverseOrder(Map.Entry.comparingByValue())).collect(Collectors
-								.toMap(Map.Entry::getKey, Map.Entry::getValue, (e1, e2) -> e1, LinkedHashMap::new));
-			/*} else {
-				finalresultSet = resultSet.entrySet().stream()
-						.sorted(java.util.Collections.reverseOrder(Map.Entry.comparingByValue())).limit(10)
-						.collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue, (e1, e2) -> e1,
-								LinkedHashMap::new));
-
-			}*/
+			// if (resultSet.entrySet().size() < 10) {
+			finalresultSet = resultSet.entrySet().stream()
+					.sorted(java.util.Collections.reverseOrder(Map.Entry.comparingByValue())).collect(Collectors
+							.toMap(Map.Entry::getKey, Map.Entry::getValue, (e1, e2) -> e1, LinkedHashMap::new));
+			/*
+			 * } else { finalresultSet = resultSet.entrySet().stream()
+			 * .sorted(java.util.Collections.reverseOrder(Map.Entry.comparingByValue())).
+			 * limit(10) .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue,
+			 * (e1, e2) -> e1, LinkedHashMap::new));
+			 * 
+			 * }
+			 */
 
 			return new ResponseEntity<>(finalresultSet, HttpStatus.OK);
 
@@ -828,17 +789,18 @@ public class DashboardServiceImpl implements DashboardService {
 				resultSet.put(project.getProjectName(), efforts);
 			});
 
-			//if (resultSet.entrySet().size() < 10) {
-				finalresultSet = resultSet.entrySet().stream()
-						.sorted(java.util.Collections.reverseOrder(Map.Entry.comparingByValue())).collect(Collectors
-								.toMap(Map.Entry::getKey, Map.Entry::getValue, (e1, e2) -> e1, LinkedHashMap::new));
-		/*	} else {
-				finalresultSet = resultSet.entrySet().stream()
-						.sorted(java.util.Collections.reverseOrder(Map.Entry.comparingByValue())).limit(10)
-						.collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue, (e1, e2) -> e1,
-								LinkedHashMap::new));
-
-			}*/
+			// if (resultSet.entrySet().size() < 10) {
+			finalresultSet = resultSet.entrySet().stream()
+					.sorted(java.util.Collections.reverseOrder(Map.Entry.comparingByValue())).collect(Collectors
+							.toMap(Map.Entry::getKey, Map.Entry::getValue, (e1, e2) -> e1, LinkedHashMap::new));
+			/*
+			 * } else { finalresultSet = resultSet.entrySet().stream()
+			 * .sorted(java.util.Collections.reverseOrder(Map.Entry.comparingByValue())).
+			 * limit(10) .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue,
+			 * (e1, e2) -> e1, LinkedHashMap::new));
+			 * 
+			 * }
+			 */
 
 			return new ResponseEntity<>(finalresultSet, HttpStatus.OK);
 		}
@@ -934,74 +896,114 @@ public class DashboardServiceImpl implements DashboardService {
 	// Activity Stream
 	@SuppressWarnings({ "unchecked" })
 	@Override
-	public ResponseEntity<?> getActivityStream(String roles, String duration) throws Exception {
-		List<Process> pendingApprovals = new ArrayList<>();
-		List<Process> recentApprovals = new ArrayList<>();
-		Map<String, List<Process>> resultSet = new HashMap<>();
-		Process p = null;
+	public ResponseEntity<?> getActivityStream(String name, String email, String roles, String duration)
+			throws Exception {
+		JSONObject r = null;
+		List<JSONObject> response = new ArrayList<>();
 
-		JdbcTemplate jdbcTemplate = new JdbcTemplate();
-		jdbcTemplate.setDataSource(getDatasoureConfig());
+		if (!(roles != null && ((roles.contains("Process Owner")) || (roles.contains("Process Analyst"))))) {
+			return new ResponseEntity<>("role not found or Invalid Role", HttpStatus.BAD_REQUEST);
+		} else {
+			List<String> catgoryList = categoryRepo.getCategoryNameById(Utils.getDepartments());
+			List<String> processNames = bpmnProcessInfoRepo.getProcessNameByCategory(catgoryList);
+			List<Projects> projects = new ArrayList<>();
+			List<Long> projectids = new ArrayList<>();
+			List<Long> taskids = new ArrayList<>();
+			String query = "";
 
-		String query = "select process.bpmn_process_name, process.bpmn_process_status, process.created_by, process.approver_name, process.review_comments, process.modified_timestamp from bpmn_process_info process ";
-		Query q = entityManager.createNativeQuery(query);
-		List<Object[]> list = q.getResultList();
+			JdbcTemplate jdbcTemplate = new JdbcTemplate();
+			jdbcTemplate.setDataSource(getDatasoureConfig());
 
-		if (duration.equalsIgnoreCase("all")) {
+			if (roles.contains("Process Owner")) {
+				projects = projectsRepository.findByNameAndResourceAndCategoryAndOwner(name, email, processNames);
+				query = "select process.bpmn_process_name, process.bpmn_process_status, process.created_by, process.review_comments, process.modified_timestamp from bpmn_process_info process where process.approver_email = "
+						+ "'" + email + "'";
+			} else {
 
+				projects = projectsRepository.findByNameAndResourceAndCategory(name, email, processNames);
+				query = "select process.bpmn_process_name, process.bpmn_process_status, process.created_by, process.review_comments, process.modified_timestamp from bpmn_process_info process where process.created_by = "
+						+ "'" + name + "'";
+			}
+
+			projects.forEach(project -> {
+				projectids.add(project.getId());
+			});
+			List<Tasks> tasks = tasksRepository.findAllTasksByList(projectids);
+			tasks.forEach(task -> {
+				taskids.add(task.getId());
+			});
+
+			List<TaskHistory> taskHistories = taskHistoryRepository.findAllTasksHistoryByTaskId(taskids);
+			if (!duration.equalsIgnoreCase("all")) {
+				taskHistories = taskHistories.stream().filter(t -> ChronoUnit.DAYS.between(t.getLastModifiedTimestamp(),
+						getCurrentTime()) <= Integer.parseInt(duration)).collect(Collectors.toList());
+			}
+
+			for (TaskHistory taskHistory : taskHistories) {
+				r = new JSONObject();
+				r.put("type", "task");
+				r.put("createdBy", taskHistory.getCreatedUserEmail());
+				r.put("message", taskHistory.getMessage());
+				r.put("lastUpdatedBy", taskHistory.getLastModifiedBy());
+				r.put("lastModifiedTimestamp", taskHistory.getLastModifiedTimestamp());
+				response.add(r);
+			}
+
+			List<Process> pendingApprovals = new ArrayList<>();
+			List<Process> recentApprovals = new ArrayList<>();
+			Process p = null;
+
+			Query q = entityManager.createNativeQuery(query);
+			List<Object[]> list = q.getResultList();
 			for (Object[] obj : list) {
-
-				Timestamp modifiedTimestamp = (Timestamp) obj[5];
-
 				if (((String) obj[1]).equals("PENDING")) {
 					p = new Process();
 					p.setProcessName((String) obj[0]);
 					p.setCreatedBy((String) obj[2]);
-					p.setApproverName((String) obj[3]);
-					p.setReviewComments((String) obj[4]);
+					p.setReviewComments((String) obj[3]);
+					p.setLastModifiedTimestamp((Timestamp) obj[4]);
 					pendingApprovals.add(p);
 				} else if (((String) obj[1]).equals("APPROVED")) {
 					p = new Process();
 					p.setProcessName((String) obj[0]);
 					p.setCreatedBy((String) obj[2]);
-					p.setApproverName((String) obj[3]);
-					p.setReviewComments((String) obj[4]);
+					p.setReviewComments((String) obj[3]);
+					p.setLastModifiedTimestamp((Timestamp) obj[4]);
 					recentApprovals.add(p);
 				}
-
-				resultSet.put("Pending Approvals : ", pendingApprovals);
-				resultSet.put("Recent Approvals : ", recentApprovals);
-
 			}
-		} else {
+			if (!duration.equalsIgnoreCase("all")) {
+				Predicate<Process> timestampFilter = process -> ChronoUnit.DAYS.between(
+						process.getLastModifiedTimestamp().toLocalDateTime(),
+						getCurrentTime()) <= Integer.parseInt(duration);
 
-			for (Object[] obj : list) {
+				pendingApprovals = pendingApprovals.stream().filter(timestampFilter).collect(Collectors.toList());
 
-				Timestamp modifiedTimestamp = (Timestamp) obj[5];
-				if (ChronoUnit.DAYS.between(modifiedTimestamp.toLocalDateTime(), getCurrentTime()) <= Integer
-						.parseInt(duration)) {
-					if (((String) obj[1]).equals("PENDING")) {
-						p = new Process();
-						p.setProcessName((String) obj[0]);
-						p.setCreatedBy((String) obj[2]);
-						p.setApproverName((String) obj[3]);
-						p.setReviewComments((String) obj[4]);
-						pendingApprovals.add(p);
-					} else if (((String) obj[1]).equals("APPROVED")) {
-						p = new Process();
-						p.setProcessName((String) obj[0]);
-						p.setCreatedBy((String) obj[2]);
-						p.setApproverName((String) obj[3]);
-						p.setReviewComments((String) obj[4]);
-						recentApprovals.add(p);
-					}
-				}
-
-				resultSet.put("Pending Approvals : ", pendingApprovals);
-				resultSet.put("Recent Approvals : ", recentApprovals);
+				recentApprovals = recentApprovals.stream().filter(timestampFilter).collect(Collectors.toList());
 			}
+
+			for (Process process : pendingApprovals) {
+				r = new JSONObject();
+				r.put("type", "process-pending approval");
+				r.put("createdBy", process.getCreatedBy());
+				r.put("processName", process.getProcessName());
+				r.put("reviewComments", process.getReviewComments());
+				r.put("lastModifiedTimestamp", process.getLastModifiedTimestamp());
+				response.add(r);
+			}
+
+			for (Process process : recentApprovals) {
+				r = new JSONObject();
+				r.put("type", "process-recently approved");
+				r.put("createdBy", process.getCreatedBy());
+				r.put("processName", process.getProcessName());
+				r.put("reviewComments", process.getReviewComments());
+				r.put("lastModifiedTimestamp", process.getLastModifiedTimestamp());
+				response.add(r);
+			}
+
+			return new ResponseEntity<>(response, HttpStatus.OK);
 		}
-		return new ResponseEntity<>(resultSet, HttpStatus.OK);
 	}
 
 	private HikariDataSource getDatasoureConfig() {
