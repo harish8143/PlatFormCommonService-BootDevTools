@@ -228,7 +228,7 @@ public class DashboardServiceImpl implements DashboardService {
 					if (duration.equalsIgnoreCase("90")) {
 						projects = projects.stream()
 								.filter(project -> project.getStartDate() != null && project.getEndDate() != null)
-								.filter(project -> project.getStatus().equals("CLOSED"))
+								.filter(project -> project.getStatus().equals("Closed"))
 								.filter(project -> ChronoUnit.DAYS.between(project.getStartDate().toInstant(),
 										project.getEndDate().toInstant()) >= Integer.parseInt(duration))
 								.collect(Collectors.toList());
@@ -263,7 +263,7 @@ public class DashboardServiceImpl implements DashboardService {
 					if (duration.equalsIgnoreCase("90")) {
 						projects = projects.stream()
 								.filter(project -> project.getStartDate() != null && project.getEndDate() != null)
-								.filter(project -> project.getStatus().equals("CLOSED"))
+								.filter(project -> project.getStatus().equals("Closed"))
 								.filter(project -> ChronoUnit.DAYS.between(project.getStartDate().toInstant(),
 										project.getEndDate().toInstant()) >= Integer.parseInt(duration))
 								.collect(Collectors.toList());
@@ -296,7 +296,7 @@ public class DashboardServiceImpl implements DashboardService {
 					if (duration.equalsIgnoreCase("90")) {
 						projects = projects.stream()
 								.filter(project -> project.getStartDate() != null && project.getEndDate() != null)
-								.filter(project -> project.getStatus().equals("CLOSED"))
+								.filter(project -> project.getStatus().equals("Closed"))
 								.filter(project -> ChronoUnit.DAYS.between(project.getStartDate().toInstant(),
 										project.getEndDate().toInstant()) >= Integer.parseInt(duration))
 								.collect(Collectors.toList());
