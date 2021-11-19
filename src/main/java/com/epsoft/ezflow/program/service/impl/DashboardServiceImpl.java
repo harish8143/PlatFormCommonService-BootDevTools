@@ -411,7 +411,7 @@ public class DashboardServiceImpl implements DashboardService {
 		if (roles != null && (roles.contains("RPA Developer") || roles.contains("Process Analyst"))) {
 			if (duration.equalsIgnoreCase("all")) {
 				if (!Collections.isEmpty(tasks)) {
-					resultSet = tasks.stream()
+					resultSet = tasks.stream().filter(x -> x.getCreatedTimestamp() != null && x.getResources().equalsIgnoreCase(email))
 							.collect(Collectors.toMap(Tasks::getTaskName, Tasks::getPercentageComplete));
 					System.out.println("resultSet = " + resultSet);
 				}
