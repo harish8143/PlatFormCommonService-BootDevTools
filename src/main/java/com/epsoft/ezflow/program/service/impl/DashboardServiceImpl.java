@@ -411,7 +411,7 @@ public class DashboardServiceImpl implements DashboardService {
 		if (roles != null && (roles.contains("RPA Developer") || roles.contains("Process Analyst"))) {
 			if (duration.equalsIgnoreCase("all")) {
 				if (!Collections.isEmpty(tasks)) {
-					resultSet = tasks.stream()
+					resultSet = tasks.stream().filter(x -> x.getCreatedTimestamp() != null && x.getResources().equalsIgnoreCase(email))
 							.collect(Collectors.toMap(Tasks::getTaskName, Tasks::getPercentageComplete));
 					System.out.println("resultSet = " + resultSet);
 				}
@@ -537,20 +537,25 @@ public class DashboardServiceImpl implements DashboardService {
 		} else if (roles != null && roles.contains("Process Architect")) {
 			List<String> catgoryList = categoryRepo.getCategoryNameById(Utils.getDepartments());
 			List<String> processNames = bpmnProcessInfoRepo.getProcessNameByCategory(catgoryList);
-			List<Projects> projects = projectsRepository.findByNameAndResourceAndCategoryAndOwner(name, email,
+			List<Projects> projects = projectsRepository.findByNameAndResourceAndCategory(name, email,
 					processNames);
 			List<Long> projectids = new ArrayList<>();
+			List<Long> taskids = new ArrayList<>();
 
 			projects.forEach(project -> {
 				projectids.add(project.getId());
 			});
-			resourceSet = resourcesRepository.findByProjectIds(projectids);
+			List<Tasks> tasks = tasksRepository.findAllTasksByList(projectids);
+			tasks.forEach(task -> {
+				taskids.add(task.getId());
+			});
+			resourceSet = resourcesRepository.findByTaskIds(taskids);
 
 			resourceSet.forEach(resource -> {
-				Projects project = projectsRepository.findByProjectIdAndStatus(resource.getTaskId());
-				if (null != project) {
-					Long daysSpent = ChronoUnit.DAYS.between(project.getStartDate().toInstant(),
-							project.getEndDate().toInstant());
+				Tasks task = tasksRepository.findByTaskidAndStatus(resource.getTaskId());
+				if (null != task) {
+					Long daysSpent = ChronoUnit.DAYS.between(task.getStartDate().toInstant(),
+							task.getEndDate().toInstant());
 					if (!resultSet.containsKey(resource.getResource()))
 						resultSet.put(resource.getResource(), daysSpent);
 					else {
@@ -571,6 +576,7 @@ public class DashboardServiceImpl implements DashboardService {
 			 * 
 			 * }
 			 */
+
 			return new ResponseEntity<>(finalresultSet, HttpStatus.OK);
 		} else if (roles != null && (roles.contains("RPA Developer") || roles.contains("Process Analyst"))) {
 
