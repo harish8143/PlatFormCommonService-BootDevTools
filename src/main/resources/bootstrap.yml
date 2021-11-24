@@ -3,7 +3,7 @@ spring:
     name: Platform-common-service
   cloud:
     consul:
-      host: 10.11.0.127
+      host: localhost
       port: 8500
       config:
         enabled: true
