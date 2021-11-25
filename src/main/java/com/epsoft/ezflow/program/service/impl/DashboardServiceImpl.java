@@ -104,8 +104,8 @@ public class DashboardServiceImpl implements DashboardService {
 				projectids.add(project.getId());
 			});
 			map.put("Tasks", tasksRepository.findByList(projectids).intValue());
-			List<String> processlist = processNames.stream().distinct().collect(Collectors.toList());
-			map.put("Processes : " + processNames.toString(), processlist.size());
+			List<String> processlist = projects.stream().map(project -> project.getProcess()).distinct().collect(Collectors.toList());
+			map.put("Processes", processlist.size());
 
 		} else if (roles != null && roles.contains("Process Architect")) {
 			List<String> catgoryList = categoryRepo.getCategoryNameById(Utils.getDepartments());
@@ -117,8 +117,8 @@ public class DashboardServiceImpl implements DashboardService {
 				projectids.add(project.getId());
 			});
 			map.put("Tasks", tasksRepository.findByList(projectids).intValue());
-			List<String> processlist = processNames.stream().distinct().collect(Collectors.toList());
-			map.put("Processes : " + processNames.toString(), processlist.size());
+			List<String> processlist = projects.stream().map(project -> project.getProcess()).distinct().collect(Collectors.toList());
+			map.put("Processes", processlist.size());
 
 		} else if (roles != null && (roles.contains("RPA Developer") || roles.contains("Process Analyst"))) {
 			List<String> catgoryList = categoryRepo.getCategoryNameById(Utils.getDepartments());
@@ -130,8 +130,8 @@ public class DashboardServiceImpl implements DashboardService {
 				projectids.add(project.getId());
 			});
 			map.put("Tasks", tasksRepository.findByList(projectids).intValue());
-			List<String> processlist = processNames.stream().distinct().collect(Collectors.toList());
-			map.put("Processes : " + processNames.toString(), processlist.size());
+			List<String> processlist = projects.stream().map(project -> project.getProcess()).distinct().collect(Collectors.toList());
+			map.put("Processes", processlist.size());
 		}
 		return map;
 	}
