@@ -3,13 +3,13 @@ spring:
     name: Platform-common-service
   cloud:
     consul:
-      host: localhost
+      host: consul.corp.epsoftinc.com
       port: 8500
       config:
         enabled: true
         prefix: config
         defaultContext: application
-        data-key: data
+        data-key: dev/data
         profileSeparator: '::'
         format: YAML
     vault:
