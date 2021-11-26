@@ -1,5 +1,6 @@
 package com.epsoft.ezflow.program.service.impl;
 
+import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.ArrayList;
@@ -333,10 +334,10 @@ public class TaskServiceImpl implements TaskService {
 					history4.setLastModifiedUserEmail(userEmail);
 					list.add(history4);
 				}
-				
-				if (tasks.getEndDate() != null && !task.get().getEndDate().equals(tasks.getEndDate())) {
+				SimpleDateFormat sf = new SimpleDateFormat("dd-MM-yyyy");
+				if (tasks.getEndDate() != null && ! sf.format(task.get().getEndDate()).equals(sf.format(tasks.getEndDate()))) {
 					TaskHistory history5 = new TaskHistory();
-					String message = userName + " updated the end_date on ";
+					String message = userName + " updated the end date on ";
 					history5.setTaskId(tasks.getId());
 					history5.setCreatedBy(userName);
 					history5.setLastModifiedBy(userName);
