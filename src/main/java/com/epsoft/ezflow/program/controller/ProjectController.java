@@ -113,6 +113,22 @@ public class ProjectController {
 		}
 		return new ResponseEntity<>(projects, HttpStatus.OK);
 	}
+	
+	@GetMapping(value = "/getProgramDetailsById")
+	public ResponseEntity<?> getProgramDetailsById(Long programId) {
+		LOGGER.debug("START: getProgramDetailsById() method");
+	
+		Object projects;
+		try {
+			projects = projectService.getProjectsByProgramId(programId);
+		} catch (Exception e) {
+			LOGGER.error("Error occured while fetching programs" + e.getMessage());
+			return new ResponseEntity<>(Constants.RECORD_NOT_FOUND, HttpStatus.OK);
+		}
+		return new ResponseEntity<>(projects, HttpStatus.OK);
+	}
+	
+	
 
 	@PostMapping(value = "/deleteproject")
 	public ResponseEntity<Map<String, Object>> deleteProject(@RequestBody List<Projects> projects) {

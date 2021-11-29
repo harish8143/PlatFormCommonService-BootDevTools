@@ -2,8 +2,10 @@ package com.epsoft.ezflow.program.service;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import com.epsoft.ezflow.program.model.Initiatives;
+import com.epsoft.ezflow.program.model.Programs;
 import com.epsoft.ezflow.program.model.Projects;
 import com.epsoft.ezflow.program.model.Resources;
 import com.epsoft.ezflow.program.model.Status;
@@ -48,6 +50,8 @@ public interface ProjectService {
 	List<Initiatives> fetchAllInitiatives();
 
 	int verifyUserRoleToCreateNewProject();
+
+	Object getProjectsByProgramId(Long programId);
 
 }
 
