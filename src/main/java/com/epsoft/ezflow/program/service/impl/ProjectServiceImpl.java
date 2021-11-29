@@ -100,10 +100,9 @@ public class ProjectServiceImpl implements ProjectService {
 
 	@Autowired
 	InitiativesRepo initiativesRepo;
-	
+
 	@Autowired
 	HttpServletRequest request;
-
 
 	@Value("${spring.kafka.bootstrap-servers}")
 	private String kafkaServer;
@@ -134,17 +133,16 @@ public class ProjectServiceImpl implements ProjectService {
 
 	@Value("${envdb}")
 	String envdb;
-	
+
 	@Value("${authorization.service.role.url}")
 	private String roleURL;
-	
-
 
 	@Autowired
 	BpmnProcessInfoRepo bpmnProcessInfoRepo;
 
-	//@Caching(put = { @CachePut(value = "project", key = "#project.id") }, evict = {
-			//@CacheEvict(cacheNames = "projects", allEntries = true) })
+	// @Caching(put = { @CachePut(value = "project", key = "#project.id") }, evict =
+	// {
+	// @CacheEvict(cacheNames = "projects", allEntries = true) })
 	@Override
 	public Map<String, Object> saveProject(Projects project) {
 		Map<String, Object> response = new HashMap<>();
@@ -200,48 +198,50 @@ public class ProjectServiceImpl implements ProjectService {
 		}
 		return response;
 	}
-	
+
 	@Override
 	public int verifyUserRoleToCreateNewProject() {
 		LOGGER.info("START : Verifying User Role to add new Projects");
 		String userId = Utils.getUserIdFromContext();
-		String userName =Utils.getUserName();
-				
+		String userName = Utils.getUserName();
+
 		String token = request.getHeader("Authorization").replace("Bearer ", "");
 		String authKey = request.getHeader("authKey");
-		//String url = "http://authdev.epsoftinc.in/authorizationservice/api/v1/user/role/userId/"+userId;
-		String url = roleURL+userId;
-		
+		// String url =
+		// "http://authdev.epsoftinc.in/authorizationservice/api/v1/user/role/userId/"+userId;
+		String url = roleURL + userId;
+
 		RestTemplate restTemplate = new RestTemplate();
 		HttpHeaders headers = new HttpHeaders();
 		headers.set("Accept", MediaType.APPLICATION_JSON_VALUE);
 		headers.setBearerAuth(token);
 		headers.set("authKey", authKey);
-		
+
 		UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(url);
 		org.springframework.http.HttpEntity<?> entity = new org.springframework.http.HttpEntity<>(headers);
 		String uri = builder.build().encode().toString();
 		uri = uri.replace("%20", " ");
 		org.springframework.http.HttpEntity<String> response = restTemplate.exchange(uri, HttpMethod.GET, entity,
-		String.class);
-				
+				String.class);
+
 		JSONObject objJsonObject = new JSONObject(response.getBody().toString());
-		JSONArray jsonArray = (JSONArray)objJsonObject.get("message");
-		String userRole =null;
+		JSONArray jsonArray = (JSONArray) objJsonObject.get("message");
+		String userRole = null;
 		for (Object o : jsonArray) {
 			JSONObject jsonLineItem = (JSONObject) o;
 			userRole = jsonLineItem.getString("displayName");
 		}
-		
-		int userProjectCount =0;
-		if(userRole.contains("User")) {
+
+		int userProjectCount = 0;
+		if (userRole.contains("User")) {
 			userProjectCount = projectsRepository.getCreatedProjectCount(userName);
 		}
 		return userProjectCount;
-		}
+	}
 
-	//@Caching(put = { @CachePut(value = "project", key = "#projects.id") }, evict = {
-			//@CacheEvict(cacheNames = "projects", allEntries = true) })
+	// @Caching(put = { @CachePut(value = "project", key = "#projects.id") }, evict
+	// = {
+	// @CacheEvict(cacheNames = "projects", allEntries = true) })
 	@Override
 	public Map<String, Object> updateProject(Projects projects) {
 		Map<String, Object> map = new HashMap<>();
@@ -345,9 +345,8 @@ public class ProjectServiceImpl implements ProjectService {
 			list.add(1, projects);
 
 			return list;
-		}else if(roles != null && roles.contains("Process Architect")||roles.contains("User") )
-			{
-			
+		} else if (roles != null && roles.contains("Process Architect") || roles.contains("User")) {
+
 			projects = projectsRepository.findByNameAndResourceAndCategory(name, email, processNames);
 			projects.forEach(x -> {
 				if (x.getProgram() != null)
@@ -380,10 +379,10 @@ public class ProjectServiceImpl implements ProjectService {
 			list.add(1, projects);
 
 			return list;
-			
-			}else if (roles != null && (roles.contains("RPA Developer") || roles.contains("Process Analyst"))) {
+
+		} else if (roles != null && (roles.contains("RPA Developer") || roles.contains("Process Analyst"))) {
 			// List<Object> list = new ArrayList<>();
-			projects = projectsRepository.findByResourceAndCategory( email, processNames);
+			projects = projectsRepository.findByResourceAndCategory(email, processNames);
 			projects.forEach(x -> {
 				if (x.getProgram() != null)
 					x.setType("Project");
@@ -913,6 +912,20 @@ public class ProjectServiceImpl implements ProjectService {
 	public List<Initiatives> fetchAllInitiatives() {
 		List<Initiatives> list = initiativesRepo.findAll();
 		return list;
+	}
+
+	@Override
+	public Object getProjectsByProgramId(Long programId) {
+
+		Object program = null;
+		try {
+			program = programsRepository.findById(programId);
+		} catch (Exception e) {
+
+			LOGGER.error("Exception occurred :" + e.getMessage());
+		}
+		// System.out.println(program);
+		return program;
 	}
 
 }
