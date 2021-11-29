@@ -2,7 +2,10 @@ package com.epsoft.ezflow.program.repository;
 
 import java.util.List;
 
+import javax.transaction.Transactional;
+
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
@@ -20,5 +23,16 @@ public interface CategoryRepository extends JpaRepository<Category, Long> {
 
 	@Query(nativeQuery = true, value = "SELECT category_name FROM category where category_id IN (?1)")
 	List<String> getCategoryNameById(List<Long> categoryIds);
+
+	@Transactional
+	@Modifying
+	@Query(nativeQuery = true, value = "update user_category set category_id = ?1 where user_id = ?2")
+	public void updateDeptName(Integer categoryId,String user);
+
+	@Query(nativeQuery = true, value = "SELECT category_id FROM category where category_name = ?1 ")
+	public Integer findByDeptName(String defaultDeptName);
+
+	@Query(nativeQuery = true, value = "SELECT user_id FROM user_category where category_id = ?1 ")
+	List<String> findByDeptId(Long categoryId);
 
 }

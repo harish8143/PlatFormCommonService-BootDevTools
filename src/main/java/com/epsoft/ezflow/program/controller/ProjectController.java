@@ -9,6 +9,8 @@ import java.util.Optional;
 
 import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cloud.context.config.annotation.RefreshScope;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -44,6 +46,7 @@ import com.epsoft.ezflow.program.repository.StatusRepo;
 
 @CrossOrigin
 @RestController
+@RefreshScope
 @RequestMapping("/platform-service/project")
 public class ProjectController {
 
@@ -57,14 +60,18 @@ public class ProjectController {
 	
 	@Autowired
 	InitiativesRepo initiativesRepo;
+	
+	@Value("${freetrailprojectlimit}")
+	int freeTrialProjectLimit;
 
 	@PostMapping(value = "/create")
 	public ResponseEntity<Map<String, Object>> createProject(@RequestBody Projects project) {
 		Map<String, Object> response = new HashMap<>();
 		//Usage Limitation for User Role!!
+		
 		int  userProjectCount = projectService.verifyUserRoleToCreateNewProject();
-		if(userProjectCount == 1) {
-			response.put("message", "You have limited access to this product. Please contact EZFlow support team for more details.");
+		if(userProjectCount == freeTrialProjectLimit) {
+			response.put(Constants.MESSAGE, Constants.USAGE_LIMITATION);
 			return new ResponseEntity<Map<String, Object>>(response, HttpStatus.OK);
 		}
 		
@@ -106,6 +113,22 @@ public class ProjectController {
 		}
 		return new ResponseEntity<>(projects, HttpStatus.OK);
 	}
+	
+	@GetMapping(value = "/getProgramDetailsById")
+	public ResponseEntity<?> getProgramDetailsById(Long programId) {
+		LOGGER.debug("START: getProgramDetailsById() method");
+	
+		Object projects;
+		try {
+			projects = projectService.getProjectsByProgramId(programId);
+		} catch (Exception e) {
+			LOGGER.error("Error occured while fetching programs" + e.getMessage());
+			return new ResponseEntity<>(Constants.RECORD_NOT_FOUND, HttpStatus.OK);
+		}
+		return new ResponseEntity<>(projects, HttpStatus.OK);
+	}
+	
+	
 
 	@PostMapping(value = "/deleteproject")
 	public ResponseEntity<Map<String, Object>> deleteProject(@RequestBody List<Projects> projects) {
@@ -187,13 +210,6 @@ public class ProjectController {
 	public ResponseEntity<Map<String, Object>> addProjectToProgram(@RequestParam("programId") Long programId,
 			@RequestBody Projects project) {
 		Map<String, Object> response = new HashMap<>();
-		
-		//Usage Limitation for User Role!!
-		//int  userProjectCount = projectService.verifyUserRoleToCreateNewProject();
-		//if(userProjectCount == 1) {
-		//response.put(Constants.MESSAGE, Constants.USAGE_LIMITATION);
-		//return new ResponseEntity<Map<String, Object>>(response, HttpStatus.OK);
-		//}
 		response = projectService.saveProjectToProgram(project, programId);
 		return new ResponseEntity<Map<String, Object>>(response, HttpStatus.OK);
 
