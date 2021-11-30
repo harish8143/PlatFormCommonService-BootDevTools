@@ -89,9 +89,9 @@ public class CategoryServiceImpl implements CategoryService {
 	public List<Category> deleteCategory(List<Category> categoryList) throws Exception {
 		List<Category> list = new ArrayList();
 		String defaultDeptName = "Admin";
+		Integer deptId = categoryRepo.findByDeptName(defaultDeptName);
 		for (Category category : categoryList) {
 			List<String> usersList = categoryRepo.findByDeptId(category.getCategoryId());
-			Integer deptId = categoryRepo.findByDeptName(defaultDeptName);
 			for(String user : usersList) {
 				categoryRepo.updateDeptName(deptId,user);
 			}
