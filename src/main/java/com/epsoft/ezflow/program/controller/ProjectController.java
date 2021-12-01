@@ -68,10 +68,10 @@ public class ProjectController {
 	public ResponseEntity<Map<String, Object>> createProject(@RequestBody Projects project) {
 		Map<String, Object> response = new HashMap<>();
 		//Usage Limitation for User Role!!
-		
 		int  userProjectCount = projectService.verifyUserRoleToCreateNewProject();
 		if(userProjectCount == freeTrialProjectLimit) {
-			response.put(Constants.MESSAGE, Constants.USAGE_LIMITATION);
+			response.put("errorCode", ProgramErrorCodes.USAGE_LIMITATION.getErrorCode());
+			response.put("errorMessage", ProgramErrorCodes.USAGE_LIMITATION.getErrorMsg());
 			return new ResponseEntity<Map<String, Object>>(response, HttpStatus.OK);
 		}
 		
