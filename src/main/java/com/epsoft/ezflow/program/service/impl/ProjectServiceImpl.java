@@ -733,13 +733,45 @@ public class ProjectServiceImpl implements ProjectService {
 	}
 
 	@Override
-	public List<Projects> getProjects(String timezone) {
+	public List<Projects> getProjects(String timezone,String roles, String name, String email) {
 		List<Projects> projects = new ArrayList<>();
 
 		List<String> userids = userCategoryRepo.getUsersByCategoryId(Utils.getDepartments());
 
 		try {
-			projects = projectsRepository.getUnassignedProjectsByUserInDept(userids);
+			//projects = projectsRepository.getUnassignedProjectsByUserInDept(userids);
+			List<String> catgoryList = categoryRepo.getCategoryNameById(Utils.getDepartments());
+
+			List<String> processNames = bpmnProcessInfoRepo.getProcessNameByCategory(catgoryList);
+
+			if (roles != null && roles.contains("Process Owner")) {
+				projects = projectsRepository.findByNameAndResourceAndCategoryAndOwner(name, email, processNames).stream().filter(x->x.getProgram()==null).collect(Collectors.toList());
+				
+				return projects;
+			} else if (roles != null && roles.contains("Process Architect") || roles.contains("User")) {
+
+				projects = projectsRepository.findByNameAndResourceAndCategory(name, email, processNames).stream().filter(x->x.getProgram()==null).collect(Collectors.toList());
+				
+
+				return projects;
+
+			} else if (roles != null && (roles.contains("RPA Developer") || roles.contains("Process Analyst"))) {
+				
+				projects = projectsRepository.findByResourceAndCategory(email, processNames).stream().filter(x->x.getProgram()==null).collect(Collectors.toList());
+				
+				return projects;
+			}
+
+			else if (roles.contains("System Admin")) {
+				projects = projectsRepository.getUnassignedProjectsByUserInDept(userids);
+
+				return projects;
+			} else {
+				
+				return projects;
+			}
+
+
 
 		} catch (Exception e) {
 			e.printStackTrace();

@@ -194,11 +194,12 @@ public class ProjectController {
 	}
 
 	@GetMapping(value = "/getUnassignedProjects")
-	public ResponseEntity<?> getProjects(@RequestHeader("timezone") String timezone) {
+	public ResponseEntity<?> getProjects(@RequestHeader("timezone") String timezone,String roles, String name,
+			String email) {
 
 		List<Projects> projects = new ArrayList<>();
 		try {
-			projects = projectService.getProjects(timezone);
+			projects = projectService.getProjects(timezone,roles,name,email);
 		} catch (Exception e) {
 			LOGGER.error("Error occured while fetching programs" + e.getMessage());
 			return new ResponseEntity<>(Constants.RECORD_NOT_FOUND, HttpStatus.OK);
