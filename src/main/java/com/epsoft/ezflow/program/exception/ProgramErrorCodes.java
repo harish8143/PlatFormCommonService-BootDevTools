@@ -7,7 +7,8 @@ public enum ProgramErrorCodes {
 	PROJECT_EXISTED(8003, "Project name already exists"),
 	DATA_NOT_FOUND(8004, "No data found"),
 	SQL_EXCEPTION(8005,"Failed to estabilsh connection"),
-	RESOURCE_FAILED(8006, "Failed to add the Reources details to the Project");
+	RESOURCE_FAILED(8006, "Failed to add the Reources details to the Project"),
+	USAGE_LIMITATION(8007,"You have limited access to this product. Please contact EZFlow support team for more details.");
 	
 	
 	

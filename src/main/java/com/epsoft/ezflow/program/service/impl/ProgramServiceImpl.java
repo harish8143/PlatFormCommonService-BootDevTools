@@ -228,6 +228,7 @@ public class ProgramServiceImpl implements ProgramService{
         font2.setFontHeightInPoints((short)12);
         
         headStyle = workbook.createCellStyle();
+        headStyle.setWrapText(true);
         HSSFWorkbook hwb = new HSSFWorkbook();
         HSSFPalette palette = hwb.getCustomPalette();
         HSSFColor myColor = palette.findSimilarColor(0, 28, 71);

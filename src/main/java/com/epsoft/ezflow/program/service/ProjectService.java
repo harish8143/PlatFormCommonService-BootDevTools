@@ -29,7 +29,7 @@ public interface ProjectService {
 
 	Map<String, Object> updateResources(Projects projects);
 
-	List<Projects> getProjects(String timezone);
+	List<Projects> getProjects(String timezone, String roles, String name, String email);
 
 	Map<String, Object> saveProjectToProgram(Projects project, Long programId);
 
