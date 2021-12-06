@@ -214,7 +214,7 @@ public class CategoryServiceImpl implements CategoryService {
 		headers.add("asimovUser", "user");
 		HttpEntity<String> entity = new HttpEntity<String>(requestObject.toString(), headers);
 		RestTemplate restTemplate = new RestTemplate();
-		restTemplate.exchange("http://10.11.0.127:8080/camunda/api/engine/engine/" + enginename + "/group/create",
+		restTemplate.exchange(authorizationUrl + enginename + "/group/create",
 				HttpMethod.POST, entity, String.class).getBody();
 
 		// create cockpit authorization
