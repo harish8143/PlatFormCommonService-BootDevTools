@@ -1,5 +1,7 @@
 package com.epsoft.ezflow.program.service.impl;
 
+import java.sql.Connection;
+import java.sql.SQLException;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.ArrayList;
@@ -11,27 +13,44 @@ import java.util.Optional;
 import java.util.Properties;
 import java.util.stream.Collectors;
 
+import javax.servlet.http.HttpServletRequest;
+
 import org.apache.kafka.clients.admin.AdminClient;
 import org.apache.kafka.clients.admin.AdminClientConfig;
 import org.apache.kafka.clients.admin.NewTopic;
 import org.apache.log4j.Logger;
+import org.json.JSONArray;
+import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.annotation.CacheConfig;
 import org.springframework.cache.annotation.CacheEvict;
-import org.springframework.cache.annotation.CachePut;
-import org.springframework.cache.annotation.Caching;
+import org.springframework.cloud.context.config.annotation.RefreshScope;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.BeanPropertyRowMapper;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.datasource.SingleConnectionDataSource;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestTemplate;
+import org.springframework.web.util.UriComponentsBuilder;
 
 import com.aiotal.clientlib.authentication.util.Utils;
 import com.epsoft.ezflow.program.config.TimezoneConverter;
 import com.epsoft.ezflow.program.exception.Constants;
 import com.epsoft.ezflow.program.exception.ProgramErrorCodes;
+import com.epsoft.ezflow.program.model.Initiatives;
 import com.epsoft.ezflow.program.model.Programs;
 import com.epsoft.ezflow.program.model.Projects;
 import com.epsoft.ezflow.program.model.Resources;
 import com.epsoft.ezflow.program.model.Status;
 import com.epsoft.ezflow.program.model.Tasks;
+import com.epsoft.ezflow.program.model.Users;
+import com.epsoft.ezflow.program.repository.BpmnProcessInfoRepo;
+import com.epsoft.ezflow.program.repository.CategoryRepository;
+import com.epsoft.ezflow.program.repository.InitiativesRepo;
 import com.epsoft.ezflow.program.repository.ProgramsRepository;
 import com.epsoft.ezflow.program.repository.ProjectsRepository;
 import com.epsoft.ezflow.program.repository.ResourcesRepository;
@@ -39,10 +58,15 @@ import com.epsoft.ezflow.program.repository.StatusRepo;
 import com.epsoft.ezflow.program.repository.TaskCommentsRepository;
 import com.epsoft.ezflow.program.repository.TaskHistoryRepo;
 import com.epsoft.ezflow.program.repository.TasksRepository;
+import com.epsoft.ezflow.program.repository.UserCategoryRepo;
 import com.epsoft.ezflow.program.service.ProjectService;
+import com.zaxxer.hikari.HikariConfig;
+import com.zaxxer.hikari.HikariDataSource;
 
 @Service
 @CacheConfig(cacheNames = "projectCache")
+@Configuration
+@RefreshScope
 public class ProjectServiceImpl implements ProjectService {
 
 	public static Logger LOGGER = Logger.getLogger(ProjectServiceImpl.class);
@@ -66,7 +90,19 @@ public class ProjectServiceImpl implements ProjectService {
 	TaskHistoryRepo taskHistoryRepo;
 
 	@Autowired
+	UserCategoryRepo userCategoryRepo;
+
+	@Autowired
+	CategoryRepository categoryRepo;
+
+	@Autowired
 	StatusRepo statusRepo;
+
+	@Autowired
+	InitiativesRepo initiativesRepo;
+
+	@Autowired
+	HttpServletRequest request;
 
 	@Value("${spring.kafka.bootstrap-servers}")
 	private String kafkaServer;
@@ -86,8 +122,27 @@ public class ProjectServiceImpl implements ProjectService {
 	@Value("${vcm.process.grp.topic.prefix}")
 	private String vcmProcessGrpTopicName;
 
-	@Caching(put = { @CachePut(value = "project", key = "#project.id") }, evict = {
-			@CacheEvict(cacheNames = "projects", allEntries = true) })
+	@Value("${environment}")
+	String environment;
+
+	@Value("${envusername}")
+	String envusername;
+
+	@Value("${envpassword}")
+	String envpassword;
+
+	@Value("${envdb}")
+	String envdb;
+
+	@Value("${authorization.service.role.url}")
+	private String roleURL;
+
+	@Autowired
+	BpmnProcessInfoRepo bpmnProcessInfoRepo;
+
+	// @Caching(put = { @CachePut(value = "project", key = "#project.id") }, evict =
+	// {
+	// @CacheEvict(cacheNames = "projects", allEntries = true) })
 	@Override
 	public Map<String, Object> saveProject(Projects project) {
 		Map<String, Object> response = new HashMap<>();
@@ -144,8 +199,49 @@ public class ProjectServiceImpl implements ProjectService {
 		return response;
 	}
 
-	@Caching(put = { @CachePut(value = "project", key = "#projects.id") }, evict = {
-			@CacheEvict(cacheNames = "projects", allEntries = true) })
+	@Override
+	public int verifyUserRoleToCreateNewProject() {
+		LOGGER.info("START : Verifying User Role to add new Projects");
+		String userId = Utils.getUserIdFromContext();
+		String userName = Utils.getUserName();
+
+		String token = request.getHeader("Authorization").replace("Bearer ", "");
+		String authKey = request.getHeader("authKey");
+		// String url =
+		// "http://authdev.epsoftinc.in/authorizationservice/api/v1/user/role/userId/"+userId;
+		String url = roleURL + userId;
+
+		RestTemplate restTemplate = new RestTemplate();
+		HttpHeaders headers = new HttpHeaders();
+		headers.set("Accept", MediaType.APPLICATION_JSON_VALUE);
+		headers.setBearerAuth(token);
+		headers.set("authKey", authKey);
+
+		UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(url);
+		org.springframework.http.HttpEntity<?> entity = new org.springframework.http.HttpEntity<>(headers);
+		String uri = builder.build().encode().toString();
+		uri = uri.replace("%20", " ");
+		org.springframework.http.HttpEntity<String> response = restTemplate.exchange(uri, HttpMethod.GET, entity,
+				String.class);
+
+		JSONObject objJsonObject = new JSONObject(response.getBody().toString());
+		JSONArray jsonArray = (JSONArray) objJsonObject.get("message");
+		String userRole = null;
+		for (Object o : jsonArray) {
+			JSONObject jsonLineItem = (JSONObject) o;
+			userRole = jsonLineItem.getString("displayName");
+		}
+
+		int userProjectCount = 0;
+		if (userRole.contains("User")) {
+			userProjectCount = projectsRepository.getCreatedProjectCount(userName);
+		}
+		return userProjectCount;
+	}
+
+	// @Caching(put = { @CachePut(value = "project", key = "#projects.id") }, evict
+	// = {
+	// @CacheEvict(cacheNames = "projects", allEntries = true) })
 	@Override
 	public Map<String, Object> updateProject(Projects projects) {
 		Map<String, Object> map = new HashMap<>();
@@ -206,39 +302,278 @@ public class ProjectServiceImpl implements ProjectService {
 		return map;
 	}
 
-	//@Cacheable(cacheNames = "projects")
 	@Override
-	public List<Object> fetchAll(String timezone) {
-		List<Projects> projects = projectsRepository.findAll();
-		projects.forEach(x -> {
-			if (x.getProgram() != null)
-				x.setType("Project");
-			try {
-				x.setLastModifiedTimestamp(TimezoneConverter.getLocalDateTime(x.getLastModifiedTimestamp(), timezone));
-				x.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(x.getCreatedTimestamp(), timezone));
-			} catch (Exception e) {
-				e.printStackTrace();
-				LOGGER.error("Error occured while converting timestamp");
-			}
-
-		});
-		List<Programs> programs = programsRepository.findAll();
-		programs.forEach(x -> {
-			x.setType("Program");
-			try {
-				x.setLastModifiedTimestamp(TimezoneConverter.getLocalDateTime(x.getLastModifiedTimestamp(), timezone));
-				x.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(x.getCreatedTimestamp(), timezone));
-			} catch (Exception e) {
-				e.printStackTrace();
-				LOGGER.error("Error occured while converting timestamp");
-			}
-
-		});
+	public List<Object> fetchAllByDept(String timezone, String roles, String name, String email) {
 		List<Object> list = new ArrayList<>();
-		list.add(programs);
-		list.add(1, projects);
+		List<Projects> projects = new ArrayList();
+		List<Programs> programs = new ArrayList();
 
-		return list;
+		List<String> catgoryList = categoryRepo.getCategoryNameById(Utils.getDepartments());
+
+		List<String> processNames = bpmnProcessInfoRepo.getProcessNameByCategory(catgoryList);
+
+		if (roles != null && roles.contains("Process Owner")) {
+			projects = projectsRepository.findByNameAndResourceAndCategoryAndOwner(name, email, processNames);
+			projects.forEach(x -> {
+				if (x.getProgram() != null)
+					x.setType("Project");
+				try {
+					x.setLastModifiedTimestamp(
+							TimezoneConverter.getLocalDateTime(x.getLastModifiedTimestamp(), timezone));
+					x.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(x.getCreatedTimestamp(), timezone));
+				} catch (Exception e) {
+					e.printStackTrace();
+					LOGGER.error("Error occured while converting timestamp");
+				}
+
+			});
+			programs = programsRepository.findByNameAndProcess(name, processNames);
+			programs.forEach(x -> {
+				x.setType("Program");
+				try {
+					x.setLastModifiedTimestamp(
+							TimezoneConverter.getLocalDateTime(x.getLastModifiedTimestamp(), timezone));
+					x.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(x.getCreatedTimestamp(), timezone));
+				} catch (Exception e) {
+					e.printStackTrace();
+					LOGGER.error("Error occured while converting timestamp");
+				}
+
+			});
+			// List<Object> list = new ArrayList<>();
+			list.add(programs);
+			list.add(1, projects);
+
+			return list;
+		} else if (roles != null && roles.contains("Process Architect") || roles.contains("User")) {
+
+			projects = projectsRepository.findByNameAndResourceAndCategory(name, email, processNames);
+			projects.forEach(x -> {
+				if (x.getProgram() != null)
+					x.setType("Project");
+				try {
+					x.setLastModifiedTimestamp(
+							TimezoneConverter.getLocalDateTime(x.getLastModifiedTimestamp(), timezone));
+					x.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(x.getCreatedTimestamp(), timezone));
+				} catch (Exception e) {
+					e.printStackTrace();
+					LOGGER.error("Error occured while converting timestamp");
+				}
+
+			});
+			programs = programsRepository.findByNameAndProcess(name, processNames);
+			programs.forEach(x -> {
+				x.setType("Program");
+				try {
+					x.setLastModifiedTimestamp(
+							TimezoneConverter.getLocalDateTime(x.getLastModifiedTimestamp(), timezone));
+					x.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(x.getCreatedTimestamp(), timezone));
+				} catch (Exception e) {
+					e.printStackTrace();
+					LOGGER.error("Error occured while converting timestamp");
+				}
+
+			});
+			// List<Object> list = new ArrayList<>();
+			list.add(programs);
+			list.add(1, projects);
+
+			return list;
+
+		} else if (roles != null && (roles.contains("RPA Developer") || roles.contains("Process Analyst"))) {
+			// List<Object> list = new ArrayList<>();
+			projects = projectsRepository.findByResourceAndCategory(email, processNames);
+			projects.forEach(x -> {
+				if (x.getProgram() != null)
+					x.setType("Project");
+				try {
+					x.setLastModifiedTimestamp(
+							TimezoneConverter.getLocalDateTime(x.getLastModifiedTimestamp(), timezone));
+					x.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(x.getCreatedTimestamp(), timezone));
+				} catch (Exception e) {
+					e.printStackTrace();
+					LOGGER.error("Error occured while converting timestamp");
+				}
+
+			});
+			// list.add(projects);
+			programs = programsRepository.findByNameAndProcess("NA", processNames);
+			programs.forEach(x -> {
+				x.setType("Program");
+				try {
+					x.setLastModifiedTimestamp(
+							TimezoneConverter.getLocalDateTime(x.getLastModifiedTimestamp(), timezone));
+					x.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(x.getCreatedTimestamp(), timezone));
+				} catch (Exception e) {
+					e.printStackTrace();
+					LOGGER.error("Error occured while converting timestamp");
+				}
+
+			});
+			// List<Object> list = new ArrayList<>();
+			list.add(programs);
+			list.add(1, projects);
+			return list;
+		}
+
+		else if (roles.contains("System Admin")) {
+			projects = projectsRepository.findAll();
+			projects.forEach(x -> {
+				if (x.getProgram() != null)
+					x.setType("Project");
+				try {
+					x.setLastModifiedTimestamp(
+							TimezoneConverter.getLocalDateTime(x.getLastModifiedTimestamp(), timezone));
+					x.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(x.getCreatedTimestamp(), timezone));
+				} catch (Exception e) {
+					e.printStackTrace();
+					LOGGER.error("Error occured while converting timestamp");
+				}
+
+			});
+			programs = programsRepository.findAll();
+			programs.forEach(x -> {
+				x.setType("Program");
+				try {
+					x.setLastModifiedTimestamp(
+							TimezoneConverter.getLocalDateTime(x.getLastModifiedTimestamp(), timezone));
+					x.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(x.getCreatedTimestamp(), timezone));
+				} catch (Exception e) {
+					e.printStackTrace();
+					LOGGER.error("Error occured while converting timestamp");
+				}
+
+			});
+			// List<Object> list = new ArrayList<>();
+			list.add(programs);
+			list.add(1, projects);
+
+			return list;
+		} else {
+			list.add(programs);
+			list.add(1, projects);
+			return list;
+		}
+
+		// return null;
+	}
+
+	// @Cacheable(cacheNames = "projects")
+	@Override
+	public List<Object> fetchAll(String timezone, String roles, String name, String email) {
+		List<Object> list = new ArrayList<>();
+		List<Projects> projects = new ArrayList();
+		List<Programs> programs = new ArrayList();
+
+		if (roles != null && roles.contains("Process Owner") || roles.contains("Process Architect")) {
+			projects = projectsRepository.findByNameAndResource(name, email);
+			projects.forEach(x -> {
+				if (x.getProgram() != null)
+					x.setType("Project");
+				try {
+					x.setLastModifiedTimestamp(
+							TimezoneConverter.getLocalDateTime(x.getLastModifiedTimestamp(), timezone));
+					x.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(x.getCreatedTimestamp(), timezone));
+				} catch (Exception e) {
+					e.printStackTrace();
+					LOGGER.error("Error occured while converting timestamp");
+				}
+
+			});
+			programs = programsRepository.findByName(name);
+			programs.forEach(x -> {
+				x.setType("Program");
+				try {
+					x.setLastModifiedTimestamp(
+							TimezoneConverter.getLocalDateTime(x.getLastModifiedTimestamp(), timezone));
+					x.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(x.getCreatedTimestamp(), timezone));
+				} catch (Exception e) {
+					e.printStackTrace();
+					LOGGER.error("Error occured while converting timestamp");
+				}
+
+			});
+			// List<Object> list = new ArrayList<>();
+			list.add(programs);
+			list.add(1, projects);
+
+			return list;
+		} else if (roles.contains("RPA Developer") || roles.contains("Process Analyst")) {
+			// List<Object> list = new ArrayList<>();
+			projects = projectsRepository.findByNameAndResource("NA", email);
+			projects.forEach(x -> {
+				if (x.getProgram() != null)
+					x.setType("Project");
+				try {
+					x.setLastModifiedTimestamp(
+							TimezoneConverter.getLocalDateTime(x.getLastModifiedTimestamp(), timezone));
+					x.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(x.getCreatedTimestamp(), timezone));
+				} catch (Exception e) {
+					e.printStackTrace();
+					LOGGER.error("Error occured while converting timestamp");
+				}
+
+			});
+			// list.add(projects);
+			programs = programsRepository.findByName("NA");
+			programs.forEach(x -> {
+				x.setType("Program");
+				try {
+					x.setLastModifiedTimestamp(
+							TimezoneConverter.getLocalDateTime(x.getLastModifiedTimestamp(), timezone));
+					x.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(x.getCreatedTimestamp(), timezone));
+				} catch (Exception e) {
+					e.printStackTrace();
+					LOGGER.error("Error occured while converting timestamp");
+				}
+
+			});
+			// List<Object> list = new ArrayList<>();
+			list.add(programs);
+			list.add(1, projects);
+			return list;
+		}
+
+		else if (roles.contains("System Admin")) {
+			projects = projectsRepository.findAll();
+			projects.forEach(x -> {
+				if (x.getProgram() != null)
+					x.setType("Project");
+				try {
+					x.setLastModifiedTimestamp(
+							TimezoneConverter.getLocalDateTime(x.getLastModifiedTimestamp(), timezone));
+					x.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(x.getCreatedTimestamp(), timezone));
+				} catch (Exception e) {
+					e.printStackTrace();
+					LOGGER.error("Error occured while converting timestamp");
+				}
+
+			});
+			programs = programsRepository.findAll();
+			programs.forEach(x -> {
+				x.setType("Program");
+				try {
+					x.setLastModifiedTimestamp(
+							TimezoneConverter.getLocalDateTime(x.getLastModifiedTimestamp(), timezone));
+					x.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(x.getCreatedTimestamp(), timezone));
+				} catch (Exception e) {
+					e.printStackTrace();
+					LOGGER.error("Error occured while converting timestamp");
+				}
+
+			});
+			// List<Object> list = new ArrayList<>();
+			list.add(programs);
+			list.add(1, projects);
+
+			return list;
+		} else {
+			list.add(programs);
+			list.add(1, projects);
+			return list;
+		}
+
+		// return null;
 	}
 
 	@CacheEvict(cacheNames = "projects", allEntries = true)
@@ -263,7 +598,7 @@ public class ProjectServiceImpl implements ProjectService {
 						tasksRepository.deleteByProjectId(project.getId());
 
 						projectsRepository.deleteByProjectId(project.getId());
-						
+
 						map.put("message", "Project Deleted Successfully");
 					} else {
 						map.put("warningMessage", "Project can't be deleted with status " + projectStatus);
@@ -382,11 +717,61 @@ public class ProjectServiceImpl implements ProjectService {
 	}
 
 	@Override
-	public List<Projects> getProjects(String timezone) {
+	public List<Projects> getProjectsOld(String timezone) {
 		List<Projects> projects = new ArrayList<>();
 
 		try {
 			projects = projectsRepository.getUnassignedProjects();
+
+		} catch (Exception e) {
+			e.printStackTrace();
+			LOGGER.error("There is an error while adding resource to  project " + e.getMessage());
+
+		}
+
+		return projects;
+	}
+
+	@Override
+	public List<Projects> getProjects(String timezone,String roles, String name, String email) {
+		List<Projects> projects = new ArrayList<>();
+
+		List<String> userids = userCategoryRepo.getUsersByCategoryId(Utils.getDepartments());
+
+		try {
+			//projects = projectsRepository.getUnassignedProjectsByUserInDept(userids);
+			List<String> catgoryList = categoryRepo.getCategoryNameById(Utils.getDepartments());
+
+			List<String> processNames = bpmnProcessInfoRepo.getProcessNameByCategory(catgoryList);
+
+			if (roles != null && roles.contains("Process Owner")) {
+				projects = projectsRepository.findByNameAndResourceAndCategoryAndOwner(name, email, processNames).stream().filter(x->x.getProgram()==null).collect(Collectors.toList());
+				
+				return projects;
+			} else if (roles != null && roles.contains("Process Architect") || roles.contains("User")) {
+
+				projects = projectsRepository.findByNameAndResourceAndCategory(name, email, processNames).stream().filter(x->x.getProgram()==null).collect(Collectors.toList());
+				
+
+				return projects;
+
+			} else if (roles != null && (roles.contains("RPA Developer") || roles.contains("Process Analyst"))) {
+				
+				projects = projectsRepository.findByResourceAndCategory(email, processNames).stream().filter(x->x.getProgram()==null).collect(Collectors.toList());
+				
+				return projects;
+			}
+
+			else if (roles.contains("System Admin")) {
+				projects = projectsRepository.getUnassignedProjectsByUserInDept(userids);
+
+				return projects;
+			} else {
+				
+				return projects;
+			}
+
+
 
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -482,22 +867,97 @@ public class ProjectServiceImpl implements ProjectService {
 	public Map<String, Object> addProjectToexistingProgram(Long programId, List<Long> projectids) {
 		Map<String, Object> response = new HashMap<>();
 		for (Long projectId : projectids) {
-		try {
-			Projects projects = projectsRepository.findProjectById(projectId);
-			if (projects != null) {
-				projectsRepository.addProjectToProgramById(programId, projectId);
-				response.put(Constants.MESSAGE, Constants.PROJECT_ADDED);
-				response.put("status", "Project Added Successfully");
-			}
+			try {
+				Projects projects = projectsRepository.findProjectById(projectId);
+				if (projects != null) {
+					projectsRepository.addProjectToProgramById(programId, projectId);
+					response.put(Constants.MESSAGE, Constants.PROJECT_ADDED);
+					response.put("status", "Project Added Successfully");
+				}
 
-		} catch (Exception e) {
-			e.printStackTrace();
-			LOGGER.error("There is an error while linking Project to program " + e.getMessage());
-			response.put("errorCode", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorCode());
-			response.put("errorMessage", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorMsg());
-		}
+			} catch (Exception e) {
+				e.printStackTrace();
+				LOGGER.error("There is an error while linking Project to program " + e.getMessage());
+				response.put("errorCode", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorCode());
+				response.put("errorMessage", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorMsg());
+			}
 		}
 		return response;
 
 	}
+
+	@Override
+	public List<Users> getAllUsersByDept() {
+		LOGGER.info("getAllUsersByDept : method started ");
+		List<Users> users = new ArrayList<>();
+		Connection conn = null;
+		try {
+			conn = getJdbcTemplateConn();
+			JdbcTemplate template = new JdbcTemplate(new SingleConnectionDataSource(conn, false));
+
+			List<String> deptList = categoryRepo.getCategoryNameById(Utils.getDepartments());
+			StringBuilder query = new StringBuilder();
+			for (int i = 0; i < deptList.size(); i++) {
+				if (deptList.size() - 1 == i) {
+					query.append("'" + deptList.get(i) + "'");
+				} else {
+					query.append("'" + deptList.get(i) + "'").append(",");
+				}
+			}
+
+			String sql = "SELECT * from public.users where department IN (" + query + ")";
+
+			users = template.query(sql, new BeanPropertyRowMapper<Users>(Users.class));
+			conn.close();
+		} catch (SQLException e) {
+			LOGGER.error("Error occured while fetching data from users " + e.getMessage());
+
+			try {
+				conn.close();
+			} catch (SQLException e1) {
+				LOGGER.error("Error closing DB connection " + e.getMessage());
+
+			}
+
+			LOGGER.error("Error closing DB connection " + e.getMessage());
+		}
+
+		return users;
+	}
+
+	private Connection getJdbcTemplateConn() throws SQLException {
+		HikariConfig config = new HikariConfig();
+		String url = "jdbc:postgresql://" + environment + ":5432/" + envdb + "?currentSchema=public";
+		config.setJdbcUrl(url);
+		config.setUsername(envusername);
+		config.setPassword(envpassword);
+		config.setDriverClassName("org.postgresql.Driver");
+		config.setIdleTimeout(6000);
+		config.setMaxLifetime(60000);
+		config.setMinimumIdle(0);
+		config.setMaximumPoolSize(5);
+		HikariDataSource dataSource = new HikariDataSource(config);
+		Connection con = dataSource.getConnection();
+		return con;
+	}
+
+	public List<Initiatives> fetchAllInitiatives() {
+		List<Initiatives> list = initiativesRepo.findAll();
+		return list;
+	}
+
+	@Override
+	public Object getProjectsByProgramId(Long programId) {
+
+		Object program = null;
+		try {
+			program = programsRepository.findById(programId);
+		} catch (Exception e) {
+
+			LOGGER.error("Exception occurred :" + e.getMessage());
+		}
+		// System.out.println(program);
+		return program;
+	}
+
 }

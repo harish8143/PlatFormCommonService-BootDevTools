@@ -6,29 +6,25 @@ import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
 import java.sql.Statement;
-import java.util.ArrayList;
-import java.util.Base64;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Base64.Encoder;
 
 import org.apache.log4j.Logger;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.json.JSONException;
-
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cloud.context.config.annotation.RefreshScope;
+import org.springframework.context.annotation.Configuration;
 import org.springframework.stereotype.Service;
 
-import com.epsoft.ezflow.program.controller.TicketController;
 import com.epsoft.ezflow.program.exception.Constants;
 import com.epsoft.ezflow.program.service.TicketService;
-
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 
 @Service
+@Configuration
+@RefreshScope
 public class TicketServiceImpl implements TicketService
 {
 	public static Logger LOGGER = Logger.getLogger(TicketServiceImpl.class);
@@ -69,7 +65,7 @@ public class TicketServiceImpl implements TicketService
 		dbConfig.setJdbcUrl(jdbcurl);
 		dbConfig.setUsername("postgres");
 		dbConfig.setPassword("Litchi2005");
-		dbConfig.setMinimumIdle(1);
+		dbConfig.setMinimumIdle(0);
 		dbConfig.setMaximumPoolSize(2);
 		dbConfig.setIdleTimeout(10000);
 		dbConfig.setMaxLifetime(1000);
@@ -116,7 +112,7 @@ public class TicketServiceImpl implements TicketService
 		dbConfig.setJdbcUrl(jdbcurl);
 		dbConfig.setUsername("postgres");
 		dbConfig.setPassword("Litchi2005");
-		dbConfig.setMinimumIdle(1);
+		dbConfig.setMinimumIdle(0);
 		dbConfig.setMaximumPoolSize(2);
 		dbConfig.setIdleTimeout(10000);
 		dbConfig.setMaxLifetime(1000);
@@ -192,7 +188,7 @@ public class TicketServiceImpl implements TicketService
 		dbConfig.setJdbcUrl(jdbcurl);
 		dbConfig.setUsername("postgres");
 		dbConfig.setPassword("Litchi2005");
-		dbConfig.setMinimumIdle(1);
+		dbConfig.setMinimumIdle(0);
 		dbConfig.setMaximumPoolSize(2);
 		dbConfig.setIdleTimeout(10000);
 		dbConfig.setMaxLifetime(1000);
