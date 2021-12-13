@@ -7,9 +7,9 @@ spring:
       port: 8500
       config:
         enabled: true
-        prefix: config
+        prefix: git/app-config/master
         defaultContext: application
-        data-key: dev/data
+        data-key: properties/application-dev.yaml
         profileSeparator: '::'
         format: YAML
     vault:
