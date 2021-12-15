@@ -9,7 +9,7 @@ spring:
         enabled: true
         prefix: git/app-config/master
         defaultContext: application
-        data-key: qa/data
+        data-key: properties/application-qa.yaml
         profileSeparator: '::'
         format: YAML
     vault:
