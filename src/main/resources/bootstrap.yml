@@ -7,7 +7,7 @@ spring:
       port: 8500
       config:
         enabled: true
-        prefix: config
+        prefix: git/app-config/master
         defaultContext: application
         data-key: qa/data
         profileSeparator: '::'
