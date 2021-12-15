@@ -4,7 +4,6 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration;
 import org.springframework.context.annotation.ComponentScan;
-
 import com.epsoft.ezflow.program.controller.ProgramController;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.context.annotation.Bean;
@@ -21,7 +20,7 @@ import org.apache.log4j.Logger;
  */
 
 @SpringBootApplication(exclude = DataSourceAutoConfiguration.class)
-@ComponentScan(basePackages = {"com.epsoft.ezflow.program", "com.aiotal.clientlib.authentication.*","com.aiotal.clientlib.multitenancy.*"})
+@ComponentScan(basePackages = {"com.epsoft.ezflow.program.*", "com.aiotal.clientlib.authentication.*","com.aiotal.clientlib.multitenancy.*"})
 public class ProgramApplication {
 	public static Logger LOGGER = Logger.getLogger(ProgramController.class);
 
