@@ -252,7 +252,8 @@ public class DashboardServiceImpl implements DashboardService {
 
 			List<String> catgoryList = categoryRepo.getCategoryNameById(Utils.getDepartments());
 			List<String> processNames = bpmnProcessInfoRepo.getProcessNameByCategory(catgoryList);
-			List<Projects> projects = projectsRepository.findByNameAndResourceAndCategory(name, email, processNames);
+			List<Projects> projects = projectsRepository.findByNameAndResourceAndCategory(name, email, processNames).stream()
+					.filter(project -> project.getStatus().equals("Closed")).collect(Collectors.toList());
 
 			if (duration.equalsIgnoreCase("all")) {
 				projects.forEach(project -> {
@@ -284,7 +285,8 @@ public class DashboardServiceImpl implements DashboardService {
 		} else if (roles != null && (roles.contains("RPA Developer") || roles.contains("Process Analyst"))) {
 			List<String> catgoryList = categoryRepo.getCategoryNameById(Utils.getDepartments());
 			List<String> processNames = bpmnProcessInfoRepo.getProcessNameByCategory(catgoryList);
-			List<Projects> projects = projectsRepository.findByResourceAndCategory(email, processNames);
+			List<Projects> projects = projectsRepository.findByResourceAndCategory(email, processNames).stream()
+					.filter(project -> project.getStatus().equals("Closed")).collect(Collectors.toList());
 
 			if (duration.equalsIgnoreCase("all")) {
 				projects.forEach(project -> {
