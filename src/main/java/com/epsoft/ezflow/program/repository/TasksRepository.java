@@ -12,6 +12,7 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
+import com.epsoft.ezflow.program.model.Projects;
 import com.epsoft.ezflow.program.model.Tasks;
 
 @Repository
@@ -56,5 +57,7 @@ public interface TasksRepository extends JpaRepository<Tasks, Long> {
 	@Query(value = "delete from tasks where project_id = ?1", nativeQuery = true)
 	public void deleteByProjectId(Long projectId);
 
+	@Query(value = "select * from tasks where task_name = ?1", nativeQuery = true)
+	public Tasks findbyTaskName(String taskName);
 
 }
