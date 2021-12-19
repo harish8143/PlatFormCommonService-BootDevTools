@@ -8,8 +8,8 @@ public enum ProgramErrorCodes {
 	DATA_NOT_FOUND(8004, "No data found"),
 	SQL_EXCEPTION(8005,"Failed to estabilsh connection"),
 	RESOURCE_FAILED(8006, "Failed to add the Reources details to the Project"),
-	USAGE_LIMITATION(8007,"You have limited access to this product. Please contact EZFlow support team for more details.");
-	
+	USAGE_LIMITATION(8007,"You have limited access to this product. Please contact EZFlow support team for more details."),
+	TASK_EXISTED(8008,"Task name already exists");
 	
 	
 	private final int errorCode;
