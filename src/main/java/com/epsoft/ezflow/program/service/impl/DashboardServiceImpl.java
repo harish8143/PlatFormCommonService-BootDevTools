@@ -176,7 +176,7 @@ public class DashboardServiceImpl implements DashboardService {
 				}
 			}
 		} else if (roles != null && roles.contains("RPA Developer") || roles.contains("Process Analyst")) {
-			String query = "select process.bpmn_process_name, process.created_timestamp, process.created_by, process.bpmn_process_status, process.modified_timestamp from bpmn_process_info process  where process.created_by = ?1";
+			String query = "select process.bpmn_process_name, process.created_timestamp, process.created_by, process.bpmn_process_status, process.modified_timestamp, process.approver_name from bpmn_process_info process  where process.created_by = ?1";
 			Query q = entityManager.createNativeQuery(query);
 			q.setParameter(1, name);
 			List<Object[]> list = q.getResultList();
@@ -187,6 +187,7 @@ public class DashboardServiceImpl implements DashboardService {
 						r.put("Process Name", (String) obj[0]);
 						r.put("Created Date", (Timestamp) obj[1]);
 						r.put("Submitted by", (String) obj[2]);
+						r.put("Approver Name", (String) obj[5]);
 						response.add(r);
 					}
 				}
@@ -199,6 +200,7 @@ public class DashboardServiceImpl implements DashboardService {
 						r.put("Process Name", (String) obj[0]);
 						r.put("Created Date", (Timestamp) obj[1]);
 						r.put("Submitted by", (String) obj[2]);
+						r.put("Approver Name", (String) obj[5]);
 						response.add(r);
 					}
 				}
