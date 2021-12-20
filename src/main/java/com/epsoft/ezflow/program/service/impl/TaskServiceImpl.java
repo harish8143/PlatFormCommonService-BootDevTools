@@ -77,7 +77,7 @@ public class TaskServiceImpl implements TaskService {
 			Tasks tasks = tasksRepository.findbyTaskName(task.getTaskName());
 			if (tasks != null) {
 				response.put("errorCode", ProgramErrorCodes.TASK_EXISTED.getErrorCode());
-				response.put("errorMessage", ProgramErrorCodes.TASK_EXISTED.getErrorMsg());
+				response.put(Constants.MESSAGE, ProgramErrorCodes.TASK_EXISTED.getErrorMsg());
 				return response;
 			}
 			task.setCreatedBy(userName);
@@ -214,7 +214,7 @@ public class TaskServiceImpl implements TaskService {
 		Tasks tasks1 = tasksRepository.findbyTaskName(tasks.getTaskName());
 		if (tasks1 != null) {
 			response.put("errorCode", ProgramErrorCodes.TASK_EXISTED.getErrorCode());
-			response.put("errorMessage", ProgramErrorCodes.TASK_EXISTED.getErrorMsg());
+			response.put(Constants.MESSAGE, ProgramErrorCodes.TASK_EXISTED.getErrorMsg());
 			return response;
 		}
 
