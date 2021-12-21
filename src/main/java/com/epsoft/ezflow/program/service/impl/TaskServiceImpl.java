@@ -74,12 +74,6 @@ public class TaskServiceImpl implements TaskService {
 		Map<String, Object> response = new HashMap<>();
 		String userName = Utils.getUserName();
 		try {
-			Tasks tasks = tasksRepository.findbyTaskName(task.getTaskName());
-			if (tasks != null) {
-				response.put("errorCode", ProgramErrorCodes.TASK_EXISTED.getErrorCode());
-				response.put("errorMessage", ProgramErrorCodes.TASK_EXISTED.getErrorMsg());
-				return response;
-			}
 			task.setCreatedBy(userName);
 			task.setLastModifiedBy(userName);
 			task.setCreatedTimestamp(getCurrentTime());
@@ -210,13 +204,6 @@ public class TaskServiceImpl implements TaskService {
 		LocalDateTime modifiedTimestamp = getCurrentTime();
 		TaskComments existingComment = null;
 		List<TaskHistory> list = new ArrayList<TaskHistory>();
-		
-		Tasks tasks1 = tasksRepository.findbyTaskName(tasks.getTaskName());
-		if (tasks1 != null) {
-			response.put("errorCode", ProgramErrorCodes.TASK_EXISTED.getErrorCode());
-			response.put("errorMessage", ProgramErrorCodes.TASK_EXISTED.getErrorMsg());
-			return response;
-		}
 
 		try {
 			Optional<Tasks> task = tasksRepository.findById(tasks.getId());
