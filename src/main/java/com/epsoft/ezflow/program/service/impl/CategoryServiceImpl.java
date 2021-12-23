@@ -222,7 +222,7 @@ public class CategoryServiceImpl implements CategoryService {
 		requestObject1.put("resourceType", 0);
 		requestObject1.put("type", 1);
 		requestObject1.put("resourceId", "cockpit");
-		requestObject1.put("groupId", categoryName);
+		requestObject1.put("groupId", finalgroupName);
 		requestObject1.put("permissions", Arrays.asList("ALL"));
 		HttpEntity<String> entity1 = new HttpEntity<String>(requestObject1.toString(), headers);
 		restTemplate.exchange(
@@ -234,7 +234,7 @@ public class CategoryServiceImpl implements CategoryService {
 		requestObject2.put("resourceType", 0);
 		requestObject2.put("type", 1);
 		requestObject2.put("resourceId", "tasklist");
-		requestObject2.put("groupId", categoryName);
+		requestObject2.put("groupId", finalgroupName);
 		requestObject2.put("permissions", Arrays.asList("ALL"));
 		HttpEntity<String> entity2 = new HttpEntity<String>(requestObject2.toString(), headers);
 		restTemplate.exchange(
@@ -246,7 +246,7 @@ public class CategoryServiceImpl implements CategoryService {
 		requestObject3.put("resourceType", 8);
 		requestObject3.put("type", 1);
 		requestObject3.put("resourceId", "*");
-		requestObject3.put("groupId", categoryName);
+		requestObject3.put("groupId", finalgroupName);
 		requestObject3.put("permissions", Arrays.asList("ALL"));
 		HttpEntity<String> entity3 = new HttpEntity<String>(requestObject3.toString(), headers);
 		restTemplate.exchange(
@@ -255,7 +255,7 @@ public class CategoryServiceImpl implements CategoryService {
 
 		// create filter
 		JSONObject requestObject4 = new JSONObject();
-		requestObject4.put("name", categoryName + "filter");
+		requestObject4.put("name", finalgroupName + "filter");
 		requestObject4.put("resourceType", "Task");
 		JSONObject internalobject = new JSONObject();
 		internalobject.put("description", "filter");
@@ -278,7 +278,7 @@ public class CategoryServiceImpl implements CategoryService {
 		requestObject5.put("resourceType", 5);
 		requestObject5.put("type", 1);
 		requestObject5.put("resourceId", filterid);
-		requestObject5.put("groupId", categoryName);
+		requestObject5.put("groupId", finalgroupName);
 		requestObject5.put("permissions", Arrays.asList("READ"));
 		HttpEntity<String> entity5 = new HttpEntity<String>(requestObject5.toString(), headers);
 		restTemplate.exchange(
@@ -289,6 +289,7 @@ public class CategoryServiceImpl implements CategoryService {
 	private void deleteCamundaGroup(String categoryName, String tenantid) throws ParseException {
 
 		String enginename = tenantid.split("-")[0];
+		String finalgroupName = categoryName.replaceAll("[^a-zA-Z0-9]", "");
 		HttpHeaders headers = new HttpHeaders();
 		headers.setContentType(MediaType.APPLICATION_JSON);
 		headers.add("tenantId", Utils.getTenantId());
@@ -296,7 +297,7 @@ public class CategoryServiceImpl implements CategoryService {
 		headers.add("asimovUser", "user");
 		HttpEntity<String> entity = new HttpEntity<String>(headers);
 		RestTemplate restTemplate = new RestTemplate();
-		restTemplate.exchange(authorizationUrl + enginename + "/group/" + categoryName,
+		restTemplate.exchange(authorizationUrl + enginename + "/group/" + finalgroupName,
 						HttpMethod.DELETE, entity, String.class).getBody();
 
 	}
