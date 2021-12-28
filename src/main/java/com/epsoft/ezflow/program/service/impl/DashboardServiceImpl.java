@@ -410,7 +410,7 @@ public class DashboardServiceImpl implements DashboardService {
 				if (!Collections.isEmpty(tasks)) {
 					 resultSet = tasks.stream()
 							.filter(x -> x.getCreatedTimestamp() != null && x.getResources().equalsIgnoreCase(email))
-							.map(x-> new TaskProgress(x.getTaskName(),x.getPercentageComplete())).collect(Collectors.toList());
+							.map(x-> new TaskProgress(x.getId(),x.getTaskName(),x.getPercentageComplete())).collect(Collectors.toList());
 					System.out.println("resultSet = " + resultSet);
 				}
 			} else {
@@ -419,7 +419,7 @@ public class DashboardServiceImpl implements DashboardService {
 							.filter(x -> x.getCreatedTimestamp() != null && x.getResources().equalsIgnoreCase(email))
 							.filter(x -> ChronoUnit.DAYS.between(x.getCreatedTimestamp(), getCurrentTime()) <= Integer
 									.parseInt(duration))
-							.map(x-> new TaskProgress(x.getTaskName(),x.getPercentageComplete())).collect(Collectors.toList());
+							.map(x-> new TaskProgress(x.getId(),x.getTaskName(),x.getPercentageComplete())).collect(Collectors.toList());
 
 					System.out.println("resultSet = " + resultSet);
 				}
