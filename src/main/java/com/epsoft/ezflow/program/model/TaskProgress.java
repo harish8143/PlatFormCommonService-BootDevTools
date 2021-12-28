@@ -3,8 +3,18 @@ package com.epsoft.ezflow.program.model;
 
 
 public class TaskProgress {
-	private String name;
+	private Long id;
+    private String name;
 	private Integer value;
+	
+	public Long getId() {
+		return id;
+	}
+
+
+	public void setId(Long id) {
+		this.id = id;
+	}
 	
 	
 	public String getName() {
@@ -27,8 +37,9 @@ public class TaskProgress {
 	}
 
 
-	public TaskProgress(String name, Integer value) {
+	public TaskProgress(Long id,String name, Integer value) {
 		super();
+		this.id = id;
 		this.name = name;
 		this.value = value;
 	}
