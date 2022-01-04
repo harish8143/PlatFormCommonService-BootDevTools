@@ -192,7 +192,8 @@ public class CategoryServiceImpl implements CategoryService {
 				@Override
 				public void run() {
 					try {
-						deleteCamundaGroup(category.getCategoryName(), tenantid);
+						
+						deleteCamundaGroup(categoryRepo.findCategoryNameByDeptId(category.getCategoryId()), tenantid);
 
 					} catch (Exception e) {
 						e.printStackTrace();
