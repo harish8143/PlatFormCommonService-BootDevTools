@@ -180,26 +180,22 @@ public class CategoryServiceImpl implements CategoryService {
 		List<Category> list = new ArrayList();
 		String defaultDeptName = "Admin";
 		Integer deptId = categoryRepo.findByDeptName(defaultDeptName);
+		String tenantid = Utils.getTenantId();
 		for (Category category : categoryList) {
+			try {
+				String departmentname = categoryRepo.findCategoryNameByDeptId(category.getCategoryId());
+				deleteCamundaGroup(departmentname, tenantid);
+
+			} catch (Exception e) {
+				e.printStackTrace();
+			}
 			List<String> usersList = categoryRepo.findByDeptId(category.getCategoryId());
 			for (String user : usersList) {
 				categoryRepo.updateDeptName(deptId, user);
 			}
 
 			categoryRepo.deleteById(category.getCategoryId());
-			String tenantid = Utils.getTenantId();
-			Executors.newSingleThreadExecutor().execute(new Runnable() {
-				@Override
-				public void run() {
-					try {
-						deleteCamundaGroup(category.getCategoryName(), tenantid);
-
-					} catch (Exception e) {
-						e.printStackTrace();
-					}
-
-				}
-			});
+			
 			/*
 			 * Optional<Category> categoryLists =
 			 * categoryRepo.findById(category.getCategoryId()); Category existingCategory =
