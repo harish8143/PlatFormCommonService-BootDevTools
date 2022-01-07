@@ -175,9 +175,10 @@ public class ProgramServiceImpl implements ProgramService{
 		  +project.getProcess(); 
 		  Query q = entityManager.createNativeQuery(query);
 		  List<Object[]> list = q.getResultList(); 
-		  //String processName = name.toString(); 
+		  String processName = "Optional Field"; 
 		  String process = null; 
 		  Integer version = null; 
+		  if(!(list.isEmpty())) {
 		  for (Object[]obj : list) {
 		   process = (String) obj[0]; 
 		   version = (Integer) obj[1]; 
@@ -185,8 +186,8 @@ public class ProgramServiceImpl implements ProgramService{
 		  if(version ==0) {
 			  version=1; 
 		  } 
-		  String processName = process+" (V" +version+".0)";
-		  
+		  processName = process+" (V" +version+".0)";
+		  }
 		 
 		
 		//String query = "select process_info_id from vcm_process_grp_info where process_info_name = '" +project.getProcess()+"'";
