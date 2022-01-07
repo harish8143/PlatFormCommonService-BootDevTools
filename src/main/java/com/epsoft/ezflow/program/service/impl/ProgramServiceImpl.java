@@ -170,27 +170,26 @@ public class ProgramServiceImpl implements ProgramService{
 		jdbcTemplate.setDataSource(getDatasoureConfig());
 		Projects project = projectsRepository.findProjectById(projectId);
 		int resourcesCount = project.getResource().size();
-		  String query =
-		  "select process.bpmn_process_name,process.version from bpmn_process_info process where id = "
-		  +project.getProcess(); 
-		  Query q = entityManager.createNativeQuery(query);
-		  List<Object[]> list = q.getResultList(); 
-		  String processName = "Optional Field"; 
-		  String process = null; 
-		  Integer version = null; 
-		  if(!(list.isEmpty())) {
-		  for (Object[]obj : list) {
-		   process = (String) obj[0]; 
-		   version = (Integer) obj[1]; 
-		   }
-		  if(version ==0) {
-			  version=1; 
-		  } 
-		  processName = process+" (V" +version+".0)";
-		  }
-		 
-		
-		//String query = "select process_info_id from vcm_process_grp_info where process_info_name = '" +project.getProcess()+"'";
+		  String processName = "Optional Field";
+		String process = null;
+		Integer version = null;
+		if (project.getProcess() != null && !project.getProcess().isEmpty()) {
+			String query = "select process.bpmn_process_name,process.version from bpmn_process_info process where id = "
+					+ project.getProcess();
+			Query q = entityManager.createNativeQuery(query);
+			List<Object[]> list = q.getResultList();
+			if (!(list.isEmpty())) {
+				for (Object[] obj : list) {
+					process = (String) obj[0];
+					version = (Integer) obj[1];
+				}
+				if (version == 0) {
+					version = 1;
+				}
+				processName = process + " (V" + version + ".0)";
+			}
+		}
+        //String query = "select process_info_id from vcm_process_grp_info where process_info_name = '" +project.getProcess()+"'";
 		//Query q = entityManager.createNativeQuery(query);
 		// Object processIdObj = q.getResultList().get(0);
 		//String processId = processIdObj.toString();
