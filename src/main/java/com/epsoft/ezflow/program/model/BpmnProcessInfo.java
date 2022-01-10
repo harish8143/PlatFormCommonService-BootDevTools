@@ -26,6 +26,15 @@ public class BpmnProcessInfo extends BaseEntity{
 	@Column(name = "bpmn_model_id",nullable = false)
 	public String bpmnModelId;
 	
+	@Column(name = "process_owner")
+	public String processOwner;
+	
+	@Column(name = "project_owner")
+	public String projectOwner;
+	
+	@Column(name = "active")
+	private boolean active;
+
 	@Column(name = "bpmn_Temp_id")
 	public Long bpmnTempId;
 	
@@ -80,6 +89,30 @@ public class BpmnProcessInfo extends BaseEntity{
 	
 	public Long getId() {
 		return id;
+	}
+
+	public String getProcessOwner() {
+		return processOwner;
+	}
+
+	public void setProcessOwner(String processOwner) {
+		this.processOwner = processOwner;
+	}
+
+	public String getProjectOwner() {
+		return projectOwner;
+	}
+
+	public void setProjectOwner(String projectOwner) {
+		this.projectOwner = projectOwner;
+	}
+
+	public boolean isActive() {
+		return active;
+	}
+
+	public void setActive(boolean active) {
+		this.active = active;
 	}
 
 	public void setId(Long id) {
