@@ -172,7 +172,7 @@ public class ProjectServiceImpl implements ProjectService {
 			Projects projectId = projectsRepository.save(project);
 			if(null != project.getProcess())
 			{
-			bpmnProcessInfoRepo.updateProjectOwner(project.getCreatedBy(), Long.getLong(project.getProcess()));
+			bpmnProcessInfoRepo.updateProjectOwner(project.getCreatedBy(), Long.parseLong(project.getProcess()));
 			}
 			try {
 				// topic creation
@@ -276,7 +276,7 @@ public class ProjectServiceImpl implements ProjectService {
 				projectsRepository.save(newProject);
 				if(null != newProject.getProcess())
 				{
-				bpmnProcessInfoRepo.updateProjectOwner(newProject.getCreatedBy(), Long.getLong(newProject.getProcess()));
+				bpmnProcessInfoRepo.updateProjectOwner(newProject.getCreatedBy(), Long.parseLong(newProject.getProcess()));
 				}
 				map.put("project", newProject);
 				map.put("message", "Project Updated Successfully");
@@ -607,7 +607,7 @@ public class ProjectServiceImpl implements ProjectService {
 				
 						if(null != project.getProcess())
 						{
-						bpmnProcessInfoRepo.updateProjectOwner(null, Long.getLong(project.getProcess()));
+						bpmnProcessInfoRepo.updateProjectOwner(null, Long.parseLong(project.getProcess()));
 						}
 						projectsRepository.deleteByProjectId(project.getId());
 
