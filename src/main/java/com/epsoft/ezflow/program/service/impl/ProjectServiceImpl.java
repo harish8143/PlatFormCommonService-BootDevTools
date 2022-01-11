@@ -255,6 +255,10 @@ public class ProjectServiceImpl implements ProjectService {
 			if (project.isPresent()) {
 				Projects newProject = project.get();
 				newProject.setInitiatives(projects.getInitiatives());
+				if(!newProject.getProcess().equalsIgnoreCase(projects.getProcess()))
+				{
+					bpmnProcessInfoRepo.updateProjectOwner(null, Long.parseLong(newProject.getProcess()));
+				}
 				newProject.setProcess(projects.getProcess());
 				newProject.setProjectName(projects.getProjectName());
 				newProject.setProjectPercentage(projects.getProjectPercentage());
@@ -605,9 +609,9 @@ public class ProjectServiceImpl implements ProjectService {
 						}
 						tasksRepository.deleteByProjectId(project.getId());
 				
-						if(null != project.getProcess())
+						if(null != projectData.get().getProcess())
 						{
-						bpmnProcessInfoRepo.updateProjectOwner(null, Long.parseLong(project.getProcess()));
+						bpmnProcessInfoRepo.updateProjectOwner(null, Long.parseLong(projectData.get().getProcess()));
 						}
 						projectsRepository.deleteByProjectId(project.getId());
 
