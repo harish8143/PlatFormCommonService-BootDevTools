@@ -35,7 +35,9 @@ import com.aiotal.clientlib.authentication.util.Utils;
 import com.epsoft.ezflow.program.model.Process;
 import com.epsoft.ezflow.program.model.Projects;
 import com.epsoft.ezflow.program.model.Resources;
+import com.epsoft.ezflow.program.model.TaskDueDate;
 import com.epsoft.ezflow.program.model.TaskHistory;
+import com.epsoft.ezflow.program.model.TaskProgress;
 import com.epsoft.ezflow.program.model.Tasks;
 import com.epsoft.ezflow.program.repository.BpmnProcessInfoRepo;
 import com.epsoft.ezflow.program.repository.CategoryRepository;
@@ -176,7 +178,7 @@ public class DashboardServiceImpl implements DashboardService {
 				}
 			}
 		} else if (roles != null && roles.contains("RPA Developer") || roles.contains("Process Analyst")) {
-			String query = "select process.bpmn_process_name, process.created_timestamp, process.created_by, process.bpmn_process_status, process.modified_timestamp from bpmn_process_info process  where process.created_by = ?1";
+			String query = "select process.bpmn_process_name, process.created_timestamp, process.created_by, process.bpmn_process_status, process.modified_timestamp, process.approver_name from bpmn_process_info process  where process.created_by = ?1";
 			Query q = entityManager.createNativeQuery(query);
 			q.setParameter(1, name);
 			List<Object[]> list = q.getResultList();
@@ -187,6 +189,7 @@ public class DashboardServiceImpl implements DashboardService {
 						r.put("Process Name", (String) obj[0]);
 						r.put("Created Date", (Timestamp) obj[1]);
 						r.put("Submitted by", (String) obj[2]);
+						r.put("Approver Name", (String) obj[5]);
 						response.add(r);
 					}
 				}
@@ -199,6 +202,7 @@ public class DashboardServiceImpl implements DashboardService {
 						r.put("Process Name", (String) obj[0]);
 						r.put("Created Date", (Timestamp) obj[1]);
 						r.put("Submitted by", (String) obj[2]);
+						r.put("Approver Name", (String) obj[5]);
 						response.add(r);
 					}
 				}
@@ -252,7 +256,8 @@ public class DashboardServiceImpl implements DashboardService {
 
 			List<String> catgoryList = categoryRepo.getCategoryNameById(Utils.getDepartments());
 			List<String> processNames = bpmnProcessInfoRepo.getProcessNameByCategory(catgoryList);
-			List<Projects> projects = projectsRepository.findByNameAndResourceAndCategory(name, email, processNames);
+			List<Projects> projects = projectsRepository.findByNameAndResourceAndCategory(name, email, processNames).stream()
+					.filter(project -> project.getStatus().equals("Closed")).collect(Collectors.toList());
 
 			if (duration.equalsIgnoreCase("all")) {
 				projects.forEach(project -> {
@@ -284,7 +289,8 @@ public class DashboardServiceImpl implements DashboardService {
 		} else if (roles != null && (roles.contains("RPA Developer") || roles.contains("Process Analyst"))) {
 			List<String> catgoryList = categoryRepo.getCategoryNameById(Utils.getDepartments());
 			List<String> processNames = bpmnProcessInfoRepo.getProcessNameByCategory(catgoryList);
-			List<Projects> projects = projectsRepository.findByResourceAndCategory(email, processNames);
+			List<Projects> projects = projectsRepository.findByResourceAndCategory(email, processNames).stream()
+					.filter(project -> project.getStatus().equals("Closed")).collect(Collectors.toList());
 
 			if (duration.equalsIgnoreCase("all")) {
 				projects.forEach(project -> {
@@ -388,8 +394,9 @@ public class DashboardServiceImpl implements DashboardService {
 	}
 
 	@Override
-	public ResponseEntity<?> getAllTasksProgressByDuration(String duration, String roles, String name, String email) {
-		Map<String, Integer> resultSet = new HashMap<>();
+	public ResponseEntity<?> getAllTasksProgressByDuration(String duration, String roles, String name, String email) 
+	{
+		List<TaskProgress> resultSet = new ArrayList<>();
 		List<String> catgoryList = categoryRepo.getCategoryNameById(Utils.getDepartments());
 		List<String> processNames = bpmnProcessInfoRepo.getProcessNameByCategory(catgoryList);
 		List<Projects> projects = projectsRepository.findByResourceAndCategory(email, processNames);
@@ -401,18 +408,18 @@ public class DashboardServiceImpl implements DashboardService {
 		if (roles != null && (roles.contains("RPA Developer") || roles.contains("Process Analyst"))) {
 			if (duration.equalsIgnoreCase("all")) {
 				if (!Collections.isEmpty(tasks)) {
-					resultSet = tasks.stream()
+					 resultSet = tasks.stream()
 							.filter(x -> x.getCreatedTimestamp() != null && x.getResources().equalsIgnoreCase(email))
-							.collect(Collectors.toMap(Tasks::getTaskName, Tasks::getPercentageComplete));
+							.map(x-> new TaskProgress(x.getId(),x.getTaskName(),x.getPercentageComplete())).collect(Collectors.toList());
 					System.out.println("resultSet = " + resultSet);
 				}
 			} else {
 				if (!Collections.isEmpty(tasks)) {
-					resultSet = tasks.stream()
+					 resultSet = tasks.stream()
 							.filter(x -> x.getCreatedTimestamp() != null && x.getResources().equalsIgnoreCase(email))
 							.filter(x -> ChronoUnit.DAYS.between(x.getCreatedTimestamp(), getCurrentTime()) <= Integer
 									.parseInt(duration))
-							.collect(Collectors.toMap(Tasks::getTaskName, Tasks::getPercentageComplete));
+							.map(x-> new TaskProgress(x.getId(),x.getTaskName(),x.getPercentageComplete())).collect(Collectors.toList());
 
 					System.out.println("resultSet = " + resultSet);
 				}
@@ -755,8 +762,9 @@ public class DashboardServiceImpl implements DashboardService {
 	// Upcoming Due Dates
 	@SuppressWarnings({ "unchecked", "rawtypes" })
 	@Override
-	public ResponseEntity<?> getUpcomingDueDates(String roles, String name, String email) throws Exception {
-		Map<String, Date> resultset = new HashMap<>();
+	public ResponseEntity<?> getUpcomingDueDates(String roles, String name, String email) throws Exception 
+	{
+		List<TaskDueDate> resultset = new ArrayList<>();
 		Map<String, Date> projectSet = new HashMap<>();
 		JSONObject r = null;
 		List<JSONObject> response = new ArrayList();
@@ -778,7 +786,7 @@ public class DashboardServiceImpl implements DashboardService {
 			});
 
 			resultset = tasksRepository.findByProjects(projectids).stream().filter(task -> task.getEndDate() != null)
-					.filter(TasksDueDeadline).collect(Collectors.toMap(Tasks::getTaskName, Tasks::getEndDate));
+					.filter(TasksDueDeadline).map(x-> new TaskDueDate(x.getTaskName(),x.getEndDate())).collect(Collectors.toList());
 			projectSet = projects.stream().filter(project -> project.getEndDate() != null).filter(ProjectsDueDeadline)
 					.collect(Collectors.toMap(Projects::getProjectName, Projects::getEndDate));
 
@@ -790,7 +798,7 @@ public class DashboardServiceImpl implements DashboardService {
 			});
 
 			resultset = tasksRepository.findByProjects(projectids).stream().filter(task -> task.getEndDate() != null)
-					.filter(TasksDueDeadline).collect(Collectors.toMap(Tasks::getTaskName, Tasks::getEndDate));
+					.filter(TasksDueDeadline).map(x-> new TaskDueDate(x.getTaskName(),x.getEndDate())).collect(Collectors.toList());
 			projectSet = projects.stream().filter(project -> project.getEndDate() != null).filter(ProjectsDueDeadline)
 					.collect(Collectors.toMap(Projects::getProjectName, Projects::getEndDate));
 
@@ -804,15 +812,15 @@ public class DashboardServiceImpl implements DashboardService {
 
 			resultset = tasksRepository.findByProjects(projectids).stream()
 					.filter(task -> task.getEndDate() != null && task.getResources().equalsIgnoreCase(email))
-					.filter(TasksDueDeadline).collect(Collectors.toMap(Tasks::getTaskName, Tasks::getEndDate));
+					.filter(TasksDueDeadline).map(x-> new TaskDueDate(x.getTaskName(),x.getEndDate())).collect(Collectors.toList());
 			projectSet = projects.stream().filter(project -> project.getEndDate() != null).filter(ProjectsDueDeadline)
 					.collect(Collectors.toMap(Projects::getProjectName, Projects::getEndDate));
 		}
 		if (!resultset.isEmpty()) {
-			for (Map.Entry<String, Date> entry : resultset.entrySet()) {
+			for (TaskDueDate entry : resultset) {
 				r = new JSONObject();
-				r.put("Task Name", entry.getKey());
-				r.put("End Date", entry.getValue());
+				r.put("Task Name", entry.getTaskName());
+				r.put("End Date", entry.getEndDate());
 				r.put("Type", "task");
 				response.add(r);
 			}
