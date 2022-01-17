@@ -151,7 +151,7 @@ public class DashboardServiceImpl implements DashboardService {
 		jdbcTemplate.setDataSource(getDatasoureConfig());
 		if (roles != null && roles.contains("Process Owner") || roles.contains("Process Architect")) {
 			String query = "select process.bpmn_process_name, process.created_timestamp, process.created_by, process.bpmn_process_status, process.modified_timestamp from bpmn_process_info process where process.approver_email = "
-					+ "'" + email + "'";
+					+ "'" + email + "'" +  " and active = true";
 			Query q = entityManager.createNativeQuery(query);
 			List<Object[]> list = q.getResultList();
 			if (duration.equalsIgnoreCase("all")) {
@@ -178,7 +178,7 @@ public class DashboardServiceImpl implements DashboardService {
 				}
 			}
 		} else if (roles != null && roles.contains("RPA Developer") || roles.contains("Process Analyst")) {
-			String query = "select process.bpmn_process_name, process.created_timestamp, process.created_by, process.bpmn_process_status, process.modified_timestamp, process.approver_name from bpmn_process_info process  where process.created_by = ?1";
+			String query = "select process.bpmn_process_name, process.created_timestamp, process.created_by, process.bpmn_process_status, process.modified_timestamp, process.approver_name from bpmn_process_info process  where process.created_by = ?1 and active = true";
 			Query q = entityManager.createNativeQuery(query);
 			q.setParameter(1, name);
 			List<Object[]> list = q.getResultList();
