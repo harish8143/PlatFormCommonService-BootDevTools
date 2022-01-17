@@ -178,9 +178,9 @@ public class DashboardServiceImpl implements DashboardService {
 				}
 			}
 		} else if (roles != null && roles.contains("RPA Developer") || roles.contains("Process Analyst")) {
-			String query = "select process.bpmn_process_name, process.created_timestamp, process.created_by, process.bpmn_process_status, process.modified_timestamp, process.approver_name from bpmn_process_info process  where process.created_by = ?1 and active = true";
+			String query = "select process.bpmn_process_name, process.created_timestamp, process.created_by, process.bpmn_process_status, process.modified_timestamp, process.approver_name from bpmn_process_info process  where process.user_email = ?1 and active = true";
 			Query q = entityManager.createNativeQuery(query);
-			q.setParameter(1, name);
+			q.setParameter(1, email);
 			List<Object[]> list = q.getResultList();
 			if (duration.equalsIgnoreCase("all")) {
 				for (Object[] obj : list) {
