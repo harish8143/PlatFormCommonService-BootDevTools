@@ -255,10 +255,10 @@ public class ProjectServiceImpl implements ProjectService {
 			if (project.isPresent()) {
 				Projects newProject = project.get();
 				newProject.setInitiatives(projects.getInitiatives());
-				if(!newProject.getProcess().equalsIgnoreCase(projects.getProcess()))
+				/*if(!newProject.getProcess().equalsIgnoreCase(projects.getProcess()))
 				{
 					bpmnProcessInfoRepo.updateProjectOwner(null, Long.parseLong(newProject.getProcess()));
-				}
+				}*/
 				newProject.setProcess(projects.getProcess());
 				newProject.setProjectName(projects.getProjectName());
 				newProject.setProjectPercentage(projects.getProjectPercentage());
