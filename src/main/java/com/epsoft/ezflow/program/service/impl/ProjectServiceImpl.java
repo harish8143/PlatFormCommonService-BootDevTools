@@ -170,10 +170,10 @@ public class ProjectServiceImpl implements ProjectService {
 				}
 			}
 			Projects projectId = projectsRepository.save(project);
-			if(null != project.getProcess())
+			/*if(null != project.getProcess())
 			{
 			bpmnProcessInfoRepo.updateProjectOwner(project.getCreatedBy(), Long.parseLong(project.getProcess()));
-			}
+			}*/
 			try {
 				// topic creation
 				Properties config = new Properties();
@@ -278,10 +278,10 @@ public class ProjectServiceImpl implements ProjectService {
 				newProject.setLastModifiedTimestamp(getCurrentTime());
 				// newProject.setLastUpdatedDate(new Date());
 				projectsRepository.save(newProject);
-				if(null != newProject.getProcess())
+				/*if(null != newProject.getProcess())
 				{
 				bpmnProcessInfoRepo.updateProjectOwner(newProject.getCreatedBy(), Long.parseLong(newProject.getProcess()));
-				}
+				}*/
 				map.put("project", newProject);
 				map.put("message", "Project Updated Successfully");
 			}
@@ -609,10 +609,10 @@ public class ProjectServiceImpl implements ProjectService {
 						}
 						tasksRepository.deleteByProjectId(project.getId());
 				
-						if(null != projectData.get().getProcess())
+						/*if(null != projectData.get().getProcess())
 						{
 						bpmnProcessInfoRepo.updateProjectOwner(null, Long.parseLong(projectData.get().getProcess()));
-						}
+						}*/
 						projectsRepository.deleteByProjectId(project.getId());
 
 						map.put("message", "Project Deleted Successfully");
