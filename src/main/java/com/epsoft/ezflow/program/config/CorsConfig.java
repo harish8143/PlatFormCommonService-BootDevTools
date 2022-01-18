@@ -14,6 +14,9 @@ public class CorsConfig extends WebMvcConfigurerAdapter {
 	
 	@Autowired
 	private CustomInterceptor myCustomInterceptor;
+	
+	@Autowired
+	UserValidationInterceptor userValidationInterceptor;
 
 	@Override
 	public void addCorsMappings(CorsRegistry registry) {
@@ -24,6 +27,14 @@ public class CorsConfig extends WebMvcConfigurerAdapter {
 	@Override
 	   public void addInterceptors(InterceptorRegistry registry) {
 	      registry.addInterceptor(myCustomInterceptor).addPathPatterns("/**").
+          excludePathPatterns(
+                  "/v2/api-docs",
+                  "/swagger-resources/**",
+                  "/swagger-ui.html",
+                  "/webjars/**"
+          );
+	      
+	      registry.addInterceptor(userValidationInterceptor).addPathPatterns("/**").
           excludePathPatterns(
                   "/v2/api-docs",
                   "/swagger-resources/**",
