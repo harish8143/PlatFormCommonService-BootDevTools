@@ -67,7 +67,7 @@ public class CategoryServiceImpl implements CategoryService {
 				category.setModifiedAt(TimezoneConverter.getLocalDateTime(category.getModifiedAt(), timezone));
 			} catch (Exception e) {
 				LOGGER.error("Error occured while parsing time:" + e.getMessage());
-				e.printStackTrace();
+				//e.printStackTrace();
 			}
 
 		});
@@ -98,7 +98,7 @@ public class CategoryServiceImpl implements CategoryService {
 				try {
 					createCamundaDepartmentAuthorizations(category.getCategoryName(), tenantid);
 				} catch (Exception e) {
-					e.printStackTrace();
+					LOGGER.error("Error occured while creating Category "+e.getMessage());
 				}
 
 			}
@@ -160,7 +160,7 @@ public class CategoryServiceImpl implements CategoryService {
 						deleteCamundaGroup(existingCategory.getCategoryName(), tenantid);
 						createCamundaDepartmentAuthorizations(category.getCategoryName(), tenantid);
 					} catch (Exception e) {
-						e.printStackTrace();
+						LOGGER.error("Error occured while updating category::" + e.getMessage());
 					}
 
 				}
@@ -187,7 +187,7 @@ public class CategoryServiceImpl implements CategoryService {
 				deleteCamundaGroup(departmentname, tenantid);
 
 			} catch (Exception e) {
-				e.printStackTrace();
+				LOGGER.error("Error occured while deleting Category  "+e.getMessage());
 			}
 			List<String> usersList = categoryRepo.findByDeptId(category.getCategoryId());
 			for (String user : usersList) {
@@ -233,7 +233,7 @@ public class CategoryServiceImpl implements CategoryService {
 				category.setModifiedAt(TimezoneConverter.getLocalDateTime(category.getModifiedAt(), timezone));
 			} catch (Exception e) {
 				LOGGER.error("Error occured while parsing time:" + e.getMessage());
-				e.printStackTrace();
+				//e.printStackTrace();
 			}
 
 		});

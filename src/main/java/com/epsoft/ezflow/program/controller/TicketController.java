@@ -145,7 +145,7 @@ public class TicketController {
 		 
 		 String ticketData  =  restTemplate.exchange(
 				 "http://supportdev.aiotal.in:81/services/CrudService.svc/getTableDataByUserID?tablename=Ticket&CreateBy=159", HttpMethod.GET, entity, String.class).getBody();
-		 System.out.println(" Before ::"+ticketData);
+		 LOGGER.debug(" Before ::"+ticketData);
 		 ticketData = ticketData.replace("\\", "");
 		 return ticketData;
 	 }

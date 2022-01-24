@@ -146,8 +146,8 @@ public class ProgramServiceImpl implements ProgramService{
 			p.setLastModifiedTimestamp(TimezoneConverter.getLocalDateTime(p.getLastModifiedTimestamp(), timezone));
 			p.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(p.getCreatedTimestamp(), timezone));
 		} catch (Exception e) {
-			e.printStackTrace();
-			LOGGER.error("Error occured while converting timestamp");
+			//e.printStackTrace();
+			LOGGER.error("Error occured while converting timestamp "+ e.getMessage());
 		}
 	});
 		return programs;
@@ -540,7 +540,7 @@ public class ProgramServiceImpl implements ProgramService{
 					} catch (Exception e) {
 						// TODO Auto-generated catch block
 						String errorMsg = e.getMessage();
-						LOGGER.debug("Error while getting Last active in Resourcs : " +errorMsg);
+						LOGGER.error("Error while getting Last active in Resourcs : " +errorMsg);
 					}
 					
 				
@@ -691,7 +691,7 @@ public class ProgramServiceImpl implements ProgramService{
 			  
 				File file = File.createTempFile("projectdetails", ".xlsx");
 				LOGGER.info("save the file location"  +file.getAbsolutePath());
-				System.out.println("File Path" + file.getAbsolutePath());
+				LOGGER.debug("File Path" + file.getAbsolutePath());
 				FileOutputStream out = new FileOutputStream(file);
 				workbook.write(out);
 				out.close();
