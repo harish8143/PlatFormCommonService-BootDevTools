@@ -244,7 +244,7 @@ public class ProjectController {
 
 	@PostMapping(value = "/addNewStatus")
 	public ResponseEntity<?> saveStatus(@RequestBody Status status) {
-		System.out.println("status:::" + status);
+		LOGGER.debug("status:::" + status);
 		status.setDeleteStatus(true);
 
 		try {
