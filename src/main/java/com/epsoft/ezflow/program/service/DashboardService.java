@@ -1,0 +1,35 @@
+package com.epsoft.ezflow.program.service;
+
+import java.util.HashMap;
+
+import org.springframework.http.ResponseEntity;
+
+public interface DashboardService {
+		
+	ResponseEntity<?> getAllProjectStatus(String roles, String name, String email) throws Exception;
+
+	ResponseEntity<?> getProjectProgressByDuration(String duration, String roles, String name, String email) throws Exception;
+
+	ResponseEntity<?> getProjectCompletionDuration(String duration, String roles, String name, String email) throws Exception;
+
+	ResponseEntity<?> getUpcomingDueDates(String roles, String name, String email) throws Exception;
+
+	ResponseEntity<?> getEffortExpenditureAnalysis(String roles, String name, String email) throws Exception;
+	
+	HashMap<String,Integer> getProjectsTasksProcessChanged(String roles, String name,String email) throws Exception;
+
+	ResponseEntity<?> getPendingApprovals(String name, String roles,String email,String duration) throws Exception;
+
+	ResponseEntity<?> getActivityStream(String name, String email, String roles,String duration) throws Exception;
+
+	ResponseEntity<?> gettotalEffortExpenditure(String roles, String name, String email);
+
+	ResponseEntity<?> getAllTaskStatus(String roles, String name, String email);
+
+	ResponseEntity<?> getAllTasksProgressByDuration(String duration, String roles, String name, String email);
+
+	ResponseEntity<?> gettopEffortsSpent(String roles, String name, String email);
+
+	
+
+}
