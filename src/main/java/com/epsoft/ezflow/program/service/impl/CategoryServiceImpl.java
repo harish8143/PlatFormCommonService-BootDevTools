@@ -67,7 +67,7 @@ public class CategoryServiceImpl implements CategoryService {
 				category.setModifiedAt(TimezoneConverter.getLocalDateTime(category.getModifiedAt(), timezone));
 			} catch (Exception e) {
 				LOGGER.error("Error occured while parsing time:" + e.getMessage());
-				e.printStackTrace();
+				//e.printStackTrace();
 			}
 
 		});
@@ -98,7 +98,7 @@ public class CategoryServiceImpl implements CategoryService {
 				try {
 					createCamundaDepartmentAuthorizations(category.getCategoryName(), tenantid);
 				} catch (Exception e) {
-					e.printStackTrace();
+					LOGGER.error("Error occured while creating Category "+e.getMessage());
 				}
 
 			}
@@ -160,7 +160,7 @@ public class CategoryServiceImpl implements CategoryService {
 						deleteCamundaGroup(existingCategory.getCategoryName(), tenantid);
 						createCamundaDepartmentAuthorizations(category.getCategoryName(), tenantid);
 					} catch (Exception e) {
-						e.printStackTrace();
+						LOGGER.error("Error occured while updating category::" + e.getMessage());
 					}
 
 				}
@@ -187,14 +187,14 @@ public class CategoryServiceImpl implements CategoryService {
 				deleteCamundaGroup(departmentname, tenantid);
 
 			} catch (Exception e) {
-				e.printStackTrace();
+				LOGGER.error("Error occured while deleting Category  "+e.getMessage());
 			}
 			List<String> usersList = categoryRepo.findByDeptId(category.getCategoryId());
 			for (String user : usersList) {
 				categoryRepo.updateDeptName(deptId, user);
 			}
 
-			categoryRepo.deleteById(category.getCategoryId());*/
+			categoryRepo.deleteById(category.getCategoryId());
 			
 			/*
 			 * Optional<Category> categoryLists =
@@ -212,7 +212,6 @@ public class CategoryServiceImpl implements CategoryService {
 	public List<Category> deleteCategory(List<Category> categoryList) throws Exception {
 		
 		String tenantid = Utils.getTenantId();
-		List<String> allUsers  = new ArrayList();
 		String defaultDeptName = "Admin";
 		Integer defaultDeptId = categoryRepo.findByDeptName(defaultDeptName);
 		
@@ -222,13 +221,12 @@ public class CategoryServiceImpl implements CategoryService {
 				deleteCamundaGroup(departmentname, tenantid);
 				
 				List<String> usersList = categoryRepo.findByDeptId(category.getCategoryId());
-				allUsers.addAll(usersList);
-				
+								
 				categoryRepo.deleteById(category.getCategoryId());
 				userCategoryRepo.deleteByCategory(category.getCategoryId());
 				
 				//if user has no category after deleting category, we are assigning default category as 'Admin'
-				for (String user : allUsers) {
+				for (String user : usersList) {
 						 
 					int userDeptCount = userCategoryRepo.getUsercategoryCount(user);
 					
@@ -248,11 +246,7 @@ public class CategoryServiceImpl implements CategoryService {
 		return categoryList;
 		
 		}
-	
-	
-	
 
-	
 
 	@Override
 	public Category findById(Long id, String timezone) {
@@ -279,7 +273,7 @@ public class CategoryServiceImpl implements CategoryService {
 				category.setModifiedAt(TimezoneConverter.getLocalDateTime(category.getModifiedAt(), timezone));
 			} catch (Exception e) {
 				LOGGER.error("Error occured while parsing time:" + e.getMessage());
-				e.printStackTrace();
+				//e.printStackTrace();
 			}
 
 		});

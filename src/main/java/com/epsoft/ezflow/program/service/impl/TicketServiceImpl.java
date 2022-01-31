@@ -98,7 +98,8 @@ public class TicketServiceImpl implements TicketService
 			else
 				response.put(Constants.MESSAGE, "Ticket can't be deleted");
 		} catch (SQLException e) {
-			e.printStackTrace();
+			//e.printStackTrace();
+			LOGGER.error("Error occured while deleting Ticket "+e.getMessage());
 		}
 		return response;
 	}
@@ -134,7 +135,7 @@ public class TicketServiceImpl implements TicketService
 		String status = json.get("Status").toString();
 		
 		
-		System.out.println("ticketId :: "+ticketId+"::"+comment+"::"+description+"::"+createBy+"::"+createDatetime+"::"+updateBy+"::"+updateDatetime+"::"+deleteBy+"::"+status);
+		LOGGER.debug("ticketId :: "+ticketId+"::"+comment+"::"+description+"::"+createBy+"::"+createDatetime+"::"+updateBy+"::"+updateDatetime+"::"+deleteBy+"::"+status);
 		
 		Connection conn;
 		PreparedStatement pst;
@@ -162,6 +163,7 @@ public class TicketServiceImpl implements TicketService
 			
 		}
 		catch(SQLException e) {
+			LOGGER.error("Error occured while adding Ticket "+e.getMessage());
 			return e.getMessage();
 		}	
 		
@@ -223,7 +225,7 @@ public class TicketServiceImpl implements TicketService
 	        }
 			
 		} catch (SQLException e) {
-			e.printStackTrace();
+			LOGGER.error(e.getMessage());
 		}
 		return jsonArray.toString(1);
 		
