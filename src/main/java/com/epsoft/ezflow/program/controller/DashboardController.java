@@ -2,7 +2,7 @@ package com.epsoft.ezflow.program.controller;
 
 import java.util.HashMap;
 
-import org.apache.log4j.Logger;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -14,11 +14,10 @@ import org.springframework.web.bind.annotation.RestController;
 import com.epsoft.ezflow.program.service.DashboardService;
 
 @CrossOrigin
+@Log4j2
 @RestController
 @RequestMapping("/platform-service/dashboard")
 public class DashboardController {
-	
-	public static Logger LOGGER = Logger.getLogger(DashboardController.class);
 	
 	@Autowired
 	private DashboardService dashboardService;

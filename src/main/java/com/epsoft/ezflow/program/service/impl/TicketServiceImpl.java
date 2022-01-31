@@ -9,7 +9,7 @@ import java.sql.Statement;
 import java.util.HashMap;
 import java.util.Map;
 
-import org.apache.log4j.Logger;
+import lombok.extern.log4j.Log4j2;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Value;
@@ -23,11 +23,11 @@ import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 
 @Service
+@Log4j2
 @Configuration
 @RefreshScope
 public class TicketServiceImpl implements TicketService
 {
-	public static Logger LOGGER = Logger.getLogger(TicketServiceImpl.class);
 	
 	@Value("${database.environment}")
 	private String databaseenvironment;
@@ -82,13 +82,13 @@ public class TicketServiceImpl implements TicketService
 			rs.next();
 			int ticketStatus = rs.getInt(1);
 			
-			LOGGER.info("ticketStatus ::: "+ticketStatus);
+			log.info("ticketStatus ::: "+ticketStatus);
 			if(ticketStatus == 1) {//newStatus
 			
 				String sql = "DELETE  FROM \"Ticket\" WHERE \"ID\" = '"+ticketId+"'";
 				int delticket = stmt.executeUpdate(sql);
 				
-				LOGGER.info("delticket :: "+delticket);
+				log.info("delticket :: "+delticket);
 				
 				if(delticket == 1)
 					response.put(Constants.MESSAGE, "Ticket Deleted Successfully");
@@ -99,7 +99,7 @@ public class TicketServiceImpl implements TicketService
 				response.put(Constants.MESSAGE, "Ticket can't be deleted");
 		} catch (SQLException e) {
 			//e.printStackTrace();
-			LOGGER.error("Error occured while deleting Ticket "+e.getMessage());
+			log.error("Error occured while deleting Ticket "+e.getMessage());
 		}
 		return response;
 	}
@@ -135,7 +135,7 @@ public class TicketServiceImpl implements TicketService
 		String status = json.get("Status").toString();
 		
 		
-		LOGGER.debug("ticketId :: "+ticketId+"::"+comment+"::"+description+"::"+createBy+"::"+createDatetime+"::"+updateBy+"::"+updateDatetime+"::"+deleteBy+"::"+status);
+		log.debug("ticketId :: "+ticketId+"::"+comment+"::"+description+"::"+createBy+"::"+createDatetime+"::"+updateBy+"::"+updateDatetime+"::"+deleteBy+"::"+status);
 		
 		Connection conn;
 		PreparedStatement pst;
@@ -163,7 +163,7 @@ public class TicketServiceImpl implements TicketService
 			
 		}
 		catch(SQLException e) {
-			LOGGER.error("Error occured while adding Ticket "+e.getMessage());
+			log.error("Error occured while adding Ticket "+e.getMessage());
 			return e.getMessage();
 		}	
 		
@@ -225,7 +225,7 @@ public class TicketServiceImpl implements TicketService
 	        }
 			
 		} catch (SQLException e) {
-			LOGGER.error(e.getMessage());
+			log.error(e.getMessage());
 		}
 		return jsonArray.toString(1);
 		

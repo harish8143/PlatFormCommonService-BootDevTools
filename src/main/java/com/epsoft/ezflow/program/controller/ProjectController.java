@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-import org.apache.log4j.Logger;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cloud.context.config.annotation.RefreshScope;
@@ -47,10 +47,9 @@ import com.epsoft.ezflow.program.repository.StatusRepo;
 @CrossOrigin
 @RestController
 @RefreshScope
+@Log4j2
 @RequestMapping("/platform-service/project")
 public class ProjectController {
-
-	public static Logger LOGGER = Logger.getLogger(ProjectController.class);
 
 	@Autowired
 	ProjectService projectService;
@@ -90,12 +89,12 @@ public class ProjectController {
 	@GetMapping(value = "/fetchAll")
 	public ResponseEntity<?> fetchAllProjects(@RequestHeader("timezone") String timezone, String roles, String name,
 			String email) {
-		LOGGER.debug("START: fetchAllPrograms() method");
+		log.debug("START: fetchAllPrograms() method");
 		List<Object> projects = new ArrayList<>();
 		try {
 			projects = projectService.fetchAll(timezone, roles, name, email);
 		} catch (Exception e) {
-			LOGGER.error("Error occured while fetching programs" + e.getMessage());
+			log.error("Error occured while fetching programs" + e.getMessage());
 			return new ResponseEntity<>(Constants.RECORD_NOT_FOUND, HttpStatus.OK);
 		}
 		return new ResponseEntity<>(projects, HttpStatus.OK);
@@ -103,12 +102,12 @@ public class ProjectController {
 	@GetMapping(value = "/fetchAllByDept")
 	public ResponseEntity<?> fetchAllProjectsByDept(@RequestHeader("timezone") String timezone, String roles, String name,
 			String email) {
-		LOGGER.debug("START: fetchAllPrograms() method");
+		log.debug("START: fetchAllPrograms() method");
 		List<Object> projects = new ArrayList<>();
 		try {
 			projects = projectService.fetchAllByDept(timezone, roles, name, email);
 		} catch (Exception e) {
-			LOGGER.error("Error occured while fetching programs" + e.getMessage());
+			log.error("Error occured while fetching programs" + e.getMessage());
 			return new ResponseEntity<>(Constants.RECORD_NOT_FOUND, HttpStatus.OK);
 		}
 		return new ResponseEntity<>(projects, HttpStatus.OK);
@@ -116,13 +115,13 @@ public class ProjectController {
 	
 	@GetMapping(value = "/getProgramDetailsById")
 	public ResponseEntity<?> getProgramDetailsById(Long programId) {
-		LOGGER.debug("START: getProgramDetailsById() method");
+		log.debug("START: getProgramDetailsById() method");
 	
 		Object projects;
 		try {
 			projects = projectService.getProjectsByProgramId(programId);
 		} catch (Exception e) {
-			LOGGER.error("Error occured while fetching programs" + e.getMessage());
+			log.error("Error occured while fetching programs" + e.getMessage());
 			return new ResponseEntity<>(Constants.RECORD_NOT_FOUND, HttpStatus.OK);
 		}
 		return new ResponseEntity<>(projects, HttpStatus.OK);
@@ -139,12 +138,12 @@ public class ProjectController {
 
 	@GetMapping(value = "/findByProgramId")
 	public ResponseEntity<?> fetchAllProjectsByProgramId(@RequestParam("programId") Long programId) {
-		LOGGER.debug("START: fetchAllPrograms() method");
+		log.debug("START: fetchAllPrograms() method");
 		List<Projects> projects = new ArrayList<>();
 		try {
 			projects = projectService.fetchAllByProgramId(programId);
 		} catch (Exception e) {
-			LOGGER.error("Error occured while fetching programs" + e.getMessage());
+			log.error("Error occured while fetching programs" + e.getMessage());
 			return new ResponseEntity<>(Constants.RECORD_NOT_FOUND, HttpStatus.OK);
 		}
 		return new ResponseEntity<>(projects, HttpStatus.OK);
@@ -152,25 +151,25 @@ public class ProjectController {
 
 	@GetMapping(value = "/findProjectById")
 	public ResponseEntity<?> fetchProjectsByProjectId(Long projectId) {
-		LOGGER.debug("START: fetchProjectsByProjectId() method");
+		log.debug("START: fetchProjectsByProjectId() method");
 		Projects resources = null;
 		try {
 			resources = projectService.fetchResourcesByProjectId(projectId);
 		} catch (Exception e) {
-			LOGGER.error("Error occured while fetching programs" + e.getMessage());
+			log.error("Error occured while fetching programs" + e.getMessage());
 			return new ResponseEntity<>(Constants.RECORD_NOT_FOUND, HttpStatus.OK);
 		}
-		LOGGER.debug("END: fetchProjectsByProjectId() method");
+		log.debug("END: fetchProjectsByProjectId() method");
 		return new ResponseEntity<>(resources, HttpStatus.OK);
 	}
 
 	@PostMapping(value = "/addResources")
 	public ResponseEntity<?> addResourceByProjectId(@RequestBody Projects projects) {
 
-		LOGGER.debug("START: addResourceByProjectId() method");
+		log.debug("START: addResourceByProjectId() method");
 		Map<String, Object> response = new HashMap<>();
 		response = projectService.updateResources(projects);
-		LOGGER.debug("END: addResourceByProjectId() method");
+		log.debug("END: addResourceByProjectId() method");
 		return new ResponseEntity<Map<String, Object>>(response, HttpStatus.OK);
 	}
 
@@ -187,7 +186,7 @@ public class ProjectController {
 		try {
 			projects = projectService.getProjectsOld(timezone);
 		} catch (Exception e) {
-			LOGGER.error("Error occured while fetching programs" + e.getMessage());
+			log.error("Error occured while fetching programs" + e.getMessage());
 			return new ResponseEntity<>(Constants.RECORD_NOT_FOUND, HttpStatus.OK);
 		}
 		return new ResponseEntity<>(projects, HttpStatus.OK);
@@ -201,7 +200,7 @@ public class ProjectController {
 		try {
 			projects = projectService.getProjects(timezone,roles,name,email);
 		} catch (Exception e) {
-			LOGGER.error("Error occured while fetching programs" + e.getMessage());
+			log.error("Error occured while fetching programs" + e.getMessage());
 			return new ResponseEntity<>(Constants.RECORD_NOT_FOUND, HttpStatus.OK);
 		}
 		return new ResponseEntity<>(projects, HttpStatus.OK);
@@ -244,13 +243,13 @@ public class ProjectController {
 
 	@PostMapping(value = "/addNewStatus")
 	public ResponseEntity<?> saveStatus(@RequestBody Status status) {
-		LOGGER.debug("status:::" + status);
+		log.debug("status:::" + status);
 		status.setDeleteStatus(true);
 
 		try {
 			statusRepo.save(status);
 		} catch (Exception e) {
-			LOGGER.error("Error occured while adding Status" + e.getMessage());
+			log.error("Error occured while adding Status" + e.getMessage());
 			return new ResponseEntity<>(Constants.STATUS_EXISTED, HttpStatus.OK);
 
 		}
@@ -268,7 +267,7 @@ public class ProjectController {
 			else
 				return new ResponseEntity<>("Default Status cannot be deleted", HttpStatus.OK);
 		} catch (Exception e) {
-			LOGGER.error("Error occured while deleting Status" + e.getMessage());
+			log.error("Error occured while deleting Status" + e.getMessage());
 			return new ResponseEntity<>("Fail to delete status", HttpStatus.OK);
 
 		}
@@ -292,7 +291,7 @@ public class ProjectController {
 			resp = projectService.getAllUsersByDept();
 			return new ResponseEntity<List<Users>>(resp, HttpStatus.OK);
 		} catch (Exception e) {
-			LOGGER.error("Error occured " + e.getMessage());
+			log.error("Error occured " + e.getMessage());
 
 			return new ResponseEntity<>("Could not get users due to :" + e.getMessage(), HttpStatus.OK);
 
@@ -311,7 +310,7 @@ public class ProjectController {
 		try {
 			initiativesRepo.save(initiatives);
 		} catch (Exception e) {
-			LOGGER.error("Error occured while adding initiatives" + e.getMessage());
+			log.error("Error occured while adding initiatives" + e.getMessage());
 			return new ResponseEntity<>(Constants.INITIATIVES_ADDED, HttpStatus.OK);
 
 		}

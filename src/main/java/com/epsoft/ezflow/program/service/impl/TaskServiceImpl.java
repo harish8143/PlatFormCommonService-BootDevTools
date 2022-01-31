@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-import org.apache.log4j.Logger;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cloud.context.config.annotation.RefreshScope;
 import org.springframework.context.annotation.Configuration;
@@ -39,11 +39,10 @@ import com.epsoft.ezflow.program.service.TaskService;
  *
  */
 @Service
+@Log4j2
 @Configuration
 @RefreshScope
 public class TaskServiceImpl implements TaskService {
-
-	public static Logger LOGGER = Logger.getLogger(TaskServiceImpl.class);
 
 	@Autowired
 	TasksRepository tasksRepository;
@@ -84,7 +83,7 @@ public class TaskServiceImpl implements TaskService {
 			response.put(Constants.MESSAGE, Constants.TASK_CREATED);
 		} catch (Exception e) {
 			//e.printStackTrace();
-			LOGGER.error("There is an error while creating task " + e.getMessage());
+			log.error("There is an error while creating task " + e.getMessage());
 			response.put("errorCode", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorCode());
 			response.put("errorMessage", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorMsg());
 			return response;
@@ -162,7 +161,7 @@ public class TaskServiceImpl implements TaskService {
 					x.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(x.getCreatedTimestamp(), timezone));
 				} catch (Exception e) {
 					//e.printStackTrace();
-					LOGGER.error("Error occured while converting timestamp in fetchAll tasks");
+					log.error("Error occured while converting timestamp in fetchAll tasks");
 				}
 			});
 
@@ -183,7 +182,7 @@ public class TaskServiceImpl implements TaskService {
 			response.put(Constants.MESSAGE, Constants.TASK_DELETED);
 		} catch (Exception e) {
 			//e.printStackTrace();
-			LOGGER.error("Error occured while deleting the Task "+e.getMessage());
+			log.error("Error occured while deleting the Task "+e.getMessage());
 			response.put("messsage", "Failed to delete task");
 		}
 		return response;
@@ -401,7 +400,7 @@ public class TaskServiceImpl implements TaskService {
 
 		} catch (Exception e) {
 			//e.printStackTrace();
-			LOGGER.error("error occured while updating the task "+e.getMessage());
+			log.error("error occured while updating the task "+e.getMessage());
 			response.put("messsage", "Failed to update task");
 		}
 		return response;
@@ -433,7 +432,7 @@ public class TaskServiceImpl implements TaskService {
 									TimezoneConverter.getLocalDateTime(c.getLastModifiedTimestamp(), timezone));
 						} catch (Exception e) {
 							//e.printStackTrace();
-							LOGGER.error("Error occured while converting timestamp in fetchAll comments");
+							log.error("Error occured while converting timestamp in fetchAll comments");
 						}
 					});
 					x.getHistory().forEach(h -> {
@@ -444,13 +443,13 @@ public class TaskServiceImpl implements TaskService {
 									TimezoneConverter.getLocalDateTime(h.getLastModifiedTimestamp(), timezone));
 						} catch (Exception e) {
 							//e.printStackTrace();
-							LOGGER.error("Error occured while converting timestamp in fetchAll history");
+							log.error("Error occured while converting timestamp in fetchAll history");
 						}
 
 					});
 				} catch (Exception e) {
 					//e.printStackTrace();
-					LOGGER.error("Error occured while converting timestamp in fetchAll tasks");
+					log.error("Error occured while converting timestamp in fetchAll tasks");
 				}
 			});
 

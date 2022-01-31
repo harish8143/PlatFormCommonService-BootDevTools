@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.Executors;
 
-import org.apache.log4j.Logger;
+import lombok.extern.log4j.Log4j2;
 import org.json.JSONObject;
 import org.json.simple.parser.JSONParser;
 import org.json.simple.parser.ParseException;
@@ -33,6 +33,7 @@ import com.epsoft.ezflow.program.service.CategoryService;
 import com.zaxxer.hikari.HikariDataSource;
 
 @Service
+@Log4j2
 public class CategoryServiceImpl implements CategoryService {
 
 	@Autowired
@@ -56,7 +57,6 @@ public class CategoryServiceImpl implements CategoryService {
 	@Value("${envdb}")
 	String envdb;
 
-	public static Logger LOGGER = Logger.getLogger(CategoryServiceImpl.class);
 
 	@Override
 	public List<Category> getCategoriesDetails(String timezone) throws Exception {
@@ -66,7 +66,7 @@ public class CategoryServiceImpl implements CategoryService {
 				category.setCreatedAt(TimezoneConverter.getLocalDateTime(category.getCreatedAt(), timezone));
 				category.setModifiedAt(TimezoneConverter.getLocalDateTime(category.getModifiedAt(), timezone));
 			} catch (Exception e) {
-				LOGGER.error("Error occured while parsing time:" + e.getMessage());
+				log.error("Error occured while parsing time:" + e.getMessage());
 				//e.printStackTrace();
 			}
 
@@ -98,7 +98,7 @@ public class CategoryServiceImpl implements CategoryService {
 				try {
 					createCamundaDepartmentAuthorizations(category.getCategoryName(), tenantid);
 				} catch (Exception e) {
-					LOGGER.error("Error occured while creating Category "+e.getMessage());
+					log.error("Error occured while creating Category "+e.getMessage());
 				}
 
 			}
@@ -116,19 +116,19 @@ public class CategoryServiceImpl implements CategoryService {
 			List<String> adminsList = jdbcTemplate.queryForList(systemAdminsQuery, String.class);
 			//checking weather admin list is empty or not
 			if(!adminsList.isEmpty()) {
-				LOGGER.info("SystemAdmins List to link newly created Department: "+ adminsList);
+				log.info("SystemAdmins List to link newly created Department: "+ adminsList);
 				List<UserCategory> userCategoryList = new ArrayList<UserCategory>();
 			for (String sysAdmin : adminsList) {
-				LOGGER.debug("Iterating through SystemAdmins list to lnik with newly created Department");
+				log.debug("Iterating through SystemAdmins list to lnik with newly created Department");
 				UserCategory userCategory = new UserCategory(category.getCategoryId().intValue(), sysAdmin);
 				userCategoryList.add(userCategory);
 			}
 			userCategoryRepo.saveAll(userCategoryList);
-			LOGGER.info("Successfully Linked All SystemAdmins with newly created Department");
+			log.info("Successfully Linked All SystemAdmins with newly created Department");
 			}
 			}catch (Exception e) {
 				// TODO: handle exception
-				LOGGER.error("Exception occured while linking newly created Department with existing SystemAdmins "+ e.getMessage());
+				log.error("Exception occured while linking newly created Department with existing SystemAdmins "+ e.getMessage());
 				return savedCategory;
 			}
 
@@ -160,7 +160,7 @@ public class CategoryServiceImpl implements CategoryService {
 						deleteCamundaGroup(existingCategory.getCategoryName(), tenantid);
 						createCamundaDepartmentAuthorizations(category.getCategoryName(), tenantid);
 					} catch (Exception e) {
-						LOGGER.error("Error occured while updating category::" + e.getMessage());
+						log.error("Error occured while updating category::" + e.getMessage());
 					}
 
 				}
@@ -169,7 +169,7 @@ public class CategoryServiceImpl implements CategoryService {
 
 			return savedCategory;
 		} catch (Exception e) {
-			LOGGER.error("Error occured while updating category::" + e.getMessage());
+			log.error("Error occured while updating category::" + e.getMessage());
 			return null;
 		}
 
@@ -240,7 +240,7 @@ public class CategoryServiceImpl implements CategoryService {
 				
 
 			} catch (Exception e) {
-				LOGGER.error("Error occured while deleting Category : "+e.getMessage());
+				log.error("Error occured while deleting Category : "+e.getMessage());
 			}
 		}
 		return categoryList;
@@ -257,7 +257,7 @@ public class CategoryServiceImpl implements CategoryService {
 			existingCategory
 					.setModifiedAt(TimezoneConverter.getLocalDateTime(category.get().getModifiedAt(), timezone));
 		} catch (Exception e) {
-			LOGGER.error("Error occured while parsing time:" + e.getMessage());
+			log.error("Error occured while parsing time:" + e.getMessage());
 			e.printStackTrace();
 		}
 
@@ -272,7 +272,7 @@ public class CategoryServiceImpl implements CategoryService {
 				category.setCreatedAt(TimezoneConverter.getLocalDateTime(category.getCreatedAt(), timezone));
 				category.setModifiedAt(TimezoneConverter.getLocalDateTime(category.getModifiedAt(), timezone));
 			} catch (Exception e) {
-				LOGGER.error("Error occured while parsing time:" + e.getMessage());
+				log.error("Error occured while parsing time:" + e.getMessage());
 				//e.printStackTrace();
 			}
 
