@@ -2,7 +2,7 @@ package com.epsoft.ezflow.program.controller;
 
 import java.util.List;
 
-import org.apache.log4j.Logger;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -26,6 +26,7 @@ import com.epsoft.ezflow.program.service.CategoryService;
 import io.swagger.annotations.ApiOperation;
 
 @CrossOrigin
+@Log4j2
 @RestController
 @RequestMapping("/platform-service/department")
 public class DepartmentController {
@@ -33,33 +34,31 @@ public class DepartmentController {
 	@Autowired
 	CategoryService categoryService;
 
-	public static Logger LOGGER = Logger.getLogger(DepartmentController.class);
-
 	@GetMapping("/categories")
 	@ApiOperation(value = "To get the list of categories")
 	public ResponseEntity<?> getCategoriesList(@RequestHeader("timezone") String timezone) throws Exception {
-		LOGGER.info("Start of getCategoriesList");
+		log.info("Start of getCategoriesList");
 		List<Category> result = categoryService.getCategoriesDetails(timezone);
 		ResponseDto response = new ResponseDto(ResponseCode.SUCCESS.getCode(),
 				"Successfully fetched the category details", result);
 
-		LOGGER.info("END of getCategoriesList");
+		log.info("END of getCategoriesList");
 		return new ResponseEntity<>(response, HttpStatus.OK);
 	}
 
 	@PostMapping("/categories")
 	@ApiOperation(value = "To create category")
 	public ResponseEntity<?> createCategory(@RequestBody Category category) throws Exception {
-		LOGGER.info("Start of createCategory");
+		log.info("Start of createCategory");
 		Category result = categoryService.createCategory(category);
 		if (result == null) {
 			ResponseDto response = new ResponseDto(ResponseCode.SUCCESS.getCode(), "Category already exists", category);
-			LOGGER.info("END of createCategory");
+			log.info("END of createCategory");
 			return new ResponseEntity<>(response, HttpStatus.OK);
 		} else {
 			ResponseDto response = new ResponseDto(ResponseCode.SUCCESS.getCode(), "Successfully created the category",
 					result);
-			LOGGER.info("END of createCategory");
+			log.info("END of createCategory");
 			return new ResponseEntity<>(response, HttpStatus.OK);
 
 		}
@@ -68,17 +67,17 @@ public class DepartmentController {
 	@PutMapping("/categories")
 	@ApiOperation(value = "To update category")
 	public ResponseEntity<?> updateCategory(@RequestBody Category category) throws Exception {
-		LOGGER.info("Start of updateCategory");
+		log.info("Start of updateCategory");
 		ResponseDto response = new ResponseDto();
 		Category result = categoryService.updateCategory(category);
 		if (result == null) {
 			response = new ResponseDto(ResponseCode.SUCCESS.getCode(), "Category already exists", category);
-			LOGGER.info("END of updateCategory");
+			log.info("END of updateCategory");
 			return new ResponseEntity<>(response, HttpStatus.OK);
 		} else {
 			response = new ResponseDto(ResponseCode.SUCCESS.getCode(), "Successfully updated the category", result);
 
-			LOGGER.info("END of updateCategory");
+			log.info("END of updateCategory");
 			return new ResponseEntity<>(response, HttpStatus.OK);
 
 		}
@@ -87,17 +86,17 @@ public class DepartmentController {
 	@DeleteMapping("/categories")
 	@ApiOperation(value = "To delete category")
 	public ResponseEntity<?> deleteCategory(@RequestBody List<Category> category) throws Exception {
-		LOGGER.info("Start of deleteCategory");
+		log.info("Start of deleteCategory");
 		List<Category> result = categoryService.deleteCategory(category);
 		ResponseDto response = new ResponseDto(ResponseCode.SUCCESS.getCode(), "Successfully deleted the category",
 				result);
-		LOGGER.info("END of deleteCategory");
+		log.info("END of deleteCategory");
 		return new ResponseEntity<>(response, HttpStatus.OK);
 	}
 	
 	@GetMapping("/{id}")
 	public ResponseEntity<?> getCategory(@PathVariable Long id,@RequestHeader("timezone") String timezone) {
-		LOGGER.info("Start of gettingCategory");
+		log.info("Start of gettingCategory");
 		Category category = categoryService.findById(id,timezone);
 		ResponseDto response = new ResponseDto(ResponseCode.SUCCESS.getCode(),
 				"Successfully fetched the category details", category);

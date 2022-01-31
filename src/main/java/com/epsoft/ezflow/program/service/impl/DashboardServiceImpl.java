@@ -21,7 +21,7 @@ import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.persistence.Query;
 
-import org.apache.log4j.Logger;
+import lombok.extern.log4j.Log4j2;
 import org.json.simple.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -53,10 +53,10 @@ import com.zaxxer.hikari.HikariDataSource;
 import io.jsonwebtoken.lang.Collections;
 
 @Service
+@Log4j2
 @Configuration
 @RefreshScope
 public class DashboardServiceImpl implements DashboardService {
-	public static Logger LOGGER = Logger.getLogger(DashboardServiceImpl.class);
 
 	@PersistenceContext(unitName = "entityManagerFactory")
 	EntityManager entityManager;
@@ -413,7 +413,7 @@ public class DashboardServiceImpl implements DashboardService {
 					 resultSet = tasks.stream()
 							.filter(x -> x.getCreatedTimestamp() != null && x.getResources().equalsIgnoreCase(email))
 							.map(x-> new TaskProgress(x.getId(),x.getTaskName(),x.getPercentageComplete())).collect(Collectors.toList());
-					LOGGER.debug("resultSet = " + resultSet);
+					log.debug("resultSet = " + resultSet);
 				}
 			} else {
 				if (!Collections.isEmpty(tasks)) {
@@ -423,7 +423,7 @@ public class DashboardServiceImpl implements DashboardService {
 									.parseInt(duration))
 							.map(x-> new TaskProgress(x.getId(),x.getTaskName(),x.getPercentageComplete())).collect(Collectors.toList());
 
-					LOGGER.debug("resultSet = " + resultSet);
+					log.debug("resultSet = " + resultSet);
 				}
 			}
 			return new ResponseEntity<>(resultSet, HttpStatus.OK);
