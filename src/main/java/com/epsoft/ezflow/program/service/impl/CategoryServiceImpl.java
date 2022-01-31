@@ -175,7 +175,7 @@ public class CategoryServiceImpl implements CategoryService {
 
 	}
 
-	@Override
+	/*@Override
 	public List<Category> deleteCategory(List<Category> categoryList) throws Exception {
 		List<Category> list = new ArrayList();
 		String defaultDeptName = "Admin";
@@ -203,10 +203,50 @@ public class CategoryServiceImpl implements CategoryService {
 			 * existingCategory.setCategoryId(category.getCategoryId()); Category
 			 * savedCategory = categoryRepo.save(existingCategory); list.add(savedCategory);
 			 */
-		}
+		/*}
 		return list;
 
-	}
+	}*/
+	
+	@Override
+	public List<Category> deleteCategory(List<Category> categoryList) throws Exception {
+		
+		String tenantid = Utils.getTenantId();
+		String defaultDeptName = "Admin";
+		Integer defaultDeptId = categoryRepo.findByDeptName(defaultDeptName);
+		
+		for (Category category : categoryList) {
+			try {
+				String departmentname = categoryRepo.findCategoryNameByDeptId(category.getCategoryId());
+				deleteCamundaGroup(departmentname, tenantid);
+				
+				List<String> usersList = categoryRepo.findByDeptId(category.getCategoryId());
+								
+				categoryRepo.deleteById(category.getCategoryId());
+				userCategoryRepo.deleteByCategory(category.getCategoryId());
+				
+				//if user has no category after deleting category, we are assigning default category as 'Admin'
+				for (String user : usersList) {
+						 
+					int userDeptCount = userCategoryRepo.getUsercategoryCount(user);
+					
+					if(userDeptCount == 0 )
+					{
+						
+						UserCategory c = new UserCategory(defaultDeptId, user);
+						userCategoryRepo.save(c);
+					}
+				}
+				
+
+			} catch (Exception e) {
+				LOGGER.error("Error occured while deleting Category : "+e.getMessage());
+			}
+		}
+		return categoryList;
+		
+		}
+
 
 	@Override
 	public Category findById(Long id, String timezone) {
