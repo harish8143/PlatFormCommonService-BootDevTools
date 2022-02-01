@@ -2,7 +2,6 @@ package com.epsoft.ezflow.program.controller;
 
 import lombok.extern.log4j.Log4j2;
 import org.springframework.web.client.RestTemplate;
-import org.springframework.web.util.UriComponentsBuilder;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -28,7 +27,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.epsoft.ezflow.program.exception.Constants;
 import com.epsoft.ezflow.program.service.TicketService;
 
 

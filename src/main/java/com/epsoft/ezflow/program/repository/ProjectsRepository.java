@@ -10,7 +10,6 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import com.epsoft.ezflow.program.model.Projects;
-import com.epsoft.ezflow.program.model.Tasks;
 
 @Repository
 public interface ProjectsRepository extends JpaRepository<Projects, Long> {
