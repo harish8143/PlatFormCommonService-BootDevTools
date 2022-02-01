@@ -1,6 +1,5 @@
 package com.epsoft.ezflow.program.controller;
 
-import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -26,10 +25,8 @@ import org.springframework.web.bind.annotation.RestController;
 import com.epsoft.ezflow.program.exception.Constants;
 import com.epsoft.ezflow.program.exception.ProgramErrorCodes;
 import com.epsoft.ezflow.program.model.Initiatives;
-import com.epsoft.ezflow.program.model.Programs;
 import com.epsoft.ezflow.program.model.Projects;
 import com.epsoft.ezflow.program.model.Resources;
-import com.epsoft.ezflow.program.model.TaskCategory;
 import com.epsoft.ezflow.program.model.Users;
 import com.epsoft.ezflow.program.service.ProjectService;
 
