@@ -3,7 +3,6 @@ package com.epsoft.ezflow.program.repository;
 import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.List;
-import java.time.LocalDateTime;
 
 import javax.transaction.Transactional;
 
@@ -12,7 +11,6 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
-import com.epsoft.ezflow.program.model.Projects;
 import com.epsoft.ezflow.program.model.Tasks;
 
 @Repository

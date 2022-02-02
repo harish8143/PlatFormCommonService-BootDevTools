@@ -1,19 +1,12 @@
 package com.epsoft.ezflow.program.model;
 
-import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.Date;
 
 import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.Lob;
 import javax.persistence.Transient;
-
-import org.springframework.lang.NonNull;
 import org.springframework.web.multipart.MultipartFile;
-
-import com.fasterxml.jackson.annotation.JsonProperty;
 
 public class Users {
 

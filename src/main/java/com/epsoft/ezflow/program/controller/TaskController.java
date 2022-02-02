@@ -7,7 +7,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.apache.log4j.Logger;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -27,11 +27,10 @@ import com.epsoft.ezflow.program.repository.TaskCategoryRepo;
 import com.epsoft.ezflow.program.service.TaskService;
 
 @CrossOrigin
+@Log4j2
 @RestController
 @RequestMapping("/platform-service/task")
 public class TaskController {
-
-	public static Logger LOGGER = Logger.getLogger(TaskController.class);
 
 	@Autowired
 	TaskService taskService;
@@ -53,7 +52,7 @@ public class TaskController {
 		try {
 			tasks = taskService.fetchAll(timezone);
 		} catch (Exception e) {
-			LOGGER.error("Error occured while fetching tasks" + e.getMessage());
+			log.error("Error occured while fetching tasks" + e.getMessage());
 			return new ResponseEntity<>(Constants.RECORD_NOT_FOUND, HttpStatus.OK);
 		}
 		return new ResponseEntity<>(tasks, HttpStatus.OK);
