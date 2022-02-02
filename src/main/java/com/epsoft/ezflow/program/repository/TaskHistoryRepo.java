@@ -10,7 +10,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import com.epsoft.ezflow.program.model.TaskHistory;
-import com.epsoft.ezflow.program.model.Tasks;
+
 @Repository
 public interface TaskHistoryRepo extends JpaRepository<TaskHistory, Long> {
 
