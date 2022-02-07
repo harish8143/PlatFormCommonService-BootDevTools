@@ -1,0 +1,24 @@
+package com.epsoft.ezflow.program.repository;
+
+import java.util.List;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.epsoft.ezflow.program.model.BpmnProcessInfo;
+
+@Repository
+public interface BpmnProcessInfoRepo extends JpaRepository<BpmnProcessInfo, Long> {
+
+	@Query(value = "Select id from bpmn_process_info where category IN (?1) and active = true", nativeQuery = true)
+	List<String> getProcessNameByCategory(List<String> catgoryList);
+	
+	@Modifying
+	@Transactional
+	@Query(value = "update bpmn_process_info set project_owner = ?1 where id = ?2 and active = true", nativeQuery = true)
+	void updateProjectOwner(String projectOwner , Long bpmnId);
+
+}

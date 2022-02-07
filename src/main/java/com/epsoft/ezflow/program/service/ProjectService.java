@@ -3,9 +3,11 @@ package com.epsoft.ezflow.program.service;
 import java.util.List;
 import java.util.Map;
 
+import com.epsoft.ezflow.program.model.Initiatives;
 import com.epsoft.ezflow.program.model.Projects;
 import com.epsoft.ezflow.program.model.Resources;
 import com.epsoft.ezflow.program.model.Status;
+import com.epsoft.ezflow.program.model.Users;
 
 
 
@@ -15,7 +17,7 @@ public interface ProjectService {
 
 	Map<String, Object> updateProject(Projects projects);
 
-	List<Object> fetchAll(String timezone);
+	List<Object> fetchAll(String timezone, String roles, String name,String email);
 	
 	Map<String, Object> deleteProject(List<Projects> projects);
 
@@ -25,7 +27,7 @@ public interface ProjectService {
 
 	Map<String, Object> updateResources(Projects projects);
 
-	List<Projects> getProjects(String timezone);
+	List<Projects> getProjects(String timezone, String roles, String name, String email);
 
 	Map<String, Object> saveProjectToProgram(Projects project, Long programId);
 
@@ -36,6 +38,18 @@ public interface ProjectService {
 	List<Status> fetchAllStatus();
 
 	Map<String, Object> addProjectToexistingProgram(Long projectId, List<Long> projectids);
+
+	List<Projects> getProjectsOld(String timezone);
+	
+	List<Users> getAllUsersByDept();
+
+	List<Object> fetchAllByDept(String timezone, String roles, String name, String email);
+
+	List<Initiatives> fetchAllInitiatives();
+
+	int verifyUserRoleToCreateNewProject();
+
+	Object getProjectsByProgramId(Long programId);
 
 }
 

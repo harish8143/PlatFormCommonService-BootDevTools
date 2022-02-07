@@ -6,7 +6,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.apache.log4j.Logger;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -31,10 +31,9 @@ import com.epsoft.ezflow.program.service.ProgramService;
  */
 @CrossOrigin
 @RestController
+@Log4j2
 @RequestMapping("/platform-service/program")
 public class ProgramController {
-	
-	public static Logger LOGGER = Logger.getLogger(ProgramController.class);
 	
 	@Autowired
 	ProgramService programService;
@@ -50,7 +49,7 @@ public class ProgramController {
 	@GetMapping(value = "/fetchAll")
 	public ResponseEntity<?> fetchAllPrograms(@RequestHeader("timezone") String timezone){
 		
-		LOGGER.debug("START: fetchAllPrograms() method");
+		log.debug("START: fetchAllPrograms() method");
 		
 		List<Programs> programs = new ArrayList<>();
 		try {
@@ -58,7 +57,7 @@ public class ProgramController {
 			
 		}
 		catch (Exception e) {
-		LOGGER.error("Error occured while fetching programs" + e.getMessage());
+		log.error("Error occured while fetching programs" + e.getMessage());
 		return new ResponseEntity<>(Constants.RECORD_NOT_FOUND, HttpStatus.OK);
 		}
 		return new ResponseEntity<>(programs, HttpStatus.OK);
@@ -71,7 +70,7 @@ public class ProgramController {
 		response = programService.exportProject(projectId,timezone);
 		}catch(Exception e) {
 			response.put("errorMessage", "Failed to Export Project Details");
-			LOGGER.error("Error occured while export the project details" + e.getMessage());
+			log.error("Error occured while export the project details" + e.getMessage());
 			return new ResponseEntity<>(response, HttpStatus.OK);
 		}
 		return new ResponseEntity<>(response, HttpStatus.OK);

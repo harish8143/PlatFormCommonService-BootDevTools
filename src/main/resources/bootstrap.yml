@@ -1,7 +1,17 @@
 spring:
   application:
-    name: devDB
+    name: Platform-common-service
   cloud:
+    consul:
+      host: consul.corp.epsoftinc.com
+      port: 8500
+      config:
+        enabled: true
+        prefix: git/app-config/master
+        defaultContext: application
+        data-key: properties/application-prod.yaml
+        profileSeparator: '::'
+        format: YAML
     vault:
       host: vault.prod.epsoftinc.com
       port: 8200

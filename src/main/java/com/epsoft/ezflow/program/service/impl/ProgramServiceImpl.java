@@ -17,8 +17,9 @@ import java.util.Map;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.persistence.Query;
+import javax.servlet.http.HttpServletRequest;
 
-import org.apache.log4j.Logger;
+import lombok.extern.log4j.Log4j2;
 import org.apache.poi.hssf.usermodel.HSSFPalette;
 import org.apache.poi.hssf.usermodel.HSSFWorkbook;
 import org.apache.poi.hssf.util.HSSFColor;
@@ -27,24 +28,28 @@ import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellStyle;
 import org.apache.poi.ss.usermodel.FillPatternType;
 import org.apache.poi.ss.usermodel.HorizontalAlignment;
-import org.apache.poi.ss.usermodel.IndexedColors;
 import org.apache.poi.ss.util.CellRangeAddress;
-import org.apache.poi.ss.util.RegionUtil;
 import org.apache.poi.xssf.usermodel.XSSFFont;
 import org.apache.poi.xssf.usermodel.XSSFRow;
 import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.json.JSONArray;
+import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.annotation.CacheConfig;
-import org.springframework.cache.annotation.CacheEvict;
-import org.springframework.cache.annotation.CachePut;
-import org.springframework.cache.annotation.Caching;
+import org.springframework.cloud.context.config.annotation.RefreshScope;
+import org.springframework.context.annotation.Configuration;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestTemplate;
+import org.springframework.web.util.UriComponentsBuilder;
 
 import com.aiotal.clientlib.authentication.util.Utils;
 import com.epsoft.ezflow.program.config.TimezoneConverter;
@@ -62,10 +67,11 @@ import com.epsoft.ezflow.program.service.ProgramService;
 import com.zaxxer.hikari.HikariDataSource;
 
 @Service
+@Log4j2
 @CacheConfig(cacheNames = "programCache")
+@Configuration
+@RefreshScope
 public class ProgramServiceImpl implements ProgramService{
-	
-	public static Logger LOGGER = Logger.getLogger(ProgramServiceImpl.class);
 	
 	@Autowired
 	ProgramsRepository programsRepository;
@@ -75,6 +81,9 @@ public class ProgramServiceImpl implements ProgramService{
 	
 	@Autowired
     FilesMetaDataRepository filesMetaDataRepository;
+	
+	@Autowired
+	HttpServletRequest request;
 	
 	@PersistenceContext(unitName = "entityManagerFactory")
 	EntityManager entityManager;
@@ -91,9 +100,12 @@ public class ProgramServiceImpl implements ProgramService{
 	@Value("${envdb}")
 	String envdb;
 	
+	@Value("${authorization.service.role.url}")
+	private String roleURL;
 	
-	@Caching(put= {@CachePut(value = "program", key = "#program.id") },
-	         evict= {@CacheEvict(cacheNames = "projects", allEntries = true)})
+	
+	//@Caching(put= {@CachePut(value = "program", key = "#program.id") },
+	         //evict= {@CacheEvict(cacheNames = "projects", allEntries = true)})
 	@Override
 	public Map<String, Object> saveProgram(Programs program) {
 		Map<String, Object> response = new HashMap<>();
@@ -115,7 +127,7 @@ public class ProgramServiceImpl implements ProgramService{
 		response.put("program", programid);
 		}catch(Exception e) {
 			e.printStackTrace();
-			LOGGER.error("There is an error while creating program " +e.getMessage() );
+			log.error("There is an error while creating program " +e.getMessage() );
 			response.put("errorCode", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorCode());
 			response.put("errorMessage", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorMsg());
 			return response;
@@ -133,8 +145,8 @@ public class ProgramServiceImpl implements ProgramService{
 			p.setLastModifiedTimestamp(TimezoneConverter.getLocalDateTime(p.getLastModifiedTimestamp(), timezone));
 			p.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(p.getCreatedTimestamp(), timezone));
 		} catch (Exception e) {
-			e.printStackTrace();
-			LOGGER.error("Error occured while converting timestamp");
+			//e.printStackTrace();
+			log.error("Error occured while converting timestamp "+ e.getMessage());
 		}
 	});
 		return programs;
@@ -157,26 +169,26 @@ public class ProgramServiceImpl implements ProgramService{
 		jdbcTemplate.setDataSource(getDatasoureConfig());
 		Projects project = projectsRepository.findProjectById(projectId);
 		int resourcesCount = project.getResource().size();
-		  String query =
-		  "select process.bpmn_process_name,process.version from bpmn_process_info process where id = "
-		  +project.getProcess(); 
-		  Query q = entityManager.createNativeQuery(query);
-		  List<Object[]> list = q.getResultList(); 
-		  //String processName = name.toString(); 
-		  String process = null; 
-		  Integer version = null; 
-		  for (Object[]obj : list) {
-		   process = (String) obj[0]; 
-		   version = (Integer) obj[1]; 
-		   }
-		  if(version ==0) {
-			  version=1; 
-		  } 
-		  String processName = process+" (V" +version+".0)";
-		  
-		 
-		
-		//String query = "select process_info_id from vcm_process_grp_info where process_info_name = '" +project.getProcess()+"'";
+		  String processName = "Optional Field";
+		String process = null;
+		Integer version = null;
+		if (project.getProcess() != null && !project.getProcess().isEmpty()) {
+			String query = "select process.bpmn_process_name,process.version from bpmn_process_info process where id = "
+					+ project.getProcess();
+			Query q = entityManager.createNativeQuery(query);
+			List<Object[]> list = q.getResultList();
+			if (!(list.isEmpty())) {
+				for (Object[] obj : list) {
+					process = (String) obj[0];
+					version = (Integer) obj[1];
+				}
+				if (version == 0) {
+					version = 1;
+				}
+				processName = process + " (V" + version + ".0)";
+			}
+		}
+        //String query = "select process_info_id from vcm_process_grp_info where process_info_name = '" +project.getProcess()+"'";
 		//Query q = entityManager.createNativeQuery(query);
 		// Object processIdObj = q.getResultList().get(0);
 		//String processId = processIdObj.toString();
@@ -192,7 +204,7 @@ public class ProgramServiceImpl implements ProgramService{
 				+ "where user_id = "+"'"+emailOwner+"'";
 		String ownerlastName = jdbcTemplate.queryForObject(queryOwnerLastName, String.class);
 		String ownerfinalName = ownerfirstName+" "+ownerlastName;
-		LOGGER.debug("creating workbook");
+		log.debug("creating workbook");
 		XSSFWorkbook workbook = new XSSFWorkbook();
 		XSSFSheet spreadsheet = workbook.createSheet(" Project Details ");
 		CellStyle headStyle;
@@ -215,6 +227,7 @@ public class ProgramServiceImpl implements ProgramService{
         font2.setFontHeightInPoints((short)12);
         
         headStyle = workbook.createCellStyle();
+        headStyle.setWrapText(true);
         HSSFWorkbook hwb = new HSSFWorkbook();
         HSSFPalette palette = hwb.getCustomPalette();
         HSSFColor myColor = palette.findSimilarColor(0, 28, 71);
@@ -259,7 +272,7 @@ public class ProgramServiceImpl implements ProgramService{
         
        SimpleDateFormat sd =  new SimpleDateFormat("MMM dd,yyyy");
         //project details
-       LOGGER.debug("creating projectdetails sheet");
+       log.debug("creating projectdetails sheet");
 		XSSFRow row;
 		row = spreadsheet.createRow(0);
 		Cell cell = row.createCell(0);
@@ -323,7 +336,7 @@ public class ProgramServiceImpl implements ProgramService{
 		}
        
       //Tasks Sheet
-        LOGGER.debug("creating tasks sheet");
+        log.debug("creating tasks sheet");
         int cellIndex =0,rowIndex = 0;
         XSSFSheet tasksSheet = workbook.createSheet(" Tasks ");
 		row = tasksSheet.createRow(rowIndex++);
@@ -377,7 +390,7 @@ public class ProgramServiceImpl implements ProgramService{
 			  cell.setCellValue("Attachments");
 			  cell.setCellStyle(columnHeaderStyle);
 		
-			  LOGGER.debug("inserting data into tasks sheet");
+			  log.debug("inserting data into tasks sheet");
 			  for(Tasks task : project.getTasks()) {
 				  List<FilesMetaData> filesInfo = filesMetaDataRepository.findByProjectIdAndTaskId(projectId,task.getId());
 				  String filename = "NA";
@@ -457,7 +470,7 @@ public class ProgramServiceImpl implements ProgramService{
         
       //Resources Sheet
         
-        LOGGER.debug("creating resources sheet");
+        log.debug("creating resources sheet");
         rowIndex = 0;
         cellIndex = 0;
         XSSFSheet resourcesSheet = workbook.createSheet(" Resources ");
@@ -488,7 +501,7 @@ public class ProgramServiceImpl implements ProgramService{
 		  cell.setCellValue("Last Active");
 		  cell.setCellStyle(columnHeaderStyle);
 		  
-		  LOGGER.debug("inserting data into resources sheet");
+		  log.debug("inserting data into resources sheet");
 		  
 		  for(Resources resource : project.getResource()) {
 			  String lastActive = null;
@@ -518,7 +531,7 @@ public class ProgramServiceImpl implements ProgramService{
 					try {
 						LocalDateTime datetime = jdbcTemplate.queryForObject(sqlSelect, LocalDateTime.class);
 						LocalDateTime activeDate = TimezoneConverter.getLocalDateTime(datetime, timezone);
-						LOGGER.debug("last active " +activeDate);
+						log.debug("last active " +activeDate);
 						 date = Date
 						          .from((activeDate.atZone(ZoneId.systemDefault())
 						          .toInstant()));
@@ -526,7 +539,7 @@ public class ProgramServiceImpl implements ProgramService{
 					} catch (Exception e) {
 						// TODO Auto-generated catch block
 						String errorMsg = e.getMessage();
-						LOGGER.debug("Error while getting Last active in Resourcs : " +errorMsg);
+						log.error("Error while getting Last active in Resourcs : " +errorMsg);
 					}
 					
 				
@@ -566,7 +579,7 @@ public class ProgramServiceImpl implements ProgramService{
 			}
 		  
          //Documents sheet
-		  LOGGER.debug("creating documents sheet");
+		  log.debug("creating documents sheet");
 		  
 		  Pageable sortedByDateDesc = PageRequest.of(0, 5, Sort.by("uploaded_date").descending());
 			List<FilesMetaData> filesInfo = filesMetaDataRepository.findPaged(sortedByDateDesc, projectId);	
@@ -609,7 +622,7 @@ public class ProgramServiceImpl implements ProgramService{
 			  cell.setCellValue("Download Link");
 			  cell.setCellStyle(columnHeaderStyle);
 			  
-			  LOGGER.debug("inserting data into documents sheet");
+			  log.debug("inserting data into documents sheet");
 			  for(FilesMetaData metaData : filesInfo) {
 				  
 				  String email = metaData.getUploadedBy();
@@ -673,17 +686,17 @@ public class ProgramServiceImpl implements ProgramService{
 				  documentsSheet.autoSizeColumn(i);
 				}
         
-			  LOGGER.debug("creating excel sheet in temp folder");
+			  log.debug("creating excel sheet in temp folder");
 			  
 				File file = File.createTempFile("projectdetails", ".xlsx");
-				LOGGER.info("save the file location"  +file.getAbsolutePath());
-				System.out.println("File Path" + file.getAbsolutePath());
+				log.info("save the file location"  +file.getAbsolutePath());
+				log.debug("File Path" + file.getAbsolutePath());
 				FileOutputStream out = new FileOutputStream(file);
 				workbook.write(out);
 				out.close();
-				LOGGER.debug("moving the file into convertion of base64 string");
+				log.debug("moving the file into convertion of base64 string");
 				String encryptedString = encodeFileToBase64(file);
-				LOGGER.debug("encryptedString  " +encryptedString);
+				log.debug("encryptedString  " +encryptedString);
 				//System.out.println("encrypted " + encryptedString);
 				response.put("encryptedString", encryptedString);
 				response.put("message", "Project details exported successfully !!");
@@ -699,18 +712,58 @@ public class ProgramServiceImpl implements ProgramService{
 		}
 	}
 
-	private HikariDataSource getDatasoureConfig() {
+	public HikariDataSource getDatasoureConfig() {
 		HikariDataSource ds = new HikariDataSource();
 		ds.setUsername(envusername);
 		ds.setPassword(envpassword);
 		String url = "jdbc:postgresql://" + environment + ":5432/" + envdb + "?currentSchema=public";
 		ds.setJdbcUrl(url);
-		ds.setSchema("public");
-		ds.setDriverClassName("org.postgresql.Driver");
 		ds.setIdleTimeout(6000);
         ds.setMaxLifetime(60000);
         ds.setMinimumIdle(0);
         ds.setMaximumPoolSize(5);
+		ds.setDriverClassName("org.postgresql.Driver");
+		ds.setIdleTimeout(6000);
+		ds.setMaxLifetime(60000);
+		ds.setMinimumIdle(0);
+		ds.setMaximumPoolSize(5);
 		return ds;
 	}
+	
+	@Override
+	public int verifyUserRoleToCreateNewProgram() {
+		log.info("START : Verifying User Role to add new Programs");
+		String userId = Utils.getUserIdFromContext();
+		String userName =Utils.getUserName();
+				
+		String token = request.getHeader("Authorization").replace("Bearer ", "");
+		String authKey = request.getHeader("authKey");
+		//String url = "http://authdev.epsoftinc.in/authorizationservice/api/v1/user/role/userId/"+userId;
+		String url = roleURL+userId;
+		
+		RestTemplate restTemplate = new RestTemplate();
+		HttpHeaders headers = new HttpHeaders();
+		headers.set("Accept", MediaType.APPLICATION_JSON_VALUE);
+		headers.setBearerAuth(token);
+		headers.set("authKey", authKey);
+		UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(url);
+		org.springframework.http.HttpEntity<?> entity = new org.springframework.http.HttpEntity<>(headers);
+		String uri = builder.build().encode().toString();
+		uri = uri.replace("%20", " ");
+		org.springframework.http.HttpEntity<String> response = restTemplate.exchange(uri, HttpMethod.GET, entity,
+		String.class);
+				
+		JSONObject objJsonObject = new JSONObject(response.getBody().toString());
+		JSONArray jsonArray = (JSONArray)objJsonObject.get("message");
+		String userRole =null;
+		for (Object o : jsonArray) {
+			JSONObject jsonLineItem = (JSONObject) o;
+			userRole = jsonLineItem.getString("displayName");
+		}
+		int userProjectCount =0;
+		if(userRole.contains("User")) {
+			userProjectCount = programsRepository.getCreatedProgramCount(userName);
+		}
+		return userProjectCount;
+		}
 }
