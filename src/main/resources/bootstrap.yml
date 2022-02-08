@@ -16,4 +16,4 @@ spring:
       host: vault.prod.epsoftinc.com
       port: 8200
       scheme: https
-      token: s.rqWxEpkvlre4mWxx6DBUMDIX
+      token: s.GjvpsLZtJN6yjXhXzqPNHBKM
