@@ -258,6 +258,7 @@ public class ProjectServiceImpl implements ProjectService {
 				{
 					bpmnProcessInfoRepo.updateProjectOwner(null, Long.parseLong(newProject.getProcess()));
 				}*/
+				newProject.setProcessOwner(projects.getProcessOwner());
 				newProject.setProcess(projects.getProcess());
 				newProject.setProjectName(projects.getProjectName());
 				newProject.setProjectPercentage(projects.getProjectPercentage());
