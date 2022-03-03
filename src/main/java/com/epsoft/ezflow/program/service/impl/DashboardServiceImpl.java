@@ -515,18 +515,18 @@ public class DashboardServiceImpl implements DashboardService {
 			tasks.forEach(task -> {
 				taskids.add(task.getId());
 			});
-			resourceSet = resourcesRepository.findByTaskIds(taskids);
+			//resourceSet = resourcesRepository.findByTaskIds(taskids);
 
-			resourceSet.forEach(resource -> {
-				Tasks task = tasksRepository.findByTaskidAndStatus(resource.getTaskId());
+			taskids.forEach(taskid -> {
+				Tasks task = tasksRepository.findByTaskidAndStatus(taskid);
 				if (null != task) {
 					Long daysSpent = ChronoUnit.DAYS.between(task.getStartDate().toInstant(),
 							task.getEndDate().toInstant());
-					if (!resultSet.containsKey(resource.getResource()))
-						resultSet.put(resource.getResource(), daysSpent);
+					if (!resultSet.containsKey(task.getResources()))
+						resultSet.put(task.getResources(), daysSpent);
 					else {
-						Long currentEffortInDays = resultSet.get(resource.getResource());
-						resultSet.put(resource.getResource(), currentEffortInDays + daysSpent);
+						Long currentEffortInDays = resultSet.get(task.getResources());
+						resultSet.put(task.getResources(), currentEffortInDays + daysSpent);
 					}
 				}
 			});
@@ -592,18 +592,18 @@ public class DashboardServiceImpl implements DashboardService {
 			tasks.forEach(task -> {
 				taskids.add(task.getId());
 			});
-			resourceSet = resourcesRepository.findByTaskIds(taskids);
+			//resourceSet = resourcesRepository.findByTaskIds(taskids);
 
-			resourceSet.forEach(resource -> {
-				Tasks task = tasksRepository.findByTaskidAndStatus(resource.getTaskId());
+			taskids.forEach(taskid -> {
+				Tasks task = tasksRepository.findByTaskidAndStatus(taskid);
 				if (null != task) {
 					Long currentEffort = ChronoUnit.DAYS.between(task.getStartDate().toInstant(),
 							task.getEndDate().toInstant());
-					if (!resultSet.containsKey(resource.getResource()))
-						resultSet.put(resource.getResource(), currentEffort);
+					if (!resultSet.containsKey(task.getResources()))
+						resultSet.put(task.getResources(), currentEffort);
 					else {
-						Long previousEffort = resultSet.get(resource.getResource());
-						resultSet.put(resource.getResource(), previousEffort + currentEffort);
+						Long previousEffort = resultSet.get(task.getResources());
+						resultSet.put(task.getResources(), previousEffort + currentEffort);
 					}
 				}
 			});
