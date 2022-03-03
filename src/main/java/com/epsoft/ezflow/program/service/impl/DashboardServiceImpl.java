@@ -28,6 +28,7 @@ import org.springframework.cloud.context.config.annotation.RefreshScope;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.jdbc.core.BeanPropertyRowMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
@@ -39,6 +40,7 @@ import com.epsoft.ezflow.program.model.TaskDueDate;
 import com.epsoft.ezflow.program.model.TaskHistory;
 import com.epsoft.ezflow.program.model.TaskProgress;
 import com.epsoft.ezflow.program.model.Tasks;
+import com.epsoft.ezflow.program.model.Users;
 import com.epsoft.ezflow.program.repository.BpmnProcessInfoRepo;
 import com.epsoft.ezflow.program.repository.CategoryRepository;
 import com.epsoft.ezflow.program.repository.ProgramsRepository;
@@ -149,6 +151,7 @@ public class DashboardServiceImpl implements DashboardService {
 		JSONObject r = null;
 		List<JSONObject> response = new ArrayList();
 		JdbcTemplate jdbcTemplate = new JdbcTemplate();
+		javax.sql.DataSource datasource = getDatasoureConfig();
 		jdbcTemplate.setDataSource(getDatasoureConfig());
 		if (roles != null && roles.contains("Process Owner") || roles.contains("Process Architect")) {
 			String query = "select process.bpmn_process_name, process.created_timestamp, process.created_by, process.bpmn_process_status, process.modified_timestamp from bpmn_process_info process where process.approver_email = "
@@ -512,25 +515,39 @@ public class DashboardServiceImpl implements DashboardService {
 			tasks.forEach(task -> {
 				taskids.add(task.getId());
 			});
-			resourceSet = resourcesRepository.findByTaskIds(taskids);
+			//resourceSet = resourcesRepository.findByTaskIds(taskids);
 
-			resourceSet.forEach(resource -> {
-				Tasks task = tasksRepository.findByTaskidAndStatus(resource.getTaskId());
+			taskids.forEach(taskid -> {
+				Tasks task = tasksRepository.findByTaskidAndStatus(taskid);
 				if (null != task) {
 					Long daysSpent = ChronoUnit.DAYS.between(task.getStartDate().toInstant(),
 							task.getEndDate().toInstant());
-					if (!resultSet.containsKey(resource.getResource()))
-						resultSet.put(resource.getResource(), daysSpent);
+					if (!resultSet.containsKey(task.getResources()))
+						resultSet.put(task.getResources(), daysSpent);
 					else {
-						Long currentEffortInDays = resultSet.get(resource.getResource());
-						resultSet.put(resource.getResource(), currentEffortInDays + daysSpent);
+						Long currentEffortInDays = resultSet.get(task.getResources());
+						resultSet.put(task.getResources(), currentEffortInDays + daysSpent);
 					}
+				}
+			});
+			
+			HashMap<String, String> nameset = new HashMap<>();
+
+			JdbcTemplate jdbcTemplate = new JdbcTemplate();
+			jdbcTemplate.setDataSource(getDatasoureConfig());
+			String query = "select * from public.users where tenant_id = " + "'" + Utils.getTenantId() + "'";
+			List<Users> userList = jdbcTemplate.query(query, new BeanPropertyRowMapper<Users>(Users.class));
+			userList.forEach(x-> {
+				if(null!= x.getLastName()){
+				nameset.put(x.getUserId(), x.getFirstName() + " " + x.getLastName());
+				}else {
+					nameset.put(x.getUserId(), x.getFirstName());
 				}
 			});
 
 			resultSet.forEach((key, value) -> {
-				String nameOfResource = key.split("@")[0];
-				intermediateResult.put(nameOfResource.replace('.', ' ').toUpperCase(), value);
+				String nameOfResource = nameset.get(key);
+				intermediateResult.put(nameOfResource, value);
 
 			});
 
@@ -575,18 +592,18 @@ public class DashboardServiceImpl implements DashboardService {
 			tasks.forEach(task -> {
 				taskids.add(task.getId());
 			});
-			resourceSet = resourcesRepository.findByTaskIds(taskids);
+			//resourceSet = resourcesRepository.findByTaskIds(taskids);
 
-			resourceSet.forEach(resource -> {
-				Tasks task = tasksRepository.findByTaskidAndStatus(resource.getTaskId());
+			taskids.forEach(taskid -> {
+				Tasks task = tasksRepository.findByTaskidAndStatus(taskid);
 				if (null != task) {
 					Long currentEffort = ChronoUnit.DAYS.between(task.getStartDate().toInstant(),
 							task.getEndDate().toInstant());
-					if (!resultSet.containsKey(resource.getResource()))
-						resultSet.put(resource.getResource(), currentEffort);
+					if (!resultSet.containsKey(task.getResources()))
+						resultSet.put(task.getResources(), currentEffort);
 					else {
-						Long previousEffort = resultSet.get(resource.getResource());
-						resultSet.put(resource.getResource(), previousEffort + currentEffort);
+						Long previousEffort = resultSet.get(task.getResources());
+						resultSet.put(task.getResources(), previousEffort + currentEffort);
 					}
 				}
 			});
@@ -966,5 +983,5 @@ public class DashboardServiceImpl implements DashboardService {
 		ds.setMaximumPoolSize(5);
 		return ds;
 	}
-
+	
 }
