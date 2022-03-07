@@ -13,8 +13,8 @@ spring:
         profileSeparator: '::'
         format: YAML
     vault:
-      host: 10.11.0.107
+      host: vault.dev.epsoftinc.com
       port: 8200
-      scheme: http
-      token: s.TS7ltP2f1v5s2qgrTO5JxPkd
+      scheme: https
+      token: s.V1aa4Lw6EsUItoy8a7d5axv2
       
