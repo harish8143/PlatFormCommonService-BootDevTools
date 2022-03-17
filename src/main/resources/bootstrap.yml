@@ -4,7 +4,8 @@ spring:
   cloud:
     consul:
       host: consul.corp.epsoftinc.com
-      port: 8500
+      port: 8443
+      scheme: https
       config:
         enabled: true
         prefix: git/app-config/master
