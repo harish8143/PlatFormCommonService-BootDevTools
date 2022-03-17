@@ -3,7 +3,7 @@ spring:
     name: Platform-common-service
   cloud:
     consul:
-      host: consul.corp.epsoftinc.com
+      host: consul.prod.epsoftinc.com
       port: 8443
       scheme: https
       config:
