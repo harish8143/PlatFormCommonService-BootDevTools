@@ -53,24 +53,24 @@ public class ProjectController {
 
 	@Autowired
 	StatusRepo statusRepo;
-	
+
 	@Autowired
 	InitiativesRepo initiativesRepo;
-	
+
 	@Value("${freetrailprojectlimit}")
 	int freeTrialProjectLimit;
 
 	@PostMapping(value = "/create")
 	public ResponseEntity<Map<String, Object>> createProject(@RequestBody Projects project) {
 		Map<String, Object> response = new HashMap<>();
-		//Usage Limitation for User Role!!
-		int  userProjectCount = projectService.verifyUserRoleToCreateNewProject();
-		if(userProjectCount == freeTrialProjectLimit) {
+		// Usage Limitation for User Role!!
+		int userProjectCount = projectService.verifyUserRoleToCreateNewProject();
+		if (userProjectCount == freeTrialProjectLimit) {
 			response.put("errorCode", ProgramErrorCodes.USAGE_LIMITATION.getErrorCode());
 			response.put("errorMessage", ProgramErrorCodes.USAGE_LIMITATION.getErrorMsg());
 			return new ResponseEntity<Map<String, Object>>(response, HttpStatus.OK);
 		}
-		
+
 		response = projectService.saveProject(project);
 		return new ResponseEntity<Map<String, Object>>(response, HttpStatus.OK);
 
@@ -96,9 +96,10 @@ public class ProjectController {
 		}
 		return new ResponseEntity<>(projects, HttpStatus.OK);
 	}
+
 	@GetMapping(value = "/fetchAllByDept")
-	public ResponseEntity<?> fetchAllProjectsByDept(@RequestHeader("timezone") String timezone, String roles, String name,
-			String email) {
+	public ResponseEntity<?> fetchAllProjectsByDept(@RequestHeader("timezone") String timezone, String roles,
+			String name, String email) {
 		log.debug("START: fetchAllPrograms() method");
 		List<Object> projects = new ArrayList<>();
 		try {
@@ -109,11 +110,11 @@ public class ProjectController {
 		}
 		return new ResponseEntity<>(projects, HttpStatus.OK);
 	}
-	
+
 	@GetMapping(value = "/getProgramDetailsById")
 	public ResponseEntity<?> getProgramDetailsById(Long programId) {
 		log.debug("START: getProgramDetailsById() method");
-	
+
 		Object projects;
 		try {
 			projects = projectService.getProjectsByProgramId(programId);
@@ -123,8 +124,6 @@ public class ProjectController {
 		}
 		return new ResponseEntity<>(projects, HttpStatus.OK);
 	}
-	
-	
 
 	@PostMapping(value = "/deleteproject")
 	public ResponseEntity<Map<String, Object>> deleteProject(@RequestBody List<Projects> projects) {
@@ -134,11 +133,11 @@ public class ProjectController {
 	}
 
 	@GetMapping(value = "/findByProgramId")
-	public ResponseEntity<?> fetchAllProjectsByProgramId(@RequestParam("programId") Long programId) {
+	public ResponseEntity<?> fetchAllProjectsByProgramId(@RequestParam("programId") Long programId, @RequestHeader("timezone") String timezone) {
 		log.debug("START: fetchAllPrograms() method");
 		List<Projects> projects = new ArrayList<>();
 		try {
-			projects = projectService.fetchAllByProgramId(programId);
+			projects = projectService.fetchAllByProgramId(programId, timezone);
 		} catch (Exception e) {
 			log.error("Error occured while fetching programs" + e.getMessage());
 			return new ResponseEntity<>(Constants.RECORD_NOT_FOUND, HttpStatus.OK);
@@ -190,12 +189,12 @@ public class ProjectController {
 	}
 
 	@GetMapping(value = "/getUnassignedProjects")
-	public ResponseEntity<?> getProjects(@RequestHeader("timezone") String timezone,String roles, String name,
+	public ResponseEntity<?> getProjects(@RequestHeader("timezone") String timezone, String roles, String name,
 			String email) {
 
 		List<Projects> projects = new ArrayList<>();
 		try {
-			projects = projectService.getProjects(timezone,roles,name,email);
+			projects = projectService.getProjects(timezone, roles, name, email);
 		} catch (Exception e) {
 			log.error("Error occured while fetching programs" + e.getMessage());
 			return new ResponseEntity<>(Constants.RECORD_NOT_FOUND, HttpStatus.OK);
@@ -294,14 +293,15 @@ public class ProjectController {
 
 		}
 
-	}//initiatives
-	
+	}// initiatives
+
 	@GetMapping(value = "/get-initiatives")
 	public ResponseEntity<?> getInitiativeList(@RequestHeader("timezone") String timezone) {
 		List<Initiatives> response = new ArrayList<>();
 		response = projectService.fetchAllInitiatives();
 		return new ResponseEntity<>(response, HttpStatus.OK);
 	}
+
 	@PostMapping(value = "/add-initiatives")
 	public ResponseEntity<?> saveInitiatives(@RequestBody Initiatives initiatives) {
 		try {
