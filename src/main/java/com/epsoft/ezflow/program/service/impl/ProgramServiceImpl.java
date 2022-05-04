@@ -13,6 +13,7 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
@@ -50,7 +51,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
-
+import com.epsoft.ezflow.program.model.Initiatives;
 import com.aiotal.clientlib.authentication.util.Utils;
 import com.epsoft.ezflow.program.config.TimezoneConverter;
 import com.epsoft.ezflow.program.exception.Constants;
@@ -61,6 +62,7 @@ import com.epsoft.ezflow.program.model.Projects;
 import com.epsoft.ezflow.program.model.Resources;
 import com.epsoft.ezflow.program.model.Tasks;
 import com.epsoft.ezflow.program.repository.FilesMetaDataRepository;
+import com.epsoft.ezflow.program.repository.InitiativesRepo;
 import com.epsoft.ezflow.program.repository.ProgramsRepository;
 import com.epsoft.ezflow.program.repository.ProjectsRepository;
 import com.epsoft.ezflow.program.service.ProgramService;
@@ -78,6 +80,9 @@ public class ProgramServiceImpl implements ProgramService{
 
 	@Autowired
 	ProjectsRepository projectsRepository;
+	
+	@Autowired
+	InitiativesRepo initiativesRepo;
 	
 	@Autowired
     FilesMetaDataRepository filesMetaDataRepository;
@@ -204,6 +209,16 @@ public class ProgramServiceImpl implements ProgramService{
 				+ "where user_id = "+"'"+emailOwner+"'";
 		String ownerlastName = jdbcTemplate.queryForObject(queryOwnerLastName, String.class);
 		String ownerfinalName = ownerfirstName+" "+ownerlastName;
+		String queryprocessownerFirstName = "SELECT first_name\r\n"
+				+ "FROM public.users\r\n"
+				+ "where user_id = "+"'"+emailOwner+"'";
+		String processownerfirstName = jdbcTemplate.queryForObject(queryownerFirstName, String.class);
+		
+		String queryprocessOwnerLastName = "SELECT last_name\r\n"
+				+ "FROM public.users\r\n"
+				+ "where user_id = "+"'"+emailOwner+"'";
+		String processownerlastName = jdbcTemplate.queryForObject(queryOwnerLastName, String.class);
+		String processownerfinalName = processownerfirstName+" "+processownerlastName;
 		log.debug("creating workbook");
 		XSSFWorkbook workbook = new XSSFWorkbook();
 		XSSFSheet spreadsheet = workbook.createSheet(" Project Details ");
@@ -279,21 +294,23 @@ public class ProgramServiceImpl implements ProgramService{
         cell.setCellValue("Project Details");
         cell.setCellStyle(headStyle);
         spreadsheet.addMergedRegion(new CellRangeAddress(0,0,0,1));
-       
+        Optional<Initiatives> inList = initiativesRepo.findById(Long.parseLong(project.getInitiatives()));
         String startDate =sd.format(project.getStartDate());
         String endDate = sd.format(project.getEndDate());
         String data = "Name-S1:"
         		+(project.getProjectName() != null && !project.getProjectName().equals("") ? project.getProjectName() : "NA") +"-S2:"
         		+ "Description-S1:"
-        		+ (project.getDescription() != null && !project.getDescription().equals("") ? project.getDescription() : "NA")+"-S2:"
-        		+ "Value Chain-S1:"
+        		+ (project.getProjectPurpose() != null && !project.getProjectPurpose().equals("") ? project.getProjectPurpose() : "NA")+"-S2:"
+        		+ "Department-S1:"
         		+ project.getMapValueChain()+"-S2:"
         		+ "Initiative-S1:"
-        		+ project.getInitiatives()+"-S2:"
+        		+ inList.get().getInitiative()+"-S2:"
         		+ "Process-S1:"
         		+ processName+"-S2:"
         		+ "Project Owner-S1:"
         		+ ownerfinalName+"-S2:"
+        		+ "Process Owner-S1:"
+        		+ processownerfinalName+"-S2:"
         		+ "Process ID-S1:"
         		+ project.getProcess()+"-S2:"
         		+ "Start Date-S1:"
