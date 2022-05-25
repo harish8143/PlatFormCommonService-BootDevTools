@@ -21,4 +21,21 @@ public class TimezoneConverter {
 			throw new Exception();
 		}
 	}
+	
+	public static Long getLong(LocalDateTime date, String targetZone) throws Exception {
+		try {
+			if(date == null || date.toString().isEmpty()) {
+				return null;
+			}
+			else {
+				final ZonedDateTime zonedtime = date.atZone(ZoneId.of("UTC"));
+				final ZonedDateTime converted = zonedtime.withZoneSameInstant(ZoneId.of(targetZone));
+				LocalDateTime time = converted.toLocalDateTime();
+				long sec = time.atZone(ZoneId.of(targetZone)).toEpochSecond();
+				return sec;
+			}
+		} catch (Exception e) {
+			throw new Exception();
+		}
+	}
 }

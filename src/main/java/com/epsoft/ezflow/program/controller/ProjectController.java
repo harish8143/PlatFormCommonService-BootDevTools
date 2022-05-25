@@ -7,6 +7,8 @@ import java.util.Map;
 import java.util.Optional;
 
 import lombok.extern.log4j.Log4j2;
+
+import org.json.simple.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cloud.context.config.annotation.RefreshScope;
@@ -25,13 +27,18 @@ import org.springframework.web.bind.annotation.RestController;
 import com.epsoft.ezflow.program.exception.Constants;
 import com.epsoft.ezflow.program.exception.ProgramErrorCodes;
 import com.epsoft.ezflow.program.model.Initiatives;
+import com.epsoft.ezflow.program.model.ProcessQuestionnaire;
+import com.epsoft.ezflow.program.model.ProcessUnderstanding;
 import com.epsoft.ezflow.program.model.Projects;
 import com.epsoft.ezflow.program.model.Resources;
 import com.epsoft.ezflow.program.model.Users;
+import com.epsoft.ezflow.program.service.ProcessQuestionnaireService;
+import com.epsoft.ezflow.program.service.ProcessUnderstandingService;
 import com.epsoft.ezflow.program.service.ProjectService;
 
 import com.epsoft.ezflow.program.model.Status;
 import com.epsoft.ezflow.program.repository.InitiativesRepo;
+import com.epsoft.ezflow.program.repository.ProcessUnderstandingRepo;
 import com.epsoft.ezflow.program.repository.StatusRepo;
 
 /**
@@ -50,6 +57,12 @@ public class ProjectController {
 
 	@Autowired
 	ProjectService projectService;
+	
+	@Autowired
+	ProcessQuestionnaireService processQuestionnaireService;
+	
+	@Autowired
+	ProcessUnderstandingService processUnderstandingService;
 
 	@Autowired
 	StatusRepo statusRepo;
@@ -313,5 +326,99 @@ public class ProjectController {
 		}
 		return new ResponseEntity<>("saved", HttpStatus.OK);
 	}
+	
+	@PostMapping(value = "/saveProcessUnderstanding")
+	public ResponseEntity<?> savec(@RequestBody ProcessUnderstanding processUnderstanding) {
+		JSONObject json = null;
+		try {
+			 json = processUnderstandingService.saveProcessUnderstanding(processUnderstanding);
+		} catch (Exception e) {
+			log.error("Error occured while saving ProcessUnderstanding" + e.getMessage());
+			return new ResponseEntity<>(Constants.PROCESSUNDERSTANDING_CREATION_FAILURE, HttpStatus.INTERNAL_SERVER_ERROR);
+
+		}
+		return new ResponseEntity<>(json, HttpStatus.OK);
+	}
+	
+	@PostMapping(value = "/updateProcessUnderstanding")
+	public ResponseEntity<?> updateProcessUnderstanding(@RequestBody ProcessUnderstanding processUnderstanding) {
+		JSONObject json = null;
+		try {
+			 json = processUnderstandingService.updateProcessUnderstanding(processUnderstanding);
+		} catch (Exception e) {
+			log.error("Error occured while updating ProcessUnderstanding" + e.getMessage());
+			return new ResponseEntity<>(Constants.PROCESSUNDERSTANDING_UPDATION_FAILURE, HttpStatus.INTERNAL_SERVER_ERROR);
+
+		}
+		return new ResponseEntity<>(json, HttpStatus.OK);
+	}
+	
+	@GetMapping(value = "/fetchProcessUnderstanding")
+	public ResponseEntity<?> fetchProcessUnderstanding(@RequestParam Long projectId,@RequestHeader(name = "timezone") String timezone) {
+		JSONObject json = null;
+		try {
+			 json = processUnderstandingService.fetchProcessUnderstanding(projectId,timezone);
+		} catch (Exception e) {
+			log.error("Error occured fetching updating ProcessUnderstanding" + e.getMessage());
+			return new ResponseEntity<>(Constants.PROCESSUNDERSTANDING_FETCH_FAILURE, HttpStatus.INTERNAL_SERVER_ERROR);
+
+		}
+		return new ResponseEntity<>(json, HttpStatus.OK);
+	}
+	
+	@PostMapping(value = "/saveProcessQuestionnaire")
+	public ResponseEntity<?> savec(@RequestBody ProcessQuestionnaire processQuestionnaire) {
+		JSONObject json = null;
+		try {
+			 json = processQuestionnaireService.saveProcessQuestionnaire(processQuestionnaire);
+		} catch (Exception e) {
+			log.error("Error occured while saving ProcessQuestionnaire" + e.getMessage());
+			return new ResponseEntity<>(Constants.PROCESSQUESTIONNAIRE_CREATION_FAILURE, HttpStatus.INTERNAL_SERVER_ERROR);
+
+		}
+		return new ResponseEntity<>(json, HttpStatus.OK);
+	}
+	
+	@PostMapping(value = "/updateProcessQuestionnaire")
+	public ResponseEntity<?> updateProcessQuestionnaire(@RequestBody ProcessQuestionnaire processQuestionnaire) {
+		JSONObject json = null;
+		try {
+			 json = processQuestionnaireService.updateProcessQuestionnaire(processQuestionnaire);
+		} catch (Exception e) {
+			log.error("Error occured while updating ProcessQuestionnaire" + e.getMessage());
+			return new ResponseEntity<>(Constants.PROCESSQUESTIONNAIRE_UPDATION_FAILURE, HttpStatus.INTERNAL_SERVER_ERROR);
+
+		}
+		return new ResponseEntity<>(json, HttpStatus.OK);
+	}
+	
+	
+	@GetMapping(value = "/fetchProcessQuestionnaire")
+	public ResponseEntity<?> fetchProcessQuestionnaire(@RequestParam Long projectId,@RequestHeader(name = "timezone") String timezone) {
+		JSONObject json = null;
+		try {
+			 json = processQuestionnaireService.fetchProcessQuestionnaire(projectId,timezone);
+		} catch (Exception e) {
+			log.error("Error occured while fetching ProcessQuestionnaire" + e.getMessage());
+			return new ResponseEntity<>(Constants.PROCESSQUESTIONNAIRE_FETCH_FAILURE, HttpStatus.INTERNAL_SERVER_ERROR);
+
+		}
+		return new ResponseEntity<>(json, HttpStatus.OK);
+	}
+	
+	@PostMapping(value = "/deleteProcessQuestionnaire")
+	public ResponseEntity<?> deleteProcessQuestionnaire(@RequestBody ProcessQuestionnaire processQuestionnaire) {
+		JSONObject json = null;
+		try {
+			 json = processQuestionnaireService.deleteProcessQuestionnaire(processQuestionnaire.getQuestionId());
+		} catch (Exception e) {
+			log.error("Error occured while deleting ProcessQuestionnaire" + e.getMessage());
+			return new ResponseEntity<>(Constants.PROCESSQUESTIONNAIRE_DELETION_FAILURE, HttpStatus.INTERNAL_SERVER_ERROR);
+
+		}
+		return new ResponseEntity<>(json, HttpStatus.OK);
+	}
+	
+	
 
 }

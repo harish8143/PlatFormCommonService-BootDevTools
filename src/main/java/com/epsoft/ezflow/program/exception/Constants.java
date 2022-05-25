@@ -14,5 +14,11 @@ public class Constants {
    public static final String STATUS_EXISTED =  "Status Name Already Exists!";
    public static final String INITIATIVES_ADDED="Initiatives Added Successfully";
    public static final String USAGE_LIMITATION="You have limited access to this product. Please contact EZFlow support team for more details.";
-  
+   public static final String PROCESSUNDERSTANDING_CREATION_FAILURE = "Error occured while saving ProcessUnderstanding";
+   public static final String PROCESSUNDERSTANDING_UPDATION_FAILURE = "Error occured while updating ProcessUnderstanding";
+   public static final String PROCESSUNDERSTANDING_FETCH_FAILURE  = "Error occured while fetching ProcessUnderstanding";
+   public static final String PROCESSQUESTIONNAIRE_CREATION_FAILURE = "Error occured while saving ProcessQuestionnaire";
+   public static final String PROCESSQUESTIONNAIRE_UPDATION_FAILURE = "Error occured while updating ProcessQuestionnaire";
+   public static final String PROCESSQUESTIONNAIRE_FETCH_FAILURE = "Error occured while fetching ProcessQuestionnaire";
+   public static final String PROCESSQUESTIONNAIRE_DELETION_FAILURE = "Error occured while deleting ProcessQuestionnaire";
 }
