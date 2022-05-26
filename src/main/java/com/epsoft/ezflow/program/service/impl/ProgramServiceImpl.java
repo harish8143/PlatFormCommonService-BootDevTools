@@ -198,6 +198,7 @@ public class ProgramServiceImpl implements ProgramService{
 		// Object processIdObj = q.getResultList().get(0);
 		//String processId = processIdObj.toString();
 		String emailOwner = project.getOwner();
+		String processOwner = project.getProcessOwner();
 		
 		String queryownerFirstName = "SELECT first_name\r\n"
 				+ "FROM public.users\r\n"
@@ -211,13 +212,13 @@ public class ProgramServiceImpl implements ProgramService{
 		String ownerfinalName = ownerfirstName+" "+ownerlastName;
 		String queryprocessownerFirstName = "SELECT first_name\r\n"
 				+ "FROM public.users\r\n"
-				+ "where user_id = "+"'"+emailOwner+"'";
-		String processownerfirstName = jdbcTemplate.queryForObject(queryownerFirstName, String.class);
+				+ "where user_id = "+"'"+processOwner+"'";
+		String processownerfirstName = jdbcTemplate.queryForObject(queryprocessownerFirstName, String.class);
 		
 		String queryprocessOwnerLastName = "SELECT last_name\r\n"
 				+ "FROM public.users\r\n"
-				+ "where user_id = "+"'"+emailOwner+"'";
-		String processownerlastName = jdbcTemplate.queryForObject(queryOwnerLastName, String.class);
+				+ "where user_id = "+"'"+processOwner+"'";
+		String processownerlastName = jdbcTemplate.queryForObject(queryprocessOwnerLastName, String.class);
 		String processownerfinalName = processownerfirstName+" "+processownerlastName;
 		log.debug("creating workbook");
 		XSSFWorkbook workbook = new XSSFWorkbook();
