@@ -27,5 +27,10 @@ public interface ProcessQuestionnaireRepo extends JpaRepository<ProcessQuestionn
 	@Transactional
 	@Query(value = "delete from process_questionnaire where question_id = ?1", nativeQuery = true)
 	void deleteByQuestionId(Long questionId);
+	
+	@Modifying
+	@Transactional
+	@Query(value = "update process_questionnaire set answer = ?2 where question_id = ?1", nativeQuery = true)
+	void deleteAnswerByQuestionId(Long questionId, String answer);
 
 }
