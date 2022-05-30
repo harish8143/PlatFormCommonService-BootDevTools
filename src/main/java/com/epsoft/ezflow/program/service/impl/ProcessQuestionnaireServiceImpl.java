@@ -83,7 +83,7 @@ public class ProcessQuestionnaireServiceImpl implements ProcessQuestionnaireServ
 	@Transactional(transactionManager = "tenantTransactionManager")
 	public JSONObject deleteProcessQuestionnaire(Long questionId) {
 		JSONObject result = new JSONObject();
-		processQuestionnaireRepo.deleteByQuestionId(questionId);
+		processQuestionnaireRepo.deleteAnswerByQuestionId(questionId,"");
 		result.put("message", "ProcessQuestionnaire deleted successfully");
 		result.put("data", null);
 		return result;
