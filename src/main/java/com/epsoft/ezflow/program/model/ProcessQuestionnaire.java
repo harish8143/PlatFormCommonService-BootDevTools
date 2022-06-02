@@ -19,6 +19,9 @@ public class ProcessQuestionnaire {
 	@Column(name = "question_id")
 	private Long questionId;
 	
+	@Column(name = "program_id")
+	private Long programId;
+	
 	@Column(name = "project_id")
 	private Long projectId;
 	
@@ -147,5 +150,13 @@ public class ProcessQuestionnaire {
 	
 	@Transient
 	public long convertedmodifiedAt;
+	
+	public Long getProgramId() {
+		return programId;
+	}
+
+	public void setProgramId(Long programId) {
+		this.programId = programId;
+	}
 
 }

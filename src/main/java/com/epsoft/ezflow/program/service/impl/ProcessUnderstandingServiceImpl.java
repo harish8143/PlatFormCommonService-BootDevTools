@@ -38,6 +38,7 @@ public class ProcessUnderstandingServiceImpl implements ProcessUnderstandingServ
 		ProcessUnderstanding process = new ProcessUnderstanding();
 		process.setBusinessChallenge(processUnderstanding.getBusinessChallenge());
 		process.setCreatedBy(processUnderstanding.getCreatedBy());
+		process.setProgramId(processUnderstanding.getProgramId());
 		process.setProjectId(processUnderstanding.getProjectId());
 		process.setPurpose(processUnderstanding.getPurpose());
 		process.setCreatedUserId(processUnderstanding.getCreatedUserId());
