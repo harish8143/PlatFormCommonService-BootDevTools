@@ -23,6 +23,9 @@ public class ProcessUnderstanding {
 	@Column(name = "project_id")
 	private Long projectId;
 	
+	@Column(name = "program_id")
+	private Long programId;
+	
 	@Column(name = "business_challenge")
 	private String businessChallenge;
 	
@@ -127,5 +130,14 @@ public class ProcessUnderstanding {
 		this.convertedmodifiedAt = convertedmodifiedAt;
 	}
 
+	public Long getProgramId() {
+		return programId;
+	}
+
+	public void setProgramId(Long programId) {
+		this.programId = programId;
+	}
+
+	
 
 }

@@ -35,6 +35,7 @@ public class ProcessQuestionnaireServiceImpl implements ProcessQuestionnaireServ
 		JSONObject result = new JSONObject();
 		ProcessQuestionnaire process = new ProcessQuestionnaire();
 		process.setQuestion(processQuestionnaire.getQuestion());
+		process.setProgramId(processQuestionnaire.getProgramId());
 		process.setCreatedBy(processQuestionnaire.getCreatedBy());
 		process.setAnswer(processQuestionnaire.getAnswer());
 		process.setAnsweredBy(processQuestionnaire.getAnsweredBy());
