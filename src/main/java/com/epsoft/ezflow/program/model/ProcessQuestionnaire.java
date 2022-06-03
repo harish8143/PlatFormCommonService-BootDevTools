@@ -43,11 +43,14 @@ public class ProcessQuestionnaire {
 	@Column(name = "answeredby_userid")
 	private String answeredByUserId;
 	
-	@Column(name = "created_at", updatable = false)
+	@Column(name = "created_at")
 	private LocalDateTime createdAt;
 	
 	@Column(name = "modified_at")
 	private LocalDateTime modifiedAt;
+	
+	@Column(name = "answered_at")
+	private LocalDateTime answeredAt;
 	
 	public Long getQuestionId() {
 		return questionId;
@@ -149,14 +152,46 @@ public class ProcessQuestionnaire {
 	public long convertedcreatedAt;
 	
 	@Transient
+	public long convertedansweredAt;
+	
+	@Transient
 	public long convertedmodifiedAt;
 	
+	@Transient
+	private String deleteType;
+	
+	
+	
+	public String getDeleteType() {
+		return deleteType;
+	}
+
+	public void setDeleteType(String deleteType) {
+		this.deleteType = deleteType;
+	}
+
 	public Long getProgramId() {
 		return programId;
 	}
 
 	public void setProgramId(Long programId) {
 		this.programId = programId;
+	}
+
+	public LocalDateTime getAnsweredAt() {
+		return answeredAt;
+	}
+
+	public void setAnsweredAt(LocalDateTime answeredAt) {
+		this.answeredAt = answeredAt;
+	}
+
+	public long getConvertedansweredAt() {
+		return convertedansweredAt;
+	}
+
+	public void setConvertedansweredAt(long convertedansweredAt) {
+		this.convertedansweredAt = convertedansweredAt;
 	}
 
 }

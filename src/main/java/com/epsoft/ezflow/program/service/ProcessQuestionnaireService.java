@@ -12,6 +12,6 @@ public interface ProcessQuestionnaireService {
 
 	JSONObject fetchProcessQuestionnaire(Long projectId, String timezone);
 
-	JSONObject deleteProcessQuestionnaire(Long questionId);
+	JSONObject deleteProcessQuestionnaire(Long questionId,String deleteType);
 
 }
