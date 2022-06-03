@@ -50,17 +50,23 @@ public class ProcessQuestionnaireServiceImpl implements ProcessQuestionnaireServ
 	}
 
 	@Override
+	@Transactional(transactionManager = "tenantTransactionManager")
 	public JSONObject updateProcessQuestionnaire(ProcessQuestionnaire processQuestionnaire) {
 		JSONObject result = new JSONObject();
-		processQuestionnaireRepo.update(processQuestionnaire.getQuestion(), processQuestionnaire.getAnswer(), 
-				processQuestionnaire.getAnsweredBy(), processQuestionnaire.getAnsweredByUserId(), LocalDateTime.ofInstant(Instant.now(), ZoneId.of("UTC")), processQuestionnaire.getQuestionId());
+		if(processQuestionnaire.getAnswer()!=null)
+		{
+		processQuestionnaireRepo.updatewithanswer(processQuestionnaire.getAnswer(), 
+				processQuestionnaire.getAnsweredBy(), processQuestionnaire.getAnsweredByUserId(), LocalDateTime.ofInstant(Instant.now(), ZoneId.of("UTC")), LocalDateTime.ofInstant(Instant.now(), ZoneId.of("UTC")), processQuestionnaire.getQuestionId());
+		}else {
+		processQuestionnaireRepo.updatewithquestion(processQuestionnaire.getQuestion(),
+					processQuestionnaire.getCreatedBy(), processQuestionnaire.getCreatedUserId(), LocalDateTime.ofInstant(Instant.now(), ZoneId.of("UTC")), processQuestionnaire.getQuestionId());
+		}
 		result.put("message", "ProcessQuestionnaire updated successfully");
 		result.put("data", null);
 		return result;
 	}
 
 	@Override
-	@Transactional(transactionManager = "tenantTransactionManager")
 	public JSONObject fetchProcessQuestionnaire(Long projectId, String timezone) {
 		JSONObject result = new JSONObject();
 		List<ProcessQuestionnaire> list = processQuestionnaireRepo.findByProjectId(projectId);
@@ -70,6 +76,15 @@ public class ProcessQuestionnaireServiceImpl implements ProcessQuestionnaireServ
 				if(null != x.getModifiedAt())
 				{
 					x.setConvertedmodifiedAt(TimezoneConverter.getLong(x.getModifiedAt(), timezone));
+				}else {
+					x.setConvertedmodifiedAt(TimezoneConverter.getLong(x.getCreatedAt(), timezone));
+				}
+				
+				if(null != x.getAnsweredAt())
+				{
+					x.setConvertedansweredAt(TimezoneConverter.getLong(x.getAnsweredAt(), timezone));
+				}else {
+					x.setConvertedansweredAt(TimezoneConverter.getLong(x.getCreatedAt(), timezone));
 				}
 			} catch (Exception e) {
 				log.info(e.getMessage());
@@ -82,9 +97,15 @@ public class ProcessQuestionnaireServiceImpl implements ProcessQuestionnaireServ
 
 	@Override
 	@Transactional(transactionManager = "tenantTransactionManager")
-	public JSONObject deleteProcessQuestionnaire(Long questionId) {
+	public JSONObject deleteProcessQuestionnaire(Long questionId,String deleteType) {
 		JSONObject result = new JSONObject();
+		if(deleteType.equalsIgnoreCase("answer"))
+		{
 		processQuestionnaireRepo.deleteAnswerByQuestionId(questionId,"");
+		}else if(deleteType.equalsIgnoreCase("question"))
+		{
+			processQuestionnaireRepo.deleteByQuestionId(questionId);
+		}
 		result.put("message", "ProcessQuestionnaire deleted successfully");
 		result.put("data", null);
 		return result;

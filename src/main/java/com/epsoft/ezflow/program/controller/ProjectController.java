@@ -410,7 +410,7 @@ public class ProjectController {
 	public ResponseEntity<?> deleteProcessQuestionnaire(@RequestBody ProcessQuestionnaire processQuestionnaire) {
 		JSONObject json = null;
 		try {
-			 json = processQuestionnaireService.deleteProcessQuestionnaire(processQuestionnaire.getQuestionId());
+			 json = processQuestionnaireService.deleteProcessQuestionnaire(processQuestionnaire.getQuestionId(),processQuestionnaire.getDeleteType());
 		} catch (Exception e) {
 			log.error("Error occured while deleting ProcessQuestionnaire" + e.getMessage());
 			return new ResponseEntity<>(Constants.PROCESSQUESTIONNAIRE_DELETION_FAILURE, HttpStatus.INTERNAL_SERVER_ERROR);
