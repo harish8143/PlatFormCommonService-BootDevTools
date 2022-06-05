@@ -56,10 +56,10 @@ public class ProcessQuestionnaireServiceImpl implements ProcessQuestionnaireServ
 		if(processQuestionnaire.getAnswer()!=null)
 		{
 		processQuestionnaireRepo.updatewithanswer(processQuestionnaire.getAnswer(), 
-				processQuestionnaire.getAnsweredBy(), processQuestionnaire.getAnsweredByUserId(), LocalDateTime.ofInstant(Instant.now(), ZoneId.of("UTC")), LocalDateTime.ofInstant(Instant.now(), ZoneId.of("UTC")), processQuestionnaire.getQuestionId());
+				processQuestionnaire.getAnsweredBy(), processQuestionnaire.getAnsweredByUserId(), LocalDateTime.ofInstant(Instant.now(), ZoneId.of("UTC")), processQuestionnaire.getQuestionId());
 		}else {
 		processQuestionnaireRepo.updatewithquestion(processQuestionnaire.getQuestion(),
-					processQuestionnaire.getCreatedBy(), processQuestionnaire.getCreatedUserId(), LocalDateTime.ofInstant(Instant.now(), ZoneId.of("UTC")), processQuestionnaire.getQuestionId());
+				processQuestionnaire.getCreatedBy(), processQuestionnaire.getCreatedUserId(), LocalDateTime.ofInstant(Instant.now(), ZoneId.of("UTC")), processQuestionnaire.getQuestionId());
 		}
 		result.put("message", "ProcessQuestionnaire updated successfully");
 		result.put("data", null);

@@ -22,8 +22,8 @@ public interface ProcessQuestionnaireRepo extends JpaRepository<ProcessQuestionn
 	
 	@Modifying
 	@Transactional
-	@Query(value = "update process_questionnaire set answer = ?1, answered_by  = ?2, answeredby_userid = ?3, modified_at = ?4, answered_at = ?5 where question_id =?6", nativeQuery = true)
-	void updatewithanswer(String answer, String answeredBy, String answeredByUserId, LocalDateTime modifiedAt, LocalDateTime answeredAt, Long questionId );
+	@Query(value = "update process_questionnaire set answer = ?1, answered_by  = ?2, answeredby_userid = ?3, answered_at = ?4 where question_id =?5", nativeQuery = true)
+	void updatewithanswer(String answer, String answeredBy, String answeredByUserId, LocalDateTime answeredAt, Long questionId );
 
 	@Query(value = "select * from process_questionnaire where project_id = ?1", nativeQuery = true)
 	List<ProcessQuestionnaire> findByProjectId(Long projectId);
