@@ -21,4 +21,9 @@ public class Constants {
    public static final String PROCESSQUESTIONNAIRE_UPDATION_FAILURE = "Error occured while updating ProcessQuestionnaire";
    public static final String PROCESSQUESTIONNAIRE_FETCH_FAILURE = "Error occured while fetching ProcessQuestionnaire";
    public static final String PROCESSQUESTIONNAIRE_DELETION_FAILURE = "Error occured while deleting ProcessQuestionnaire";
+   public static final String RPADESIGN_CREATION_FAILURE = "Error occured while saving RpaDesign";
+   public static final String RPADESIGN_UPDATION_FAILURE = "Error occured while updating RpaDesign";
+   public static final String RPADESIGN_FETCH_FAILURE = "Error occured while fetching RpaDesign";
+   public static final String RPADESIGN_DELETION_FAILURE = "Error occured while deleting RpaDesign";
+		   
 }
