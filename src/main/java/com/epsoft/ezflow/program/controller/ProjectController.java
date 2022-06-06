@@ -31,11 +31,12 @@ import com.epsoft.ezflow.program.model.ProcessQuestionnaire;
 import com.epsoft.ezflow.program.model.ProcessUnderstanding;
 import com.epsoft.ezflow.program.model.Projects;
 import com.epsoft.ezflow.program.model.Resources;
+import com.epsoft.ezflow.program.model.RpaDesign;
 import com.epsoft.ezflow.program.model.Users;
 import com.epsoft.ezflow.program.service.ProcessQuestionnaireService;
 import com.epsoft.ezflow.program.service.ProcessUnderstandingService;
 import com.epsoft.ezflow.program.service.ProjectService;
-
+import com.epsoft.ezflow.program.service.RpaDesignService;
 import com.epsoft.ezflow.program.model.Status;
 import com.epsoft.ezflow.program.repository.InitiativesRepo;
 import com.epsoft.ezflow.program.repository.ProcessUnderstandingRepo;
@@ -66,6 +67,9 @@ public class ProjectController {
 
 	@Autowired
 	StatusRepo statusRepo;
+	
+	@Autowired
+	RpaDesignService rpaDesignService;
 
 	@Autowired
 	InitiativesRepo initiativesRepo;
@@ -418,6 +422,60 @@ public class ProjectController {
 		}
 		return new ResponseEntity<>(json, HttpStatus.OK);
 	}
+	
+	@PostMapping(value = "/saveRpaDesign")
+	public ResponseEntity<?> saveRpaDesign(@RequestBody List<RpaDesign> rpaDesignList) {
+		JSONObject json = null;
+		try {
+			 json = rpaDesignService.saveRpaDesign(rpaDesignList);
+		} catch (Exception e) {
+			log.error("Error occured while saving RpaDesign" + e.getMessage());
+			return new ResponseEntity<>(Constants.RPADESIGN_CREATION_FAILURE, HttpStatus.INTERNAL_SERVER_ERROR);
+
+		}
+		return new ResponseEntity<>(json, HttpStatus.OK);
+	}
+	
+	@PostMapping(value = "/updateRpaDesign")
+	public ResponseEntity<?> updateRpaDesign(@RequestBody RpaDesign rpaDesign) {
+		JSONObject json = null;
+		try {
+			 json = rpaDesignService.updateRpaDesign(rpaDesign);
+		} catch (Exception e) {
+			log.error("Error occured while updating RpaDesign" + e.getMessage());
+			return new ResponseEntity<>(Constants.RPADESIGN_UPDATION_FAILURE, HttpStatus.INTERNAL_SERVER_ERROR);
+
+		}
+		return new ResponseEntity<>(json, HttpStatus.OK);
+	}
+	
+	@PostMapping(value = "/deleteRpaDesign")
+	public ResponseEntity<?> deleteRpaDesign(@RequestBody RpaDesign rpaDesign) {
+		JSONObject json = null;
+		try {
+			 json = rpaDesignService.deleteRpaDesign(rpaDesign);
+		} catch (Exception e) {
+			log.error("Error occured while deleting RpaDesign" + e.getMessage());
+			return new ResponseEntity<>(Constants.RPADESIGN_DELETION_FAILURE, HttpStatus.INTERNAL_SERVER_ERROR);
+
+		}
+		return new ResponseEntity<>(json, HttpStatus.OK);
+	}
+	
+	@GetMapping(value = "/fetchRpaDesign")
+	public ResponseEntity<?> fetchRpaDesign(@RequestParam Long taskId, @RequestHeader(name = "timezone") String timezone) {
+		JSONObject json = null;
+		try {
+			 json = rpaDesignService.fetchRpaDesign(taskId,timezone);
+		} catch (Exception e) {
+			log.error("Error occured while fetching RpaDesign" + e.getMessage());
+			return new ResponseEntity<>(Constants.RPADESIGN_FETCH_FAILURE, HttpStatus.INTERNAL_SERVER_ERROR);
+
+		}
+		return new ResponseEntity<>(json, HttpStatus.OK);
+	}
+	
+	
 	
 	
 
