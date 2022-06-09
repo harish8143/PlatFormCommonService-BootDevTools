@@ -24,7 +24,7 @@ public interface ProcessUnderstandingRepo extends JpaRepository<ProcessUnderstan
 	@Query(value = "select * from process_understanding where project_id = ?1", nativeQuery = true)
 	public List<ProcessUnderstanding> findByProjectId(Long projectId);
 	
-	@Query(value = "select logo from logo where id = ?1", nativeQuery = true)
+	@Query(value = "select logo from public.logo where id = ?1", nativeQuery = true)
 	public String findlogo(Long id);
 
 }

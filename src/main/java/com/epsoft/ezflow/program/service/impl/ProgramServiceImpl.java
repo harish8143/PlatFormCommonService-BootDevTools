@@ -7,6 +7,7 @@ import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.math.BigInteger;
 import java.nio.file.Files;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
@@ -36,18 +37,21 @@ import org.apache.poi.ss.usermodel.CellStyle;
 import org.apache.poi.ss.usermodel.FillPatternType;
 import org.apache.poi.ss.usermodel.Font;
 import org.apache.poi.ss.usermodel.HorizontalAlignment;
+import org.apache.poi.ss.usermodel.VerticalAlignment;
 import org.apache.poi.ss.util.CellRangeAddress;
 import org.apache.poi.util.Units;
 import org.apache.poi.xssf.usermodel.XSSFFont;
 import org.apache.poi.xssf.usermodel.XSSFRow;
 import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.apache.poi.xwpf.extractor.XWPFWordExtractor;
 import org.apache.poi.xwpf.usermodel.Document;
 import org.apache.poi.xwpf.usermodel.ParagraphAlignment;
 import org.apache.poi.xwpf.usermodel.XWPFDocument;
 import org.apache.poi.xwpf.usermodel.XWPFParagraph;
 import org.apache.poi.xwpf.usermodel.XWPFRun;
 import org.apache.poi.xwpf.usermodel.XWPFTable;
+import org.apache.poi.xwpf.usermodel.XWPFTableCell.XWPFVertAlign;
 import org.apache.poi.xwpf.usermodel.XWPFTableRow;
 import org.apache.xmlbeans.XmlCursor;
 import org.json.JSONArray;
@@ -793,12 +797,13 @@ public class ProgramServiceImpl implements ProgramService{
 	    headerparagraph.setAlignment(ParagraphAlignment.CENTER);  
 	    XWPFRun logoimage = headerparagraph.createRun();
 	    InputStream logois = new ByteArrayInputStream(Base64Utils.decodeFromString(logo));
-	    logoimage.addPicture(logois, XWPFDocument.PICTURE_TYPE_PNG, "logo.png", Units.toEMU(500), Units.toEMU(100));
+	    logoimage.addPicture(logois, XWPFDocument.PICTURE_TYPE_PNG, "logo.png", Units.toEMU(400), Units.toEMU(100));
+	    logoimage.addBreak();
 	    logoimage.addBreak();
 	    logoimage.addBreak();
 		XWPFRun Header = headerparagraph.createRun();
 		Header.setBold(true); 
-		Header.setText("ProcessDesignDocument");
+		Header.setText("Process Design Document");
 		Header.setFontSize(14);
 		Header.addBreak();
 		Header.addBreak();
@@ -834,18 +839,26 @@ public class ProgramServiceImpl implements ProgramService{
 		XWPFTable processquestionnairetable = document.createTable();
 		XWPFTableRow tableRow0 = processquestionnairetable.getRow(0);
 		tableRow0.getCell(0).removeParagraph(0);
-        XWPFRun questionrun = tableRow0.getCell(0).addParagraph().createRun();
+		XWPFRun snorun = tableRow0.getCell(0).addParagraph().createRun();
+        snorun.setBold(true);
+        snorun.setText("S.No");
+        tableRow0.getCell(0).getParagraphs().get(0).setAlignment(ParagraphAlignment.CENTER);
+		XWPFRun questionrun = tableRow0.addNewTableCell().addParagraph().createRun();
 		questionrun.setBold(true);
 		questionrun.setText("Question");
+		tableRow0.getCell(1).getParagraphs().get(0).setAlignment(ParagraphAlignment.CENTER);
 		XWPFRun answerrun = tableRow0.addNewTableCell().addParagraph().createRun();
 		answerrun.setBold(true);
 		answerrun.setText("Answer");
+		tableRow0.getCell(2).getParagraphs().get(0).setAlignment(ParagraphAlignment.CENTER);
 		int i=1;
 		for(ProcessQuestionnaire x: list)
 		{
 			 XWPFTableRow tableRow= processquestionnairetable.createRow();
-			 tableRow.getCell(0).setText(x.getQuestion());
-			 tableRow.getCell(1).setText(x.getAnswer());
+			 tableRow.getCell(0).setText(String.valueOf(i));
+			 tableRow.getCell(0).getParagraphs().get(0).setAlignment(ParagraphAlignment.CENTER);
+			 tableRow.getCell(1).setText(x.getQuestion());
+			 tableRow.getCell(2).setText(x.getAnswer());
 			 i++;
 		}
 		
@@ -862,25 +875,31 @@ public class ProgramServiceImpl implements ProgramService{
 		rpadesign.setFontSize(12);
 		rpadesign.addBreak();
 		XWPFTable rpadesignTable = document.createTable();
+		rpadesignTable.setWidth("100%");
 		XWPFTableRow rtableRow0= rpadesignTable.getRow(0);
 		rtableRow0.getCell(0).removeParagraph(0);
 		XWPFRun srun = rtableRow0.getCell(0).addParagraph().createRun();
 		srun.setBold(true);
 		srun.setText("S.No");
+		rtableRow0.getCell(0).getParagraphs().get(0).setAlignment(ParagraphAlignment.CENTER);
 		XWPFRun stepsrun = rtableRow0.addNewTableCell().addParagraph().createRun();
 		stepsrun.setBold(true);
 		stepsrun.setText("Steps");
+		rtableRow0.getCell(1).getParagraphs().get(0).setAlignment(ParagraphAlignment.CENTER);
 		XWPFRun Descriptionrun = rtableRow0.addNewTableCell().addParagraph().createRun();
 		Descriptionrun.setBold(true);
 		Descriptionrun.setText("Description");
+		rtableRow0.getCell(2).getParagraphs().get(0).setAlignment(ParagraphAlignment.CENTER);
 		XWPFRun Configurationrun = rtableRow0.addNewTableCell().addParagraph().createRun();
 		Configurationrun.setBold(true);
 		Configurationrun.setText("Configuration");
+		rtableRow0.getCell(3).getParagraphs().get(0).setAlignment(ParagraphAlignment.CENTER);
 		int j=1;
 		for(RpaDesign x: rpadesignList)
 		{
 			 XWPFTableRow rtableRow= rpadesignTable.createRow();
 			 rtableRow.getCell(0).setText(String.valueOf(x.getStepNo()));
+			 rtableRow.getCell(0).getParagraphs().get(0).setAlignment(ParagraphAlignment.CENTER);
 			 rtableRow.getCell(1).setText(x.getSteps());
 			 rtableRow.getCell(2).setText(x.getDescription());
 			 rtableRow.getCell(3).setText(x.getConfiguration());
@@ -894,15 +913,17 @@ public class ProgramServiceImpl implements ProgramService{
 
 		XWPFRun bpmn = paragraph2.createRun();
 		bpmn.setBold(true); 
-		bpmn.setText("Process:");
+		bpmn.setText("Process: " + request.getProcessName() + " (V" + request.getVersion() +".0)");
 		bpmn.setFontSize(12);
 		bpmn.addBreak();
 		bpmn.addBreak();
+		bpmn.addBreak();
 		//FileInputStream is = new FileInputStream(imgFile);
-		InputStream is = new ByteArrayInputStream(Base64Utils.decodeFromString(request.getProcessImage()));
-		bpmn.addPicture(is, XWPFDocument.PICTURE_TYPE_PNG, "process.png", Units.toEMU(500), Units.toEMU(100));
+		String[] processimagelist = request.getProcessImage().split(",");
+		InputStream is = new ByteArrayInputStream(Base64Utils.decodeFromString(processimagelist[1].toString()));
+		bpmn.addPicture(is, XWPFDocument.PICTURE_TYPE_PNG, "process.png", Units.toEMU(500), Units.toEMU(100));	
 		//document.write(out);
-        //out.close();
+        // out.close();
         //return null;
 		
 		
