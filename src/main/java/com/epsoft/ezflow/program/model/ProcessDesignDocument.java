@@ -3,8 +3,31 @@ package com.epsoft.ezflow.program.model;
 public class ProcessDesignDocument {
 	
 	private String processImage;
+	
+	private String processName;
+	
+	private int version;
 
 	private Long projectId;
+	
+	private String type;
+	
+
+	public String getProcessName() {
+		return processName;
+	}
+
+	public void setProcessName(String processName) {
+		this.processName = processName;
+	}
+
+	public int getVersion() {
+		return version;
+	}
+
+	public void setVersion(int version) {
+		this.version = version;
+	}
 
 	public String getProcessImage() {
 		return processImage;
@@ -20,6 +43,14 @@ public class ProcessDesignDocument {
 
 	public void setProjectId(Long projectId) {
 		this.projectId = projectId;
+	}
+
+	public String getType() {
+		return type;
+	}
+
+	public void setType(String type) {
+		this.type = type;
 	}
 
 	
