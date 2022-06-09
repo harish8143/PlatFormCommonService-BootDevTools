@@ -1,5 +1,6 @@
 package com.epsoft.ezflow.program.controller;
 
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -7,6 +8,8 @@ import java.util.List;
 import java.util.Map;
 
 import lombok.extern.log4j.Log4j2;
+
+import org.json.simple.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -19,6 +22,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.epsoft.ezflow.program.exception.Constants;
+import com.epsoft.ezflow.program.model.ProcessDesignDocument;
 import com.epsoft.ezflow.program.model.Programs;
 import com.epsoft.ezflow.program.service.ProgramService;
 
@@ -72,6 +76,20 @@ public class ProgramController {
 			response.put("errorMessage", "Failed to Export Project Details");
 			log.error("Error occured while export the project details" + e.getMessage());
 			return new ResponseEntity<>(response, HttpStatus.OK);
+		}
+		return new ResponseEntity<>(response, HttpStatus.OK);
+		
+	}
+	
+	@PostMapping(value ="/exportProcessDesignDocument")
+	public ResponseEntity<Map<String, Object>> exportProcessDesignDocument(@RequestBody ProcessDesignDocument request,@RequestHeader("timezone") String timezone) throws FileNotFoundException, IOException{
+		Map<String, Object> response = new HashMap<>();
+		try {
+		response = programService.exportProcessDesignDocument(request,timezone);
+		}catch(Exception e) {
+			response.put("errorMessage", "Failed to Export ProjectDesignDocument");
+			log.error("Error occured while Exporting ProjectDesignDocument" + e.getMessage());
+			return new ResponseEntity<>(response, HttpStatus.INTERNAL_SERVER_ERROR);
 		}
 		return new ResponseEntity<>(response, HttpStatus.OK);
 		

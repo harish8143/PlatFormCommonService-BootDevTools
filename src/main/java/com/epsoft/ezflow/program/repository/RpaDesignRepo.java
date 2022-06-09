@@ -21,6 +21,9 @@ public interface RpaDesignRepo extends JpaRepository<RpaDesign, Long>{
 
 	@Query(value = "select * from rpa_design where task_id =?1", nativeQuery = true)
 	List<RpaDesign> findByTaskId(Long taskId);
+	
+	@Query(value = "select * from rpa_design where project_id =?1", nativeQuery = true)
+	List<RpaDesign> findByProjectId(Long taskId);
 
 
 }
