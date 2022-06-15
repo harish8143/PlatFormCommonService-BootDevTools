@@ -799,7 +799,7 @@ public class ProgramServiceImpl implements ProgramService{
 		Map<String, Object> response = new HashMap<>();
 		String logo = processUnderstandingRepo.findlogo(1L);
 		XWPFDocument document = new XWPFDocument();
-		FileOutputStream out = new FileOutputStream(new File("D:\\docs\\pdd.docx"));
+		//FileOutputStream out = new FileOutputStream(new File("D:\\docs\\pdd.docx"));
 	    List<ProcessUnderstanding> undlist =  processUnderstandingRepo.findByProjectId(request.getProjectId());
 	    XWPFParagraph headerparagraph = document.createParagraph();  
 	    headerparagraph.setAlignment(ParagraphAlignment.CENTER);  
@@ -941,12 +941,12 @@ public class ProgramServiceImpl implements ProgramService{
 		space2.addBreak();
 		space2.addBreak();
 		//FileInputStream is = new FileInputStream(imgFile);
-		document.write(out);
-         out.close();
-        return null;
+		//document.write(out);
+        // out.close();
+        //return null;
 		
 		
-      /*  File file = File.createTempFile("ProjectDesignDocument", ".docx");
+        File file = File.createTempFile("ProjectDesignDocument", ".docx");
 		log.info("save the file location"  +file.getAbsolutePath());
 		log.debug("File Path:" + file.getAbsolutePath());
 		FileOutputStream out = new FileOutputStream(file);
@@ -957,7 +957,7 @@ public class ProgramServiceImpl implements ProgramService{
 		response.put("data", encryptedString);
 		response.put("message", "ProjectDesignDocument Exported Successfully");
 		return response;
-		*/
+		
 	}
 	
 	@Override
