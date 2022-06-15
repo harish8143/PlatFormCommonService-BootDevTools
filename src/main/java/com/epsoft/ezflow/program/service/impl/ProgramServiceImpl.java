@@ -45,10 +45,13 @@ import org.apache.poi.xssf.usermodel.XSSFRow;
 import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.apache.poi.xwpf.extractor.XWPFWordExtractor;
+import org.apache.poi.xwpf.model.XWPFHeaderFooterPolicy;
 import org.apache.poi.xwpf.usermodel.Document;
 import org.apache.poi.xwpf.usermodel.ParagraphAlignment;
 import org.apache.poi.xwpf.usermodel.XWPFDocument;
+import org.apache.poi.xwpf.usermodel.XWPFHeader;
 import org.apache.poi.xwpf.usermodel.XWPFParagraph;
+import org.apache.poi.xwpf.usermodel.XWPFPictureData;
 import org.apache.poi.xwpf.usermodel.XWPFRun;
 import org.apache.poi.xwpf.usermodel.XWPFTable;
 import org.apache.poi.xwpf.usermodel.XWPFTableCell.XWPFVertAlign;
@@ -56,6 +59,10 @@ import org.apache.poi.xwpf.usermodel.XWPFTableRow;
 import org.apache.xmlbeans.XmlCursor;
 import org.json.JSONArray;
 import org.json.JSONObject;
+import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTP;
+import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTR;
+import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTSectPr;
+import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTText;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.annotation.CacheConfig;
@@ -74,6 +81,7 @@ import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
 import com.epsoft.ezflow.program.model.Initiatives;
 import com.epsoft.ezflow.program.model.ProcessDesignDocument;
+import com.epsoft.ezflow.program.model.ProcessDesignDocumentTempalate;
 import com.epsoft.ezflow.program.model.ProcessQuestionnaire;
 import com.epsoft.ezflow.program.model.ProcessUnderstanding;
 import com.aiotal.clientlib.authentication.util.Utils;
@@ -791,7 +799,7 @@ public class ProgramServiceImpl implements ProgramService{
 		Map<String, Object> response = new HashMap<>();
 		String logo = processUnderstandingRepo.findlogo(1L);
 		XWPFDocument document = new XWPFDocument();
-		//FileOutputStream out = new FileOutputStream(new File("D:\\docs\\pdd.docx"));
+		FileOutputStream out = new FileOutputStream(new File("D:\\docs\\pdd.docx"));
 	    List<ProcessUnderstanding> undlist =  processUnderstandingRepo.findByProjectId(request.getProjectId());
 	    XWPFParagraph headerparagraph = document.createParagraph();  
 	    headerparagraph.setAlignment(ParagraphAlignment.CENTER);  
@@ -822,7 +830,7 @@ public class ProgramServiceImpl implements ProgramService{
 		XWPFRun field2 = paragraph.createRun();
 		field2.setBold(true); 
 		field2.setFontSize(12);
-		field2.setText("Purpose:");
+		field2.setText("Purpose of Automation:");
 		field2.addBreak(); 
 		XWPFRun purpose = paragraph.createRun();
 		purpose.setBold(false); 
@@ -830,13 +838,25 @@ public class ProgramServiceImpl implements ProgramService{
 		purpose.setText(undlist.get(0).getPurpose());
 		purpose.addBreak();
 		purpose.addBreak();
+		XWPFRun bpmn = paragraph.createRun();
+		bpmn.setBold(true); 
+		bpmn.setText("As-Is Process: " + request.getAsisprocessName() + " (V" + request.getVersion() +".0)");
+		bpmn.setFontSize(12);
+		bpmn.addBreak();
+		bpmn.addBreak();
+		String[] processimagelist = request.getAsisprocessImage().split(",");
+		InputStream is = new ByteArrayInputStream(Base64Utils.decodeFromString(processimagelist[1].toString()));
+		bpmn.addPicture(is, XWPFDocument.PICTURE_TYPE_PNG, "as-is process.png", Units.toEMU(500), Units.toEMU(100));
+		bpmn.addBreak();
+		bpmn.addBreak();
 		List<ProcessQuestionnaire> list =  processQuestionnaireRepo.findByProjectId(request.getProjectId());
 		XWPFRun processquestionnaire = paragraph.createRun();
 		processquestionnaire.setBold(true); 
-		processquestionnaire.setText("ProcessQuestionnaire:");
+		processquestionnaire.setText("Process Questionnaire:");
 		processquestionnaire.setFontSize(12);
 		processquestionnaire.addBreak(); 
 		XWPFTable processquestionnairetable = document.createTable();
+		processquestionnairetable.setWidth("100%");
 		XWPFTableRow tableRow0 = processquestionnairetable.getRow(0);
 		tableRow0.getCell(0).removeParagraph(0);
 		XWPFRun snorun = tableRow0.getCell(0).addParagraph().createRun();
@@ -867,11 +887,21 @@ public class ProgramServiceImpl implements ProgramService{
 		space1.setText("");
 		space1.addBreak();
 		space1.addBreak();
-		
+		XWPFRun bpmn2 = paragraph1.createRun();
+		bpmn2.setBold(true); 
+		bpmn2.setText("To-Be Process: " + request.getTobeprocessName() + " (V" + request.getVersion() +".0)");
+		bpmn2.setFontSize(12);
+		bpmn2.addBreak();
+		bpmn2.addBreak();
+		String[] processimagelist2 = request.getTobeprocessImage().split(",");
+		InputStream isl = new ByteArrayInputStream(Base64Utils.decodeFromString(processimagelist2[1].toString()));
+		bpmn2.addPicture(isl, XWPFDocument.PICTURE_TYPE_PNG, "to-be process.png", Units.toEMU(500), Units.toEMU(100));
+		bpmn2.addBreak();
+		bpmn2.addBreak();
 		List<RpaDesign> rpadesignList = rpaDesignRepo.findByProjectId(request.getProjectId());
 		XWPFRun rpadesign = paragraph1.createRun();
 		rpadesign.setBold(true); 
-		rpadesign.setText("ProcessConfiguration:");
+		rpadesign.setText("Rpa Design:");
 		rpadesign.setFontSize(12);
 		rpadesign.addBreak();
 		XWPFTable rpadesignTable = document.createTable();
@@ -898,7 +928,7 @@ public class ProgramServiceImpl implements ProgramService{
 		for(RpaDesign x: rpadesignList)
 		{
 			 XWPFTableRow rtableRow= rpadesignTable.createRow();
-			 rtableRow.getCell(0).setText(String.valueOf(x.getStepNo()));
+			 rtableRow.getCell(0).setText(String.valueOf(j));
 			 rtableRow.getCell(0).getParagraphs().get(0).setAlignment(ParagraphAlignment.CENTER);
 			 rtableRow.getCell(1).setText(x.getSteps());
 			 rtableRow.getCell(2).setText(x.getDescription());
@@ -910,24 +940,13 @@ public class ProgramServiceImpl implements ProgramService{
 		space2.setText("");
 		space2.addBreak();
 		space2.addBreak();
-
-		XWPFRun bpmn = paragraph2.createRun();
-		bpmn.setBold(true); 
-		bpmn.setText("Process: " + request.getProcessName() + " (V" + request.getVersion() +".0)");
-		bpmn.setFontSize(12);
-		bpmn.addBreak();
-		bpmn.addBreak();
-		bpmn.addBreak();
 		//FileInputStream is = new FileInputStream(imgFile);
-		String[] processimagelist = request.getProcessImage().split(",");
-		InputStream is = new ByteArrayInputStream(Base64Utils.decodeFromString(processimagelist[1].toString()));
-		bpmn.addPicture(is, XWPFDocument.PICTURE_TYPE_PNG, "process.png", Units.toEMU(500), Units.toEMU(100));	
-		//document.write(out);
-        // out.close();
-        //return null;
+		document.write(out);
+         out.close();
+        return null;
 		
 		
-        File file = File.createTempFile("ProjectDesignDocument", ".docx");
+      /*  File file = File.createTempFile("ProjectDesignDocument", ".docx");
 		log.info("save the file location"  +file.getAbsolutePath());
 		log.debug("File Path:" + file.getAbsolutePath());
 		FileOutputStream out = new FileOutputStream(file);
@@ -938,6 +957,7 @@ public class ProgramServiceImpl implements ProgramService{
 		response.put("data", encryptedString);
 		response.put("message", "ProjectDesignDocument Exported Successfully");
 		return response;
+		*/
 	}
 	
 	@Override
@@ -976,6 +996,194 @@ public class ProgramServiceImpl implements ProgramService{
 		}
 		return userProjectCount;
 		}
+	
+	
+	 public Map<String, Object> exportPDDwithTemplate(ProcessDesignDocumentTempalate processDesignDocumentTempalate) {
+         try {
+            InputStream temp = processDesignDocumentTempalate.getFile().getInputStream();
+            XWPFDocument documenttemplate = new XWPFDocument(temp);
+            XWPFHeaderFooterPolicy  tempaltepolicy = new XWPFHeaderFooterPolicy(documenttemplate);
+            List<XWPFHeader> hlist = documenttemplate.getHeaderList();
+            String headerText = tempaltepolicy.getDefaultHeader().getText();
+            String FooterText = tempaltepolicy.getDefaultFooter().getText();
+            List<XWPFPictureData> pics =  documenttemplate.getAllPictures();
+            InputStream logois = new ByteArrayInputStream(pics.get(0).getData());
+            temp.close();
+            Map<String, Object> response = new HashMap<>();
+            XWPFDocument document = new XWPFDocument();
+            CTSectPr sectPr = document.getDocument().getBody().addNewSectPr();
+    		XWPFHeaderFooterPolicy policy = new XWPFHeaderFooterPolicy(document, sectPr);
+     		//FileOutputStream out = new FileOutputStream(new File("D:\\templatedocs\\pddtemplate.docx"));
+     		CTP ctpHeader = CTP.Factory.newInstance();
+	        CTR ctrHeader = ctpHeader.addNewR();
+		    CTText ctHeader = ctrHeader.addNewT();
+		    ctHeader.setStringValue(headerText);	
+		    XWPFParagraph headerParagraph = new XWPFParagraph(ctpHeader, document);
+	        XWPFParagraph[] parsHeader = new XWPFParagraph[1];
+	        parsHeader[0] = headerParagraph;
+	        policy.createHeader(XWPFHeaderFooterPolicy.DEFAULT, parsHeader);
+	        CTP ctpFooter = CTP.Factory.newInstance();
+			CTR ctrFooter = ctpFooter.addNewR();
+			CTText ctFooter = ctrFooter.addNewT();
+			ctFooter.setStringValue(FooterText);	
+			XWPFParagraph footerParagraph = new XWPFParagraph(ctpFooter, document);
+		    XWPFParagraph[] parsFooter = new XWPFParagraph[1];
+		    parsFooter[0] = footerParagraph;
+			policy.createFooter(XWPFHeaderFooterPolicy.DEFAULT, parsFooter);
+     	    List<ProcessUnderstanding> undlist =  processUnderstandingRepo.findByProjectId(processDesignDocumentTempalate.getProjectId());
+     	    XWPFParagraph headerparagraph = document.createParagraph();  
+     	    headerparagraph.setAlignment(ParagraphAlignment.CENTER);  
+     	    XWPFRun logoimage = headerparagraph.createRun();
+     	   // InputStream logois = new ByteArrayInputStream(pics.get(0).getData());
+     	    logoimage.addPicture(logois, XWPFDocument.PICTURE_TYPE_PNG, "logo.png", Units.toEMU(400), Units.toEMU(100));
+     	    logoimage.addBreak();
+     	    logoimage.addBreak();
+     	    logoimage.addBreak();
+     		XWPFRun Header = headerparagraph.createRun();
+     		Header.setBold(true); 
+     		Header.setText("Process Design Document");
+     		Header.setFontSize(14);
+     		Header.addBreak();
+     		Header.addBreak();
+     		XWPFParagraph paragraph = document.createParagraph(); 
+     		XWPFRun field1 = paragraph.createRun();
+     		field1.setBold(true); 
+     		field1.setText("Business Challenge:");
+     		field1.setFontSize(12);
+     		field1.addBreak();
+     		XWPFRun businessChallenge = paragraph.createRun();
+     		businessChallenge.setBold(false); 
+     		businessChallenge.setText(undlist.get(0).getBusinessChallenge());
+     		businessChallenge.setFontSize(12);
+     		businessChallenge.addBreak();
+     		businessChallenge.addBreak();
+     		XWPFRun field2 = paragraph.createRun();
+     		field2.setBold(true); 
+     		field2.setFontSize(12);
+     		field2.setText("Purpose of Automation:");
+     		field2.addBreak(); 
+     		XWPFRun purpose = paragraph.createRun();
+     		purpose.setBold(false); 
+     		purpose.setFontSize(12);
+     		purpose.setText(undlist.get(0).getPurpose());
+     		purpose.addBreak();
+     		purpose.addBreak();
+     		List<ProcessQuestionnaire> list =  processQuestionnaireRepo.findByProjectId(processDesignDocumentTempalate.getProjectId());
+     		XWPFRun processquestionnaire = paragraph.createRun();
+     		processquestionnaire.setBold(true); 
+     		processquestionnaire.setText("Process Questionnaire:");
+     		processquestionnaire.setFontSize(12);
+     		processquestionnaire.addBreak(); 
+     		XWPFTable processquestionnairetable = document.createTable();
+     		processquestionnairetable.setWidth("100%");
+     		XWPFTableRow tableRow0 = processquestionnairetable.getRow(0);
+     		tableRow0.getCell(0).removeParagraph(0);
+     		XWPFRun snorun = tableRow0.getCell(0).addParagraph().createRun();
+             snorun.setBold(true);
+             snorun.setText("S.No");
+             tableRow0.getCell(0).getParagraphs().get(0).setAlignment(ParagraphAlignment.CENTER);
+     		XWPFRun questionrun = tableRow0.addNewTableCell().addParagraph().createRun();
+     		questionrun.setBold(true);
+     		questionrun.setText("Question");
+     		tableRow0.getCell(1).getParagraphs().get(0).setAlignment(ParagraphAlignment.CENTER);
+     		XWPFRun answerrun = tableRow0.addNewTableCell().addParagraph().createRun();
+     		answerrun.setBold(true);
+     		answerrun.setText("Answer");
+     		tableRow0.getCell(2).getParagraphs().get(0).setAlignment(ParagraphAlignment.CENTER);
+     		int i=1;
+     		for(ProcessQuestionnaire x: list)
+     		{
+     			 XWPFTableRow tableRow= processquestionnairetable.createRow();
+     			 tableRow.getCell(0).setText(String.valueOf(i));
+     			 tableRow.getCell(0).getParagraphs().get(0).setAlignment(ParagraphAlignment.CENTER);
+     			 tableRow.getCell(1).setText(x.getQuestion());
+     			 tableRow.getCell(2).setText(x.getAnswer());
+     			 i++;
+     		}
+     		
+     		XWPFParagraph paragraph1 = document.createParagraph(); 
+     		XWPFRun space1 = paragraph1.createRun();
+     		space1.setText("");
+     		space1.addBreak();
+     		space1.addBreak();
+     		
+     		List<RpaDesign> rpadesignList = rpaDesignRepo.findByProjectId(processDesignDocumentTempalate.getProjectId());
+     		XWPFRun rpadesign = paragraph1.createRun();
+     		rpadesign.setBold(true); 
+     		rpadesign.setText("Rpa Design:");
+     		rpadesign.setFontSize(12);
+     		rpadesign.addBreak();
+     		XWPFTable rpadesignTable = document.createTable();
+     		rpadesignTable.setWidth("100%");
+     		XWPFTableRow rtableRow0= rpadesignTable.getRow(0);
+     		rtableRow0.getCell(0).removeParagraph(0);
+     		XWPFRun srun = rtableRow0.getCell(0).addParagraph().createRun();
+     		srun.setBold(true);
+     		srun.setText("S.No");
+     		rtableRow0.getCell(0).getParagraphs().get(0).setAlignment(ParagraphAlignment.CENTER);
+     		XWPFRun stepsrun = rtableRow0.addNewTableCell().addParagraph().createRun();
+     		stepsrun.setBold(true);
+     		stepsrun.setText("Steps");
+     		rtableRow0.getCell(1).getParagraphs().get(0).setAlignment(ParagraphAlignment.CENTER);
+     		XWPFRun Descriptionrun = rtableRow0.addNewTableCell().addParagraph().createRun();
+     		Descriptionrun.setBold(true);
+     		Descriptionrun.setText("Description");
+     		rtableRow0.getCell(2).getParagraphs().get(0).setAlignment(ParagraphAlignment.CENTER);
+     		XWPFRun Configurationrun = rtableRow0.addNewTableCell().addParagraph().createRun();
+     		Configurationrun.setBold(true);
+     		Configurationrun.setText("Configuration");
+     		rtableRow0.getCell(3).getParagraphs().get(0).setAlignment(ParagraphAlignment.CENTER);
+     		int j=1;
+     		for(RpaDesign x: rpadesignList)
+     		{
+     			 XWPFTableRow rtableRow= rpadesignTable.createRow();
+     			 rtableRow.getCell(0).setText(String.valueOf(j));
+     			 rtableRow.getCell(0).getParagraphs().get(0).setAlignment(ParagraphAlignment.CENTER);
+     			 rtableRow.getCell(1).setText(x.getSteps());
+     			 rtableRow.getCell(2).setText(x.getDescription());
+     			 rtableRow.getCell(3).setText(x.getConfiguration());
+     			 j++;
+     		}
+     		XWPFParagraph paragraph2 = document.createParagraph();
+     		XWPFRun space2 = paragraph2.createRun();
+     		space2.setText("");
+     		space2.addBreak();
+     		space2.addBreak();
+     		XWPFRun bpmn = paragraph2.createRun();
+     		bpmn.setBold(true); 
+     		bpmn.setText("Process: " + processDesignDocumentTempalate.getProcessName() + " (V" + processDesignDocumentTempalate.getVersion() +".0)");
+     		bpmn.setFontSize(12);
+     		bpmn.addBreak();
+     		bpmn.addBreak();
+     		bpmn.addBreak();
+     		//FileInputStream is = new FileInputStream(imgFile);
+     		String[] processimagelist = processDesignDocumentTempalate.getProcessImage().split(",");
+     		InputStream is = new ByteArrayInputStream(Base64Utils.decodeFromString(processimagelist[1].toString()));
+     		bpmn.addPicture(is, XWPFDocument.PICTURE_TYPE_PNG, "process.png", Units.toEMU(500), Units.toEMU(100));	
+     		//document.write(out);
+            //out.close();
+            // return null;
+     		
+     		
+             File file = File.createTempFile("ProjectDesignDocument", ".docx");
+     		log.info("save the file location"  +file.getAbsolutePath());
+     		log.debug("File Path:" + file.getAbsolutePath());
+     		FileOutputStream out = new FileOutputStream(file);
+     		document.write(out);
+     		out.close();
+     		String encryptedString = encodeFileToBase64(file);
+     		log.debug("Document:" +encryptedString);
+     		response.put("data", encryptedString);
+     		response.put("message", "ProjectDesignDocument Exported Successfully");
+     		return response;
+     		
+
+            
+         } catch (Exception e) {
+             e.printStackTrace();
+         }
+		return null;
+     }
 
 	
 }

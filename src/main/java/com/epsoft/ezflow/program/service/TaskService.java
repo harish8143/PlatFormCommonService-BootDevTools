@@ -20,4 +20,8 @@ public interface TaskService {
 
 	public List<TaskCategory> fetchCategories();
 
+	public List<TaskCategory> fetchTaskCategoriesByProject(Long projectId);
+	
+	
+
 }

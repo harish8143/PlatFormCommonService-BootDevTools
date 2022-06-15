@@ -2,9 +2,13 @@ package com.epsoft.ezflow.program.model;
 
 public class ProcessDesignDocument {
 	
-	private String processImage;
+	private String asisprocessImage;
 	
-	private String processName;
+	private String tobeprocessImage;
+	
+	private String asisprocessName;
+	
+	private String tobeprocessName;
 	
 	private int version;
 
@@ -13,12 +17,20 @@ public class ProcessDesignDocument {
 	private String type;
 	
 
-	public String getProcessName() {
-		return processName;
+	public String getAsisprocessName() {
+		return asisprocessName;
 	}
 
-	public void setProcessName(String processName) {
-		this.processName = processName;
+	public void setAsisprocessName(String asisprocessName) {
+		this.asisprocessName = asisprocessName;
+	}
+
+	public String getTobeprocessName() {
+		return tobeprocessName;
+	}
+
+	public void setTobeprocessName(String tobeprocessName) {
+		this.tobeprocessName = tobeprocessName;
 	}
 
 	public int getVersion() {
@@ -29,12 +41,20 @@ public class ProcessDesignDocument {
 		this.version = version;
 	}
 
-	public String getProcessImage() {
-		return processImage;
+	public String getAsisprocessImage() {
+		return asisprocessImage;
 	}
 
-	public void setProcessImage(String processImage) {
-		this.processImage = processImage;
+	public void setAsisprocessImage(String asisprocessImage) {
+		this.asisprocessImage = asisprocessImage;
+	}
+
+	public String getTobeprocessImage() {
+		return tobeprocessImage;
+	}
+
+	public void setTobeprocessImage(String tobeprocessImage) {
+		this.tobeprocessImage = tobeprocessImage;
 	}
 
 	public Long getProjectId() {

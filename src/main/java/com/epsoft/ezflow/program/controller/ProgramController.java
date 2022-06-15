@@ -15,6 +15,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
@@ -23,6 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.epsoft.ezflow.program.exception.Constants;
 import com.epsoft.ezflow.program.model.ProcessDesignDocument;
+import com.epsoft.ezflow.program.model.ProcessDesignDocumentTempalate;
 import com.epsoft.ezflow.program.model.Programs;
 import com.epsoft.ezflow.program.service.ProgramService;
 
@@ -94,6 +96,21 @@ public class ProgramController {
 		return new ResponseEntity<>(response, HttpStatus.OK);
 		
 	}
+	
+	@PostMapping(value ="/exportPDDwithTemplate")
+	public ResponseEntity<Map<String, Object>> exportPDDwithTemplate(@ModelAttribute ProcessDesignDocumentTempalate processDesignDocumentTempalate){
+		Map<String, Object> response = new HashMap<>();
+		try {
+		response = programService.exportPDDwithTemplate(processDesignDocumentTempalate);
+		}catch(Exception e) {
+			response.put("errorMessage", "Failed to Export ProjectDesignDocument");
+			log.error("Error occured while Exporting ProjectDesignDocument" + e.getMessage());
+			return new ResponseEntity<>(response, HttpStatus.INTERNAL_SERVER_ERROR);
+		}
+		return new ResponseEntity<>(response, HttpStatus.OK);
+		
+	}
+	
 
 }
 

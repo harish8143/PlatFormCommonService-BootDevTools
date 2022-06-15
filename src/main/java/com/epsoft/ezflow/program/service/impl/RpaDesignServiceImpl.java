@@ -82,8 +82,11 @@ public class RpaDesignServiceImpl implements RpaDesignService {
 	public JSONObject fetchRpaDesign(Long taskId,String timezone) {
 		JSONObject result = new JSONObject();
 		List<RpaDesign> response = rpaDesignRepo.findByTaskId(taskId);
-		response.stream().forEach(x-> {
+		int i=1;
+	     for(RpaDesign x: response ){
 			try {
+				
+				x.setStepNo(i);
 				x.setConvertedcreatedAt(TimezoneConverter.getLong(x.getCreatedAt(), timezone));
 				if(null != x.getModifiedAt())
 				{
@@ -91,11 +94,13 @@ public class RpaDesignServiceImpl implements RpaDesignService {
 				}else {
 					x.setConvertedmodifiedAt(TimezoneConverter.getLong(x.getCreatedAt(), timezone));
 				}
+			    i++;
+
 			} catch (Exception e) {
 				log.info(e.getMessage());
 			}
 			
-		});
+		};
 		result.put("message", "RpaDesign fetched successfully");
 		result.put("data", response);
 		return result;

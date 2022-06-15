@@ -466,5 +466,29 @@ public class TaskServiceImpl implements TaskService {
 		List<TaskCategory> list = taskCategoryRepo.findAll();
 		return list;
 	}
+	
+	@Override
+	public List<TaskCategory> fetchTaskCategoriesByProject(Long projectId) {
+		List<TaskCategory> resultlist = new ArrayList<>();
+		List<String> categorylist= tasksRepository.findTaskCategoryByproject(projectId);
+		List<TaskCategory> list = taskCategoryRepo.findAll();
+		List<String> TargetList = new ArrayList<>();
+		TargetList.add("RPA Design");
+		TargetList.add("As-Is Process");
+		TargetList.add("To-Be Process");
+		list.stream().forEach(x->{
+			if(categorylist.contains(x.getCategory()) && TargetList.contains(x.getCategory()))
+			{
+				x.setDisplay("false");
+				
+			}else {
+				x.setDisplay("true");
+			}
+		});
+		// TODO Auto-generated method stub
+		return list;
+	}
+
+	
 
 }
