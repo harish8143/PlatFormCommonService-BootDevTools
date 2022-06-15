@@ -15,6 +15,7 @@ import javax.persistence.JoinColumn;
 import javax.persistence.OneToMany;
 import javax.persistence.OrderBy;
 import javax.persistence.Table;
+import javax.persistence.Transient;
 
 import org.hibernate.annotations.Fetch;
 import org.hibernate.annotations.FetchMode;
@@ -74,6 +75,20 @@ public class Tasks implements Serializable {
 	@Column(name = "correlation_id")
 	private String correlationID;
 	
+	@Column(name = "process")
+	private String process;
+	
+	
+	
+
+	public String getProcess() {
+		return process;
+	}
+
+	public void setProcess(String process) {
+		this.process = process;
+	}
+
 	public String getCorrelationID() {
 		return correlationID;
 	}
