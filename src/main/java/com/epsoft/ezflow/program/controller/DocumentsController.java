@@ -18,12 +18,15 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.epsoft.ezflow.program.model.FileCategory;
 import com.epsoft.ezflow.program.model.FilesMetaData;
+import com.epsoft.ezflow.program.model.TaskCategory;
 import com.epsoft.ezflow.program.repository.FileCategoryRepo;
+import com.epsoft.ezflow.program.repository.FilesMetaDataRepository;
 import com.epsoft.ezflow.program.service.DocumentsService;
 
 @CrossOrigin
@@ -36,6 +39,9 @@ public class DocumentsController {
 	
 	@Autowired
 	FileCategoryRepo fileCategoryRepo;
+	
+	@Autowired
+	FilesMetaDataRepository filesMetaDataRepository;
 	
     @PostMapping(value = "/uploadResource", consumes =  "multipart/form-data" )
     @ResponseBody
@@ -79,6 +85,26 @@ public class DocumentsController {
     @GetMapping("/fileCategories")
     public List<FileCategory> fetchCategories(){
     	return fileCategoryRepo.findAll();
+    	
+    }
+    
+    @GetMapping("/fileCategoriesbyProject")
+    public List<FileCategory> fetchCategoriesbyProject(@RequestParam Long projectId){
+    	List<FileCategory> resultlist = new ArrayList<>();
+		List<String> categorylist= filesMetaDataRepository.findTaskCategoryByproject(projectId);
+		List<FileCategory> list = fileCategoryRepo.findAll();
+		List<String> TargetList = new ArrayList<>();
+		TargetList.add("Template");
+		list.stream().forEach(x->{
+			if(categorylist.contains(x.getCategory()) && TargetList.contains(x.getCategory()))
+			{
+				x.setDisplay("false");
+				
+			}else {
+				x.setDisplay("true");
+			}
+		});
+		return list;
     	
     }
     
