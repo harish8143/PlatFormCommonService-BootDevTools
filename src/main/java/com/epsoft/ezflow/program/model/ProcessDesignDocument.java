@@ -10,7 +10,9 @@ public class ProcessDesignDocument {
 	
 	private String tobeprocessName;
 	
-	private int version;
+	private int asisprocessversion;
+	
+	private int tobeprocessversion;
 
 	private Long projectId;
 	
@@ -33,12 +35,22 @@ public class ProcessDesignDocument {
 		this.tobeprocessName = tobeprocessName;
 	}
 
-	public int getVersion() {
-		return version;
+	
+
+	public int getAsisprocessversion() {
+		return asisprocessversion;
 	}
 
-	public void setVersion(int version) {
-		this.version = version;
+	public void setAsisprocessversion(int asisprocessversion) {
+		this.asisprocessversion = asisprocessversion;
+	}
+
+	public int getTobeprocessversion() {
+		return tobeprocessversion;
+	}
+
+	public void setTobeprocessversion(int tobeprocessversion) {
+		this.tobeprocessversion = tobeprocessversion;
 	}
 
 	public String getAsisprocessImage() {

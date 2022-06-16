@@ -5,11 +5,12 @@ import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 
+import javax.jcr.RepositoryException;
+
 import org.apache.poi.openxml4j.exceptions.InvalidFormatException;
 import org.json.simple.JSONObject;
 
 import com.epsoft.ezflow.program.model.ProcessDesignDocument;
-import com.epsoft.ezflow.program.model.ProcessDesignDocumentTempalate;
 import com.epsoft.ezflow.program.model.Programs;
 
 
@@ -23,8 +24,7 @@ public interface ProgramService {
 	
 	public int verifyUserRoleToCreateNewProgram();
 
-	Map<String, Object> exportProcessDesignDocument(ProcessDesignDocument request, String timezone) throws IOException, InvalidFormatException;
+	public Map<String, Object> exportProcessDesignDocument(ProcessDesignDocument request, String timezone) throws IOException, InvalidFormatException, RepositoryException;
 
-	public Map<String, Object> exportPDDwithTemplate(ProcessDesignDocumentTempalate processDesignDocumentTempalate);
 
 }

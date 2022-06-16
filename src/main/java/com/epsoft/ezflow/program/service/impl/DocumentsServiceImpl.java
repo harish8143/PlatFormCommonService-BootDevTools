@@ -29,6 +29,8 @@ import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.util.Base64Utils;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.aiotal.clientlib.authentication.util.Utils;
@@ -233,6 +235,26 @@ public class DocumentsServiceImpl implements DocumentsService {
 //		  File f = new File(fileName);
 //	      FileUtils.copyInputStreamToFile(stream, f);
 //	      return new InputStreamResource(new FileInputStream(f));
+	}
+	
+	@Override
+	public InputStream fileDownloadForPDD(String fileName)
+			throws RepositoryException, IOException {
+       
+		HashMap<String, byte[]> filedata = new HashMap<>();
+		Repository repository = JcrUtils.getRepository(jackrabbitUrl);
+		Session session = repository.login(new SimpleCredentials(username, userPassword.toCharArray()));
+		Node folder = session.getRootNode();
+		Node file = folder.getNode(fileName);
+		Node content = file.getNode("jcr:content");
+		String path = content.getPath();
+		Binary bin = session.getNode(path).getProperty("jcr:data").getBinary();
+		InputStream stream = bin.getStream();
+		return stream;
+			
+			//filedata.put(fileName, Base64Utils.encode(IOUtils.toByteArray(stream)));
+			// IOUtils.toByteArray(stream);
+		
 	}
 
 }
