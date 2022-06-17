@@ -1,6 +1,7 @@
 package com.epsoft.ezflow.program.service.impl;
 
 import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
@@ -46,7 +47,6 @@ import org.apache.poi.xssf.usermodel.XSSFFont;
 import org.apache.poi.xssf.usermodel.XSSFRow;
 import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
-import org.apache.poi.xwpf.extractor.XWPFWordExtractor;
 import org.apache.poi.xwpf.model.XWPFHeaderFooterPolicy;
 import org.apache.poi.xwpf.usermodel.Document;
 import org.apache.poi.xwpf.usermodel.ParagraphAlignment;
@@ -56,9 +56,7 @@ import org.apache.poi.xwpf.usermodel.XWPFParagraph;
 import org.apache.poi.xwpf.usermodel.XWPFPictureData;
 import org.apache.poi.xwpf.usermodel.XWPFRun;
 import org.apache.poi.xwpf.usermodel.XWPFTable;
-import org.apache.poi.xwpf.usermodel.XWPFTableCell.XWPFVertAlign;
 import org.apache.poi.xwpf.usermodel.XWPFTableRow;
-import org.apache.xmlbeans.XmlCursor;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTP;
@@ -814,11 +812,17 @@ public class ProgramServiceImpl implements ProgramService{
             String headerText = tempaltepolicy.getDefaultHeader().getText();
             String FooterText = tempaltepolicy.getDefaultFooter().getText();
             List<XWPFPictureData> pics =  documenttemplate.getAllPictures();
+            if(!pics.isEmpty()) {
             logois = new ByteArrayInputStream(pics.get(0).getData());
+            }else {
+            logois = null;
+            }
             temp.close();
             CTSectPr sectPr = document.getDocument().getBody().addNewSectPr();
     		XWPFHeaderFooterPolicy policy = new XWPFHeaderFooterPolicy(document, sectPr);
-     		CTP ctpHeader = CTP.Factory.newInstance();
+            if(!headerText.equalsIgnoreCase(null))
+            {
+            CTP ctpHeader = CTP.Factory.newInstance();
 	        CTR ctrHeader = ctpHeader.addNewR();
 		    CTText ctHeader = ctrHeader.addNewT();
 		    ctHeader.setStringValue(headerText);	
@@ -826,6 +830,9 @@ public class ProgramServiceImpl implements ProgramService{
 	        XWPFParagraph[] parsHeader = new XWPFParagraph[1];
 	        parsHeader[0] = headerParagraph;
 	        policy.createHeader(XWPFHeaderFooterPolicy.DEFAULT, parsHeader);
+            }
+            if(!FooterText.equalsIgnoreCase(null))
+            {
 	        CTP ctpFooter = CTP.Factory.newInstance();
 			CTR ctrFooter = ctpFooter.addNewR();
 			CTText ctFooter = ctrFooter.addNewT();
@@ -834,29 +841,45 @@ public class ProgramServiceImpl implements ProgramService{
 		    XWPFParagraph[] parsFooter = new XWPFParagraph[1];
 		    parsFooter[0] = footerParagraph;
 			policy.createFooter(XWPFHeaderFooterPolicy.DEFAULT, parsFooter);
-			
+			XWPFParagraph headerparagraph = document.createParagraph();  
+		    headerparagraph.setAlignment(ParagraphAlignment.CENTER);
+		    if(!pics.isEmpty())
+		    {
+		    XWPFRun logoimage = headerparagraph.createRun();
+		    logoimage.addPicture(logois, XWPFDocument.PICTURE_TYPE_PNG, "logo.png", Units.toEMU(400), Units.toEMU(100));
+		    logoimage.addBreak();
+		    logoimage.addBreak();
+		    logoimage.addBreak();
+		    }
+	        XWPFRun Header = headerparagraph.createRun();
+			Header.setBold(true); 
+			Header.setText("Process Design Document");
+			Header.setFontSize(14);
+			Header.addBreak();
+			Header.addBreak();
+            }
 		}
 			
 		else{
 			String logo = processUnderstandingRepo.findlogo(1L);
 		    logois = new ByteArrayInputStream(Base64Utils.decodeFromString(logo));
+		    XWPFParagraph headerparagraph = document.createParagraph();  
+		    headerparagraph.setAlignment(ParagraphAlignment.CENTER);  
+		    XWPFRun logoimage = headerparagraph.createRun();
+		    logoimage.addPicture(logois, XWPFDocument.PICTURE_TYPE_PNG, "logo.png", Units.toEMU(400), Units.toEMU(100));
+		    logoimage.addBreak();
+		    logoimage.addBreak();
+		    logoimage.addBreak();
+	        XWPFRun Header = headerparagraph.createRun();
+			Header.setBold(true); 
+			Header.setText("Process Design Document");
+			Header.setFontSize(14);
+			Header.addBreak();
+			Header.addBreak();
 		}
 		//FileOutputStream out = new FileOutputStream(new File("D:\\docs\\pdd.docx"));
 	    List<ProcessUnderstanding> undlist =  processUnderstandingRepo.findByProjectId(request.getProjectId());
-	    XWPFParagraph headerparagraph = document.createParagraph();  
-	    headerparagraph.setAlignment(ParagraphAlignment.CENTER);  
-	    XWPFRun logoimage = headerparagraph.createRun();
-	    logoimage.addPicture(logois, XWPFDocument.PICTURE_TYPE_PNG, "logo.png", Units.toEMU(400), Units.toEMU(100));
-	    logoimage.addBreak();
-	    logoimage.addBreak();
-	    logoimage.addBreak();
-        XWPFRun Header = headerparagraph.createRun();
-		Header.setBold(true); 
-		Header.setText("Process Design Document");
-		Header.setFontSize(14);
-		Header.addBreak();
-		Header.addBreak();
-		XWPFParagraph paragraph = document.createParagraph(); 
+	    XWPFParagraph paragraph = document.createParagraph(); 
 		XWPFRun field1 = paragraph.createRun();
 		field1.setBold(true); 
 		field1.setText("Business Challenge:");
@@ -987,7 +1010,7 @@ public class ProgramServiceImpl implements ProgramService{
 		space2.setText("");
 		space2.addBreak();
 		space2.addBreak();
-		//document.write(out);
+	    //document.write(out);
         //out.close();
         //return null;
 		
@@ -1009,9 +1032,7 @@ public class ProgramServiceImpl implements ProgramService{
 		response.put("message", "ProjectDesignDocument Downloaded Successfully");
 		}
 	    return response;
-	    
-	   
-		
+	
 	}
 	
 	@Override
@@ -1050,5 +1071,4 @@ public class ProgramServiceImpl implements ProgramService{
 		}
 		return userProjectCount;
 	}
-	
 }
