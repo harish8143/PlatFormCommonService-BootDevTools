@@ -22,6 +22,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import java.awt.image.BufferedImage;
+import javax.imageio.ImageIO;
 
 import javax.jcr.RepositoryException;
 import javax.persistence.EntityManager;
@@ -103,6 +105,10 @@ import com.epsoft.ezflow.program.repository.RpaDesignRepo;
 import com.epsoft.ezflow.program.service.DocumentsService;
 import com.epsoft.ezflow.program.service.ProgramService;
 import com.zaxxer.hikari.HikariDataSource;
+
+import fr.opensagres.poi.xwpf.converter.pdf.PdfConverter;
+
+import fr.opensagres.poi.xwpf.converter.pdf.PdfOptions;
 
 @Service
 @Log4j2
@@ -808,7 +814,6 @@ public class ProgramServiceImpl implements ProgramService{
 			InputStream temp =  documentsService.fileDownloadForPDD(docfile.get(0).getFileName());
             XWPFDocument documenttemplate = new XWPFDocument(temp);
             XWPFHeaderFooterPolicy  tempaltepolicy = new XWPFHeaderFooterPolicy(documenttemplate);
-            List<XWPFHeader> hlist = documenttemplate.getHeaderList();
             String headerText = tempaltepolicy.getDefaultHeader().getText();
             String FooterText = tempaltepolicy.getDefaultFooter().getText();
             List<XWPFPictureData> pics =  documenttemplate.getAllPictures();
@@ -877,6 +882,7 @@ public class ProgramServiceImpl implements ProgramService{
 			Header.addBreak();
 			Header.addBreak();
 		}
+		
 		//FileOutputStream out = new FileOutputStream(new File("D:\\docs\\pdd.docx"));
 	    List<ProcessUnderstanding> undlist =  processUnderstandingRepo.findByProjectId(request.getProjectId());
 	    XWPFParagraph paragraph = document.createParagraph(); 
@@ -902,6 +908,17 @@ public class ProgramServiceImpl implements ProgramService{
 		purpose.setText(undlist.get(0).getPurpose());
 		purpose.addBreak();
 		purpose.addBreak();
+		XWPFRun field3 = paragraph.createRun();
+		field3.setBold(true); 
+		field3.setFontSize(12);
+		field3.setText("Benefits of Automation:");
+		field3.addBreak(); 
+		XWPFRun benefits = paragraph.createRun();
+		benefits.setBold(false); 
+		benefits.setFontSize(12);
+		benefits.setText(undlist.get(0).getBenefits());
+		benefits.addBreak();
+		benefits.addBreak();
 		if(request.getAsisprocessName()!= null)
 		{
 		XWPFRun bpmn = paragraph.createRun();
@@ -911,6 +928,7 @@ public class ProgramServiceImpl implements ProgramService{
 		bpmn.addBreak();
 		bpmn.addBreak();
 		String[] processimagelist = request.getAsisprocessImage().split(",");
+		//String rotatedasis = rotate(processimagelist[1].toString());
 		InputStream is = new ByteArrayInputStream(Base64Utils.decodeFromString(processimagelist[1].toString()));
 		bpmn.addPicture(is, XWPFDocument.PICTURE_TYPE_PNG, "as-is process.png", Units.toEMU(500), Units.toEMU(100));
 		bpmn.addBreak();
@@ -1010,12 +1028,13 @@ public class ProgramServiceImpl implements ProgramService{
 		space2.setText("");
 		space2.addBreak();
 		space2.addBreak();
-	    //document.write(out);
-        //out.close();
+		
+		//document.write(out);
+		//out.close();
         //return null;
 		
 		
-        File file = File.createTempFile("ProjectDesignDocument", ".docx");
+		File file = File.createTempFile("ProjectDesignDocument", ".docx");
 		log.info("save the file location"  +file.getAbsolutePath());
 		log.debug("File Path:" + file.getAbsolutePath());
 		FileOutputStream out = new FileOutputStream(file);
@@ -1032,8 +1051,7 @@ public class ProgramServiceImpl implements ProgramService{
 		response.put("message", "ProjectDesignDocument Downloaded Successfully");
 		}
 	    return response;
-	
-	}
+	  }
 	
 	@Override
 	public int verifyUserRoleToCreateNewProgram() {
@@ -1071,4 +1089,27 @@ public class ProgramServiceImpl implements ProgramService{
 		}
 		return userProjectCount;
 	}
+	
+	
+	private String rotate(String base64String) throws IOException
+    {
+	 BufferedImage img = ImageIO.read(new ByteArrayInputStream(Base64.getDecoder().decode(base64String)));
+	 ByteArrayOutputStream bos = new ByteArrayOutputStream();
+     int width = img.getWidth();
+     int height = img.getHeight();
+     BufferedImage newImage = new BufferedImage(
+    		 height, width, img.getType());
+     for(int y=0; y< height; y++)
+        {
+        	for(int x=0; x<width; x++)
+        	{
+        		newImage.setRGB((height-1)-y,x, img.getRGB(x,y));
+        	}
+        }
+     ImageIO.write(newImage, "png", bos);
+     byte[] imageBytes = bos.toByteArray();
+     String result= Base64.getEncoder().encodeToString(imageBytes);
+     bos.close();
+     return result;
+    }
 }

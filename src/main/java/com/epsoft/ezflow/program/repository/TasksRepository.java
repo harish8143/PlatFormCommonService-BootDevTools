@@ -19,10 +19,10 @@ public interface TasksRepository extends JpaRepository<Tasks, Long> {
 	@Transactional
 	@Modifying
 	@Query(value = "update tasks set percentage =?1, priority =?2, description =?3, status =?4, summary =?5, last_modified_timestamp =?6 , last_modified_by =?7,"
-			+ "end_date=?9, resources=?10, task_name=?11, task_category=?12, correlation_id=?13 where id =?8", nativeQuery = true)
+			+ "end_date=?9, resources=?10, task_name=?11, task_category=?12, correlation_id=?13, process=?14 where id =?8", nativeQuery = true)
 	public void updateTask(Integer percentageComplete, String priority, String description, String status,
 			String summary, LocalDateTime modifiedTimestamp, String userName, Long id,Date endDate,String resources,
-			String taskName,String taskCategory,String correlationID);
+			String taskName,String taskCategory,String correlationID,String process);
 
 	@Query(value = "select * from tasks where project_id = ?1", nativeQuery = true)
 	public List<Tasks> findByProjectId(Long projectId);

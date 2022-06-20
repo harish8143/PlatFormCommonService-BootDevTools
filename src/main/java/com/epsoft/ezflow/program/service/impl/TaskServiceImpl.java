@@ -209,7 +209,7 @@ public class TaskServiceImpl implements TaskService {
 			if (task.isPresent()) {
 				tasksRepository.updateTask(tasks.getPercentageComplete(), tasks.getPriority(), tasks.getDescription(),
 						tasks.getStatus(), tasks.getSummary(), modifiedTimestamp, userName, tasks.getId(),tasks.getEndDate(),
-						tasks.getResources(),tasks.getTaskName(), tasks.getTaskCategory(),tasks.getCorrelationID() );
+						tasks.getResources(),tasks.getTaskName(), tasks.getTaskCategory(),tasks.getCorrelationID(),tasks.getProcess() );
 				if (tasks.getComments() != null) {
 					List<TaskComments> comments = tasks.getComments();
 					for (TaskComments comment : comments) {
