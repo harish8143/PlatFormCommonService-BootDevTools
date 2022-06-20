@@ -41,6 +41,7 @@ public class ProcessUnderstandingServiceImpl implements ProcessUnderstandingServ
 		process.setProgramId(processUnderstanding.getProgramId());
 		process.setProjectId(processUnderstanding.getProjectId());
 		process.setPurpose(processUnderstanding.getPurpose());
+		process.setBenefits(processUnderstanding.getBenefits());
 		process.setCreatedUserId(processUnderstanding.getCreatedUserId());
 		process.setCreatedAt(LocalDateTime.ofInstant(Instant.now(), ZoneId.of("UTC")));
 		processUnderstandingRepo.save(process);
@@ -54,7 +55,7 @@ public class ProcessUnderstandingServiceImpl implements ProcessUnderstandingServ
 	@Transactional(transactionManager = "tenantTransactionManager")
 	public JSONObject updateProcessUnderstanding(ProcessUnderstanding processUnderstanding) {
 		JSONObject result = new JSONObject();
-		processUnderstandingRepo.update(processUnderstanding.getBusinessChallenge(),processUnderstanding.getPurpose(),LocalDateTime.ofInstant(Instant.now(), ZoneId.of("UTC")), processUnderstanding.getProcessUnderstandingId()); 
+		processUnderstandingRepo.update(processUnderstanding.getBusinessChallenge(),processUnderstanding.getPurpose(),processUnderstanding.getBenefits(),LocalDateTime.ofInstant(Instant.now(), ZoneId.of("UTC")), processUnderstanding.getProcessUnderstandingId()); 
 		result.put("message", "ProcessUnderstanding updated successfully");
 		result.put("data", null);
 		return result;

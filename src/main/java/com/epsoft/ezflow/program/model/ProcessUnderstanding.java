@@ -32,6 +32,17 @@ public class ProcessUnderstanding {
 	@Column(name = "purpose")
 	private String purpose;
 	
+	@Column(name = "benefits")
+	private String benefits;
+	
+	public String getBenefits() {
+		return benefits;
+	}
+
+	public void setBenefits(String benefits) {
+		this.benefits = benefits;
+	}
+
 	@Column(name = "created_by")
 	private String createdBy;
 	
