@@ -106,10 +106,6 @@ import com.epsoft.ezflow.program.service.DocumentsService;
 import com.epsoft.ezflow.program.service.ProgramService;
 import com.zaxxer.hikari.HikariDataSource;
 
-import fr.opensagres.poi.xwpf.converter.pdf.PdfConverter;
-
-import fr.opensagres.poi.xwpf.converter.pdf.PdfOptions;
-
 @Service
 @Log4j2
 @CacheConfig(cacheNames = "programCache")
