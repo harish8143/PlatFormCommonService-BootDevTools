@@ -59,6 +59,7 @@ import org.apache.poi.xwpf.usermodel.XWPFPictureData;
 import org.apache.poi.xwpf.usermodel.XWPFRun;
 import org.apache.poi.xwpf.usermodel.XWPFTable;
 import org.apache.poi.xwpf.usermodel.XWPFTableRow;
+
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTP;
@@ -879,7 +880,7 @@ public class ProgramServiceImpl implements ProgramService{
 			Header.addBreak();
 		}
 		
-		//FileOutputStream out = new FileOutputStream(new File("D:\\docs\\pdd.docx"));
+		//FileOutputStream  out = new FileOutputStream(new File("D:\\docs\\pdd.docx"));
 	    List<ProcessUnderstanding> undlist =  processUnderstandingRepo.findByProjectId(request.getProjectId());
 	    XWPFParagraph paragraph = document.createParagraph(); 
 		XWPFRun field1 = paragraph.createRun();
@@ -889,7 +890,12 @@ public class ProgramServiceImpl implements ProgramService{
 		field1.addBreak();
 		XWPFRun businessChallenge = paragraph.createRun();
 		businessChallenge.setBold(false); 
-		businessChallenge.setText(undlist.get(0).getBusinessChallenge());
+		if(undlist.isEmpty())
+		{
+			businessChallenge.setText("NA");
+		}else {
+		    businessChallenge.setText(undlist.get(0).getBusinessChallenge());
+		}
 		businessChallenge.setFontSize(12);
 		businessChallenge.addBreak();
 		businessChallenge.addBreak();
@@ -901,7 +907,12 @@ public class ProgramServiceImpl implements ProgramService{
 		XWPFRun purpose = paragraph.createRun();
 		purpose.setBold(false); 
 		purpose.setFontSize(12);
-		purpose.setText(undlist.get(0).getPurpose());
+		if(undlist.isEmpty())
+		{
+			purpose.setText("NA");	
+		}else {
+		    purpose.setText(undlist.get(0).getPurpose());
+		}
 		purpose.addBreak();
 		purpose.addBreak();
 		XWPFRun field3 = paragraph.createRun();
@@ -912,7 +923,12 @@ public class ProgramServiceImpl implements ProgramService{
 		XWPFRun benefits = paragraph.createRun();
 		benefits.setBold(false); 
 		benefits.setFontSize(12);
-		benefits.setText(undlist.get(0).getBenefits());
+		if(undlist.isEmpty())
+		{
+			benefits.setText("NA");
+		}else {
+			benefits.setText(undlist.get(0).getBenefits());
+		}
 		benefits.addBreak();
 		benefits.addBreak();
 		if(request.getAsisprocessName()!= null)
@@ -926,7 +942,7 @@ public class ProgramServiceImpl implements ProgramService{
 		String[] processimagelist = request.getAsisprocessImage().split(",");
 		//String rotatedasis = rotate(processimagelist[1].toString());
 		InputStream is = new ByteArrayInputStream(Base64Utils.decodeFromString(processimagelist[1].toString()));
-		bpmn.addPicture(is, XWPFDocument.PICTURE_TYPE_PNG, "as-is process.png", Units.toEMU(500), Units.toEMU(100));
+		bpmn.addPicture(is, XWPFDocument.PICTURE_TYPE_PNG, "as-is process.png", Units.toEMU(100), Units.toEMU(600));
 		bpmn.addBreak();
 		bpmn.addBreak();
 		}
@@ -978,14 +994,14 @@ public class ProgramServiceImpl implements ProgramService{
 		bpmn2.addBreak();
 		String[] processimagelist2 = request.getTobeprocessImage().split(",");
 		InputStream isl = new ByteArrayInputStream(Base64Utils.decodeFromString(processimagelist2[1].toString()));
-		bpmn2.addPicture(isl, XWPFDocument.PICTURE_TYPE_PNG, "to-be process.png", Units.toEMU(500), Units.toEMU(100));
+		bpmn2.addPicture(isl, XWPFDocument.PICTURE_TYPE_PNG, "to-be process.png", Units.toEMU(100), Units.toEMU(600));
 		bpmn2.addBreak();
 		bpmn2.addBreak();
 		}
 		List<RpaDesign> rpadesignList = rpaDesignRepo.findByProjectId(request.getProjectId());
 		XWPFRun rpadesign = paragraph1.createRun();
 		rpadesign.setBold(true); 
-		rpadesign.setText("Rpa Design:");
+		rpadesign.setText("RPA Design:");
 		rpadesign.setFontSize(12);
 		rpadesign.addBreak();
 		XWPFTable rpadesignTable = document.createTable();
@@ -1026,11 +1042,10 @@ public class ProgramServiceImpl implements ProgramService{
 		space2.addBreak();
 		
 		//document.write(out);
-		//out.close();
+        //out.close();
         //return null;
-		
-		
-		File file = File.createTempFile("ProjectDesignDocument", ".docx");
+        
+        File file = File.createTempFile("ProjectDesignDocument", ".docx");
 		log.info("save the file location"  +file.getAbsolutePath());
 		log.debug("File Path:" + file.getAbsolutePath());
 		FileOutputStream out = new FileOutputStream(file);
@@ -1047,6 +1062,7 @@ public class ProgramServiceImpl implements ProgramService{
 		response.put("message", "ProjectDesignDocument Downloaded Successfully");
 		}
 	    return response;
+	    
 	  }
 	
 	@Override
