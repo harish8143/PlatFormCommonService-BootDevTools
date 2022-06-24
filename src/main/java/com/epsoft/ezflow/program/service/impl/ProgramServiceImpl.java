@@ -968,6 +968,8 @@ public class ProgramServiceImpl implements ProgramService{
 		answerrun.setBold(true);
 		answerrun.setText("Answer");
 		tableRow0.getCell(2).getParagraphs().get(0).setAlignment(ParagraphAlignment.CENTER);
+		if(!list.isEmpty())
+		{
 		int i=1;
 		for(ProcessQuestionnaire x: list)
 		{
@@ -978,7 +980,16 @@ public class ProgramServiceImpl implements ProgramService{
 			 tableRow.getCell(2).setText(x.getAnswer());
 			 i++;
 		}
-		
+		}else {
+			XWPFTableRow tableRow= processquestionnairetable.createRow();
+			 tableRow.getCell(0).setText("NA");
+			 tableRow.getCell(0).getParagraphs().get(0).setAlignment(ParagraphAlignment.CENTER);
+			 tableRow.getCell(1).setText("NA");
+			 tableRow.getCell(1).getParagraphs().get(0).setAlignment(ParagraphAlignment.CENTER);
+			 tableRow.getCell(2).setText("NA");
+			 tableRow.getCell(2).getParagraphs().get(0).setAlignment(ParagraphAlignment.CENTER);
+			
+		}
 		XWPFParagraph paragraph1 = document.createParagraph(); 
 		XWPFRun space1 = paragraph1.createRun();
 		space1.setText("");
@@ -1024,6 +1035,8 @@ public class ProgramServiceImpl implements ProgramService{
 		Configurationrun.setBold(true);
 		Configurationrun.setText("Configuration");
 		rtableRow0.getCell(3).getParagraphs().get(0).setAlignment(ParagraphAlignment.CENTER);
+		if(!rpadesignList.isEmpty())
+		{
 		int j=1;
 		for(RpaDesign x: rpadesignList)
 		{
@@ -1035,6 +1048,17 @@ public class ProgramServiceImpl implements ProgramService{
 			 rtableRow.getCell(3).setText(x.getConfiguration());
 			 j++;
 		}
+		}else {
+			 XWPFTableRow rtableRow= rpadesignTable.createRow();
+			 rtableRow.getCell(0).setText("NA");
+			 rtableRow.getCell(0).getParagraphs().get(0).setAlignment(ParagraphAlignment.CENTER);
+			 rtableRow.getCell(1).setText("NA");
+			 rtableRow.getCell(1).getParagraphs().get(0).setAlignment(ParagraphAlignment.CENTER);
+			 rtableRow.getCell(2).setText("NA");
+			 rtableRow.getCell(2).getParagraphs().get(0).setAlignment(ParagraphAlignment.CENTER);
+			 rtableRow.getCell(3).setText("NA");
+			 rtableRow.getCell(3).getParagraphs().get(0).setAlignment(ParagraphAlignment.CENTER);
+		}
 		XWPFParagraph paragraph2 = document.createParagraph();
 		XWPFRun space2 = paragraph2.createRun();
 		space2.setText("");
@@ -1043,7 +1067,7 @@ public class ProgramServiceImpl implements ProgramService{
 		
 		//document.write(out);
         //out.close();
-        //return null;
+        // return null;
         
         File file = File.createTempFile("ProjectDesignDocument", ".docx");
 		log.info("save the file location"  +file.getAbsolutePath());
