@@ -880,7 +880,7 @@ public class ProgramServiceImpl implements ProgramService{
 			Header.addBreak();
 		}
 		
-		FileOutputStream  out = new FileOutputStream(new File("D:\\docs\\pdd.docx"));
+		//FileOutputStream  out = new FileOutputStream(new File("D:\\docs\\pdd.docx"));
 	    List<ProcessUnderstanding> undlist =  processUnderstandingRepo.findByProjectId(request.getProjectId());
 	    XWPFParagraph paragraph = document.createParagraph(); 
 		XWPFRun field1 = paragraph.createRun();
@@ -1065,11 +1065,11 @@ public class ProgramServiceImpl implements ProgramService{
 		space2.addBreak();
 		space2.addBreak();
 		
-		document.write(out);
-        out.close();
-        return null;
+		//document.write(out);
+        //out.close();
+        // return null;
         
-        /*File file = File.createTempFile("ProjectDesignDocument", ".docx");
+        File file = File.createTempFile("ProjectDesignDocument", ".docx");
 		log.info("save the file location"  +file.getAbsolutePath());
 		log.debug("File Path:" + file.getAbsolutePath());
 		FileOutputStream out = new FileOutputStream(file);
@@ -1086,7 +1086,7 @@ public class ProgramServiceImpl implements ProgramService{
 		response.put("message", "ProjectDesignDocument Downloaded Successfully");
 		}
 	    return response;
-	    */
+	    
 	  }
 	
 	@Override
