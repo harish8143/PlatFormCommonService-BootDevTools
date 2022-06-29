@@ -18,13 +18,16 @@ import java.util.ArrayList;
 import java.util.Base64;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import java.awt.Dimension;
 import java.awt.image.BufferedImage;
 import javax.imageio.ImageIO;
-
+import javax.imageio.ImageReader;
+import javax.imageio.stream.ImageInputStream;
 import javax.jcr.RepositoryException;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
@@ -44,6 +47,7 @@ import org.apache.poi.ss.usermodel.Font;
 import org.apache.poi.ss.usermodel.HorizontalAlignment;
 import org.apache.poi.ss.usermodel.VerticalAlignment;
 import org.apache.poi.ss.util.CellRangeAddress;
+import org.apache.poi.ss.util.ImageUtils;
 import org.apache.poi.util.Units;
 import org.apache.poi.xssf.usermodel.XSSFFont;
 import org.apache.poi.xssf.usermodel.XSSFRow;
@@ -942,9 +946,27 @@ public class ProgramServiceImpl implements ProgramService{
 		String[] processimagelist = request.getAsisprocessImage().split(",");
 		//String rotatedasis = rotate(processimagelist[1].toString());
 		InputStream is = new ByteArrayInputStream(Base64Utils.decodeFromString(processimagelist[1].toString()));
-		bpmn.addPicture(is, XWPFDocument.PICTURE_TYPE_PNG, "as-is process.png", Units.toEMU(100), Units.toEMU(600));
+		InputStream iss = new ByteArrayInputStream(Base64Utils.decodeFromString(processimagelist[1].toString()));
+		Dimension dimension = ImageUtils.getImageDimension(iss, XWPFDocument.PICTURE_TYPE_PNG);
+		double width = dimension.getWidth();
+		double height = dimension.getHeight();
+		if(height > 2000)
+		{
+        bpmn.addPicture(is, XWPFDocument.PICTURE_TYPE_PNG, "as-is process.png",Units.toEMU(10),Units.toEMU(600));
+        bpmn.addBreak();
 		bpmn.addBreak();
+		}
+		else if(height>1000 && height<2000)
+		{
+	    bpmn.addPicture(is, XWPFDocument.PICTURE_TYPE_PNG, "as-is process.png",Units.toEMU(50),Units.toEMU(600));
 		bpmn.addBreak();
+		bpmn.addBreak();	
+		}
+        else {
+	    bpmn.addPicture(is, XWPFDocument.PICTURE_TYPE_PNG, "as-is process.png",Units.toEMU(100),Units.toEMU(600));
+		bpmn.addBreak();
+	    bpmn.addBreak();	
+		}
 		}
 		List<ProcessQuestionnaire> list =  processQuestionnaireRepo.findByProjectId(request.getProjectId());
 		XWPFRun processquestionnaire = paragraph.createRun();
@@ -1005,9 +1027,27 @@ public class ProgramServiceImpl implements ProgramService{
 		bpmn2.addBreak();
 		String[] processimagelist2 = request.getTobeprocessImage().split(",");
 		InputStream isl = new ByteArrayInputStream(Base64Utils.decodeFromString(processimagelist2[1].toString()));
+		InputStream issl = new ByteArrayInputStream(Base64Utils.decodeFromString(processimagelist2[1].toString()));
+		Dimension dimension1 = ImageUtils.getImageDimension(issl, XWPFDocument.PICTURE_TYPE_PNG);
+		double width1 = dimension1.getWidth();
+		double height1 = dimension1.getHeight();
+		if(height1 > 2000)
+		{
+		bpmn2.addPicture(isl, XWPFDocument.PICTURE_TYPE_PNG, "to-be process.png", Units.toEMU(10), Units.toEMU(600));
+		bpmn2.addBreak();
+		bpmn2.addBreak();
+		}else if(height1>1000 && height1<2000 ) 
+		{
+		bpmn2.addPicture(isl, XWPFDocument.PICTURE_TYPE_PNG, "to-be process.png", Units.toEMU(50), Units.toEMU(600));
+		bpmn2.addBreak();
+		bpmn2.addBreak();
+		}
+		else 
+		{
 		bpmn2.addPicture(isl, XWPFDocument.PICTURE_TYPE_PNG, "to-be process.png", Units.toEMU(100), Units.toEMU(600));
 		bpmn2.addBreak();
-		bpmn2.addBreak();
+		bpmn2.addBreak();	
+		}
 		}
 		List<RpaDesign> rpadesignList = rpaDesignRepo.findByProjectId(request.getProjectId());
 		XWPFRun rpadesign = paragraph1.createRun();
@@ -1067,7 +1107,7 @@ public class ProgramServiceImpl implements ProgramService{
 		
 		//document.write(out);
         //out.close();
-        // return null;
+        //return null;
         
         File file = File.createTempFile("ProjectDesignDocument", ".docx");
 		log.info("save the file location"  +file.getAbsolutePath());
