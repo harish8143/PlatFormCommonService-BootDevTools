@@ -18,7 +18,7 @@ import lombok.extern.log4j.Log4j2;
  */
 @Log4j2
 @SpringBootApplication(exclude = DataSourceAutoConfiguration.class)
-@ComponentScan(basePackages = {"com.epsoft.ezflow.program.*", "com.aiotal.clientlib.authentication.*","com.aiotal.clientlib.multitenancy.*"})
+@ComponentScan(basePackages = {"com.epsoft.ezflow.program", "com.aiotal.clientlib.authentication.*","com.aiotal.clientlib.multitenancy.*"})
 public class ProgramApplication {
 //	public static Logger LOGGER = Log.getLogger(ProgramController.class);
 
