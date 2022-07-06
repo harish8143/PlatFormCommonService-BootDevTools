@@ -158,6 +158,9 @@ public class ProjectServiceImpl implements ProjectService {
 			project.setCreatedTimestamp(getCurrentTime());
 			project.setLastModifiedTimestamp(getCurrentTime());
 			List<Resources> resources = project.getResource();
+			Resources res=new Resources();
+			res.setResource(project.getOwner());
+			resources.add(res);
 			if (resources != null) {
 				for (Resources resource : resources) {
 					resource.setCreatedTimestamp(getCurrentTime());
