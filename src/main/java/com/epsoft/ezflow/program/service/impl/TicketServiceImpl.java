@@ -97,6 +97,7 @@ public class TicketServiceImpl implements TicketService
 			}
 			else
 				response.put(Constants.MESSAGE, "Ticket can't be deleted");
+			conn.close();
 		} catch (SQLException e) {
 			//e.printStackTrace();
 			log.error("Error occured while deleting Ticket "+e.getMessage());
@@ -223,6 +224,7 @@ public class TicketServiceImpl implements TicketService
 	            jsonArray.put(j++,obj);
 	           
 	        }
+			conn.close();
 			
 		} catch (SQLException e) {
 			log.error(e.getMessage());
