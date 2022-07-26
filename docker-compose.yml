@@ -12,7 +12,7 @@ services:
   platform-common-service:
     image: ${DOCKER_REGISTRY_URL}/platform-common-service:${DOCKER_TAG}
     deploy:
-      mode: global
+      replicas: 1
     networks:
       - eps_net
     ports:
