@@ -1,6 +1,7 @@
 package com.epsoft.ezflow.program.service;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.List;
 import java.util.Map;
 
@@ -30,4 +31,6 @@ public interface DocumentsService {
 	public ResponseEntity<Map<String, Object>> deleteUploadedFile(List<FilesMetaData> filedata) throws RepositoryException;
 
 	public byte[] fileDownload(HttpServletResponse response, String fileName) throws RepositoryException, IOException;
+	
+	public InputStream fileDownloadForPDD(String fileName) throws RepositoryException, IOException;
 }

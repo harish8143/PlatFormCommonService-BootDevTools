@@ -7,6 +7,8 @@ import java.util.Map;
 import java.util.Optional;
 
 import lombok.extern.log4j.Log4j2;
+
+import org.json.simple.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cloud.context.config.annotation.RefreshScope;
@@ -25,13 +27,19 @@ import org.springframework.web.bind.annotation.RestController;
 import com.epsoft.ezflow.program.exception.Constants;
 import com.epsoft.ezflow.program.exception.ProgramErrorCodes;
 import com.epsoft.ezflow.program.model.Initiatives;
+import com.epsoft.ezflow.program.model.ProcessQuestionnaire;
+import com.epsoft.ezflow.program.model.ProcessUnderstanding;
 import com.epsoft.ezflow.program.model.Projects;
 import com.epsoft.ezflow.program.model.Resources;
+import com.epsoft.ezflow.program.model.RpaDesign;
 import com.epsoft.ezflow.program.model.Users;
+import com.epsoft.ezflow.program.service.ProcessQuestionnaireService;
+import com.epsoft.ezflow.program.service.ProcessUnderstandingService;
 import com.epsoft.ezflow.program.service.ProjectService;
-
+import com.epsoft.ezflow.program.service.RpaDesignService;
 import com.epsoft.ezflow.program.model.Status;
 import com.epsoft.ezflow.program.repository.InitiativesRepo;
+import com.epsoft.ezflow.program.repository.ProcessUnderstandingRepo;
 import com.epsoft.ezflow.program.repository.StatusRepo;
 
 /**
@@ -50,27 +58,36 @@ public class ProjectController {
 
 	@Autowired
 	ProjectService projectService;
+	
+	@Autowired
+	ProcessQuestionnaireService processQuestionnaireService;
+	
+	@Autowired
+	ProcessUnderstandingService processUnderstandingService;
 
 	@Autowired
 	StatusRepo statusRepo;
 	
 	@Autowired
+	RpaDesignService rpaDesignService;
+
+	@Autowired
 	InitiativesRepo initiativesRepo;
-	
+
 	@Value("${freetrailprojectlimit}")
 	int freeTrialProjectLimit;
 
 	@PostMapping(value = "/create")
 	public ResponseEntity<Map<String, Object>> createProject(@RequestBody Projects project) {
 		Map<String, Object> response = new HashMap<>();
-		//Usage Limitation for User Role!!
-		int  userProjectCount = projectService.verifyUserRoleToCreateNewProject();
-		if(userProjectCount == freeTrialProjectLimit) {
+		// Usage Limitation for User Role!!
+		int userProjectCount = projectService.verifyUserRoleToCreateNewProject();
+		if (userProjectCount == freeTrialProjectLimit) {
 			response.put("errorCode", ProgramErrorCodes.USAGE_LIMITATION.getErrorCode());
 			response.put("errorMessage", ProgramErrorCodes.USAGE_LIMITATION.getErrorMsg());
 			return new ResponseEntity<Map<String, Object>>(response, HttpStatus.OK);
 		}
-		
+
 		response = projectService.saveProject(project);
 		return new ResponseEntity<Map<String, Object>>(response, HttpStatus.OK);
 
@@ -96,9 +113,10 @@ public class ProjectController {
 		}
 		return new ResponseEntity<>(projects, HttpStatus.OK);
 	}
+
 	@GetMapping(value = "/fetchAllByDept")
-	public ResponseEntity<?> fetchAllProjectsByDept(@RequestHeader("timezone") String timezone, String roles, String name,
-			String email) {
+	public ResponseEntity<?> fetchAllProjectsByDept(@RequestHeader("timezone") String timezone, String roles,
+			String name, String email) {
 		log.debug("START: fetchAllPrograms() method");
 		List<Object> projects = new ArrayList<>();
 		try {
@@ -109,11 +127,11 @@ public class ProjectController {
 		}
 		return new ResponseEntity<>(projects, HttpStatus.OK);
 	}
-	
+
 	@GetMapping(value = "/getProgramDetailsById")
 	public ResponseEntity<?> getProgramDetailsById(Long programId) {
 		log.debug("START: getProgramDetailsById() method");
-	
+
 		Object projects;
 		try {
 			projects = projectService.getProjectsByProgramId(programId);
@@ -123,8 +141,6 @@ public class ProjectController {
 		}
 		return new ResponseEntity<>(projects, HttpStatus.OK);
 	}
-	
-	
 
 	@PostMapping(value = "/deleteproject")
 	public ResponseEntity<Map<String, Object>> deleteProject(@RequestBody List<Projects> projects) {
@@ -134,11 +150,11 @@ public class ProjectController {
 	}
 
 	@GetMapping(value = "/findByProgramId")
-	public ResponseEntity<?> fetchAllProjectsByProgramId(@RequestParam("programId") Long programId) {
+	public ResponseEntity<?> fetchAllProjectsByProgramId(@RequestParam("programId") Long programId, @RequestHeader("timezone") String timezone) {
 		log.debug("START: fetchAllPrograms() method");
 		List<Projects> projects = new ArrayList<>();
 		try {
-			projects = projectService.fetchAllByProgramId(programId);
+			projects = projectService.fetchAllByProgramId(programId, timezone);
 		} catch (Exception e) {
 			log.error("Error occured while fetching programs" + e.getMessage());
 			return new ResponseEntity<>(Constants.RECORD_NOT_FOUND, HttpStatus.OK);
@@ -190,12 +206,12 @@ public class ProjectController {
 	}
 
 	@GetMapping(value = "/getUnassignedProjects")
-	public ResponseEntity<?> getProjects(@RequestHeader("timezone") String timezone,String roles, String name,
+	public ResponseEntity<?> getProjects(@RequestHeader("timezone") String timezone, String roles, String name,
 			String email) {
 
 		List<Projects> projects = new ArrayList<>();
 		try {
-			projects = projectService.getProjects(timezone,roles,name,email);
+			projects = projectService.getProjects(timezone, roles, name, email);
 		} catch (Exception e) {
 			log.error("Error occured while fetching programs" + e.getMessage());
 			return new ResponseEntity<>(Constants.RECORD_NOT_FOUND, HttpStatus.OK);
@@ -294,14 +310,15 @@ public class ProjectController {
 
 		}
 
-	}//initiatives
-	
+	}// initiatives
+
 	@GetMapping(value = "/get-initiatives")
 	public ResponseEntity<?> getInitiativeList(@RequestHeader("timezone") String timezone) {
 		List<Initiatives> response = new ArrayList<>();
 		response = projectService.fetchAllInitiatives();
 		return new ResponseEntity<>(response, HttpStatus.OK);
 	}
+
 	@PostMapping(value = "/add-initiatives")
 	public ResponseEntity<?> saveInitiatives(@RequestBody Initiatives initiatives) {
 		try {
@@ -313,5 +330,153 @@ public class ProjectController {
 		}
 		return new ResponseEntity<>("saved", HttpStatus.OK);
 	}
+	
+	@PostMapping(value = "/saveProcessUnderstanding")
+	public ResponseEntity<?> savec(@RequestBody ProcessUnderstanding processUnderstanding) {
+		JSONObject json = null;
+		try {
+			 json = processUnderstandingService.saveProcessUnderstanding(processUnderstanding);
+		} catch (Exception e) {
+			log.error("Error occured while saving ProcessUnderstanding" + e.getMessage());
+			return new ResponseEntity<>(Constants.PROCESSUNDERSTANDING_CREATION_FAILURE, HttpStatus.INTERNAL_SERVER_ERROR);
+
+		}
+		return new ResponseEntity<>(json, HttpStatus.OK);
+	}
+	
+	@PostMapping(value = "/updateProcessUnderstanding")
+	public ResponseEntity<?> updateProcessUnderstanding(@RequestBody ProcessUnderstanding processUnderstanding) {
+		JSONObject json = null;
+		try {
+			 json = processUnderstandingService.updateProcessUnderstanding(processUnderstanding);
+		} catch (Exception e) {
+			log.error("Error occured while updating ProcessUnderstanding" + e.getMessage());
+			return new ResponseEntity<>(Constants.PROCESSUNDERSTANDING_UPDATION_FAILURE, HttpStatus.INTERNAL_SERVER_ERROR);
+
+		}
+		return new ResponseEntity<>(json, HttpStatus.OK);
+	}
+	
+	@GetMapping(value = "/fetchProcessUnderstanding")
+	public ResponseEntity<?> fetchProcessUnderstanding(@RequestParam Long projectId,@RequestHeader(name = "timezone") String timezone) {
+		JSONObject json = null;
+		try {
+			 json = processUnderstandingService.fetchProcessUnderstanding(projectId,timezone);
+		} catch (Exception e) {
+			log.error("Error occured fetching updating ProcessUnderstanding" + e.getMessage());
+			return new ResponseEntity<>(Constants.PROCESSUNDERSTANDING_FETCH_FAILURE, HttpStatus.INTERNAL_SERVER_ERROR);
+
+		}
+		return new ResponseEntity<>(json, HttpStatus.OK);
+	}
+	
+	@PostMapping(value = "/saveProcessQuestionnaire")
+	public ResponseEntity<?> savec(@RequestBody ProcessQuestionnaire processQuestionnaire) {
+		JSONObject json = null;
+		try {
+			 json = processQuestionnaireService.saveProcessQuestionnaire(processQuestionnaire);
+		} catch (Exception e) {
+			log.error("Error occured while saving ProcessQuestionnaire" + e.getMessage());
+			return new ResponseEntity<>(Constants.PROCESSQUESTIONNAIRE_CREATION_FAILURE, HttpStatus.INTERNAL_SERVER_ERROR);
+
+		}
+		return new ResponseEntity<>(json, HttpStatus.OK);
+	}
+	
+	@PostMapping(value = "/updateProcessQuestionnaire")
+	public ResponseEntity<?> updateProcessQuestionnaire(@RequestBody ProcessQuestionnaire processQuestionnaire) {
+		JSONObject json = null;
+		try {
+			 json = processQuestionnaireService.updateProcessQuestionnaire(processQuestionnaire);
+		} catch (Exception e) {
+			log.error("Error occured while updating ProcessQuestionnaire" + e.getMessage());
+			return new ResponseEntity<>(Constants.PROCESSQUESTIONNAIRE_UPDATION_FAILURE, HttpStatus.INTERNAL_SERVER_ERROR);
+
+		}
+		return new ResponseEntity<>(json, HttpStatus.OK);
+	}
+	
+	
+	@GetMapping(value = "/fetchProcessQuestionnaire")
+	public ResponseEntity<?> fetchProcessQuestionnaire(@RequestParam Long projectId,@RequestHeader(name = "timezone") String timezone) {
+		JSONObject json = null;
+		try {
+			 json = processQuestionnaireService.fetchProcessQuestionnaire(projectId,timezone);
+		} catch (Exception e) {
+			log.error("Error occured while fetching ProcessQuestionnaire" + e.getMessage());
+			return new ResponseEntity<>(Constants.PROCESSQUESTIONNAIRE_FETCH_FAILURE, HttpStatus.INTERNAL_SERVER_ERROR);
+
+		}
+		return new ResponseEntity<>(json, HttpStatus.OK);
+	}
+	
+	@PostMapping(value = "/deleteProcessQuestionnaire")
+	public ResponseEntity<?> deleteProcessQuestionnaire(@RequestBody ProcessQuestionnaire processQuestionnaire) {
+		JSONObject json = null;
+		try {
+			 json = processQuestionnaireService.deleteProcessQuestionnaire(processQuestionnaire.getQuestionId(),processQuestionnaire.getDeleteType());
+		} catch (Exception e) {
+			log.error("Error occured while deleting ProcessQuestionnaire" + e.getMessage());
+			return new ResponseEntity<>(Constants.PROCESSQUESTIONNAIRE_DELETION_FAILURE, HttpStatus.INTERNAL_SERVER_ERROR);
+
+		}
+		return new ResponseEntity<>(json, HttpStatus.OK);
+	}
+	
+	@PostMapping(value = "/saveRpaDesign")
+	public ResponseEntity<?> saveRpaDesign(@RequestBody List<RpaDesign> rpaDesignList) {
+		JSONObject json = null;
+		try {
+			 json = rpaDesignService.saveRpaDesign(rpaDesignList);
+		} catch (Exception e) {
+			log.error("Error occured while saving RpaDesign" + e.getMessage());
+			return new ResponseEntity<>(Constants.RPADESIGN_CREATION_FAILURE, HttpStatus.INTERNAL_SERVER_ERROR);
+
+		}
+		return new ResponseEntity<>(json, HttpStatus.OK);
+	}
+	
+	@PostMapping(value = "/updateRpaDesign")
+	public ResponseEntity<?> updateRpaDesign(@RequestBody RpaDesign rpaDesign) {
+		JSONObject json = null;
+		try {
+			 json = rpaDesignService.updateRpaDesign(rpaDesign);
+		} catch (Exception e) {
+			log.error("Error occured while updating RpaDesign" + e.getMessage());
+			return new ResponseEntity<>(Constants.RPADESIGN_UPDATION_FAILURE, HttpStatus.INTERNAL_SERVER_ERROR);
+
+		}
+		return new ResponseEntity<>(json, HttpStatus.OK);
+	}
+	
+	@PostMapping(value = "/deleteRpaDesign")
+	public ResponseEntity<?> deleteRpaDesign(@RequestBody RpaDesign rpaDesign) {
+		JSONObject json = null;
+		try {
+			 json = rpaDesignService.deleteRpaDesign(rpaDesign);
+		} catch (Exception e) {
+			log.error("Error occured while deleting RpaDesign" + e.getMessage());
+			return new ResponseEntity<>(Constants.RPADESIGN_DELETION_FAILURE, HttpStatus.INTERNAL_SERVER_ERROR);
+
+		}
+		return new ResponseEntity<>(json, HttpStatus.OK);
+	}
+	
+	@GetMapping(value = "/fetchRpaDesign")
+	public ResponseEntity<?> fetchRpaDesign(@RequestParam Long taskId, @RequestHeader(name = "timezone") String timezone) {
+		JSONObject json = null;
+		try {
+			 json = rpaDesignService.fetchRpaDesign(taskId,timezone);
+		} catch (Exception e) {
+			log.error("Error occured while fetching RpaDesign" + e.getMessage());
+			return new ResponseEntity<>(Constants.RPADESIGN_FETCH_FAILURE, HttpStatus.INTERNAL_SERVER_ERROR);
+
+		}
+		return new ResponseEntity<>(json, HttpStatus.OK);
+	}
+	
+	
+	
+	
 
 }

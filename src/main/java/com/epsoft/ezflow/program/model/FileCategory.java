@@ -9,6 +9,7 @@ import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.Table;
+import javax.persistence.Transient;
 
 @Entity
 @Table(name = "file_categories")
@@ -27,6 +28,19 @@ public class FileCategory implements Serializable {
 	private LocalDateTime createdTimestamp;
 	@Column(name = "last_modified_timestamp")
 	private LocalDateTime lastModifiedTimestamp;
+	
+	@Transient
+	private String display;
+	
+	
+
+	public String getDisplay() {
+		return display;
+	}
+
+	public void setDisplay(String display) {
+		this.display = display;
+	}
 
 	public Long getId() {
 		return id;

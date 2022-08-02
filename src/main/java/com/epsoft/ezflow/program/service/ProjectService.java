@@ -21,8 +21,6 @@ public interface ProjectService {
 	
 	Map<String, Object> deleteProject(List<Projects> projects);
 
-	List<Projects> fetchAllByProgramId(Long programId);
-
 	Projects fetchResourcesByProjectId(Long projectId);
 
 	Map<String, Object> updateResources(Projects projects);
@@ -50,6 +48,8 @@ public interface ProjectService {
 	int verifyUserRoleToCreateNewProject();
 
 	Object getProjectsByProgramId(Long programId);
+
+	List<Projects> fetchAllByProgramId(Long programId, String timezone) throws Exception;
 
 }
 

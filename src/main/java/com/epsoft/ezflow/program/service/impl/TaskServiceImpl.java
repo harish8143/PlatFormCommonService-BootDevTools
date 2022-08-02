@@ -209,7 +209,7 @@ public class TaskServiceImpl implements TaskService {
 			if (task.isPresent()) {
 				tasksRepository.updateTask(tasks.getPercentageComplete(), tasks.getPriority(), tasks.getDescription(),
 						tasks.getStatus(), tasks.getSummary(), modifiedTimestamp, userName, tasks.getId(),tasks.getEndDate(),
-						tasks.getResources(),tasks.getTaskName(), tasks.getTaskCategory(),tasks.getCorrelationID() );
+						tasks.getResources(),tasks.getTaskName(), tasks.getTaskCategory(),tasks.getCorrelationID(),tasks.getProcess() );
 				if (tasks.getComments() != null) {
 					List<TaskComments> comments = tasks.getComments();
 					for (TaskComments comment : comments) {
@@ -466,5 +466,29 @@ public class TaskServiceImpl implements TaskService {
 		List<TaskCategory> list = taskCategoryRepo.findAll();
 		return list;
 	}
+	
+	@Override
+	public List<TaskCategory> fetchTaskCategoriesByProject(Long projectId) {
+		List<TaskCategory> resultlist = new ArrayList<>();
+		List<String> categorylist= tasksRepository.findTaskCategoryByproject(projectId);
+		List<TaskCategory> list = taskCategoryRepo.findAll();
+		List<String> TargetList = new ArrayList<>();
+		TargetList.add("RPA Design");
+		TargetList.add("As-Is Process");
+		TargetList.add("To-Be Process");
+		list.stream().forEach(x->{
+			if(categorylist.contains(x.getCategory()) && TargetList.contains(x.getCategory()))
+			{
+				x.setDisplay("false");
+				
+			}else {
+				x.setDisplay("true");
+			}
+		});
+		// TODO Auto-generated method stub
+		return list;
+	}
+
+	
 
 }
