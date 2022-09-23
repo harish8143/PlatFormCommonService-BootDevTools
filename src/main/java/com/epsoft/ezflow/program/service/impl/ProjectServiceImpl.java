@@ -349,7 +349,11 @@ public class ProjectServiceImpl implements ProjectService {
 				details.setOwner(""+((Object[])project.get(i))[5]);
 				details.setStatus(""+((Object[])project.get(i))[6]);
 				details.setPriority(""+((Object[])project.get(i))[7]);
-				details.setCreatedBy(""+((Object[])project.get(i))[8]);
+				if(((Object[])project.get(i))[8]==null) {
+					details.setCreatedBy("-");
+				}else {
+					details.setCreatedBy(""+((Object[])project.get(i))[8]);	
+				}
 				details.setResource(""+((Object[])project.get(i))[9]);
 				details.setMapValueChain(""+((Object[])project.get(i))[10]);
 				details.setMeasurableMetrics(""+((Object[])project.get(i))[11]);
