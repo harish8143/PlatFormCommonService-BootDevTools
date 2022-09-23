@@ -335,13 +335,14 @@ public class ProjectServiceImpl implements ProjectService {
 		if (roles != null && roles.contains("Process Owner")) {
 			List<Object> project = new ArrayList();
 			List<ProjectDetails> prjList = new ArrayList<ProjectDetails>();
+			
 			project = projectsRepository.getPrjDetails(name, email, processNames);
 			
 			ProjectDetails details = new ProjectDetails();
 			for(int i=0;i<project.size();i++) {
 				details.setType("Project");
-				details.setId(Long.parseLong(""+((Object[])project.get(i))[0]));
-				details.setProjectName(""+((Object[])project.get(i))[1]);
+				details.setProjectName(""+((Object[])project.get(i))[0]);
+				details.setId(Long.parseLong(""+((Object[])project.get(i))[1]));
 				details.setAccess(""+((Object[])project.get(i))[2]);
 				details.setInitiatives(""+((Object[])project.get(i))[3]);
 				details.setProcess(""+((Object[])project.get(i))[4]);
