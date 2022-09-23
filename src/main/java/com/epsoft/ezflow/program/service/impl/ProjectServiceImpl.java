@@ -338,7 +338,7 @@ public class ProjectServiceImpl implements ProjectService {
 			project = projectsRepository.getPrjDetails(name, email, processNames);
 			
 			ProjectDetails details = new ProjectDetails();
-			for(int i=0;i<projects.size();i++) {
+			for(int i=0;i<project.size();i++) {
 				details.setType("Project");
 				details.setId(Long.parseLong(""+((Object[])project.get(i))[0]));
 				details.setProjectName(""+((Object[])project.get(i))[1]);
