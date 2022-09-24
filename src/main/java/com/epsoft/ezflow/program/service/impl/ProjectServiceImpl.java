@@ -333,10 +333,10 @@ public class ProjectServiceImpl implements ProjectService {
 		List<String> processNames = bpmnProcessInfoRepo.getProcessNameByCategory(catgoryList);
 
 		if (roles != null && roles.contains("Process Owner")) {
-			List<Object> project = new ArrayList();
-			List<ProjectDetails> prjList = new ArrayList<ProjectDetails>();
+			//List<Object> project = new ArrayList();
+			//List<ProjectDetails> prjList = new ArrayList<ProjectDetails>();
 			
-			project = projectsRepository.getPrjDetails(name, email, processNames);
+			/*project = projectsRepository.getPrjDetails(name, email, processNames);
 			
 			ProjectDetails details = new ProjectDetails();
 			for(int i=0;i<project.size();i++) {
@@ -360,23 +360,22 @@ public class ProjectServiceImpl implements ProjectService {
 				details.setStartDate(""+((Object[])project.get(i))[12]);
 				details.setEndDate(""+((Object[])project.get(i))[13]);
 				prjList.add(details);
-			}
+			}*/
 			
-			// -- optimizing it to comment unwanted fields, need to remove it in future
-			// projects = projectsRepository.findByNameAndResourceAndCategoryAndOwner(name, email, processNames);
-			/*projects.forEach(x -> {
+			projects = projectsRepository.findByNameAndResourceAndCategoryAndOwner(name, email, processNames);
+			projects.forEach(x -> {
 				if (x.getProgram() != null)
 					x.setType("Project");
-				try {
+				/*try {
 					x.setLastModifiedTimestamp(
 							TimezoneConverter.getLocalDateTime(x.getLastModifiedTimestamp(), timezone));
 					x.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(x.getCreatedTimestamp(), timezone));
 				} catch (Exception e) {
 					// e.printStackTrace();
 					log.error("Error occured while converting timestamp " + e.getMessage());
-				}
+				}*/
 
-			});*/
+			});
 
 			programs = programsRepository.findByNameAndProcess(name, processNames);
 			programs.forEach(x -> {
@@ -398,7 +397,7 @@ public class ProjectServiceImpl implements ProjectService {
 			});*/
 			// List<Object> list = new ArrayList<>();
 			list.add(programs);
-			list.add(1, prjList);
+			list.add(1, projects);
 
 			return list;
 		} else if (roles != null && roles.contains("Process Architect") || roles.contains("User")) {
@@ -477,27 +476,27 @@ public class ProjectServiceImpl implements ProjectService {
 			projects.forEach(x -> {
 				if (x.getProgram() != null)
 					x.setType("Project");
-				try {
+				/*try {
 					x.setLastModifiedTimestamp(
 							TimezoneConverter.getLocalDateTime(x.getLastModifiedTimestamp(), timezone));
 					x.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(x.getCreatedTimestamp(), timezone));
 				} catch (Exception e) {
 					// e.printStackTrace();
 					log.error("Error occured while converting timestamp " + e.getMessage());
-				}
+				}*/
 
 			});
 			programs = programsRepository.findAll();
 			programs.forEach(x -> {
 				x.setType("Program");
-				try {
+				/*try {
 					x.setLastModifiedTimestamp(
 							TimezoneConverter.getLocalDateTime(x.getLastModifiedTimestamp(), timezone));
 					x.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(x.getCreatedTimestamp(), timezone));
 				} catch (Exception e) {
 					// e.printStackTrace();
 					log.error("Error occured while converting timestamp " + e.getMessage());
-				}
+				}*/
 
 			});
 			// List<Object> list = new ArrayList<>();
