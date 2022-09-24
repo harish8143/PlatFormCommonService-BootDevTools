@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.aiotal.clientlib.authentication.util.Utils;
@@ -85,6 +86,13 @@ public class TaskController {
 	public ResponseEntity<?> fetchCategories() {
 		List<TaskCategory> response = new ArrayList<TaskCategory>();
 		response = taskService.fetchCategories();
+		return new ResponseEntity<>(response, HttpStatus.OK);
+	}
+	
+	@GetMapping(value = "/fetchTaskCategoriesByProject")
+	public ResponseEntity<?> fetchTaskCategoriesByProject(@RequestParam Long projectId) {
+		List<TaskCategory> response = new ArrayList<TaskCategory>();
+		response = taskService.fetchTaskCategoriesByProject(projectId);
 		return new ResponseEntity<>(response, HttpStatus.OK);
 	}
 

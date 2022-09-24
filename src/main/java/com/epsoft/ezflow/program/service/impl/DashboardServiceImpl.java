@@ -803,7 +803,7 @@ public class DashboardServiceImpl implements DashboardService {
 				projectids.add(project.getId());
 			});
 
-			resultset = tasksRepository.findByProjects(projectids).stream().filter(task -> task.getEndDate() != null)
+			resultset = tasksRepository.findByProjects(projectids).stream().filter(task->!task.getStatus().contains("Done")).filter(task -> task.getEndDate() != null)
 					.filter(TasksDueDeadline).map(x-> new TaskDueDate(x.getTaskName(),x.getEndDate())).collect(Collectors.toList());
 			projectSet = projects.stream().filter(project -> project.getEndDate() != null).filter(ProjectsDueDeadline)
 					.collect(Collectors.toMap(Projects::getProjectName, Projects::getEndDate));
@@ -815,7 +815,7 @@ public class DashboardServiceImpl implements DashboardService {
 				projectids.add(project.getId());
 			});
 
-			resultset = tasksRepository.findByProjects(projectids).stream().filter(task -> task.getEndDate() != null)
+			resultset = tasksRepository.findByProjects(projectids).stream().filter(task->!task.getStatus().contains("Done")).filter(task -> task.getEndDate() != null)
 					.filter(TasksDueDeadline).map(x-> new TaskDueDate(x.getTaskName(),x.getEndDate())).collect(Collectors.toList());
 			projectSet = projects.stream().filter(project -> project.getEndDate() != null).filter(ProjectsDueDeadline)
 					.collect(Collectors.toMap(Projects::getProjectName, Projects::getEndDate));
@@ -828,7 +828,7 @@ public class DashboardServiceImpl implements DashboardService {
 				projectids.add(project.getId());
 			});
 
-			resultset = tasksRepository.findByProjects(projectids).stream()
+			resultset = tasksRepository.findByProjects(projectids).stream().filter(task->!task.getStatus().contains("Done"))
 					.filter(task -> task.getEndDate() != null && task.getResources().equalsIgnoreCase(email))
 					.filter(TasksDueDeadline).map(x-> new TaskDueDate(x.getTaskName(),x.getEndDate())).collect(Collectors.toList());
 			projectSet = projects.stream().filter(project -> project.getEndDate() != null).filter(ProjectsDueDeadline)

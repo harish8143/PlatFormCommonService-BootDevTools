@@ -29,6 +29,8 @@ import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.util.Base64Utils;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.aiotal.clientlib.authentication.util.Utils;
@@ -40,120 +42,130 @@ import com.epsoft.ezflow.program.service.DocumentsService;
 @Service
 @Configuration
 @RefreshScope
-public class DocumentsServiceImpl implements DocumentsService{
-	
+public class DocumentsServiceImpl implements DocumentsService {
+
 	@Value("${jackrabbit.username}")
-    private String username;
+	private String username;
 
-    @Value("${jackrabbit.userpassword}")
-    private String userPassword;
+	@Value("${jackrabbit.userpassword}")
+	private String userPassword;
 
-    @Value("${jackrabbit.url}")
-    private String jackrabbitUrl;
+	@Value("${jackrabbit.url}")
+	private String jackrabbitUrl;
 
-    @Autowired
-    FilesMetaDataRepository filesMetaDataRepository;
+	@Autowired
+	FilesMetaDataRepository filesMetaDataRepository;
 
 	@Override
 	public ResponseEntity<Map<String, Object>> uploadFileToRepo(FilesMetaData filesMetadata) throws Exception {
-		
+
 		Map<String, Object> map = new HashMap<>();
-        map.put("message", "File does not exist");
-        ResponseEntity<Map<String, Object>> response = new ResponseEntity<Map<String, Object>>(map,HttpStatus.OK);
+		map.put("message", "File does not exist");
+		ResponseEntity<Map<String, Object>> response = new ResponseEntity<Map<String, Object>>(map, HttpStatus.OK);
 //		File file = new File(filesMetadata.getFilePath());
-        List<MultipartFile> file = filesMetadata.getFilePath();
-        for (MultipartFile multipartFile : file) {
-	
-	        	String mimeType = multipartFile.getContentType();
-	            uploadFile(multipartFile, mimeType);
-	            FilesMetaData filesMetaData = new FilesMetaData();
-	            if(filesMetadata.getId()!=null) {
-	            	filesMetaData.setId(filesMetadata.getId());
-	            }
-	            if(filesMetadata.getTaskId()!=null) {
-	            	filesMetaData.setTaskId(filesMetadata.getTaskId());
-	            }
-	            filesMetaData.setCategory(filesMetadata.getCategory());
-	            filesMetaData.setComments(filesMetadata.getComments());
-	            filesMetaData.setFileName(multipartFile.getOriginalFilename());
-	            filesMetaData.setFileSize(multipartFile.getSize());
-	            filesMetaData.setProjectId(filesMetadata.getProjectId());
-	            filesMetaData.setUploadedBy(Utils.getUserIdFromContext());
-	            filesMetaData.setStatus("ACCEPTED");
-	            filesMetaData.setUploadedDate(getCurrentTime());
-	            filesMetaDataRepository.save(filesMetaData);
-        }
-	            map.put("message", "Resource Added Successfully");
-	            response = new ResponseEntity<Map<String, Object>>(map, HttpStatus.OK);
-	        
-	        return response;
+		List<MultipartFile> file = filesMetadata.getFilePath();
+		for (MultipartFile multipartFile : file) {
+
+			String mimeType = multipartFile.getContentType();
+			uploadFile(multipartFile, mimeType);
+			FilesMetaData filesMetaData = new FilesMetaData();
+			if (filesMetadata.getId() != null) {
+				filesMetaData.setId(filesMetadata.getId());
+			}
+			if (filesMetadata.getTaskId() != null) {
+				filesMetaData.setTaskId(filesMetadata.getTaskId());
+			}
+			filesMetaData.setCategory(filesMetadata.getCategory());
+			filesMetaData.setComments(filesMetadata.getComments());
+			filesMetaData.setFileName(multipartFile.getOriginalFilename());
+			filesMetaData.setFileSize(multipartFile.getSize());
+			filesMetaData.setProjectId(filesMetadata.getProjectId());
+			filesMetaData.setUploadedBy(Utils.getUserIdFromContext());
+			filesMetaData.setStatus("ACCEPTED");
+			filesMetaData.setUploadedDate(getCurrentTime());
+			filesMetaDataRepository.save(filesMetaData);
+		}
+		map.put("message", "Resource Added Successfully");
+		response = new ResponseEntity<Map<String, Object>>(map, HttpStatus.OK);
+
+		return response;
 	}
-	
+
 	@Override
-	public ResponseEntity<Map<String, Object>> getAllFilesOfProject(Long projectId,String timezone) throws Exception {
-		
+	public ResponseEntity<Map<String, Object>> getAllFilesOfProject(Long projectId, String timezone) throws Exception {
+
 		Map<String, Object> map = new HashMap<>();
 		List<FilesMetaData> filesInfo = filesMetaDataRepository.findByProjectId(projectId);
 		List<FilesMetaData> acceptedFiles = new ArrayList<>();
 		List<FilesMetaData> requestedFiles = new ArrayList<>();
 		for (FilesMetaData filesMetaData : filesInfo) {
-			if(filesMetaData.getStatus().equalsIgnoreCase("ACCEPTED")) {
-				filesMetaData.setUploadedDate(TimezoneConverter.getLocalDateTime(filesMetaData.getUploadedDate(), timezone));
+			if (filesMetaData.getStatus().equalsIgnoreCase("ACCEPTED")) {
+				filesMetaData
+						.setUploadedDate(TimezoneConverter.getLocalDateTime(filesMetaData.getUploadedDate(), timezone));
 				acceptedFiles.add(filesMetaData);
-			}else if(filesMetaData.getStatus().equalsIgnoreCase("REQUESTED")) {
-				filesMetaData.setUploadedDate(TimezoneConverter.getLocalDateTime(filesMetaData.getUploadedDate(), timezone));
+			} else if (filesMetaData.getStatus().equalsIgnoreCase("REQUESTED")) {
+				filesMetaData
+						.setUploadedDate(TimezoneConverter.getLocalDateTime(filesMetaData.getUploadedDate(), timezone));
 				requestedFiles.add(filesMetaData);
 			}
-			
+
 		}
 		map.put("uploadedFiles", acceptedFiles);
 		map.put("requestedFiles", requestedFiles);
-        ResponseEntity<Map<String, Object>> response = new ResponseEntity<Map<String, Object>>(map,HttpStatus.OK);
+		ResponseEntity<Map<String, Object>> response = new ResponseEntity<Map<String, Object>>(map, HttpStatus.OK);
 		return response;
 	}
-	
+
 	@Override
-	public ResponseEntity<List<FilesMetaData>> getPagedFilesOfProject(Long projectId,String timezone) throws Exception {
-		
-			Pageable sortedByDateDesc = PageRequest.of(0, 5, Sort.by("uploaded_date").descending());
-		List<FilesMetaData> filesInfo = filesMetaDataRepository.findPaged(sortedByDateDesc, projectId);	
-        ResponseEntity<List<FilesMetaData>> response = new ResponseEntity<List<FilesMetaData>>(filesInfo,HttpStatus.OK);
+	public ResponseEntity<List<FilesMetaData>> getPagedFilesOfProject(Long projectId, String timezone)
+			throws Exception {
+
+		Pageable sortedByDateDesc = PageRequest.of(0, 5, Sort.by("uploaded_date").descending());
+		List<FilesMetaData> filesInfo = filesMetaDataRepository.findPaged(sortedByDateDesc, projectId);
+
+		for (FilesMetaData filesMetaData : filesInfo) {
+			filesMetaData
+					.setUploadedDate(TimezoneConverter.getLocalDateTime(filesMetaData.getUploadedDate(), timezone));
+		}
+
+		ResponseEntity<List<FilesMetaData>> response = new ResponseEntity<List<FilesMetaData>>(filesInfo,
+				HttpStatus.OK);
 		return response;
 	}
-	 private void uploadFile(MultipartFile file, String mimeType) throws Exception{
-	        Repository repository = JcrUtils.getRepository(jackrabbitUrl);
-	        SimpleCredentials creds = new SimpleCredentials("admin",
-	                "admin".toCharArray());
-	        Session session = repository.login(creds, "default");
-	        try{
+
+	private void uploadFile(MultipartFile file, String mimeType) throws Exception {
+		Repository repository = JcrUtils.getRepository(jackrabbitUrl);
+		SimpleCredentials creds = new SimpleCredentials("admin", "admin".toCharArray());
+		Session session = repository.login(creds, "default");
+		try {
 //	            InputStream stream = new FileInputStream(file);
-	            Node folder = session.getRootNode();
-	   		    Node file1 = folder.addNode(file.getOriginalFilename(),"nt:file"); 
-				Node content = file1.addNode("jcr:content","nt:resource");
-			    Binary binary = session.getValueFactory().createBinary(file.getInputStream());
-				content.setProperty("jcr:data",binary);
-			    content.setProperty("jcr:mimeType",mimeType); 
-				session.save();
-				 
-	        }finally{
-	            session.logout();
-	        }
-	    }
+			Node folder = session.getRootNode();
+			Node file1 = folder.addNode(file.getOriginalFilename(), "nt:file");
+			Node content = file1.addNode("jcr:content", "nt:resource");
+			Binary binary = session.getValueFactory().createBinary(file.getInputStream());
+			content.setProperty("jcr:data", binary);
+			content.setProperty("jcr:mimeType", mimeType);
+			session.save();
+
+		} finally {
+			session.logout();
+		}
+	}
 
 	@Override
 	public ResponseEntity<Map<String, Object>> fileUploadRequest(FilesMetaData filedata) {
-        FilesMetaData filemetadata = new FilesMetaData();
-        filemetadata.setCategory(filedata.getCategory());
-        filemetadata.setProjectId(filedata.getProjectId());
-        filemetadata.setRequestFrom(filedata.getRequestFrom());
-        filemetadata.setRequestTo(filedata.getRequestTo());
-        filemetadata.setComments(filedata.getComments());
-        filemetadata.setStatus("REQUESTED");
-        filemetadata.setUploadedDate(getCurrentTime());
-        filesMetaDataRepository.save(filemetadata);
+		FilesMetaData filemetadata = new FilesMetaData();
+		filemetadata.setCategory(filedata.getCategory());
+		filemetadata.setProjectId(filedata.getProjectId());
+		filemetadata.setRequestFrom(filedata.getRequestFrom());
+		filemetadata.setRequestTo(filedata.getRequestTo());
+		filemetadata.setComments(filedata.getComments());
+		filemetadata.setStatus("REQUESTED");
+		filemetadata.setUploadedDate(getCurrentTime());
+		filesMetaDataRepository.save(filemetadata);
 		Map<String, Object> map = new HashMap<>();
-        map.put("message", "File requested successfully");
-        ResponseEntity<Map<String, Object>> response = new ResponseEntity<Map<String, Object>>(map,HttpStatus.OK);
+		map.put("message", "File requested successfully");
+		ResponseEntity<Map<String, Object>> response = new ResponseEntity<Map<String, Object>>(map, HttpStatus.OK);
 		return response;
 	}
 
@@ -161,23 +173,23 @@ public class DocumentsServiceImpl implements DocumentsService{
 	public ResponseEntity<Map<String, Object>> revokeOrDenyRequest(FilesMetaData filedata) {
 
 		Map<String, Object> map = new HashMap<>();
-		if(filedata.getRequestFrom().equalsIgnoreCase(Utils.getUserIdFromContext())) {
+		if (filedata.getRequestFrom().equalsIgnoreCase(Utils.getUserIdFromContext())) {
 			filedata.setStatus("REVOKED");
 			map.put("message", "Request revoked successfully");
 		}
-		if(filedata.getRequestTo().equalsIgnoreCase(Utils.getUserIdFromContext())) {
+		if (filedata.getRequestTo().equalsIgnoreCase(Utils.getUserIdFromContext())) {
 			filedata.setStatus("DENIED");
 			map.put("message", "Request for file has been denied");
 		}
 		filesMetaDataRepository.save(filedata);
-        ResponseEntity<Map<String, Object>> response = new ResponseEntity<Map<String, Object>>(map,HttpStatus.OK);
+		ResponseEntity<Map<String, Object>> response = new ResponseEntity<Map<String, Object>>(map, HttpStatus.OK);
 		return response;
 	}
 
 	@Override
 	public List<FilesMetaData> getAllFilesOfProjectTask(Long projectId, Long taskId) {
 		Map<String, Object> map = new HashMap<>();
-		List<FilesMetaData> filesInfo = filesMetaDataRepository.findByProjectIdAndTaskId(projectId,taskId);
+		List<FilesMetaData> filesInfo = filesMetaDataRepository.findByProjectIdAndTaskId(projectId, taskId);
 		return filesInfo;
 	}
 
@@ -186,44 +198,63 @@ public class DocumentsServiceImpl implements DocumentsService{
 	}
 
 	@Override
-    public ResponseEntity<Map<String, Object>> deleteUploadedFile(List<FilesMetaData> filedata) throws RepositoryException {
-		
+	public ResponseEntity<Map<String, Object>> deleteUploadedFile(List<FilesMetaData> filedata)
+			throws RepositoryException {
+
 		Map<String, Object> map = new HashMap<>();
 		Repository repository = JcrUtils.getRepository(jackrabbitUrl);
-        Session session = repository.login(
-                new SimpleCredentials(username, userPassword.toCharArray()));
-        Node folder = session.getRootNode();
-        for (FilesMetaData filesMetaData : filedata) {
-        	Node file=folder.getNode(filesMetaData.getFileName());
-            file.remove();
-            session.save();
-    		filesMetaDataRepository.deleteById(filesMetaData.getId());
+		Session session = repository.login(new SimpleCredentials(username, userPassword.toCharArray()));
+		Node folder = session.getRootNode();
+		for (FilesMetaData filesMetaData : filedata) {
+			Node file = folder.getNode(filesMetaData.getFileName());
+			file.remove();
+			session.save();
+			filesMetaDataRepository.deleteById(filesMetaData.getId());
 		}
-        session.logout();
+		session.logout();
 		map.put("message", "File deleted successfully");
-		return new ResponseEntity<Map<String, Object>>(map,HttpStatus.OK);
+		return new ResponseEntity<Map<String, Object>>(map, HttpStatus.OK);
 	}
 
 	@Override
 	public byte[] fileDownload(HttpServletResponse response, String fileName) throws RepositoryException, IOException {
 
 		Map<String, Object> map = new HashMap<>();
-        Repository repository = JcrUtils.getRepository(jackrabbitUrl);
-        Session session = repository.login(
-                new SimpleCredentials(username, userPassword.toCharArray()));
-        Node folder = session.getRootNode();
-        Node file=folder.getNode(fileName);
-        Node content=file.getNode("jcr:content");
-        String path = content.getPath();
-        Binary bin = session.getNode(path).getProperty("jcr:data").getBinary();
-        InputStream stream = bin.getStream();
-        return IOUtils.toByteArray(stream);
+		Repository repository = JcrUtils.getRepository(jackrabbitUrl);
+		Session session = repository.login(new SimpleCredentials(username, userPassword.toCharArray()));
+		Node folder = session.getRootNode();
+		Node file = folder.getNode(fileName);
+		Node content = file.getNode("jcr:content");
+		String path = content.getPath();
+		Binary bin = session.getNode(path).getProperty("jcr:data").getBinary();
+		InputStream stream = bin.getStream();
+		return IOUtils.toByteArray(stream);
 //        response.setContentType("application/pdf");
 //        response.setHeader("Content-Disposition",
 //            "attachment; filename=" +fileName);
 //		  File f = new File(fileName);
 //	      FileUtils.copyInputStreamToFile(stream, f);
 //	      return new InputStreamResource(new FileInputStream(f));
+	}
+	
+	@Override
+	public InputStream fileDownloadForPDD(String fileName)
+			throws RepositoryException, IOException {
+       
+		HashMap<String, byte[]> filedata = new HashMap<>();
+		Repository repository = JcrUtils.getRepository(jackrabbitUrl);
+		Session session = repository.login(new SimpleCredentials(username, userPassword.toCharArray()));
+		Node folder = session.getRootNode();
+		Node file = folder.getNode(fileName);
+		Node content = file.getNode("jcr:content");
+		String path = content.getPath();
+		Binary bin = session.getNode(path).getProperty("jcr:data").getBinary();
+		InputStream stream = bin.getStream();
+		return stream;
+			
+			//filedata.put(fileName, Base64Utils.encode(IOUtils.toByteArray(stream)));
+			// IOUtils.toByteArray(stream);
+		
 	}
 
 }

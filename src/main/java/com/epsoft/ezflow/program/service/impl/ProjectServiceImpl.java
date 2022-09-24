@@ -42,7 +42,9 @@ import com.epsoft.ezflow.program.config.TimezoneConverter;
 import com.epsoft.ezflow.program.exception.Constants;
 import com.epsoft.ezflow.program.exception.ProgramErrorCodes;
 import com.epsoft.ezflow.program.model.Initiatives;
+import com.epsoft.ezflow.program.model.ProgramDetails;
 import com.epsoft.ezflow.program.model.Programs;
+import com.epsoft.ezflow.program.model.ProjectDetails;
 import com.epsoft.ezflow.program.model.Projects;
 import com.epsoft.ezflow.program.model.Resources;
 import com.epsoft.ezflow.program.model.Status;
@@ -158,6 +160,9 @@ public class ProjectServiceImpl implements ProjectService {
 			project.setCreatedTimestamp(getCurrentTime());
 			project.setLastModifiedTimestamp(getCurrentTime());
 			List<Resources> resources = project.getResource();
+			Resources res=new Resources();
+			res.setResource(project.getOwner());
+			resources.add(res);
 			if (resources != null) {
 				for (Resources resource : resources) {
 					resource.setCreatedTimestamp(getCurrentTime());
@@ -169,10 +174,11 @@ public class ProjectServiceImpl implements ProjectService {
 				}
 			}
 			Projects projectId = projectsRepository.save(project);
-			/*if(null != project.getProcess())
-			{
-			bpmnProcessInfoRepo.updateProjectOwner(project.getCreatedBy(), Long.parseLong(project.getProcess()));
-			}*/
+			/*
+			 * if(null != project.getProcess()) {
+			 * bpmnProcessInfoRepo.updateProjectOwner(project.getCreatedBy(),
+			 * Long.parseLong(project.getProcess())); }
+			 */
 			try {
 				// topic creation
 				Properties config = new Properties();
@@ -185,14 +191,14 @@ public class ProjectServiceImpl implements ProjectService {
 						new NewTopic(project.getProjectName() + vcmProcessGrpTopicName, topicPartitions,
 								replicationFactor)));
 			} catch (Exception e) {
-				//e.printStackTrace();
+				// e.printStackTrace();
 				log.error("Error creating Kafka Topics " + e.getMessage());
 				response.put("errorCode", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorCode());
 			}
 			response.put("project", projectId);
 			response.put(Constants.MESSAGE, Constants.PROJECT_CREATED);
 		} catch (Exception e) {
-			//e.printStackTrace();
+			// e.printStackTrace();
 			log.error("There is an error while creating program " + e.getMessage());
 			response.put("errorCode", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorCode());
 			response.put("errorMessage", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorMsg());
@@ -254,10 +260,11 @@ public class ProjectServiceImpl implements ProjectService {
 			if (project.isPresent()) {
 				Projects newProject = project.get();
 				newProject.setInitiatives(projects.getInitiatives());
-				/*if(!newProject.getProcess().equalsIgnoreCase(projects.getProcess()))
-				{
-					bpmnProcessInfoRepo.updateProjectOwner(null, Long.parseLong(newProject.getProcess()));
-				}*/
+				/*
+				 * if(!newProject.getProcess().equalsIgnoreCase(projects.getProcess())) {
+				 * bpmnProcessInfoRepo.updateProjectOwner(null,
+				 * Long.parseLong(newProject.getProcess())); }
+				 */
 				newProject.setProcessOwner(projects.getProcessOwner());
 				newProject.setProcess(projects.getProcess());
 				newProject.setProjectName(projects.getProjectName());
@@ -278,10 +285,11 @@ public class ProjectServiceImpl implements ProjectService {
 				newProject.setLastModifiedTimestamp(getCurrentTime());
 				// newProject.setLastUpdatedDate(new Date());
 				projectsRepository.save(newProject);
-				/*if(null != newProject.getProcess())
-				{
-				bpmnProcessInfoRepo.updateProjectOwner(newProject.getCreatedBy(), Long.parseLong(newProject.getProcess()));
-				}*/
+				/*
+				 * if(null != newProject.getProcess()) {
+				 * bpmnProcessInfoRepo.updateProjectOwner(newProject.getCreatedBy(),
+				 * Long.parseLong(newProject.getProcess())); }
+				 */
 				map.put("project", newProject);
 				map.put("message", "Project Updated Successfully");
 			}
@@ -325,8 +333,38 @@ public class ProjectServiceImpl implements ProjectService {
 		List<String> processNames = bpmnProcessInfoRepo.getProcessNameByCategory(catgoryList);
 
 		if (roles != null && roles.contains("Process Owner")) {
-			projects = projectsRepository.findByNameAndResourceAndCategoryAndOwner(name, email, processNames);
-			projects.forEach(x -> {
+			List<Object> project = new ArrayList();
+			List<ProjectDetails> prjList = new ArrayList<ProjectDetails>();
+			
+			project = projectsRepository.getPrjDetails(name, email, processNames);
+			
+			ProjectDetails details = new ProjectDetails();
+			for(int i=0;i<project.size();i++) {
+				details.setType("Project");
+				details.setProjectName(""+((Object[])project.get(i))[0]);
+				details.setId(Long.parseLong(""+((Object[])project.get(i))[1]));
+				details.setAccess(""+((Object[])project.get(i))[2]);
+				details.setInitiatives(""+((Object[])project.get(i))[3]);
+				details.setProcess(""+((Object[])project.get(i))[4]);
+				details.setOwner(""+((Object[])project.get(i))[5]);
+				details.setStatus(""+((Object[])project.get(i))[6]);
+				details.setPriority(""+((Object[])project.get(i))[7]);
+				if(((Object[])project.get(i))[8]==null) {
+					details.setCreatedBy("-");
+				}else {
+					details.setCreatedBy(""+((Object[])project.get(i))[8]);	
+				}
+				details.setResource(""+((Object[])project.get(i))[9]);
+				details.setMapValueChain(""+((Object[])project.get(i))[10]);
+				details.setMeasurableMetrics(""+((Object[])project.get(i))[11]);
+				details.setStartDate(""+((Object[])project.get(i))[12]);
+				details.setEndDate(""+((Object[])project.get(i))[13]);
+				prjList.add(details);
+			}
+			
+			// -- optimizing it to comment unwanted fields, need to remove it in future
+			// projects = projectsRepository.findByNameAndResourceAndCategoryAndOwner(name, email, processNames);
+			/*projects.forEach(x -> {
 				if (x.getProgram() != null)
 					x.setType("Project");
 				try {
@@ -334,27 +372,33 @@ public class ProjectServiceImpl implements ProjectService {
 							TimezoneConverter.getLocalDateTime(x.getLastModifiedTimestamp(), timezone));
 					x.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(x.getCreatedTimestamp(), timezone));
 				} catch (Exception e) {
-					//e.printStackTrace();
-					log.error("Error occured while converting timestamp "+e.getMessage());
+					// e.printStackTrace();
+					log.error("Error occured while converting timestamp " + e.getMessage());
 				}
 
-			});
+			});*/
+
 			programs = programsRepository.findByNameAndProcess(name, processNames);
 			programs.forEach(x -> {
+				x.setType("Program");
+			});
+			// -- optimizing it to comment unwanted fields, need to remove it in future
+			
+			/*programs.forEach(x -> {
 				x.setType("Program");
 				try {
 					x.setLastModifiedTimestamp(
 							TimezoneConverter.getLocalDateTime(x.getLastModifiedTimestamp(), timezone));
 					x.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(x.getCreatedTimestamp(), timezone));
 				} catch (Exception e) {
-					//e.printStackTrace();
-					log.error("Error occured while converting timestamp "+e.getMessage());
+					// e.printStackTrace();
+					log.error("Error occured while converting timestamp " + e.getMessage());
 				}
 
-			});
+			});*/
 			// List<Object> list = new ArrayList<>();
 			list.add(programs);
-			list.add(1, projects);
+			list.add(1, prjList);
 
 			return list;
 		} else if (roles != null && roles.contains("Process Architect") || roles.contains("User")) {
@@ -363,27 +407,27 @@ public class ProjectServiceImpl implements ProjectService {
 			projects.forEach(x -> {
 				if (x.getProgram() != null)
 					x.setType("Project");
-				try {
+				/*try {
 					x.setLastModifiedTimestamp(
 							TimezoneConverter.getLocalDateTime(x.getLastModifiedTimestamp(), timezone));
 					x.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(x.getCreatedTimestamp(), timezone));
 				} catch (Exception e) {
-					//e.printStackTrace();
-					log.error("Error occured while converting timestamp "+e.getMessage());
-				}
+					// e.printStackTrace();
+					log.error("Error occured while converting timestamp " + e.getMessage());
+				}*/
 
 			});
 			programs = programsRepository.findByNameAndProcess(name, processNames);
 			programs.forEach(x -> {
 				x.setType("Program");
-				try {
+				/*try {
 					x.setLastModifiedTimestamp(
 							TimezoneConverter.getLocalDateTime(x.getLastModifiedTimestamp(), timezone));
 					x.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(x.getCreatedTimestamp(), timezone));
 				} catch (Exception e) {
-					//e.printStackTrace();
-					log.error("Error occured while converting timestamp "+e.getMessage());
-				}
+					// e.printStackTrace();
+					log.error("Error occured while converting timestamp " + e.getMessage());
+				}*/
 
 			});
 			// List<Object> list = new ArrayList<>();
@@ -398,28 +442,28 @@ public class ProjectServiceImpl implements ProjectService {
 			projects.forEach(x -> {
 				if (x.getProgram() != null)
 					x.setType("Project");
-				try {
+				/*try {
 					x.setLastModifiedTimestamp(
 							TimezoneConverter.getLocalDateTime(x.getLastModifiedTimestamp(), timezone));
 					x.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(x.getCreatedTimestamp(), timezone));
 				} catch (Exception e) {
-					//e.printStackTrace();
-					log.error("Error occured while converting timestamp "+e.getMessage());
-				}
+					// e.printStackTrace();
+					log.error("Error occured while converting timestamp " + e.getMessage());
+				}*/
 
 			});
 			// list.add(projects);
 			programs = programsRepository.findByNameAndProcess("NA", processNames);
 			programs.forEach(x -> {
 				x.setType("Program");
-				try {
+				/*try {
 					x.setLastModifiedTimestamp(
 							TimezoneConverter.getLocalDateTime(x.getLastModifiedTimestamp(), timezone));
 					x.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(x.getCreatedTimestamp(), timezone));
 				} catch (Exception e) {
-					//e.printStackTrace();
-					log.error("Error occured while converting timestamp "+e.getMessage());
-				}
+					// e.printStackTrace();
+					log.error("Error occured while converting timestamp " + e.getMessage());
+				}*/
 
 			});
 			// List<Object> list = new ArrayList<>();
@@ -438,8 +482,8 @@ public class ProjectServiceImpl implements ProjectService {
 							TimezoneConverter.getLocalDateTime(x.getLastModifiedTimestamp(), timezone));
 					x.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(x.getCreatedTimestamp(), timezone));
 				} catch (Exception e) {
-					//e.printStackTrace();
-					log.error("Error occured while converting timestamp "+e.getMessage());
+					// e.printStackTrace();
+					log.error("Error occured while converting timestamp " + e.getMessage());
 				}
 
 			});
@@ -451,8 +495,8 @@ public class ProjectServiceImpl implements ProjectService {
 							TimezoneConverter.getLocalDateTime(x.getLastModifiedTimestamp(), timezone));
 					x.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(x.getCreatedTimestamp(), timezone));
 				} catch (Exception e) {
-					//e.printStackTrace();
-					log.error("Error occured while converting timestamp "+e.getMessage());
+					// e.printStackTrace();
+					log.error("Error occured while converting timestamp " + e.getMessage());
 				}
 
 			});
@@ -487,8 +531,8 @@ public class ProjectServiceImpl implements ProjectService {
 							TimezoneConverter.getLocalDateTime(x.getLastModifiedTimestamp(), timezone));
 					x.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(x.getCreatedTimestamp(), timezone));
 				} catch (Exception e) {
-					//e.printStackTrace();
-					log.error("Error occured while converting timestamp "+e.getMessage());
+					// e.printStackTrace();
+					log.error("Error occured while converting timestamp " + e.getMessage());
 				}
 
 			});
@@ -500,8 +544,8 @@ public class ProjectServiceImpl implements ProjectService {
 							TimezoneConverter.getLocalDateTime(x.getLastModifiedTimestamp(), timezone));
 					x.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(x.getCreatedTimestamp(), timezone));
 				} catch (Exception e) {
-					//e.printStackTrace();
-					log.error("Error occured while converting timestamp "+e.getMessage());
+					// e.printStackTrace();
+					log.error("Error occured while converting timestamp " + e.getMessage());
 				}
 
 			});
@@ -521,8 +565,8 @@ public class ProjectServiceImpl implements ProjectService {
 							TimezoneConverter.getLocalDateTime(x.getLastModifiedTimestamp(), timezone));
 					x.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(x.getCreatedTimestamp(), timezone));
 				} catch (Exception e) {
-					//e.printStackTrace();
-					log.error("Error occured while converting timestamp "+e.getMessage());
+					// e.printStackTrace();
+					log.error("Error occured while converting timestamp " + e.getMessage());
 				}
 
 			});
@@ -535,8 +579,8 @@ public class ProjectServiceImpl implements ProjectService {
 							TimezoneConverter.getLocalDateTime(x.getLastModifiedTimestamp(), timezone));
 					x.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(x.getCreatedTimestamp(), timezone));
 				} catch (Exception e) {
-					//e.printStackTrace();
-					log.error("Error occured while converting timestamp "+e.getMessage());
+					// e.printStackTrace();
+					log.error("Error occured while converting timestamp " + e.getMessage());
 				}
 
 			});
@@ -556,8 +600,8 @@ public class ProjectServiceImpl implements ProjectService {
 							TimezoneConverter.getLocalDateTime(x.getLastModifiedTimestamp(), timezone));
 					x.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(x.getCreatedTimestamp(), timezone));
 				} catch (Exception e) {
-					//e.printStackTrace();
-					log.error("Error occured while converting timestamp "+e.getMessage());
+					// e.printStackTrace();
+					log.error("Error occured while converting timestamp " + e.getMessage());
 				}
 
 			});
@@ -569,8 +613,8 @@ public class ProjectServiceImpl implements ProjectService {
 							TimezoneConverter.getLocalDateTime(x.getLastModifiedTimestamp(), timezone));
 					x.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(x.getCreatedTimestamp(), timezone));
 				} catch (Exception e) {
-					//e.printStackTrace();
-					log.error("Error occured while converting timestamp "+e.getMessage());
+					// e.printStackTrace();
+					log.error("Error occured while converting timestamp " + e.getMessage());
 				}
 
 			});
@@ -608,11 +652,12 @@ public class ProjectServiceImpl implements ProjectService {
 							taskHistoryRepo.deleteByTaskId(id);
 						}
 						tasksRepository.deleteByProjectId(project.getId());
-				
-						/*if(null != projectData.get().getProcess())
-						{
-						bpmnProcessInfoRepo.updateProjectOwner(null, Long.parseLong(projectData.get().getProcess()));
-						}*/
+
+						/*
+						 * if(null != projectData.get().getProcess()) {
+						 * bpmnProcessInfoRepo.updateProjectOwner(null,
+						 * Long.parseLong(projectData.get().getProcess())); }
+						 */
 						projectsRepository.deleteByProjectId(project.getId());
 
 						map.put("message", "Project Deleted Successfully");
@@ -634,8 +679,8 @@ public class ProjectServiceImpl implements ProjectService {
 				}
 			}
 		} catch (Exception e) {
-			//e.printStackTrace();
-			log.error("Error occured while deleting program "+e.getMessage());
+			// e.printStackTrace();
+			log.error("Error occured while deleting program " + e.getMessage());
 			map.put("errorMessage", "Failed to delete");
 		}
 		return map;
@@ -643,9 +688,16 @@ public class ProjectServiceImpl implements ProjectService {
 
 //	@Cacheable(cacheNames = "projects", key = "#id", unless = "#result == null")
 	@Override
-	public List<Projects> fetchAllByProgramId(Long programId) {
+	public List<Projects> fetchAllByProgramId(Long programId, String timezone) throws Exception {
 
 		List<Projects> projects = projectsRepository.findByProgramId(programId);
+
+		for (Projects project : projects) {
+			project.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(project.getCreatedTimestamp(), timezone));
+			project.setLastModifiedTimestamp(
+					TimezoneConverter.getLocalDateTime(project.getLastModifiedTimestamp(), timezone));
+
+		}
 
 		return projects;
 	}
@@ -673,7 +725,7 @@ public class ProjectServiceImpl implements ProjectService {
 			String access = projects.getAccess();
 			response = addResourceToProject(projectId, resources, access);
 		} catch (Exception e) {
-			//e.printStackTrace();
+			// e.printStackTrace();
 			log.error("There is an error while adding resource to  project " + e.getMessage());
 			response.put("errorCode", ProgramErrorCodes.RESOURCE_FAILED.getErrorCode());
 			response.put("errorMessage", ProgramErrorCodes.RESOURCE_FAILED.getErrorMsg());
@@ -721,7 +773,7 @@ public class ProjectServiceImpl implements ProjectService {
 			log.debug("Added " + addedResources + " to Project Sucessfully..!!");
 
 		} catch (Exception e) {
-			//e.printStackTrace();
+			// e.printStackTrace();
 			log.error("There is an error while adding resource to  project " + e.getMessage());
 			response.put("errorCode", ProgramErrorCodes.RESOURCE_FAILED.getErrorCode());
 			response.put("errorMessage", ProgramErrorCodes.RESOURCE_FAILED.getErrorMsg());
@@ -740,7 +792,7 @@ public class ProjectServiceImpl implements ProjectService {
 			projects = projectsRepository.getUnassignedProjects();
 
 		} catch (Exception e) {
-			//e.printStackTrace();
+			// e.printStackTrace();
 			log.error("There is an error while adding resource to  project " + e.getMessage());
 
 		}
@@ -749,32 +801,34 @@ public class ProjectServiceImpl implements ProjectService {
 	}
 
 	@Override
-	public List<Projects> getProjects(String timezone,String roles, String name, String email) {
+	public List<Projects> getProjects(String timezone, String roles, String name, String email) {
 		List<Projects> projects = new ArrayList<>();
 
 		List<String> userids = userCategoryRepo.getUsersByCategoryId(Utils.getDepartments());
 
 		try {
-			//projects = projectsRepository.getUnassignedProjectsByUserInDept(userids);
+			// projects = projectsRepository.getUnassignedProjectsByUserInDept(userids);
 			List<String> catgoryList = categoryRepo.getCategoryNameById(Utils.getDepartments());
 
 			List<String> processNames = bpmnProcessInfoRepo.getProcessNameByCategory(catgoryList);
 
 			if (roles != null && roles.contains("Process Owner")) {
-				projects = projectsRepository.findByNameAndResourceAndCategoryAndOwner(name, email, processNames).stream().filter(x->x.getProgram()==null).collect(Collectors.toList());
-				
+				projects = projectsRepository.findByNameAndResourceAndCategoryAndOwner(name, email, processNames)
+						.stream().filter(x -> x.getProgram() == null).collect(Collectors.toList());
+
 				return projects;
 			} else if (roles != null && roles.contains("Process Architect") || roles.contains("User")) {
 
-				projects = projectsRepository.findByNameAndResourceAndCategory(name, email, processNames).stream().filter(x->x.getProgram()==null).collect(Collectors.toList());
-				
+				projects = projectsRepository.findByNameAndResourceAndCategory(name, email, processNames).stream()
+						.filter(x -> x.getProgram() == null).collect(Collectors.toList());
 
 				return projects;
 
 			} else if (roles != null && (roles.contains("RPA Developer") || roles.contains("Process Analyst"))) {
-				
-				projects = projectsRepository.findByResourceAndCategory(email, processNames).stream().filter(x->x.getProgram()==null).collect(Collectors.toList());
-				
+
+				projects = projectsRepository.findByResourceAndCategory(email, processNames).stream()
+						.filter(x -> x.getProgram() == null).collect(Collectors.toList());
+
 				return projects;
 			}
 
@@ -783,14 +837,12 @@ public class ProjectServiceImpl implements ProjectService {
 
 				return projects;
 			} else {
-				
+
 				return projects;
 			}
 
-
-
 		} catch (Exception e) {
-			//e.printStackTrace();
+			// e.printStackTrace();
 			log.error("There is an error while adding resource to  project " + e.getMessage());
 
 		}
@@ -820,7 +872,7 @@ public class ProjectServiceImpl implements ProjectService {
 			response.put("status", "Project Added Successfully");
 			log.debug(response);
 		} catch (Exception e) {
-			//e.printStackTrace();
+			// e.printStackTrace();
 			log.error("There is an error while creating Project " + e.getMessage());
 			response.put("errorCode", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorCode());
 			response.put("errorMessage", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorMsg());
@@ -892,7 +944,7 @@ public class ProjectServiceImpl implements ProjectService {
 				}
 
 			} catch (Exception e) {
-				//e.printStackTrace();
+				// e.printStackTrace();
 				log.error("There is an error while linking Project to program " + e.getMessage());
 				response.put("errorCode", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorCode());
 				response.put("errorMessage", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorMsg());
@@ -968,6 +1020,7 @@ public class ProjectServiceImpl implements ProjectService {
 		Object program = null;
 		try {
 			program = programsRepository.findById(programId);
+
 		} catch (Exception e) {
 
 			log.error("Exception occurred :" + e.getMessage());

@@ -9,6 +9,7 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
+import com.epsoft.ezflow.program.model.ProjectDetails;
 import com.epsoft.ezflow.program.model.Projects;
 
 @Repository
@@ -57,6 +58,11 @@ public interface ProjectsRepository extends JpaRepository<Projects, Long> {
 	@Query(value = "select  Distinct on (project_name) * from projects p,project_resources r \r\n"
 			+ "where p.id=r.project_id and process IN (?3) and (p.created_by = ?1 or r.resource = ?2 or p.process_owner=?2)", nativeQuery = true)
 	public List<Projects> findByNameAndResourceAndCategoryAndOwner(String name, String email, List<String> processNames);
+	
+	@Query(value = "select Distinct on (p.project_name) p.project_name, p.id,p.access, p.initiatives, p.process, p.owner, p.status,p.priority,p.last_modified_by,r.resource,p.map_value_chain,p.measurable_metrics,p.start_date,\r\n" + 
+			"p.end_date from projects p,project_resources r\r\n" + 
+			"where p.id=r.project_id and process IN (?3) and (p.created_by = ?1 or r.resource = ?2 or p.process_owner=?2)", nativeQuery = true)
+	public List<Object> getPrjDetails(String name, String email, List<String> processNames);
 	
 	@Query(value = "select  Distinct on (project_name) * from projects p,project_resources r \r\n"
 			+ "where p.id=r.project_id and process IN (?3) and (p.created_by = ?1 or r.resource = ?2)", nativeQuery = true)
