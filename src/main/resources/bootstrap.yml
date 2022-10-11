@@ -3,18 +3,17 @@ spring:
     name: Platform-common-service
   cloud:
     consul:
-      host: consul.prod.epsoftinc.com
-      port: 8443
-      scheme: https
+      host: consul.corp.epsoftinc.com
+      port: 8500
       config:
         enabled: true
         prefix: git/app-config/master
         defaultContext: application
-        data-key: properties/application-prod.yaml
+        data-key: properties/application-qacloud.yaml
         profileSeparator: '::'
         format: YAML
     vault:
-      host: vault.prod.epsoftinc.com
+      host: vault.dev.epsoftinc.com
       port: 8200
       scheme: https
-      token: s.GjvpsLZtJN6yjXhXzqPNHBKM
+      token: s.V1aa4Lw6EsUItoy8a7d5axv2
