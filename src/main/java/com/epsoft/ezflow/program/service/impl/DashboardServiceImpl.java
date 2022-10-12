@@ -973,7 +973,7 @@ public class DashboardServiceImpl implements DashboardService {
 		HikariDataSource ds = new HikariDataSource();
 		ds.setUsername(envusername);
 		ds.setPassword(envpassword);
-		String url = "jdbc:postgresql://" + environment + ":5432/" + envdb + "?currentSchema=" + Utils.getTenantId();
+		String url = "jdbc:postgresql://" + environment + "/" + envdb + "?currentSchema=" + Utils.getTenantId();
 		ds.setJdbcUrl(url);
 		ds.setSchema("public");
 		ds.setDriverClassName("org.postgresql.Driver");

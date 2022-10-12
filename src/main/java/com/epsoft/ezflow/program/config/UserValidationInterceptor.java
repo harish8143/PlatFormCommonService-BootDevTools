@@ -95,7 +95,7 @@ public class UserValidationInterceptor implements HandlerInterceptor {
 		HikariDataSource ds = new HikariDataSource();
 		ds.setUsername(envusername);
 		ds.setPassword(envpassword);
-		String url = "jdbc:postgresql://" + environment + ":5432/" + envdb + "?currentSchema=public";
+		String url = "jdbc:postgresql://" + environment + "/" + envdb + "?currentSchema=public";
 		ds.setJdbcUrl(url);
 		ds.setSchema("public");
 		ds.setDriverClassName("org.postgresql.Driver");

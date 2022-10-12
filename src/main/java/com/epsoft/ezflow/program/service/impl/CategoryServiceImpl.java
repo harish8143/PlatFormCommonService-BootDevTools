@@ -384,7 +384,7 @@ public class CategoryServiceImpl implements CategoryService {
 		HikariDataSource ds = new HikariDataSource();
 		ds.setUsername(envusername);
 		ds.setPassword(envpassword);
-		String url = "jdbc:postgresql://" + environment + ":5432/" + envdb + "?currentSchema=public";
+		String url = "jdbc:postgresql://" + environment + "/" + envdb + "?currentSchema=public";
 		ds.setJdbcUrl(url);
 		ds.setIdleTimeout(6000);
         ds.setMaxLifetime(60000);

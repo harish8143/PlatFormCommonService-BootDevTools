@@ -61,7 +61,7 @@ public class TicketServiceImpl implements TicketService
 		
 		Map<String, Object> response = new HashMap<>();
 		HikariConfig dbConfig = new HikariConfig();
-		String jdbcurl = "jdbc:postgresql://" + databaseenvironment + ":5432/" + envdb + "?currentSchema=public";
+		String jdbcurl = "jdbc:postgresql://" + databaseenvironment + "/" + envdb + "?currentSchema=public";
 		dbConfig.setJdbcUrl(jdbcurl);
 		dbConfig.setUsername("postgres");
 		dbConfig.setPassword("Litchi2005");
@@ -110,7 +110,7 @@ public class TicketServiceImpl implements TicketService
 	public String createTicketComment(String ticketCommentData) {
 				
 		HikariConfig dbConfig = new HikariConfig();
-		String jdbcurl = "jdbc:postgresql://" + databaseenvironment + ":5432/" + envdb + "?currentSchema=public";
+		String jdbcurl = "jdbc:postgresql://" + databaseenvironment + "/" + envdb + "?currentSchema=public";
 		dbConfig.setJdbcUrl(jdbcurl);
 		dbConfig.setUsername("postgres");
 		dbConfig.setPassword("Litchi2005");
@@ -187,7 +187,7 @@ public class TicketServiceImpl implements TicketService
 	
 	public String GetJSONDataFromDB(String sql) {
 		HikariConfig dbConfig = new HikariConfig();
-		String jdbcurl = "jdbc:postgresql://" + databaseenvironment + ":5432/" + envdb + "?currentSchema=public";
+		String jdbcurl = "jdbc:postgresql://" + databaseenvironment + "/" + envdb + "?currentSchema=public";
 		dbConfig.setJdbcUrl(jdbcurl);
 		dbConfig.setUsername("postgres");
 		dbConfig.setPassword("Litchi2005");
