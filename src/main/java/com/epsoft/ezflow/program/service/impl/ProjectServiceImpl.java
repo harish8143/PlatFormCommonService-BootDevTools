@@ -994,7 +994,7 @@ public class ProjectServiceImpl implements ProjectService {
 
 	private Connection getJdbcTemplateConn() throws SQLException {
 		HikariConfig config = new HikariConfig();
-		String url = "jdbc:postgresql://" + environment + ":5432/" + envdb + "?currentSchema=public";
+		String url = "jdbc:postgresql://" + environment + "/" + envdb + "?currentSchema=public";
 		config.setJdbcUrl(url);
 		config.setUsername(envusername);
 		config.setPassword(envpassword);
