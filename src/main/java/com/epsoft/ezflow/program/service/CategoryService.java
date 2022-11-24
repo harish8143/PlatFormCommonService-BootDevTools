@@ -2,6 +2,7 @@ package com.epsoft.ezflow.program.service;
 
 import java.util.List;
 
+import com.epsoft.ezflow.program.config.ResponseDto;
 import com.epsoft.ezflow.program.model.Category;
 
 public interface CategoryService {
@@ -12,7 +13,7 @@ public interface CategoryService {
 
 	Category updateCategory(Category category) throws Exception;
 
-	List<Category> deleteCategory(List<Category> category) throws Exception;
+	ResponseDto deleteCategory(List<Category> category) throws Exception;
 
 	Category findById(Long id,String timezone);
 

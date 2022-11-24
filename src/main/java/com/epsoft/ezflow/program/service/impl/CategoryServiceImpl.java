@@ -24,6 +24,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
 import com.aiotal.clientlib.authentication.util.Utils;
+import com.epsoft.ezflow.program.config.ResponseCode;
+import com.epsoft.ezflow.program.config.ResponseDto;
 import com.epsoft.ezflow.program.config.TimezoneConverter;
 import com.epsoft.ezflow.program.model.Category;
 import com.epsoft.ezflow.program.model.UserCategory;
@@ -209,43 +211,45 @@ public class CategoryServiceImpl implements CategoryService {
 	}*/
 	
 	@Override
-	public List<Category> deleteCategory(List<Category> categoryList) throws Exception {
-		
+	public ResponseDto deleteCategory(List<Category> categoryList) throws Exception {
+
 		String tenantid = Utils.getTenantId();
 		String defaultDeptName = "Admin";
 		Integer defaultDeptId = categoryRepo.findByDeptName(defaultDeptName);
-		
-		for (Category category : categoryList) {
+		ResponseDto response = null;
+		for (Category category : categoryList) {			
 			try {
 				String departmentname = categoryRepo.findCategoryNameByDeptId(category.getCategoryId());
 				deleteCamundaGroup(departmentname, tenantid);
-				
+
 				List<String> usersList = categoryRepo.findByDeptId(category.getCategoryId());
-								
+
 				categoryRepo.deleteById(category.getCategoryId());
 				userCategoryRepo.deleteByCategory(category.getCategoryId());
-				
-				//if user has no category after deleting category, we are assigning default category as 'Admin'
+
+				// if user has no category after deleting category, we are assigning default
+				// category as 'Admin'
 				for (String user : usersList) {
-						 
+
 					int userDeptCount = userCategoryRepo.getUsercategoryCount(user);
-					
-					if(userDeptCount == 0 )
-					{
-						
+
+					if (userDeptCount == 0) {
+
 						UserCategory c = new UserCategory(defaultDeptId, user);
 						userCategoryRepo.save(c);
 					}
 				}
-				
+				response = new ResponseDto(ResponseCode.SUCCESS.getCode(), "Successfully deleted the category");
 
 			} catch (Exception e) {
-				log.error("Error occured while deleting Category : "+e.getMessage());
+				response = new ResponseDto(ResponseCode.FAILURE.getCode(), "Error occured while deleting the category");
+				log.error("Error occured while deleting Category : " + e.getMessage());
 			}
 		}
-		return categoryList;
-		
-		}
+		return response;
+
+	}
+
 
 
 	@Override
@@ -376,8 +380,13 @@ public class CategoryServiceImpl implements CategoryService {
 		headers.add("asimovUser", "user");
 		HttpEntity<String> entity = new HttpEntity<String>(headers);
 		RestTemplate restTemplate = new RestTemplate();
+		try {
 		restTemplate.exchange(authorizationUrl + enginename + "/group/" + finalgroupName,
 						HttpMethod.DELETE, entity, String.class).getBody();
+		}
+		catch(Exception e) {
+			e.getMessage();
+		}
 
 	}
 	public HikariDataSource getDatasoureConfig() {

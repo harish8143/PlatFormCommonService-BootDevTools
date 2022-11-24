@@ -352,7 +352,9 @@ public class ProgramServiceImpl implements ProgramService{
         spreadsheet.addMergedRegion(new CellRangeAddress(0,0,0,1));
         Optional<Initiatives> inList = initiativesRepo.findById(Long.parseLong(project.getInitiatives()));
         String startDate =sd.format(project.getStartDate());
-        String endDate = sd.format(project.getEndDate());
+        String endDate = null;
+        if(project.getEndDate()!=null)
+        endDate = sd.format(project.getEndDate());
         String data = "Name-S1:"
         		+(project.getProjectName() != null && !project.getProjectName().equals("") ? project.getProjectName() : "NA") +"-S2:"
         		+ "Description-S1:"
@@ -486,6 +488,7 @@ public class ProgramServiceImpl implements ProgramService{
 					String finalName = firstName+" "+lastName;
 				  
 				  startDate =sd.format(task.getStartDate());
+				  if(task.getEndDate()!=null)
 			      endDate = sd.format(task.getEndDate());
 				  row = tasksSheet.createRow(rowIndex++); 
 				  cellIndex =0;

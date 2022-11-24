@@ -861,9 +861,9 @@ public class ProjectServiceImpl implements ProjectService {
 				return response;
 			}
 			project.setCreatedBy(userName);
-			project.setLastModifiedBy(userName);
+			//project.setLastModifiedBy(userName);
 			project.setCreatedTimestamp(getCurrentTime());
-			project.setLastModifiedTimestamp(getCurrentTime());
+			//project.setLastModifiedTimestamp(getCurrentTime());
 			Projects projectId = projectsRepository.save(project);
 			Long Id = projectId.getId();
 			projectsRepository.addProjectToProgramById(programId, Id);
