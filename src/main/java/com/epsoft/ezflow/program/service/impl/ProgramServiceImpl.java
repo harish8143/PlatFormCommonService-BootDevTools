@@ -775,7 +775,7 @@ public class ProgramServiceImpl implements ProgramService{
 				log.debug("encryptedString  " +encryptedString);
 				//System.out.println("encrypted " + encryptedString);
 				response.put("encryptedString", encryptedString);
-				response.put("message", "Project details exported successfully !!");
+				response.put("message", "Project Details Exported Successfully !!");
 				return response;
 	}
 
