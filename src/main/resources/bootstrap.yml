@@ -1,6 +1,6 @@
 spring:
   application:
-    name: devDB
+    name: Platform-common-service
   cloud:
     consul:
       host: consul.corp.epsoftinc.com
