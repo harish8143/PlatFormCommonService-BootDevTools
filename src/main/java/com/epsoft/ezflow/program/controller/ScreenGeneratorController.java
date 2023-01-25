@@ -21,8 +21,6 @@ import com.epsoft.ezflow.program.model.RequestPayLoad;
 import com.epsoft.ezflow.program.model.ScreenTable;
 import com.epsoft.ezflow.program.service.ScreenGeneratorService;
 
-
-
 @CrossOrigin
 @RestController
 @RequestMapping("/platform-service/screenGenerator")
@@ -61,15 +59,15 @@ public class ScreenGeneratorController {
 	public void deleteDataInTable(@PathVariable("table_name") String table_name,
 			@PathVariable("column_name") String column_name, @PathVariable("row_id") Integer row_id)
 			throws ClassNotFoundException, SQLException {
-		String tenantId=Utils.getTenantId();
-		screenGeneratorService.deleteDataInTable(table_name, column_name, row_id,tenantId);
+		String tenantId = Utils.getTenantId();
+		screenGeneratorService.deleteDataInTable(table_name, column_name, row_id, tenantId);
 	}
 
 	// 3.get the table data based on screen name in user screen
 	@GetMapping("/getdataby/{tablename}")
 	public List<Map> get_table_data(@PathVariable String tablename) throws ClassNotFoundException, SQLException {
-		String tenantId=Utils.getTenantId();
-		List<Map> data = screenGeneratorService.get_table_data(tablename,tenantId);
+		String tenantId = Utils.getTenantId();
+		List<Map> data = screenGeneratorService.get_table_data(tablename, tenantId);
 		return data;
 	}
 
@@ -78,8 +76,8 @@ public class ScreenGeneratorController {
 	public String update_table_row(@PathVariable("tablename") String tablename,
 			@PathVariable("fieldname") String fieldname, @PathVariable("rowid") int id,
 			@RequestBody RequestPayLoad requesentity) throws ClassNotFoundException, SQLException {
-		String tenantId=Utils.getTenantId();
-		String data = screenGeneratorService.update_table_row(tablename, fieldname, id, requesentity,tenantId);
+		String tenantId = Utils.getTenantId();
+		String data = screenGeneratorService.update_table_row(tablename, fieldname, id, requesentity, tenantId);
 
 		return data;
 	}
@@ -89,8 +87,8 @@ public class ScreenGeneratorController {
 
 	public String saveNewtabledata(@PathVariable("tablename") String tablename,
 			@RequestBody RequestPayLoad requesentity) throws ClassNotFoundException, SQLException {
-		String tenantId=Utils.getTenantId();
-		return screenGeneratorService.saveTableData(tablename, requesentity,tenantId);
+		String tenantId = Utils.getTenantId();
+		return screenGeneratorService.saveTableData(tablename, requesentity, tenantId);
 
 	}
 
@@ -122,19 +120,18 @@ public class ScreenGeneratorController {
 	@PutMapping("/update-screen-tabledataOld/{rowid}")
 	public String updateScreenTableDataOld(@PathVariable("rowid") int id, @RequestBody RequestPayLoad requesentity)
 			throws ClassNotFoundException, SQLException {
-		String tenantId=Utils.getTenantId();
-		String data = screenGeneratorService.updateScreenTableDataOld(id, requesentity,tenantId);
+		String tenantId = Utils.getTenantId();
+		String data = screenGeneratorService.updateScreenTableDataOld(id, requesentity, tenantId);
 
 		return data;
 	}
-	
 
 	@PostMapping("/save/screen-elementTabledata")
 	public ResponseEntity<?> saveScreenAndElementTabledata(@RequestBody ScreenTable screenTable)
 			throws ClassNotFoundException, SQLException {
-		String tenantId=Utils.getTenantId();
-		
-		List<Map> data = screenGeneratorService.saveScreenAndElementTabledata(screenTable,tenantId);
+		String tenantId = Utils.getTenantId();
+
+		List<Map> data = screenGeneratorService.saveScreenAndElementTabledata(screenTable, tenantId);
 		return ResponseEntity.ok(data);
 
 	}
@@ -145,9 +142,9 @@ public class ScreenGeneratorController {
 	public List<Map<String, Object>> update_element_table_row(@PathVariable("elementId") int elementId,
 			@PathVariable("screenId") int screenId, @RequestBody RequestPayLoad requesentity)
 			throws ClassNotFoundException, SQLException {
-		String tenantId=Utils.getTenantId();
+		String tenantId = Utils.getTenantId();
 		List<Map<String, Object>> data = screenGeneratorService.update_element_table_row(elementId, screenId,
-				requesentity,tenantId);
+				requesentity, tenantId);
 
 		return data;
 	}
@@ -156,16 +153,16 @@ public class ScreenGeneratorController {
 	@DeleteMapping("/delete-data-in-screen-and-element-table/{Screen_ID}")
 	public void deleteDataInScreenTableAndElementTable(@PathVariable("Screen_ID") Integer Screen_ID)
 			throws ClassNotFoundException, SQLException {
-		String tenantId=Utils.getTenantId();
-		screenGeneratorService.deleteDataInScreenTableAndElementTable(Screen_ID,tenantId);
+		String tenantId = Utils.getTenantId();
+		screenGeneratorService.deleteDataInScreenTableAndElementTable(Screen_ID, tenantId);
 	}
 
 	// get the updated fields from Element table
 	@GetMapping("/getElement-FieldsData/{screenId}")
 	public List<Map> getUpdatedFieldsDataFromElementTable(@PathVariable("screenId") long screenId)
 			throws ClassNotFoundException, SQLException {
-		String tenantId=Utils.getTenantId();
-		List<Map> data = screenGeneratorService.getUpdatedFieldsDataFromElementTable(screenId,tenantId);
+		String tenantId = Utils.getTenantId();
+		List<Map> data = screenGeneratorService.getUpdatedFieldsDataFromElementTable(screenId, tenantId);
 
 		return data;
 	}
@@ -174,8 +171,8 @@ public class ScreenGeneratorController {
 	@GetMapping("/getdatabytable/{tablename}/{screenId}")
 	public List<Map> getTableDataByCondition(@PathVariable String tablename, @PathVariable long screenId)
 			throws ClassNotFoundException, SQLException {
-		String tenantId=Utils.getTenantId();
-		List<Map> data = screenGeneratorService.getTableDataByCondition(tablename, screenId,tenantId);
+		String tenantId = Utils.getTenantId();
+		List<Map> data = screenGeneratorService.getTableDataByCondition(tablename, screenId, tenantId);
 		return data;
 	}
 
