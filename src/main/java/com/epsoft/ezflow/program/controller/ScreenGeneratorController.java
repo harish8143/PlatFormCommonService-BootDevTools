@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.aiotal.clientlib.authentication.util.Utils;
@@ -24,6 +25,7 @@ import com.epsoft.ezflow.program.service.ScreenGeneratorService;
 
 @CrossOrigin
 @RestController
+@RequestMapping("/platform-service/screenGenerator")
 public class ScreenGeneratorController {
 	@Autowired
 	ScreenGeneratorService screenGeneratorService;
