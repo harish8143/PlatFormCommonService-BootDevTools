@@ -338,7 +338,7 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 	public List<Map<String, Object>> update_element_table_row(int elementId, int screenId, RequestPayLoad requesentity,String tenantId)
 			throws ClassNotFoundException, SQLException {
 		String tablename = "ElementTable";
-		String Quarry1 = "UPDATE \""+tenantId+"\"" + "\"" + tablename + "\"" + " SET";
+		String Quarry1 = "UPDATE \""+tenantId+"\"." + "\"" + tablename + "\"" + " SET";
 		String column_values = "  ";
 		List<LinkedHashMap<String, Object>> list = requesentity.getObjects();
 		for (int i = 0; i < list.size(); i++) {
@@ -372,7 +372,7 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 		if (rs == 1) {
 			result = "fields updated successfully";
 			String ScreenId = "ScreenId";
-			String Query2 = "SELECT * FROM " + "\"" + tablename + "\"" + "  WHERE " + "\"" + ScreenId + "\"" + " = "
+			String Query2 = "SELECT * FROM  \""+tenantId +"\".\"" + tablename + "\"" + "  WHERE " + "\"" + ScreenId + "\"" + " = "
 					+ screenId;
 			ResultSet rs1 = st.executeQuery(Query2);
 			ResultSetMetaData rsmd = rs1.getMetaData();
