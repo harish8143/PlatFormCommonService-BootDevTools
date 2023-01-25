@@ -26,6 +26,7 @@ import com.epsoft.ezflow.program.service.ScreenGeneratorService;
 @CrossOrigin
 @RestController
 @RequestMapping("/platform-service/screenGenerator")
+
 public class ScreenGeneratorController {
 	@Autowired
 	ScreenGeneratorService screenGeneratorService;
