@@ -195,5 +195,11 @@ public class ScreenGeneratorController {
 		List<Map<String, Object>> data = screenGeneratorService.getDashboardData();
 		return ResponseEntity.ok(data);
 	}
+	
+	@GetMapping("/get-allorgtenent-data")
+	public ResponseEntity<?> getallOrgData() {
+		List<Map<String, Object>> data = screenGeneratorService.getAllOrgData();
+		return ResponseEntity.ok(data);
+	}
 
 }

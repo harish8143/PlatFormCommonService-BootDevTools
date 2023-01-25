@@ -47,4 +47,7 @@ public interface ScreenTableRepo extends JpaRepository<ScreenTable, Long> {
 
 	@Query(value = "SELECT * FROM \"dashboards\"", nativeQuery = true)
 	public List<Map<String, Object>> getDashboardData();
+
+	@Query(value = "SELECT * FROM \"org_tenant\"", nativeQuery = true)
+	public List<Map<String, Object>> getAllOrgData();
 }
