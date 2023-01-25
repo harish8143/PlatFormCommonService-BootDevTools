@@ -570,4 +570,10 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 		return screenTableRepo.getDashboardData();
 	}
 
+	@Override
+	public List<Map<String, Object>> getAllOrgData() {
+		// TODO Auto-generated method stub
+		return screenTableRepo.getAllOrgData();
+	}
+
 }
