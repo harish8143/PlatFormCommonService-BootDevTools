@@ -165,7 +165,8 @@ public class ProjectController {
 	@GetMapping(value = "/findProjectById")
 	public ResponseEntity<?> fetchProjectsByProjectId(Long projectId) {
 		log.debug("START: fetchProjectsByProjectId() method");
-		Projects resources = null;
+		//Projects resources = null;
+		Map<String, Object> resources = null;
 		try {
 			resources = projectService.fetchResourcesByProjectId(projectId);
 		} catch (Exception e) {

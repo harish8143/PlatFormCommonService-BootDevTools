@@ -706,10 +706,34 @@ public class ProjectServiceImpl implements ProjectService {
 	}
 
 	@Override
-	public Projects fetchResourcesByProjectId(Long projectId) {
+	public Map<String, Object> fetchResourcesByProjectId(Long projectId) {
 
 		Projects project = projectsRepository.findProjectById(projectId);
-		return project;
+		Map<String, Object> map = new HashMap<>();
+		map.put("id", project.getId());
+		map.put("projectName", project.getProjectName());
+		map.put("mapValueChain", project.getMapValueChain());
+		map.put("processOwner", project.getProcessOwner());
+		map.put("lastModifiedTimestamp", project.getLastModifiedTimestamp());
+		map.put("projectPercentage", project.getProjectPercentage());
+		map.put("status", project.getStatus());
+		map.put("priority", project.getPriority());
+		map.put("createdBy", project.getCreatedBy());
+		map.put("effortsSpent", project.getEffortsSpent());
+		map.put("endDate", project.getEndDate());
+		map.put("startDate", project.getStartDate());
+		map.put("initiatives", project.getInitiatives());
+		map.put("lastModifiedBy", project.getLastModifiedBy());
+		map.put("measurableMetrics", project.getMeasurableMetrics());
+		map.put("owner", project.getOwner());
+		map.put("process", project.getProcess());
+		map.put("projectHealth", project.getProjectHealth());
+		map.put("projectPurpose", project.getProjectPurpose());
+		map.put("resources", project.getResources());	
+		map.put("description", project.getDescription());
+		map.put("access", project.getAccess());
+		map.put("createdTimestamp", project.getCreatedTimestamp());
+		return map;
 	}
 
 	@Override

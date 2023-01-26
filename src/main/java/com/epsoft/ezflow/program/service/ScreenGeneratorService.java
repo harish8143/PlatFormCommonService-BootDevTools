@@ -68,4 +68,6 @@ public interface ScreenGeneratorService {
 
 	public List<Map<String, Object>> getDashboardData();
 
+	public List<Map<String, Object>> getAllOrgData();
+
 }
