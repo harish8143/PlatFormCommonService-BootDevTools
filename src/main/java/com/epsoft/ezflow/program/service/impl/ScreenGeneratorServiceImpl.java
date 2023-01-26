@@ -143,6 +143,7 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 		int rs = st.executeUpdate(query);
 		
 		
+		
 	if(tablename.contentEquals("org_tenant")) {
 		
 			String Query3=("UPDATE \""+tenantId+"\".\""+tablename+"\"\r\n"
