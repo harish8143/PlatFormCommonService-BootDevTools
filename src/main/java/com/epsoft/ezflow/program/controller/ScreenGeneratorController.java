@@ -77,7 +77,8 @@ public class ScreenGeneratorController {
 			@PathVariable("fieldname") String fieldname, @PathVariable("rowid") int id,
 			@RequestBody RequestPayLoad requesentity) throws ClassNotFoundException, SQLException {
 		String tenantId = Utils.getTenantId();
-		String data = screenGeneratorService.update_table_row(tablename, fieldname, id, requesentity, tenantId);
+		String updatedBy = Utils.getUserName();
+		String data = screenGeneratorService.update_table_row(tablename, fieldname, id, requesentity, tenantId,updatedBy);
 
 		return data;
 	}
@@ -88,7 +89,8 @@ public class ScreenGeneratorController {
 	public String saveNewtabledata(@PathVariable("tablename") String tablename,
 			@RequestBody RequestPayLoad requesentity) throws ClassNotFoundException, SQLException {
 		String tenantId = Utils.getTenantId();
-		return screenGeneratorService.saveTableData(tablename, requesentity, tenantId);
+		String createdBy=Utils.getUserName();
+		return screenGeneratorService.saveTableData(tablename, requesentity, tenantId,createdBy);
 
 	}
 

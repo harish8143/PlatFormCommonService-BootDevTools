@@ -30,11 +30,11 @@ public interface ScreenGeneratorService {
 	public List<Map> get_table_data(String tablename,String tenantId) throws ClassNotFoundException, SQLException;
 
 	// update table data
-	public String update_table_row(String tablename, String fieldname, int id, RequestPayLoad requesentity,String tenantId)
+	public String update_table_row(String tablename, String fieldname, int id, RequestPayLoad requesentity,String tenantId,String updatedBy)
 			throws ClassNotFoundException, SQLException;
 
 	// save
-	public String saveTableData(String tablename, RequestPayLoad requesentity,String tenantId)
+	public String saveTableData(String tablename, RequestPayLoad requesentity,String tenantId,String createdBy)
 			throws ClassNotFoundException, SQLException;
 
 	public List<Map<String, Object>> getTheListOfColumnsBasedOnTable(@PathVariable("screen_id") Integer screen_id);

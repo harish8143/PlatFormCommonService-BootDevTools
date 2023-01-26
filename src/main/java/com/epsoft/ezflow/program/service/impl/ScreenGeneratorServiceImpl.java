@@ -1,5 +1,7 @@
 package com.epsoft.ezflow.program.service.impl;
 
+import static org.mockito.ArgumentMatchers.nullable;
+
 //public class ScreenGeneratorServiceImpl {
 //
 //}
@@ -7,12 +9,16 @@ package com.epsoft.ezflow.program.service.impl;
 //package com.aiotal.registration.userregistration.services;
 
 import java.sql.Connection;
+import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.Calendar;
 import java.util.LinkedHashMap;
 import java.util.LinkedList;
@@ -21,6 +27,8 @@ import java.util.Map;
 import java.util.TimeZone;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.context.config.ConfigDataLocationNotFoundException;
+import org.springframework.boot.context.config.ConfigDataNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.PathVariable;
 
@@ -105,7 +113,7 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 	}
 
 	@Override
-	public String update_table_row(String tablename, String fieldname, int id, RequestPayLoad requesentity,String tenantId)
+	public String update_table_row(String tablename, String fieldname, int id, RequestPayLoad requesentity,String tenantId,String updateddBy)
 			throws ClassNotFoundException, SQLException {
 
 		String Quarry1 = "UPDATE \""+tenantId+"\"." + "\"" + tablename + "\"" + " SET";
@@ -133,11 +141,24 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 		Connection con = dbConnection.getConnection();
 		Statement st = con.createStatement();
 		int rs = st.executeUpdate(query);
-
+		
+		
+	if(tablename.contentEquals("org_tenant")) {
+		
+			String Query3=("UPDATE \""+tenantId+"\".\""+tablename+"\"\r\n"
+					+ "	SET updated_by='"+updateddBy+"', updated_ts='"+(LocalDateTime.ofInstant(Instant.now(), ZoneId.of("UTC"))).toString()+"' \r\n"
+					+ "	WHERE id="+id+"");
+			
+			int res = st.executeUpdate(Query3);
+			}
+	
 		String result = "Failed to update";
-//		System.out.println(rs);
-		if (rs == 1) {
+		rs=0;
+		if (rs >0) {
 			result = "fields updated successfully";
+		}else {
+			log.info("Data Not updated successfully ");
+			throw new NullPointerException("Data Not found");
 		}
 		st.close();
 		con.close();
@@ -146,7 +167,7 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 	}
 
 	@Override
-	public String saveTableData(String tablename, RequestPayLoad requesentity,String tenantId)
+	public String saveTableData(String tablename, RequestPayLoad requesentity,String tenantId,String createdBy )
 			throws ClassNotFoundException, SQLException {
 
 		String TableName = tablename;
@@ -174,18 +195,40 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 
 			String resultCols = cols + " )";
 			String resultValus = values + " )";
-			String Querry = ("INSERT INTO \""+tenantId+"\"." + "\"" + TableName + "\"" + " " + resultCols + " VALUES " + resultValus);
-
+			String Querry = ("INSERT INTO \""+tenantId+"\"." + "\"" + TableName + "\"" + " " + resultCols + " VALUES " + resultValus+" RETURNING *");
 			log.info(Querry);
 			Connection con = dbConnection.getConnection();
-			Statement st = con.createStatement();
-			int rs = st.executeUpdate(Querry);
-//		System.err.println(rs);
-
+			Statement st = con.createStatement();			
+			ResultSet resultSet = st.executeQuery(Querry);
+			ResultSetMetaData metaData = resultSet.getMetaData();
+			int column2111 = metaData.getColumnCount();
+			List<Object> list2111 = new LinkedList<>();
+			while (resultSet.next()) {
+				for (int s = 1; s <= column2111; s++) {
+					String colunName = resultSet.getString(s);
+					list2111.add(colunName);
+				}}
+			String id=list2111.get(0).toString();
+						
+			if(TableName.contentEquals("org_tenant")) {
+			
+	
+			String Query3=("UPDATE \""+tenantId+"\".\""+TableName+"\"\r\n"
+					+ "	SET created_by='"+createdBy+"', created_ts='"+(LocalDateTime.ofInstant(Instant.now(), ZoneId.of("UTC"))).toString()+"' \r\n"
+					+ "	WHERE id="+id+"");
+			int rs = st.executeUpdate(Query3);
 			if (rs > 0) {
-				result = "Inserted succesfully";
+				log.info("Inserted Succesfully");
 
+			} else {
+				log.info("Data Not Inserted Succesfully");
 			}
+			}
+			
+
+				result = "Inserted Succesfully";
+
+			
 			st.close();
 			con.close();
 
