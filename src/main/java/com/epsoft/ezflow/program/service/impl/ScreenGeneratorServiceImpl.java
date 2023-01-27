@@ -210,6 +210,7 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 			}
 			String id = list2111.get(0).toString();
 
+			
 			if (TableName.contentEquals("org_tenant")) {
 
 				String Query3 = ("UPDATE \"" + tenantId + "\".\"" + TableName + "\"\r\n" + "	SET created_by='"
