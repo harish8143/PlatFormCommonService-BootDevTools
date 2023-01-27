@@ -78,7 +78,8 @@ public class ScreenGeneratorController {
 			@RequestBody RequestPayLoad requesentity) throws ClassNotFoundException, SQLException {
 		String tenantId = Utils.getTenantId();
 		String updatedBy = Utils.getUserName();
-		String data = screenGeneratorService.update_table_row(tablename, fieldname, id, requesentity, tenantId,updatedBy);
+		String data = screenGeneratorService.update_table_row(tablename, fieldname, id, requesentity, tenantId,
+				updatedBy);
 
 		return data;
 	}
@@ -89,8 +90,8 @@ public class ScreenGeneratorController {
 	public String saveNewtabledata(@PathVariable("tablename") String tablename,
 			@RequestBody RequestPayLoad requesentity) throws ClassNotFoundException, SQLException {
 		String tenantId = Utils.getTenantId();
-		String createdBy=Utils.getUserName();
-		return screenGeneratorService.saveTableData(tablename, requesentity, tenantId,createdBy);
+		String createdBy = Utils.getUserName();
+		return screenGeneratorService.saveTableData(tablename, requesentity, tenantId, createdBy);
 
 	}
 
@@ -197,7 +198,7 @@ public class ScreenGeneratorController {
 		List<Map<String, Object>> data = screenGeneratorService.getDashboardData();
 		return ResponseEntity.ok(data);
 	}
-	
+
 	@GetMapping("/get-allorgtenent-data")
 	public ResponseEntity<?> getallOrgData() {
 		List<Map<String, Object>> data = screenGeneratorService.getAllOrgData();

@@ -40,6 +40,7 @@ import com.epsoft.ezflow.program.repository.ScreenTableRepo;
 import com.epsoft.ezflow.program.service.ScreenGeneratorService;
 
 import lombok.extern.slf4j.Slf4j;
+
 @Slf4j
 @Service
 public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
@@ -64,19 +65,16 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 		return screenTableRepo.getListOfScreenNames();
 	}
 
-	
 //	String tenantId=Utils.getTenantId();
 	@Override
-	public void deleteDataInTable(String table_name, String column_name, Integer row_id,String tenantId)
+	public void deleteDataInTable(String table_name, String column_name, Integer row_id, String tenantId)
 			throws ClassNotFoundException, SQLException {
 		String tableName = table_name;
 		String columnTable = column_name;
 		Integer rowId = row_id;
-		
-		
 
-		String query = ("Delete FROM \""+tenantId+"\"." + "\"" + tableName + "\"" + " where " + "\"" + columnTable + "\"" + " ="
-				+ rowId);
+		String query = ("Delete FROM \"" + tenantId + "\"." + "\"" + tableName + "\"" + " where " + "\"" + columnTable
+				+ "\"" + " =" + rowId);
 		log.info(query);
 		Connection con = dbConnection.getConnection();
 		Statement st = con.createStatement();
@@ -87,10 +85,10 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 	}
 
 	@Override
-	public List<Map> get_table_data(String tableName,String tenantId) throws ClassNotFoundException, SQLException {
+	public List<Map> get_table_data(String tableName, String tenantId) throws ClassNotFoundException, SQLException {
 		List<Map> list1 = new LinkedList<Map>();
 
-		String query = ("SELECT * FROM \""+tenantId+"\"." + "\"" + tableName + "\"");
+		String query = ("SELECT * FROM \"" + tenantId + "\"." + "\"" + tableName + "\"");
 		Connection con = dbConnection.getConnection();
 		Statement st = con.createStatement();
 		ResultSet rs = st.executeQuery(query);
@@ -113,10 +111,10 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 	}
 
 	@Override
-	public String update_table_row(String tablename, String fieldname, int id, RequestPayLoad requesentity,String tenantId,String updateddBy)
-			throws ClassNotFoundException, SQLException {
+	public String update_table_row(String tablename, String fieldname, int id, RequestPayLoad requesentity,
+			String tenantId, String updateddBy) throws ClassNotFoundException, SQLException {
 
-		String Quarry1 = "UPDATE \""+tenantId+"\"." + "\"" + tablename + "\"" + " SET";
+		String Quarry1 = "UPDATE \"" + tenantId + "\"." + "\"" + tablename + "\"" + " SET";
 		String column_values = "  ";
 		List<LinkedHashMap<String, Object>> list = requesentity.getObjects();
 		for (int i = 0; i < list.size(); i++) {
@@ -141,23 +139,22 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 		Connection con = dbConnection.getConnection();
 		Statement st = con.createStatement();
 		int rs = st.executeUpdate(query);
-		
-		
-		
-	if(tablename.contentEquals("org_tenant")) {
-		
-			String Query3=("UPDATE \""+tenantId+"\".\""+tablename+"\"\r\n"
-					+ "	SET updated_by='"+updateddBy+"', updated_ts='"+(LocalDateTime.ofInstant(Instant.now(), ZoneId.of("UTC"))).toString()+"' \r\n"
-					+ "	WHERE id="+id+"");
-			
+
+		if (tablename.contentEquals("org_tenant")) {
+
+			String Query3 = ("UPDATE \"" + tenantId + "\".\"" + tablename + "\"\r\n" + "	SET updated_by='"
+					+ updateddBy + "', updated_ts='"
+					+ (LocalDateTime.ofInstant(Instant.now(), ZoneId.of("UTC"))).toString() + "' \r\n" + "	WHERE id="
+					+ id + "");
+
 			int res = st.executeUpdate(Query3);
-			}
-	
+		}
+
 		String result = "Failed to update";
-		rs=0;
-		if (rs >0) {
+		rs = 0;
+		if (rs > 0) {
 			result = "fields updated successfully";
-		}else {
+		} else {
 			log.info("Data Not updated successfully ");
 			throw new NullPointerException("Data Not found");
 		}
@@ -168,7 +165,7 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 	}
 
 	@Override
-	public String saveTableData(String tablename, RequestPayLoad requesentity,String tenantId,String createdBy )
+	public String saveTableData(String tablename, RequestPayLoad requesentity, String tenantId, String createdBy)
 			throws ClassNotFoundException, SQLException {
 
 		String TableName = tablename;
@@ -196,10 +193,11 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 
 			String resultCols = cols + " )";
 			String resultValus = values + " )";
-			String Querry = ("INSERT INTO \""+tenantId+"\"." + "\"" + TableName + "\"" + " " + resultCols + " VALUES " + resultValus+" RETURNING *");
+			String Querry = ("INSERT INTO \"" + tenantId + "\"." + "\"" + TableName + "\"" + " " + resultCols
+					+ " VALUES " + resultValus + " RETURNING *");
 			log.info(Querry);
 			Connection con = dbConnection.getConnection();
-			Statement st = con.createStatement();			
+			Statement st = con.createStatement();
 			ResultSet resultSet = st.executeQuery(Querry);
 			ResultSetMetaData metaData = resultSet.getMetaData();
 			int column2111 = metaData.getColumnCount();
@@ -208,34 +206,32 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 				for (int s = 1; s <= column2111; s++) {
 					String colunName = resultSet.getString(s);
 					list2111.add(colunName);
-				}}
-			String id=list2111.get(0).toString();
-						
-			if(TableName.contentEquals("org_tenant")) {
-			
-	
-			String Query3=("UPDATE \""+tenantId+"\".\""+TableName+"\"\r\n"
-					+ "	SET created_by='"+createdBy+"', created_ts='"+(LocalDateTime.ofInstant(Instant.now(), ZoneId.of("UTC"))).toString()+"' \r\n"
-					+ "	WHERE id="+id+"");
-			int rs = st.executeUpdate(Query3);
-			if (rs > 0) {
-				log.info("Inserted Succesfully");
-
-			} else {
-				log.info("Data Not Inserted Succesfully");
+				}
 			}
+			String id = list2111.get(0).toString();
+
+			if (TableName.contentEquals("org_tenant")) {
+
+				String Query3 = ("UPDATE \"" + tenantId + "\".\"" + TableName + "\"\r\n" + "	SET created_by='"
+						+ createdBy + "', created_ts='"
+						+ (LocalDateTime.ofInstant(Instant.now(), ZoneId.of("UTC"))).toString() + "' \r\n"
+						+ "	WHERE id=" + id + "");
+				int rs = st.executeUpdate(Query3);
+				if (rs > 0) {
+					log.info("Inserted Succesfully");
+
+				} else {
+					log.info("Data Not Inserted Succesfully");
+				}
 			}
-			
 
-				result = "Inserted Succesfully";
+			result = "Inserted Succesfully";
 
-			
 			st.close();
 			con.close();
 
 		}
-		
-		
+
 		return result;
 	}
 
@@ -295,12 +291,12 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 	}
 
 	@Override
-	public List<Map> saveScreenAndElementTabledata(ScreenTable ScreenTable,String tenantId)
+	public List<Map> saveScreenAndElementTabledata(ScreenTable ScreenTable, String tenantId)
 			throws ClassNotFoundException, SQLException {
 
 		ScreenTable screentable = screenTableRepo.save(ScreenTable);
-		
-		String tableName =screentable.getTable_Name();
+
+		String tableName = screentable.getTable_Name();
 		long Screen_ID = screentable.getScreen_ID();
 		Connection con = dbConnection.getConnection();
 		Statement st = con.createStatement();
@@ -337,12 +333,12 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 			String DisplayName = "DisplayName";
 			String CreateDatetime = "CreateDatetime";
 			String UpdateDatetime = "UpdateDatetime";
-			String Querry = ("INSERT INTO  \""+tenantId+"\".\"ElementTable\"  (" + "\"" + ScreenId + "\"" + "," + "\"" + ColumnName
-					+ "\"" + "," + "\"" + data_type + "\"" + " , " + "\"" + DisplayName + "\"" + " , " + "\""
-					+ CreateDatetime + "\"" + " , " + "\"" + UpdateDatetime + "\"" + ")" + "VALUES (" + '\'' + Screen_ID
-					+ '\'' + " , " + '\'' + fieldName + '\'' + " , " + '\'' + dataType + '\'' + " , " + '\''
-					+ Display_Name + '\'' + " ," + '\'' + formattedDate + '\'' + " ," + '\'' + formattedDate + '\''
-					+ ")");
+			String Querry = ("INSERT INTO  \"" + tenantId + "\".\"ElementTable\"  (" + "\"" + ScreenId + "\"" + ","
+					+ "\"" + ColumnName + "\"" + "," + "\"" + data_type + "\"" + " , " + "\"" + DisplayName + "\""
+					+ " , " + "\"" + CreateDatetime + "\"" + " , " + "\"" + UpdateDatetime + "\"" + ")" + "VALUES ("
+					+ '\'' + Screen_ID + '\'' + " , " + '\'' + fieldName + '\'' + " , " + '\'' + dataType + '\'' + " , "
+					+ '\'' + Display_Name + '\'' + " ," + '\'' + formattedDate + '\'' + " ," + '\'' + formattedDate
+					+ '\'' + ")");
 			log.info(Querry);
 
 			int rs = st.executeUpdate(Querry);
@@ -354,8 +350,8 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 		List<Map> list1 = new LinkedList<Map>();
 		String ElementTable = "ElementTable";
 
-		String query_togetDataFromElementTable = ("SELECT * FROM \""+tenantId+"\"." + "\"" + ElementTable + "\"" + "WHERE "
-				+ "\"ScreenId\"" + "= " + Screen_ID);
+		String query_togetDataFromElementTable = ("SELECT * FROM \"" + tenantId + "\"." + "\"" + ElementTable + "\""
+				+ "WHERE " + "\"ScreenId\"" + "= " + Screen_ID);
 //		Connection con = dbConnection.getConnection();
 //		Statement st = con.createStatement();
 
@@ -379,10 +375,10 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 	}
 
 	@Override
-	public List<Map<String, Object>> update_element_table_row(int elementId, int screenId, RequestPayLoad requesentity,String tenantId)
-			throws ClassNotFoundException, SQLException {
+	public List<Map<String, Object>> update_element_table_row(int elementId, int screenId, RequestPayLoad requesentity,
+			String tenantId) throws ClassNotFoundException, SQLException {
 		String tablename = "ElementTable";
-		String Quarry1 = "UPDATE \""+tenantId+"\"." + "\"" + tablename + "\"" + " SET";
+		String Quarry1 = "UPDATE \"" + tenantId + "\"." + "\"" + tablename + "\"" + " SET";
 		String column_values = "  ";
 		List<LinkedHashMap<String, Object>> list = requesentity.getObjects();
 		for (int i = 0; i < list.size(); i++) {
@@ -416,8 +412,8 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 		if (rs == 1) {
 			result = "fields updated successfully";
 			String ScreenId = "ScreenId";
-			String Query2 = "SELECT * FROM  \""+tenantId +"\".\"" + tablename + "\"" + "  WHERE " + "\"" + ScreenId + "\"" + " = "
-					+ screenId;
+			String Query2 = "SELECT * FROM  \"" + tenantId + "\".\"" + tablename + "\"" + "  WHERE " + "\"" + ScreenId
+					+ "\"" + " = " + screenId;
 			ResultSet rs1 = st.executeQuery(Query2);
 			ResultSetMetaData rsmd = rs1.getMetaData();
 			int columnsNumber = rsmd.getColumnCount();
@@ -440,13 +436,13 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 	}
 
 	@Override
-	public void deleteDataInScreenTableAndElementTable(@PathVariable("Screen_ID") Integer Screen_ID,String tenantId)
+	public void deleteDataInScreenTableAndElementTable(@PathVariable("Screen_ID") Integer Screen_ID, String tenantId)
 			throws ClassNotFoundException, SQLException {
 
 		Integer id = Screen_ID;
 
-		String query1 = ("Delete FROM \""+tenantId+"\".\"ScreenTable\" where \"Screen_ID\" " + "=" + id);
-		String query2 = ("Delete FROM \""+tenantId+"\".\"ElementTable\" where \"ScreenId\" " + "=" + id);
+		String query1 = ("Delete FROM \"" + tenantId + "\".\"ScreenTable\" where \"Screen_ID\" " + "=" + id);
+		String query2 = ("Delete FROM \"" + tenantId + "\".\"ElementTable\" where \"ScreenId\" " + "=" + id);
 
 		Connection con = dbConnection.getConnection();
 		Statement st = con.createStatement();
@@ -458,12 +454,13 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 	}
 
 	@Override
-	public List<Map> getUpdatedFieldsDataFromElementTable(long screenId,String tenantId) throws ClassNotFoundException, SQLException {
+	public List<Map> getUpdatedFieldsDataFromElementTable(long screenId, String tenantId)
+			throws ClassNotFoundException, SQLException {
 		List<Map> list1 = new LinkedList<Map>();
 		String ElementTable = "ElementTable";
 		String ScreenId = "ScreenId";
-		String Query = ("SELECT * FROM \""+tenantId+"\"." + "\"" + ElementTable + "\"" + "  WHERE " + "\"" + ScreenId + "\"" + " = "
-				+ screenId);
+		String Query = ("SELECT * FROM \"" + tenantId + "\"." + "\"" + ElementTable + "\"" + "  WHERE " + "\""
+				+ ScreenId + "\"" + " = " + screenId);
 		Connection con = dbConnection.getConnection();
 		Statement st = con.createStatement();
 
@@ -487,11 +484,10 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 	}
 
 	@Override
-	public String updateScreenTableDataOld(int id, RequestPayLoad requesentity,String tenantId)
+	public String updateScreenTableDataOld(int id, RequestPayLoad requesentity, String tenantId)
 			throws ClassNotFoundException, SQLException {
-		
 
-		String Quarry1 = "UPDATE \""+tenantId+"\".\"ScreenTable\" SET";
+		String Quarry1 = "UPDATE \"" + tenantId + "\".\"ScreenTable\" SET";
 		String column_values = "  ";
 //		System.out.println(column_values);
 		List<LinkedHashMap<String, Object>> list = requesentity.getObjects();
@@ -531,11 +527,11 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 	}
 
 	@Override
-	public List<Map> getTableDataByCondition(String tablename, long screenId,String tenantId)
+	public List<Map> getTableDataByCondition(String tablename, long screenId, String tenantId)
 			throws ClassNotFoundException, SQLException {
 
-		String Quarry = "SELECT \"ColumnName\" FROM \""+tenantId+"\".\"ElementTable\"  WHERE  \"ScreenId\" = " + screenId + " AND "
-				+ " \"ShowGrid\" = true";
+		String Quarry = "SELECT \"ColumnName\" FROM \"" + tenantId + "\".\"ElementTable\"  WHERE  \"ScreenId\" = "
+				+ screenId + " AND " + " \"ShowGrid\" = true";
 		Connection con = dbConnection.getConnection();
 		Statement st = con.createStatement();
 
@@ -563,8 +559,8 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 			}
 
 			String primarykey = screenTableRepo.getOnlyPrimaryKey(tablename);
-			String Query1 = ("SELECT " + "\"" + primarykey + "\"" + " ," + columns + " FROM \""+tenantId+"\"." + "\"" + tablename
-					+ "\"");
+			String Query1 = ("SELECT " + "\"" + primarykey + "\"" + " ," + columns + " FROM \"" + tenantId + "\"."
+					+ "\"" + tablename + "\"");
 
 			Connection con1 = dbConnection.getConnection();
 			Statement st1 = con.createStatement();
