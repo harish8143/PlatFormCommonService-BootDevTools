@@ -21,7 +21,7 @@ public interface ProjectService {
 	
 	Map<String, Object> deleteProject(List<Projects> projects);
 
-	Map<String, Object> fetchResourcesByProjectId(Long projectId);
+	Projects fetchResourcesByProjectId(Long projectId);
 
 	Map<String, Object> updateResources(Projects projects);
 

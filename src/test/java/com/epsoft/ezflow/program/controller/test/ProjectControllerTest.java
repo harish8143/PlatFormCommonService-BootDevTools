@@ -16,6 +16,7 @@ import org.springframework.http.ResponseEntity;
 
 import com.epsoft.ezflow.program.controller.ProjectController;
 import com.epsoft.ezflow.program.exception.Constants;
+import com.epsoft.ezflow.program.model.Projects;
 import com.epsoft.ezflow.program.service.ProjectService;
 
 
@@ -31,12 +32,9 @@ public class ProjectControllerTest {
 
 	    @Test
 	    public void testGetProjectsByProjectId_success() {
-	        // setup
-	    	
-	    	
+	    
 	        Long projectId = 1L;
-	        //Map<String, Object> resources = Map.of("key1", "value1", "key2", "value2");
-	        Map<String, Object> resources = null;
+	        Projects resources = null;
 	        when(projectService.fetchResourcesByProjectId(projectId)).thenReturn(resources);
 
 	        // when
@@ -49,7 +47,7 @@ public class ProjectControllerTest {
 
 	    @Test
 	    public void testGetProjectsByProjectId_exception() {
-	        // setup
+	        
 	        Long projectId = 1L;
 	        when(projectService.fetchResourcesByProjectId(projectId)).thenThrow(new IllegalArgumentException("Error occured while fetching programs"));
 
