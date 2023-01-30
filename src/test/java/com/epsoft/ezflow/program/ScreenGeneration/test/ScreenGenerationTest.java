@@ -15,7 +15,7 @@ import com.epsoft.ezflow.program.service.ScreenGeneratorService;
 @SpringBootTest
 @ExtendWith(MockitoExtension.class)
 public class ScreenGenerationTest {
-	
+
 	@Mock
 	private ScreenGeneratorService screenGeneratorService;
 	@Mock
