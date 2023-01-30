@@ -26,6 +26,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.TimeZone;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.context.config.ConfigDataLocationNotFoundException;
 import org.springframework.boot.context.config.ConfigDataNotFoundException;
@@ -33,6 +35,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.PathVariable;
 
 import com.aiotal.clientlib.authentication.util.Utils;
+import com.epsoft.ezflow.program.controller.ScreenGeneratorController;
 import com.epsoft.ezflow.program.model.DbConnection;
 import com.epsoft.ezflow.program.model.RequestPayLoad;
 import com.epsoft.ezflow.program.model.ScreenTable;
@@ -45,6 +48,8 @@ import lombok.extern.slf4j.Slf4j;
 @Service
 public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 
+	public static Logger LOGGER = LogManager.getLogger(ScreenGeneratorServiceImpl.class);
+	
 	@Autowired
 	ScreenTableRepo screenTableRepo;
 
@@ -613,8 +618,15 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 
 	@Override
 	public List<Map<String, Object>> getAllOrgData() {
-		// TODO Auto-generated method stub
-		return screenTableRepo.getAllOrgData();
+		LOGGER.debug("List of getAllOrgData method started");
+		List<Map<String, Object>> data = null;
+		try {
+			data = screenTableRepo.getAllOrgData();
+		} catch (Exception e) {
+			LOGGER.error("Exception occured while fetching data" + e.getMessage());
+			LOGGER.debug("response" + e.getMessage());
+		}
+		return data;
 	}
 
 }

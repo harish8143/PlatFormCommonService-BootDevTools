@@ -4,6 +4,8 @@ import java.sql.SQLException;
 import java.util.List;
 import java.util.Map;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -21,10 +23,14 @@ import com.epsoft.ezflow.program.model.RequestPayLoad;
 import com.epsoft.ezflow.program.model.ScreenTable;
 import com.epsoft.ezflow.program.service.ScreenGeneratorService;
 
+
 @CrossOrigin
 @RestController
 @RequestMapping("/platform-service/screenGenerator")
 public class ScreenGeneratorController {
+	
+	public static Logger LOGGER = LogManager.getLogger(ScreenGeneratorController.class);
+	
 	@Autowired
 	ScreenGeneratorService screenGeneratorService;
 
@@ -202,9 +208,19 @@ public class ScreenGeneratorController {
 	}
 
 	@GetMapping("/get-allorgtenent-data")
-	public ResponseEntity<?> getallOrgData() {
-		List<Map<String, Object>> data = screenGeneratorService.getAllOrgData();
-		return ResponseEntity.ok(data);
+	   public List<Map<String, Object>> getallOrgData() {
+		LOGGER.debug("start of getAllOrgTenent-table");
+		 List<Map<String, Object>> response = null;
+		try {
+			response = screenGeneratorService.getAllOrgData();
+			LOGGER.info("ORG Table response : " + response);
+			LOGGER.debug("End of ORG Table response");
+		} catch (Exception e) {
+			LOGGER.error("Exception occured while fetching data" + e.getMessage());
+			LOGGER.debug("response" + e.getMessage());
+		}
+		 return response;
 	}
+
 
 }
