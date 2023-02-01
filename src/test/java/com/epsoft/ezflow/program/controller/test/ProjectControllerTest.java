@@ -4,6 +4,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.when;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 
 import org.junit.jupiter.api.Test;
@@ -58,6 +60,41 @@ public class ProjectControllerTest {
 	        assertEquals(HttpStatus.OK, response.getStatusCode());
 	        assertEquals(Constants.RECORD_NOT_FOUND, response.getBody());
 	    }
+	    
+	    @Test
+	    public void testGetAllProjectsByDept_success() {
+	    	String timezone = "UTC";
+	    	String roles = "user";
+	    	String name = "John Doe";
+	    	String email = "john.doe@example.com";
+	    	List<Object> projects = new ArrayList<>();
+	    	projects.add(new Object());
+	    	when(projectService.fetchAllByDept(timezone, roles, name, email)).thenReturn(projects);
+
+	        // when
+	    	ResponseEntity<?> response = projectController.fetchAllProjectsByDept(timezone, roles, name, email);
+	        // then
+	        assertEquals(HttpStatus.OK, response.getStatusCode());
+	        assertEquals(projects, response.getBody());
+	    }
+
+	    @Test
+	    public void testGetAllProjectsByDept_exception() {
+	    	String timezone = "UTC";
+	    	String roles = "user";
+	    	String name = "John Doe";
+	    	String email = "john.doe@example.com";
+	        when(projectService.fetchAllByDept(timezone, roles, name, email)).thenThrow(new IllegalArgumentException("Error occured while fetching programs"));
+
+	        // when
+	        ResponseEntity<?> response = projectController.fetchAllProjectsByDept(timezone, roles, name, email);
+
+	        // then
+	        assertEquals(HttpStatus.OK, response.getStatusCode());
+	        assertEquals(Constants.RECORD_NOT_FOUND, response.getBody());
+	    }
+	    
+	    
 	    
 	    
 	    
