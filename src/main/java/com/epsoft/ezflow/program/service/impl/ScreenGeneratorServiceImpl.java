@@ -154,14 +154,15 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 
 			int res = st.executeUpdate(Query3);
 		}
+		
 
-		String result = "Failed to update";
-		rs = 0;
+		String result = null;
 		if (rs > 0) {
-			result = "fields updated successfully";
+			 result = "Fields Updated Successfully";
 		} else {
-			log.info("Data Not updated successfully ");
-			throw new NullPointerException("Data Not found");
+			 result = "Data Not updated Successfully";
+			log.info("Data Not updated Successfully ");
+			throw new NullPointerException("Data Not Found");
 		}
 		st.close();
 		con.close();
