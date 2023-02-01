@@ -6,7 +6,15 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.slf4j.Logger;
 
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.mockito.Mockito.when;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import com.epsoft.ezflow.program.controller.ScreenGeneratorController;
 import com.epsoft.ezflow.program.model.ScreenTable;
 import com.epsoft.ezflow.program.repository.ScreenTableRepo;
@@ -20,7 +28,10 @@ public class ScreenGenerationTest {
 	private ScreenGeneratorService screenGeneratorService;
 	@Mock
 	ScreenTableRepo screenTableRepo;
-
+	  @Mock
+	  private Logger LOGGER;
+	  
+	  private List<Map<String, Object>> expectedResponse;
 	@Mock
 	ScreenTable screenTable;
 
@@ -84,4 +95,20 @@ public class ScreenGenerationTest {
 			e.printStackTrace();
 		}
 	}
+	@Test
+    public void testGetAllOrgData_success() {
+      try {
+        screenGeneratorController.getallOrgData();
+    } catch (Exception e) {
+      LOGGER.error("testGetAllOrgData_success:" + e);
+      e.printStackTrace();
+    }
+    }  
+ 
+ @Test
+    public void testGetallOrgData_Exception() {
+      when(screenGeneratorService.getAllOrgData()).thenThrow(new RuntimeException("Test Exception"));
+      List<Map<String, Object>> response = screenGeneratorController.getallOrgData();
+      assertNotNull(response);
+    }
 }
