@@ -8,6 +8,7 @@ import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.epsoft.ezflow.program.exception.Constants;
 import com.epsoft.ezflow.program.exception.ProgramErrorCodes;
 import com.epsoft.ezflow.program.model.ChatMessage;
 import com.epsoft.ezflow.program.model.Projects;
@@ -27,27 +28,30 @@ public class ChatServiceImpl implements ChatServcie {
 		List<ChatMessage> chatMessage = new ArrayList<>();
 
 		try {
-			chatMessage = chatRepository.getAllChatDataOfProject(projectId,limit);
+			chatMessage = chatRepository.getAllChatDataOfProject(projectId, limit);
 
 		} catch (Exception e) {
 			log.error("There is an error while fetching the chat data" + e.getMessage());
-
 		}
 
 		return chatMessage;
 	}
-		
+
 	@Override
+
 	public Map<String, Object> saveChatData(ChatMessage chatMessage) {
 
 		Map<String, Object> response = new HashMap<>();
+		ChatMessage savedChatMsg = null;
 
 		try {
-			response = (Map<String, Object>) chatRepository.save(chatMessage);
+			savedChatMsg = chatRepository.save(chatMessage);
+			if (savedChatMsg != null) {
+				response.put(Constants.MESSAGE, Constants.CHAT_MESSAGE);
+			}
 		} catch (Exception e) {
-			log.error("There is an error while saving the chat data" + e.getMessage());
-			return response;
-
+			log.error("There is an error while saving the chat message" + e.getMessage());
+			response.put(Constants.MESSAGE, Constants.CHAT_MESSAGE_FAILURE);
 		}
 		return response;
 	}

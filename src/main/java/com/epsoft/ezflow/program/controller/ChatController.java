@@ -33,38 +33,38 @@ import lombok.extern.log4j.Log4j2;
 @Log4j2
 @RequestMapping("/platform-service/chat-message")
 public class ChatController {
-	
+
 	@Autowired
 	ChatServcie chatServcie;
-	
-	
+
 	@MessageMapping("/chat.send")
 	@SendTo("/topic/public")
 	public ChatMessage sendMessage(@RequestBody ChatMessage chatMessage) {
 		return chatMessage;
 	}
-	
-	
+
 	@GetMapping(value = "/getChatData/{projectId}/{limit}")
 	public ResponseEntity<?> getChatData(@PathVariable Long projectId, @PathVariable Long limit) {
-		
+
 		List<ChatMessage> chatMessage = new ArrayList<>();
 		try {
-			chatMessage = chatServcie.getAllChatDataOfProject(projectId,limit);
+			chatMessage = chatServcie.getAllChatDataOfProject(projectId, limit);
 		} catch (Exception e) {
 			log.error("Error occured while fetching the chat data" + e.getMessage());
 			return new ResponseEntity<>(Constants.RECORD_NOT_FOUND, HttpStatus.OK);
 		}
 		return new ResponseEntity<>(chatMessage, HttpStatus.OK);
 	}
-	
-	
-	
+
 	@PostMapping(value = "/saveChatData")
 	public ResponseEntity<Map<String, Object>> saveChatData(@RequestBody ChatMessage chatMessage) {
 		Map<String, Object> response = new HashMap<>();
-		response = chatServcie.saveChatData(chatMessage);
-		return new ResponseEntity<Map<String, Object>>(response, HttpStatus.OK);
+		try {
+			response = chatServcie.saveChatData(chatMessage);
+			return new ResponseEntity<Map<String, Object>>(response, HttpStatus.OK);
+		} catch (Exception e) {
+			response.put("Error occured while  saving the chat message", e.getMessage());
+			return new ResponseEntity<Map<String, Object>>(response, HttpStatus.INTERNAL_SERVER_ERROR);
+		}
 	}
-
 }
