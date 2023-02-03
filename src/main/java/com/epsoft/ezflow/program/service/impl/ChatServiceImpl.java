@@ -1,5 +1,6 @@
 package com.epsoft.ezflow.program.service.impl;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -42,6 +43,10 @@ public class ChatServiceImpl implements ChatServcie {
 	public Map<String, Object> saveChatData(ChatMessage chatMessage) {
 
 		Map<String, Object> response = new HashMap<>();
+		LocalDateTime now = LocalDateTime.now();
+		System.out.println(now);
+		chatMessage.setCreatedTimestamp(now);
+		System.out.println(chatMessage);
 		ChatMessage savedChatMsg = null;
 
 		try {
