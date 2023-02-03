@@ -1,6 +1,7 @@
 package com.epsoft.ezflow.program.service.impl;
 
-import static org.mockito.ArgumentMatchers.nullable;
+import java.io.File;
+import java.io.IOException;
 
 //public class ScreenGeneratorServiceImpl {
 //
@@ -9,7 +10,6 @@ import static org.mockito.ArgumentMatchers.nullable;
 //package com.aiotal.registration.userregistration.services;
 
 import java.sql.Connection;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
@@ -25,17 +25,20 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.TimeZone;
+import java.util.UUID;
 
+import org.apache.commons.io.FileUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.context.config.ConfigDataLocationNotFoundException;
-import org.springframework.boot.context.config.ConfigDataNotFoundException;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.core.io.Resource;
+import org.springframework.jdbc.datasource.init.DatabasePopulatorUtils;
+import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.PathVariable;
 
-import com.aiotal.clientlib.authentication.util.Utils;
-import com.epsoft.ezflow.program.controller.ScreenGeneratorController;
 import com.epsoft.ezflow.program.model.DbConnection;
 import com.epsoft.ezflow.program.model.RequestPayLoad;
 import com.epsoft.ezflow.program.model.ScreenTable;
@@ -49,7 +52,7 @@ import lombok.extern.slf4j.Slf4j;
 public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 
 	public static Logger LOGGER = LogManager.getLogger(ScreenGeneratorServiceImpl.class);
-	
+
 	@Autowired
 	ScreenTableRepo screenTableRepo;
 
@@ -154,13 +157,12 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 
 			int res = st.executeUpdate(Query3);
 		}
-		
 
 		String result = null;
 		if (rs > 0) {
-			 result = "Fields Updated Successfully";
+			result = "Fields Updated Successfully";
 		} else {
-			 result = "Data Not updated Successfully";
+			result = "Data Not updated Successfully";
 			log.info("Data Not updated Successfully ");
 			throw new NullPointerException("Data Not Found");
 		}
@@ -205,30 +207,65 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 			Connection con = dbConnection.getConnection();
 			Statement st = con.createStatement();
 			ResultSet resultSet = st.executeQuery(Querry);
-			ResultSetMetaData metaData = resultSet.getMetaData();
-			int column2111 = metaData.getColumnCount();
-			List<Object> list2111 = new LinkedList<>();
-			while (resultSet.next()) {
-				for (int s = 1; s <= column2111; s++) {
-					String colunName = resultSet.getString(s);
-					list2111.add(colunName);
-				}
-			}
-			String id = list2111.get(0).toString();
 
-			
+			/*
+			 * Create the schema into org_tenant table
+			 */
 			if (TableName.contentEquals("org_tenant")) {
 
-				String Query3 = ("UPDATE \"" + tenantId + "\".\"" + TableName + "\"\r\n" + "	SET created_by='"
+				ResultSetMetaData metaData = resultSet.getMetaData();
+				int column = metaData.getColumnCount();
+				List<Object> lists = new LinkedList<>();
+				while (resultSet.next()) {
+					for (int s = 1; s <= column; s++) {
+						String colunName = resultSet.getString(s);
+						lists.add(colunName);
+					}
+				}
+				String id = lists.get(0).toString();
+				UUID schemaId = UUID.randomUUID();
+				log.info("Tenant Id is:" + schemaId.toString());
+				if (schemaId.toString() != null) {
+
+					String tenantstring = schemaId.toString();
+
+					try {
+						Resource resource = new ClassPathResource("/data.sql");
+						File file = new File("tmp.sql");
+						FileUtils.copyInputStreamToFile(resource.getInputStream(), file);
+						String content = FileUtils.readFileToString(file, "UTF-8");
+						content = content.replaceAll("##SCHEMA_NAME##", '"' + tenantstring + '"');
+						content = content.replaceAll("bottenantid", tenantstring);
+						String absolutePath = file.getAbsolutePath();
+						File tempFile = new File(absolutePath.replaceAll("tmp.sql", tenantstring + ".sql"));
+						FileUtils.writeStringToFile(tempFile, content, "UTF-8");
+					} catch (IOException e) {
+						throw new RuntimeException("Generating file failed", e);
+					}
+
+					ResourceDatabasePopulator populator = null;
+					if ("true" != null && "true".contains("true")) {
+						populator = new ResourceDatabasePopulator(new FileSystemResource(tenantstring + ".sql"));
+					} else {
+						populator = new ResourceDatabasePopulator(
+								new FileSystemResource("/workspace/" + tenantstring + ".sql"));
+					}
+
+					DatabasePopulatorUtils.execute(populator, dbConnection.getDatasoureConfig(tenantstring));
+					log.info("Successfully Created Schema And Tables");
+				}
+
+				String Query1 = ("UPDATE \"" + tenantId + "\".\"" + TableName + "\"\r\n" + "	SET created_by='"
 						+ createdBy + "', created_ts='"
-						+ (LocalDateTime.ofInstant(Instant.now(), ZoneId.of("UTC"))).toString() + "' \r\n"
-						+ "	WHERE id=" + id + "");
-				int rs = st.executeUpdate(Query3);
+						+ (LocalDateTime.ofInstant(Instant.now(), ZoneId.of("UTC"))).toString() + "',tenant_id ='"
+						+ schemaId.toString() + "' \r\n" + "	WHERE id=" + id + "");
+				int rs = st.executeUpdate(Query1);
 				if (rs > 0) {
 					log.info("Inserted Succesfully");
 
 				} else {
 					log.info("Data Not Inserted Succesfully");
+					throw new NullPointerException("Data Not Inserted Succesfully");
 				}
 			}
 
