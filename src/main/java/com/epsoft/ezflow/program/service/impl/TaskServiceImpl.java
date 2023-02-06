@@ -420,6 +420,8 @@ public class TaskServiceImpl implements TaskService {
 		if (tasks != null) {
 
 			tasks.forEach(x -> {
+				x.setComments(null);
+				x.setHistory(null);
 				try {
 					x.setLastModifiedTimestamp(
 							TimezoneConverter.getLocalDateTime(x.getLastModifiedTimestamp(), timezone));
