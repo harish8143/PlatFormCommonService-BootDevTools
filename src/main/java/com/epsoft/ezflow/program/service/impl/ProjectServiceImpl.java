@@ -383,6 +383,8 @@ public class ProjectServiceImpl implements ProjectService {
 			programs = programsRepository.findByNameAndProcess(name, processNames);
 			programs.forEach(x -> {
 				x.setProject(null);
+				x.setExistingprojects(null);
+				
 				x.setType("Program");
 			});
 			// -- optimizing it to comment unwanted fields, need to remove it in future
@@ -478,6 +480,9 @@ public class ProjectServiceImpl implements ProjectService {
 		else if (roles.contains("System Admin")) {
 			projects = projectsRepository.findAll();
 			projects.forEach(x -> {
+				x.setResource(null);
+				x.setResources(null);
+				x.setTasks(null);
 				if (x.getProgram() != null)
 					x.setType("Project");
 				/*try {
@@ -492,6 +497,8 @@ public class ProjectServiceImpl implements ProjectService {
 			});
 			programs = programsRepository.findAll();
 			programs.forEach(x -> {
+				x.setProject(null);
+				x.setExistingprojects(null);
 				x.setType("Program");
 				/*try {
 					x.setLastModifiedTimestamp(
