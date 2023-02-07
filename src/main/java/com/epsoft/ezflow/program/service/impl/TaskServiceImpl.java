@@ -492,5 +492,54 @@ public class TaskServiceImpl implements TaskService {
 	}
 
 	
+	
+	
+	
+	@Override
+	public List<Tasks> findTaskByProjectIdAndTaskId(Long projectId,Long taskId, String timezone) throws Exception {
+		List<Tasks> task = tasksRepository.findTaskByProjectIdAndTaskId(projectId,taskId);
+
+		if (task != null) {
+
+			task.forEach(x -> {
+				try {
+					x.setLastModifiedTimestamp(
+							TimezoneConverter.getLocalDateTime(x.getLastModifiedTimestamp(), timezone));
+					x.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(x.getCreatedTimestamp(), timezone));
+					x.getComments().forEach(c -> {
+						try {
+							c.setCreatedTimestamp(
+									TimezoneConverter.getLocalDateTime(c.getCreatedTimestamp(), timezone));
+							c.setLastModifiedTimestamp(
+									TimezoneConverter.getLocalDateTime(c.getLastModifiedTimestamp(), timezone));
+						} catch (Exception e) {
+							//e.printStackTrace();
+							log.error("Error occured while converting timestamp in fetchAll comments");
+						}
+					});
+					x.getHistory().forEach(h -> {
+						try {
+							h.setCreatedTimestamp(
+									TimezoneConverter.getLocalDateTime(h.getCreatedTimestamp(), timezone));
+							h.setLastModifiedTimestamp(
+									TimezoneConverter.getLocalDateTime(h.getLastModifiedTimestamp(), timezone));
+						} catch (Exception e) {
+							//e.printStackTrace();
+							log.error("Error occured while converting timestamp in fetchAll history");
+						}
+
+					});
+				} catch (Exception e) {
+					//e.printStackTrace();
+					log.error("Error occured while converting timestamp in fetchAll tasks");
+				}
+			});
+
+		}
+
+		return task;
+	}
+	
+	
 
 }

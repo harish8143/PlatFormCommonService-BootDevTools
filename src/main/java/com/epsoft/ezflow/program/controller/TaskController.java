@@ -119,5 +119,15 @@ public class TaskController {
 	public static LocalDateTime getCurrentTime() {
 		return LocalDateTime.now(ZoneId.of("UTC"));
 	}
+	
+	
+	
+	@GetMapping(value = "/findTaskByProjectIdAndTaskId")
+	public ResponseEntity<?> fetchTaskByProjectIdAndTaskId(Long projectId, Long taskId, @RequestHeader String timezone) throws Exception {
+		List<Tasks> response = new ArrayList<Tasks>();
+		response = taskService.findTaskByProjectIdAndTaskId(projectId,taskId,timezone);
+		return new ResponseEntity<>(response, HttpStatus.OK);
+
+	}
 
 }

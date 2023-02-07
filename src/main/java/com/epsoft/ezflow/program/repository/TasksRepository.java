@@ -60,5 +60,9 @@ public interface TasksRepository extends JpaRepository<Tasks, Long> {
 
 	@Query(value = "select * from tasks where task_name = ?1", nativeQuery = true)
 	public Tasks findbyTaskName(String taskName);
+	
+	
+	@Query(value = "select * from tasks where project_id = ?1 and id = ?2", nativeQuery = true)
+	public List<Tasks> findTaskByProjectIdAndTaskId(Long projectId, Long taskId);
 
 }
