@@ -17,3 +17,4 @@ spring:
       port: 8200
       scheme: https
       token: s.V1aa4Lw6EsUItoy8a7d5axv2
+      application-name: devDB
