@@ -68,4 +68,37 @@ public class TaskControllerTest {
 		assertEquals(Constants.RECORD_NOT_FOUND, result.getBody());
 	}
 
+	@Test
+	public void testFetchTaskByProjectIdAndTaskIdSuccess() throws Exception {
+		Long projectId = 1L;
+		Long taskId = 2L;
+		String timezone = "UTC";
+
+		List<Tasks> tasks = new ArrayList<>();
+		Tasks task = new Tasks();
+		task.setId(taskId);
+		task.setProjectId(projectId);
+		tasks.add(task);
+
+		when(taskService.findTaskByProjectIdAndTaskId(projectId, taskId, timezone)).thenReturn(tasks);
+
+		ResponseEntity<?> result = taskController.fetchTaskByProjectIdAndTaskId(projectId, taskId, timezone);
+
+		assertEquals(HttpStatus.OK, result.getStatusCode());
+		assertEquals(tasks, result.getBody());
+	}
+
+	@Test
+	public void testFetchTaskByProjectIdAndTaskIdNoDataFound() throws Exception {
+		Long projectId = 1L;
+		Long taskId = 2L;
+		String timezone = "UTC";
+		when(taskService.findTaskByProjectIdAndTaskId(projectId, taskId, timezone)).thenReturn(new ArrayList<>());
+
+		ResponseEntity<?> result = taskController.fetchTaskByProjectIdAndTaskId(projectId, taskId, timezone);
+
+		assertEquals(HttpStatus.OK, result.getStatusCode());
+		assertEquals(new ArrayList<>(), result.getBody());
+	}
+
 }
