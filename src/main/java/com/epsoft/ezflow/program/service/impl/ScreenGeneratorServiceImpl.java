@@ -1,5 +1,7 @@
 package com.epsoft.ezflow.program.service.impl;
 
+import static org.mockito.ArgumentMatchers.intThat;
+
 import java.io.File;
 import java.io.IOException;
 
@@ -20,6 +22,7 @@ import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.Calendar;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedList;
 import java.util.List;
@@ -652,19 +655,35 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 	public List<Map<String, Object>> getDashboardData() {
 		// TODO Auto-generated method stub
 		return screenTableRepo.getDashboardData();
-	}
-
-	@Override
-	public List<Map<String, Object>> getAllOrgData() {
-		LOGGER.debug("List of getAllOrgData method started");
-		List<Map<String, Object>> data = null;
-		try {
-			data = screenTableRepo.getAllOrgData();
-		} catch (Exception e) {
-			LOGGER.error("Exception occured while fetching data" + e.getMessage());
-			LOGGER.debug("response" + e.getMessage());
 		}
+
+	
+	
+	@Override
+	public List<Map> getAllOrgData() throws ClassNotFoundException, SQLException {
+		// TODO Auto-generated method stub
+		LOGGER.debug("List of getAllOrgData method started");
+		List<Map> data = new LinkedList<Map>();
+		String query= "SELECT * FROM \"28b22b35-9dc5-4860-b5b5-559855d9618c\".\"org_tenant\"";
+		Statement stmtStatement = dbConnection.getConnection().createStatement();
+		ResultSet resultSet = stmtStatement.executeQuery(query);
+		ResultSetMetaData metaData = resultSet.getMetaData();
+		int colum = metaData.getColumnCount();
+		while(resultSet.next()) {
+			Map obj = new LinkedHashMap();
+			for(int i=1;i<colum;i++) {
+				String columnValue = resultSet.getString(i);
+				obj.put(metaData.getColumnName(i), columnValue);
+			}
+			data.add(obj);
+		}
+		stmtStatement.close();
+		resultSet.close();
 		return data;
 	}
+
+
+
+	
 
 }
