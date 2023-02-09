@@ -1,5 +1,6 @@
 package com.epsoft.ezflow.program.service;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -50,6 +51,8 @@ public interface ProjectService {
 	Object getProjectsByProgramId(Long programId);
 
 	List<Projects> fetchAllByProgramId(Long programId, String timezone) throws Exception;
+
+	HashMap<String, Integer> getProjectsStatus(String roles, String name, String email);
 
 }
 
