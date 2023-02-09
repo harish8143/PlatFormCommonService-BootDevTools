@@ -323,6 +323,7 @@ public class ProjectServiceImpl implements ProjectService {
 	}
 	
 	//Project Status
+	
 		public HashMap<String, Integer> getProjectsStatus(String roles, String name, String email)
 				throws Exception {
 
