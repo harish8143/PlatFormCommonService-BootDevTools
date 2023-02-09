@@ -4,7 +4,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.when;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -100,5 +102,35 @@ public class TaskControllerTest {
 		assertEquals(HttpStatus.OK, result.getStatusCode());
 		assertEquals(new ArrayList<>(), result.getBody());
 	}
+	
+	
+	@Test
+	public void testCreateTaskSuccess() {
+		Tasks task = new Tasks();
+		Map<String, Object> response = new HashMap<>();
+		response.put("status", "success");
+
+		when(taskService.saveTask(task)).thenReturn(response);
+
+		ResponseEntity<Map<String, Object>> result = taskController.createTask(task);
+
+		assertEquals(HttpStatus.OK, result.getStatusCode());
+		assertEquals(response, result.getBody());
+	}
+
+	@Test
+	public void testCreateTaskFailure() {
+		Tasks task = new Tasks();
+		Map<String, Object> response = new HashMap<>();
+		response.put("status", "failure");
+
+		when(taskService.saveTask(task)).thenReturn(response);
+
+		ResponseEntity<Map<String, Object>> result = taskController.createTask(task);
+
+		assertEquals(HttpStatus.OK, result.getStatusCode());
+		assertEquals(response, result.getBody());
+	}
+
 
 }
