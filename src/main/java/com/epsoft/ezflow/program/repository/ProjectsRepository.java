@@ -78,5 +78,20 @@ public interface ProjectsRepository extends JpaRepository<Projects, Long> {
 	@Query(value = "SELECT count(*) FROM projects where created_by =?1", nativeQuery = true)
 	public int getCreatedProjectCount(String userName);
 	
+	@Query(value = "select * from tasks where status IN ('In Progress', 'In review')", nativeQuery = true)
+	public List<Integer> findByStatusActive();
+	
+	@Query(value = "select Count(*) from tasks where status IN ('Done')", nativeQuery = true)
+	public List<Integer> findByStatusCompleted();
+	
+	@Query(value = "select * from tasks where current_date>end_date", nativeQuery = true)
+	public List<Integer> findByStatusDelayedTask();
+	
+	@Query(value = "select * FROM files_metadata", nativeQuery = true)
+	public List<Integer> findByUploadedDocuments();
+	
+	@Query(value = "select resources FROM projects", nativeQuery = true)
+	public List<Integer> findByUsersOnboarded();
+	
 	
 }

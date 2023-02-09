@@ -321,6 +321,28 @@ public class ProjectServiceImpl implements ProjectService {
 		}
 		return map;
 	}
+	
+	//Project Status
+	
+		public HashMap<String, Integer> getProjectsStatus(String roles, String name, String email)
+				throws Exception {
+
+			HashMap<String, Integer> map = new HashMap<>();
+			if (roles != null && roles.contains("Process Owner")) {
+				List<Integer> activeTasks = projectsRepository.findByStatusActive();
+				map.put("Active Task", activeTasks.size());
+				List<Integer> completedTasks = projectsRepository.findByStatusCompleted();
+				map.put("Completed Task", completedTasks.size());
+				List<Integer> delayedTasks = projectsRepository.findByStatusDelayedTask();
+				map.put("Delayed Task", delayedTasks.size());
+				List<Integer> Documents = projectsRepository.findByUploadedDocuments();
+				map.put("Documents", Documents.size());
+				List<Integer> usersOnboarded = projectsRepository.findByUsersOnboarded();
+				map.put("Users Onboarded", usersOnboarded.size());
+				map.put("Pending Approvals", 02);
+			}
+			return map;
+		}
 
 	@Override
 	public List<Object> fetchAllByDept(String timezone, String roles, String name, String email) {
