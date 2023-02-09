@@ -47,6 +47,7 @@ public class ScreenControllerTest {
     }
     
     
+   
     @Test
     public void testgetallOrdgtabledata1() throws Exception {
     	Long id = 1L;

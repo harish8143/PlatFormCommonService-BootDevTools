@@ -106,7 +106,7 @@ public class ScreenGenerationTest {
     }
     }  
  
- @Test
+	@Test
     public void testGetallOrgData_Exception() throws ClassNotFoundException, SQLException {
       when(screenGeneratorService.getAllOrgData()).thenThrow(new RuntimeException("Test Exception"));
       List<Map> response = screenGeneratorController.getallOrgData();
