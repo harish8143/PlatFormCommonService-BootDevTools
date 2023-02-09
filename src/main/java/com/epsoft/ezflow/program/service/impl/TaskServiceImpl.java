@@ -16,6 +16,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.stereotype.Service;
 
 import com.aiotal.clientlib.authentication.util.Utils;
+import com.epsoft.ezflow.program.config.ResponseCode;
 import com.epsoft.ezflow.program.config.TimezoneConverter;
 import com.epsoft.ezflow.program.exception.Constants;
 import com.epsoft.ezflow.program.exception.ProgramErrorCodes;
@@ -81,6 +82,10 @@ public class TaskServiceImpl implements TaskService {
 			tasksRepository.save(task);
 			addResourcetoProject(task.getProjectId(), task.getResources(), task.getId());
 			response.put(Constants.MESSAGE, Constants.TASK_CREATED);
+			response.put("code", ResponseCode.SUCCESS.getCode());	
+			response.put( "taskId"  ,task.getId() );
+			response.put( "taskName"  ,task.getTaskName());
+			
 		} catch (Exception e) {
 			//e.printStackTrace();
 			log.error("There is an error while creating task " + e.getMessage());
