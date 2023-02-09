@@ -11,6 +11,7 @@ import org.slf4j.Logger;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.Mockito.when;
 
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -106,9 +107,9 @@ public class ScreenGenerationTest {
     }  
  
  @Test
-    public void testGetallOrgData_Exception() {
+    public void testGetallOrgData_Exception() throws ClassNotFoundException, SQLException {
       when(screenGeneratorService.getAllOrgData()).thenThrow(new RuntimeException("Test Exception"));
-      List<Map<String, Object>> response = screenGeneratorController.getallOrgData();
+      List<Map> response = screenGeneratorController.getallOrgData();
       assertNotNull(response);
     }
 }
