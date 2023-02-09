@@ -62,12 +62,13 @@ public interface ScreenGeneratorService {
 
 	public List<ScreenTable> getScreenByScreenType(String screenType);
 	
+	public List<Map> getAllOrgData() throws ClassNotFoundException, SQLException;
 	
-
 	public List<Map<String, Object>> getKPIScreens();
 
 	public List<Map<String, Object>> getDashboardData();
 
-	public List<Map<String, Object>> getAllOrgData();
+
+	
 
 }

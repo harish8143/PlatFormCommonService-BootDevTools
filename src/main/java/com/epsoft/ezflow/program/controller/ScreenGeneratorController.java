@@ -208,11 +208,11 @@ public class ScreenGeneratorController {
 	}
 
 	@GetMapping("/get-allorgtenent-data")
-	   public List<Map<String, Object>> getallOrgData() {
+	public List<Map> getallOrgData() {
 		LOGGER.debug("start of getAllOrgTenent-table");
-		 List<Map<String, Object>> response = null;
+		List<Map> response = null;
 		try {
-			response = screenGeneratorService.getAllOrgData();
+		    response = screenGeneratorService.getAllOrgData();
 			LOGGER.info("ORG Table response : " + response);
 			LOGGER.debug("End of ORG Table response");
 		} catch (Exception e) {
@@ -221,6 +221,7 @@ public class ScreenGeneratorController {
 		}
 		 return response;
 	}
-
-
 }
+
+
+

@@ -1,0 +1,136 @@
+package com.epsoft.ezflow.program.controller.test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.when;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+
+import com.epsoft.ezflow.program.controller.TaskController;
+import com.epsoft.ezflow.program.exception.Constants;
+import com.epsoft.ezflow.program.model.Tasks;
+import com.epsoft.ezflow.program.service.TaskService;
+
+@SpringBootTest
+@ExtendWith(MockitoExtension.class)
+public class TaskControllerTest {
+
+	@Mock
+	private TaskService taskService;
+
+	@InjectMocks
+	private TaskController taskController;
+
+	@Test
+	public void testGetTask_success() {
+		Long projectId = 1L;
+		String timezone = "UTC";
+		List<Tasks> response = new ArrayList<Tasks>();
+		response.add(new Tasks());
+		try {
+			when(taskService.findTasksByProjectId(projectId, timezone)).thenReturn(response);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+
+		// when
+		ResponseEntity<?> result = taskController.fetchTask(projectId, timezone);
+		// then
+		assertEquals(HttpStatus.OK, result.getStatusCode());
+		assertEquals(response, result.getBody());
+	}
+
+	@Test
+	public void testGetTask_exception() {
+		Long projectId = 1L;
+		String timezone = "UTC";
+		try {
+			when(taskService.findTasksByProjectId(projectId, timezone))
+					.thenThrow(new IllegalArgumentException("Error occured while fetching programs"));
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+
+		// when
+		ResponseEntity<?> result = taskController.fetchTask(projectId, timezone);
+
+		// then
+		assertEquals(HttpStatus.OK, result.getStatusCode());
+		assertEquals(Constants.RECORD_NOT_FOUND, result.getBody());
+	}
+
+	@Test
+	public void testFetchTaskByProjectIdAndTaskIdSuccess() throws Exception {
+		Long projectId = 1L;
+		Long taskId = 2L;
+		String timezone = "UTC";
+
+		List<Tasks> tasks = new ArrayList<>();
+		Tasks task = new Tasks();
+		task.setId(taskId);
+		task.setProjectId(projectId);
+		tasks.add(task);
+
+		when(taskService.findTaskByProjectIdAndTaskId(projectId, taskId, timezone)).thenReturn(tasks);
+
+		ResponseEntity<?> result = taskController.fetchTaskByProjectIdAndTaskId(projectId, taskId, timezone);
+
+		assertEquals(HttpStatus.OK, result.getStatusCode());
+		assertEquals(tasks, result.getBody());
+	}
+
+	@Test
+	public void testFetchTaskByProjectIdAndTaskIdNoDataFound() throws Exception {
+		Long projectId = 1L;
+		Long taskId = 2L;
+		String timezone = "UTC";
+		when(taskService.findTaskByProjectIdAndTaskId(projectId, taskId, timezone)).thenReturn(new ArrayList<>());
+
+		ResponseEntity<?> result = taskController.fetchTaskByProjectIdAndTaskId(projectId, taskId, timezone);
+
+		assertEquals(HttpStatus.OK, result.getStatusCode());
+		assertEquals(new ArrayList<>(), result.getBody());
+	}
+	
+	
+	@Test
+	public void testCreateTaskSuccess() {
+		Tasks task = new Tasks();
+		Map<String, Object> response = new HashMap<>();
+		response.put("status", "success");
+
+		when(taskService.saveTask(task)).thenReturn(response);
+
+		ResponseEntity<Map<String, Object>> result = taskController.createTask(task);
+
+		assertEquals(HttpStatus.OK, result.getStatusCode());
+		assertEquals(response, result.getBody());
+	}
+
+	@Test
+	public void testCreateTaskFailure() {
+		Tasks task = new Tasks();
+		Map<String, Object> response = new HashMap<>();
+		response.put("status", "failure");
+
+		when(taskService.saveTask(task)).thenReturn(response);
+
+		ResponseEntity<Map<String, Object>> result = taskController.createTask(task);
+
+		assertEquals(HttpStatus.OK, result.getStatusCode());
+		assertEquals(response, result.getBody());
+	}
+
+
+}

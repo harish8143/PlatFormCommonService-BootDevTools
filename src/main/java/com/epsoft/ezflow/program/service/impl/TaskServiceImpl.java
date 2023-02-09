@@ -16,6 +16,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.stereotype.Service;
 
 import com.aiotal.clientlib.authentication.util.Utils;
+import com.epsoft.ezflow.program.config.ResponseCode;
 import com.epsoft.ezflow.program.config.TimezoneConverter;
 import com.epsoft.ezflow.program.exception.Constants;
 import com.epsoft.ezflow.program.exception.ProgramErrorCodes;
@@ -81,6 +82,10 @@ public class TaskServiceImpl implements TaskService {
 			tasksRepository.save(task);
 			addResourcetoProject(task.getProjectId(), task.getResources(), task.getId());
 			response.put(Constants.MESSAGE, Constants.TASK_CREATED);
+			response.put("code", ResponseCode.SUCCESS.getCode());	
+			response.put( "taskId"  ,task.getId() );
+			response.put( "taskName"  ,task.getTaskName());
+			
 		} catch (Exception e) {
 			//e.printStackTrace();
 			log.error("There is an error while creating task " + e.getMessage());
@@ -420,6 +425,8 @@ public class TaskServiceImpl implements TaskService {
 		if (tasks != null) {
 
 			tasks.forEach(x -> {
+				x.setComments(null);
+				x.setHistory(null);
 				try {
 					x.setLastModifiedTimestamp(
 							TimezoneConverter.getLocalDateTime(x.getLastModifiedTimestamp(), timezone));
@@ -489,6 +496,55 @@ public class TaskServiceImpl implements TaskService {
 		return list;
 	}
 
+	
+	
+	
+	
+	@Override
+	public List<Tasks> findTaskByProjectIdAndTaskId(Long projectId,Long taskId, String timezone) throws Exception {
+		List<Tasks> task = tasksRepository.findTaskByProjectIdAndTaskId(projectId,taskId);
+
+		if (task != null) {
+
+			task.forEach(x -> {
+				try {
+					x.setLastModifiedTimestamp(
+							TimezoneConverter.getLocalDateTime(x.getLastModifiedTimestamp(), timezone));
+					x.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(x.getCreatedTimestamp(), timezone));
+					x.getComments().forEach(c -> {
+						try {
+							c.setCreatedTimestamp(
+									TimezoneConverter.getLocalDateTime(c.getCreatedTimestamp(), timezone));
+							c.setLastModifiedTimestamp(
+									TimezoneConverter.getLocalDateTime(c.getLastModifiedTimestamp(), timezone));
+						} catch (Exception e) {
+							//e.printStackTrace();
+							log.error("Error occured while converting timestamp in fetchAll comments");
+						}
+					});
+					x.getHistory().forEach(h -> {
+						try {
+							h.setCreatedTimestamp(
+									TimezoneConverter.getLocalDateTime(h.getCreatedTimestamp(), timezone));
+							h.setLastModifiedTimestamp(
+									TimezoneConverter.getLocalDateTime(h.getLastModifiedTimestamp(), timezone));
+						} catch (Exception e) {
+							//e.printStackTrace();
+							log.error("Error occured while converting timestamp in fetchAll history");
+						}
+
+					});
+				} catch (Exception e) {
+					//e.printStackTrace();
+					log.error("Error occured while converting timestamp in fetchAll tasks");
+				}
+			});
+
+		}
+
+		return task;
+	}
+	
 	
 
 }

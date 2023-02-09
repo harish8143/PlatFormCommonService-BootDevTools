@@ -75,9 +75,15 @@ public class TaskController {
 	}
 
 	@GetMapping(value = "/fetchTasksByProjectId")
-	public ResponseEntity<?> fetchTask(Long projectId,@RequestHeader String timezone) throws Exception {
+	public ResponseEntity<?> fetchTask(Long projectId,@RequestHeader String timezone) {
+		log.debug("START: fetchAllPrograms() method");
 		List<Tasks> response = new ArrayList<Tasks>();
-		response = taskService.findTasksByProjectId(projectId,timezone);
+		try {
+			response = taskService.findTasksByProjectId(projectId,timezone);
+		} catch (Exception e) {
+			log.error("Error occured while fetching programs" + e.getMessage());
+			return new ResponseEntity<>(Constants.RECORD_NOT_FOUND, HttpStatus.OK);
+		}
 		return new ResponseEntity<>(response, HttpStatus.OK);
 
 	}
@@ -112,6 +118,16 @@ public class TaskController {
 
 	public static LocalDateTime getCurrentTime() {
 		return LocalDateTime.now(ZoneId.of("UTC"));
+	}
+	
+	
+	
+	@GetMapping(value = "/findTaskByProjectIdAndTaskId")
+	public ResponseEntity<?> fetchTaskByProjectIdAndTaskId(@RequestParam Long projectId, @RequestParam Long taskId, @RequestHeader String timezone) throws Exception {
+		List<Tasks> response = new ArrayList<Tasks>();
+		response = taskService.findTaskByProjectIdAndTaskId(projectId,taskId,timezone);
+		return new ResponseEntity<>(response, HttpStatus.OK);
+
 	}
 
 }
