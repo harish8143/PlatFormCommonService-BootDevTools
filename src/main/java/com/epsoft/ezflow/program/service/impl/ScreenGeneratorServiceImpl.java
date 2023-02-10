@@ -664,7 +664,7 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 		// TODO Auto-generated method stub
 		LOGGER.debug("List of getAllOrgData method started");
 		List<Map> data = new LinkedList<Map>();
-		String query= "SELECT * FROM \"28b22b35-9dc5-4860-b5b5-559855d9618c\".\"org_tenant\"";
+		String query= "SELECT id, tenant_name, tenant_id, updated_by,created_by, created_ts  FROM \"28b22b35-9dc5-4860-b5b5-559855d9618c\".\"org_tenant\"";
 		Statement stmtStatement = dbConnection.getConnection().createStatement();
 		ResultSet resultSet = stmtStatement.executeQuery(query);
 		ResultSetMetaData metaData = resultSet.getMetaData();
