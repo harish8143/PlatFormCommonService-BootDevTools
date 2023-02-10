@@ -324,9 +324,10 @@ public class ProjectServiceImpl implements ProjectService {
 	
 	//Project Status
 	
-		public HashMap<String, Integer> getProjectsStatus(String roles, String name, String email)
+		public List<HashMap<String, Integer>> getProjectsStatus(String roles, String name, String email)
 				throws Exception {
 
+			List<HashMap<String, Integer>> response = new ArrayList<>();
 			HashMap<String, Integer> map = new HashMap<>();
 			if (roles != null && roles.contains("Process Owner")) {
 				List<Integer> activeTasks = projectsRepository.findByStatusActive();
@@ -340,8 +341,9 @@ public class ProjectServiceImpl implements ProjectService {
 				List<Integer> usersOnboarded = projectsRepository.findByUsersOnboarded();
 				map.put("Users Onboarded", usersOnboarded.size());
 				map.put("Pending Approvals", 02);
+				response.add(map);
 			}
-			return map;
+			return response;
 		}
 
 	@Override

@@ -52,7 +52,8 @@ public interface ProjectService {
 
 	List<Projects> fetchAllByProgramId(Long programId, String timezone) throws Exception;
 
-	HashMap<String, Integer> getProjectsStatus(String roles, String name, String email) throws Exception;
+	List<HashMap<String, Integer>> getProjectsStatus(String roles, String name, String email) throws Exception;
+
 
 }
 

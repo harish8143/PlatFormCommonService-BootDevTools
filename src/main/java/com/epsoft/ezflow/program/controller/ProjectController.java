@@ -255,8 +255,9 @@ public class ProjectController {
 	}
 	
 	//Projects Status
+
 		@GetMapping(value = "/getProjectsStatus")
-		public HashMap<String,Integer> getProjectsStatus(@RequestParam String roles, @RequestParam String name, @RequestParam String email) throws Exception {
+		public List<HashMap<String, Integer>> getProjectsStatus(@RequestParam String roles, @RequestParam String name, @RequestParam String email) throws Exception {
 			return projectService.getProjectsStatus(roles,name,email);
 		}
 
