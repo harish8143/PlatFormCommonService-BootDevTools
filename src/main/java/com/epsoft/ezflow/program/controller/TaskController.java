@@ -129,5 +129,12 @@ public class TaskController {
 		return new ResponseEntity<>(response, HttpStatus.OK);
 
 	}
+	
+	@PostMapping(value = "/insertTaskCategories")
+	public ResponseEntity<Map<String, Object>> insertTaskCategories(@RequestBody TaskCategory taskCategory) {
+		Map<String, Object> response = new HashMap<>();
+		response = taskService.insertTaskCategories(taskCategory);
+		return new ResponseEntity<Map<String, Object>>(response, HttpStatus.OK);
+	}
 
 }

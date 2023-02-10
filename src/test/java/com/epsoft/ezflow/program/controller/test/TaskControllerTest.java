@@ -19,6 +19,7 @@ import org.springframework.http.ResponseEntity;
 
 import com.epsoft.ezflow.program.controller.TaskController;
 import com.epsoft.ezflow.program.exception.Constants;
+import com.epsoft.ezflow.program.model.TaskCategory;
 import com.epsoft.ezflow.program.model.Tasks;
 import com.epsoft.ezflow.program.service.TaskService;
 
@@ -131,6 +132,42 @@ public class TaskControllerTest {
 		assertEquals(HttpStatus.OK, result.getStatusCode());
 		assertEquals(response, result.getBody());
 	}
+	
+	@Test
+	  public void testInsertTaskCategoriesSuccess() {
+	    TaskCategory taskCategory = new TaskCategory();
+	    taskCategory.setCategory("Test Category");
+
+	    Map<String, Object> responseData = new HashMap<>();
+	    responseData.put("status", "success");
+	    responseData.put("data", taskCategory);
+
+	    when(taskService.insertTaskCategories(taskCategory)).thenReturn(responseData);
+
+	    ResponseEntity<Map<String, Object>> response = taskController.insertTaskCategories(taskCategory);
+
+	    assertEquals(HttpStatus.OK, response.getStatusCode());
+	    assertEquals(responseData, response.getBody());
+	  }
+
+	  @Test
+	  public void testInsertTaskCategoriesFailure() {
+	    TaskCategory taskCategory = new TaskCategory();
+	    taskCategory.setCategory("Test Category");
+
+	    Map<String, Object> responseData = new HashMap<>();
+	    responseData.put("status", "failure");
+	    responseData.put("message", "Insertion failed");
+
+	    when(taskService.insertTaskCategories(taskCategory)).thenReturn(responseData);
+
+	    ResponseEntity<Map<String, Object>> response = taskController.insertTaskCategories(taskCategory);
+
+	    assertEquals(HttpStatus.OK, response.getStatusCode());
+	    assertEquals(responseData, response.getBody());
+	  }
+
+
 
 
 }

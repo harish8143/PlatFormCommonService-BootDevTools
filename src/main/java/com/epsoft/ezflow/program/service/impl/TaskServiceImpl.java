@@ -546,5 +546,54 @@ public class TaskServiceImpl implements TaskService {
 	}
 	
 	
+	@Override
+	public Map<String, Object> insertTaskCategories(TaskCategory taskCategory) {
+		Map<String, Object> response = new HashMap<>();
+		String userName = Utils.getUserName();
+		String category = taskCategory.getCategory();
+		
+		List<TaskCategory> list = taskCategoryRepo.findAll();
+		List<String> categoriesList = new ArrayList<>();
+		
+		list.forEach(x -> {
+			categoriesList.add(x.getCategory().toLowerCase());
+		});
+		
+		try {
+			if(!(categoriesList.contains(category.toLowerCase()))) {
+				
+				LocalDateTime modifiedTimestamp = getCurrentTime();
+				taskCategory.setCategory(taskCategory.getCategory());
+				taskCategory.setEmailId(taskCategory.getEmailId());
+				taskCategory.setCreatedBy(userName);
+				taskCategory.setLastModifiedBy(userName);
+				taskCategory.setCreatedTimestamp(modifiedTimestamp);
+				taskCategory.setLastModifiedTimestamp(modifiedTimestamp);
+				taskCategoryRepo.save(taskCategory);
+				response.put(Constants.MESSAGE, Constants.CATEGORY_CREATED);
+				response.put("code", ResponseCode.SUCCESS.getCode());
+			}
+			else {
+				log.error("The caterory is already exists" );
+				response.put("errorCode",ProgramErrorCodes.CATEGORY_EXISTED.getErrorCode() );
+				response.put("errorMessage",ProgramErrorCodes.CATEGORY_EXISTED.getErrorMsg() );
+			}
+		}
+			
+		catch(Exception e) {
+			log.error("There is an error while creating catergory " + e.getMessage());
+			response.put("errorCode", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorCode());
+			response.put("errorMessage", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorMsg());
+			return response;
+		
+		}
+		
+			
+		
+		return response;
+		
+		}
+
+	
 
 }
