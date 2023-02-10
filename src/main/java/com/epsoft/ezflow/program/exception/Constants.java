@@ -27,5 +27,6 @@ public class Constants {
    public static final String RPADESIGN_DELETION_FAILURE = "Error occured while deleting RpaDesign";
    public static final String CHAT_MESSAGE = "Chat Message Saved Successfully";
    public static final String CHAT_MESSAGE_FAILURE = "Error occured while saving the ChatMessage";
+   public static final String CATEGORY_CREATED = "Category Created Successfully !!";
 		   
 }
