@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.when;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -12,6 +13,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -31,6 +33,14 @@ public class ProjectControllerTest {
 
 	    @InjectMocks
 	    private ProjectController projectController;
+
+		private Throwable exception;
+
+		private String roles;
+
+		private String name;
+
+		private String email;
 
 	    @Test
 	    public void testGetProjectsByProjectId_success() {
@@ -93,6 +103,18 @@ public class ProjectControllerTest {
 	        assertEquals(HttpStatus.OK, response.getStatusCode());
 	        assertEquals(Constants.RECORD_NOT_FOUND, response.getBody());
 	    }
+	    
+	    @Test
+		public void getProjectsStatus() throws Exception {
+			
+			Mockito.when(exception.getMessage()).thenReturn("error message");
+	        List<HashMap<String, Integer>> response = projectController.getProjectsStatus(roles, name, email);;
+	        Map<String, Object> expectedResponse = new HashMap<>();
+	        expectedResponse.put("Error occured while saving the chat message", "error message");
+	        //assertEquals(expectedResponse, "{Error occured while saving the chat message=error message}");
+	       // assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
+	        
+		}
 	    
 	    
 	    
