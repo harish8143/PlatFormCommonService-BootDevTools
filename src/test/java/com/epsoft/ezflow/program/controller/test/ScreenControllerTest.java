@@ -47,11 +47,12 @@ public class ScreenControllerTest {
     }
     
     
+   
     @Test
     public void testgetallOrdgtabledata1() throws Exception {
     	Long id = 1L;
     	when(screenGeneratorServiceImpl.getAllOrgData()).thenThrow(new IllegalArgumentException("Error occured while fetching org_tenet data"));
-    	List<Map<String, Object>> response = screenGeneratorController.getallOrgData();
+    	List<Map> response = screenGeneratorController.getallOrgData();
     	HashMap<String, String> expected = new HashMap<>();
         equals(response);
     }
