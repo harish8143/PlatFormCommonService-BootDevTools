@@ -42,6 +42,8 @@ public class ProjectControllerTest {
 
 		private String email;
 
+		private Long projectId;
+
 	    @Test
 	    public void testGetProjectsByProjectId_success() {
 	    
@@ -105,10 +107,10 @@ public class ProjectControllerTest {
 	    }
 	    
 	    @Test
-		public void getProjectsStatus() throws Exception {
+		public void getQuickSnapshots() throws Exception {
 			
 			Mockito.when(exception.getMessage()).thenReturn("error message");
-	        List<HashMap<String, Integer>> response = projectController.getProjectsStatus(roles, name, email);;
+	        List<HashMap<String, Integer>> response = projectController.getQuickSnapshots(projectId, roles);;
 	        Map<String, Object> expectedResponse = new HashMap<>();
 	        expectedResponse.put("Error occured while saving the chat message", "error message");
 	        //assertEquals(expectedResponse, "{Error occured while saving the chat message=error message}");
