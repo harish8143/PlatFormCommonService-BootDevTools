@@ -324,21 +324,20 @@ public class ProjectServiceImpl implements ProjectService {
 	
 	//Project Status
 	
-		public List<HashMap<String, Integer>> getProjectsStatus(String roles, String name, String email)
-				throws Exception {
+		public List<HashMap<String, Integer>> getQuickSnapshots(Long projectId, String roles) {
 
 			List<HashMap<String, Integer>> response = new ArrayList<>();
 			HashMap<String, Integer> map = new HashMap<>();
 			if (roles != null && roles.contains("Process Owner")) {
-				List<Integer> activeTasks = projectsRepository.findByStatusActive();
+				List<Integer> activeTasks = projectsRepository.findByStatusActive(projectId);
 				map.put("Active Task", activeTasks.size());
-				List<Integer> completedTasks = projectsRepository.findByStatusCompleted();
+				List<Integer> completedTasks = projectsRepository.findByStatusCompleted(projectId);
 				map.put("Completed Task", completedTasks.size());
-				List<Integer> delayedTasks = projectsRepository.findByStatusDelayedTask();
+				List<Integer> delayedTasks = projectsRepository.findByStatusDelayedTask(projectId);
 				map.put("Delayed Task", delayedTasks.size());
-				List<Integer> Documents = projectsRepository.findByUploadedDocuments();
+				List<Integer> Documents = projectsRepository.findByUploadedDocuments(projectId);
 				map.put("Documents", Documents.size());
-				List<Integer> usersOnboarded = projectsRepository.findByUsersOnboarded();
+				List<Integer> usersOnboarded = projectsRepository.findByUsersOnboarded(projectId);
 				map.put("Users Onboarded", usersOnboarded.size());
 				map.put("Pending Approvals", 02);
 				response.add(map);
