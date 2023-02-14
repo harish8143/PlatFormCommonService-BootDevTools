@@ -324,11 +324,10 @@ public class ProjectServiceImpl implements ProjectService {
 	
 	//Project Status
 	
-		public List<HashMap<String, Integer>> getQuickSnapshots(Long projectId, String roles) {
+		public List<HashMap<String, Integer>> getQuickSnapshots(Long projectId) {
 
 			List<HashMap<String, Integer>> response = new ArrayList<>();
 			HashMap<String, Integer> map = new HashMap<>();
-			if (roles != null && roles.contains("Process Owner")) {
 				List<Integer> activeTasks = projectsRepository.findByStatusActive(projectId);
 				map.put("ActiveTask", activeTasks.size());
 				List<Integer> completedTasks = projectsRepository.findByStatusCompleted(projectId);
@@ -341,7 +340,6 @@ public class ProjectServiceImpl implements ProjectService {
 				map.put("UsersOnboarded", usersOnboarded.size());
 				map.put("PendingApprovals", 02);
 				response.add(map);
-			}
 			return response;
 		}
 
