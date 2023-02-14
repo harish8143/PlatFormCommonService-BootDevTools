@@ -324,24 +324,22 @@ public class ProjectServiceImpl implements ProjectService {
 	
 	//Project Status
 	
-		public List<HashMap<String, Integer>> getQuickSnapshots(Long projectId, String roles) {
+		public List<HashMap<String, Integer>> getQuickSnapshots(Long projectId) {
 
 			List<HashMap<String, Integer>> response = new ArrayList<>();
 			HashMap<String, Integer> map = new HashMap<>();
-			if (roles != null && roles.contains("Process Owner")) {
 				List<Integer> activeTasks = projectsRepository.findByStatusActive(projectId);
-				map.put("ActiveTask", activeTasks.size());
+				map.put("Active Task", activeTasks.size());
 				List<Integer> completedTasks = projectsRepository.findByStatusCompleted(projectId);
-				map.put("CompletedTask", completedTasks.size());
+				map.put("Completed Task", completedTasks.size());
 				List<Integer> delayedTasks = projectsRepository.findByStatusDelayedTask(projectId);
-				map.put("DelayedTask", delayedTasks.size());
+				map.put("Delayed Task", delayedTasks.size());
 				List<Integer> Documents = projectsRepository.findByUploadedDocuments(projectId);
 				map.put("Documents", Documents.size());
 				List<Integer> usersOnboarded = projectsRepository.findByUsersOnboarded(projectId);
-				map.put("UsersOnboarded", usersOnboarded.size());
-				map.put("PendingApprovals", 02);
+				map.put("Users Onboarded", usersOnboarded.size());
+				map.put("Pending Approvals", 02);
 				response.add(map);
-			}
 			return response;
 		}
 

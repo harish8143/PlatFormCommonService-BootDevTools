@@ -52,7 +52,7 @@ public interface ProjectService {
 
 	List<Projects> fetchAllByProgramId(Long programId, String timezone) throws Exception;
 
-	List<HashMap<String, Integer>> getQuickSnapshots(Long projectId, String roles) throws Exception;
+	List<HashMap<String, Integer>> getQuickSnapshots(Long projectId) throws Exception;
 
 }
 

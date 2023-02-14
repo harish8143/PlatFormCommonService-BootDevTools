@@ -257,8 +257,8 @@ public class ProjectController {
 	//Projects Status
 
 		@GetMapping(value = "/getQuickSnapshots")
-		public List<HashMap<String, Integer>> getQuickSnapshots(@RequestParam Long projectId, @RequestParam String roles) throws Exception {
-			return projectService.getQuickSnapshots(projectId, roles);
+		public List<HashMap<String, Integer>> getQuickSnapshots(@RequestParam Long projectId) throws Exception {
+			return projectService.getQuickSnapshots(projectId);
 		}
 
 	@PostMapping(value = "/addNewStatus")
