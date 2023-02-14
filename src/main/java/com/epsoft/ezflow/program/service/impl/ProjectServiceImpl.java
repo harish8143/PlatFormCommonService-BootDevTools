@@ -329,16 +329,16 @@ public class ProjectServiceImpl implements ProjectService {
 			List<HashMap<String, Integer>> response = new ArrayList<>();
 			HashMap<String, Integer> map = new HashMap<>();
 				List<Integer> activeTasks = projectsRepository.findByStatusActive(projectId);
-				map.put("Active Task", activeTasks.size());
+				map.put("ActiveTask", activeTasks.size());
 				List<Integer> completedTasks = projectsRepository.findByStatusCompleted(projectId);
-				map.put("Completed Task", completedTasks.size());
+				map.put("CompletedTask", completedTasks.size());
 				List<Integer> delayedTasks = projectsRepository.findByStatusDelayedTask(projectId);
-				map.put("Delayed Task", delayedTasks.size());
+				map.put("DelayedTask", delayedTasks.size());
 				List<Integer> Documents = projectsRepository.findByUploadedDocuments(projectId);
 				map.put("Documents", Documents.size());
 				List<Integer> usersOnboarded = projectsRepository.findByUsersOnboarded(projectId);
-				map.put("Users Onboarded", usersOnboarded.size());
-				map.put("Pending Approvals", 02);
+				map.put("UsersOnboarded", usersOnboarded.size());
+				map.put("PendingApprovals", 02);
 				response.add(map);
 			return response;
 		}
