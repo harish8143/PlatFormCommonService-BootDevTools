@@ -313,7 +313,6 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 
 				}
 				
-
 				String Query1 = ("UPDATE \"" + tenantId + "\".\"" + TableName + "\"\r\n" + "	SET created_by='"
 						+ createdBy + "', created_ts='"
 						+ (LocalDateTime.ofInstant(Instant.now(), ZoneId.of("UTC"))).toString() + "',tenant_id ='"
