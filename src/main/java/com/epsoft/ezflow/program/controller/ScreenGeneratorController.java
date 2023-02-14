@@ -98,7 +98,7 @@ public class ScreenGeneratorController {
 			@RequestBody RequestPayLoad requesentity) throws ClassNotFoundException, SQLException {
 		
 		String tenantId = Utils.getTenantId();
-		String createdBy = Utils.getUserName();
+		String createdBy = Utils.getUserIdFromContext();
 		return screenGeneratorService.saveTableData(tablename, requesentity, tenantId, createdBy);
 
 	}
