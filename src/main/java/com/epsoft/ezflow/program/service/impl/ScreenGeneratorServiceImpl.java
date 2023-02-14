@@ -12,6 +12,7 @@ import java.io.IOException;
 //package com.aiotal.registration.userregistration.services;
 
 import java.sql.Connection;
+import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
@@ -47,6 +48,8 @@ import com.epsoft.ezflow.program.model.RequestPayLoad;
 import com.epsoft.ezflow.program.model.ScreenTable;
 import com.epsoft.ezflow.program.repository.ScreenTableRepo;
 import com.epsoft.ezflow.program.service.ScreenGeneratorService;
+import com.zaxxer.hikari.HikariConfig;
+import com.zaxxer.hikari.HikariDataSource;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -256,7 +259,60 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 
 					DatabasePopulatorUtils.execute(populator, dbConnection.getDatasoureConfig(tenantstring));
 					log.info("Successfully Created Schema And Tables");
+					
+					
+					HikariConfig dbConfig = new HikariConfig();
+					String envusername = "postgres";
+					String envpassword = "PtnS6Qgn32cFmLMC";
+					String environment = "pgpooldev:5430";
+					String envdb = "eiap_dev";
+					String jdbcurl = "jdbc:postgresql://" + environment + "/" + envdb + "?currentSchema=public";
+					dbConfig.setJdbcUrl(jdbcurl);
+					dbConfig.setUsername(envusername);
+					dbConfig.setPassword(envpassword);
+					dbConfig.setDriverClassName("org.postgresql.Driver");
+					dbConfig.setIdleTimeout(6000);
+					dbConfig.setMaxLifetime(60000);
+					dbConfig.setMinimumIdle(0);
+					dbConfig.setMaximumPoolSize(5);
+					HikariDataSource ds1 = new HikariDataSource(dbConfig);
+					HikariDataSource ds = dbConnection.getDatasoureConfig(tenantstring);
+					try (Connection conn = ds1.getConnection()) {
+						PreparedStatement stmt1 = conn.prepareStatement("select max(id) from public.tenant_master");
+						ResultSet result2 = stmt1.executeQuery();
+						Long id2 = 0L;
+						while (result2.next()) {
+							id2 = result2.getLong(1);
+						}
+						PreparedStatement stmt = conn.prepareStatement(
+								"insert into public.tenant_master (active, password, schema, tenant_id, url, username,id) values (?, ?, ?, ?, ?, ?,?)");
+						stmt.setBoolean(1, true);
+						stmt.setString(2, ds.getPassword());
+						stmt.setString(3, tenantstring);
+						stmt.setString(4, tenantstring);
+						stmt.setString(5, ds.getJdbcUrl());
+						stmt.setString(6, ds.getUsername());
+						stmt.setLong(7, id2 + 1L);
+						stmt.executeUpdate();
+						// conn.close();
+
+						PreparedStatement stmt3 = conn.prepareStatement("insert into " + '"' + tenantstring + '"'
+								+ ".user_category (category_id,user_id) values (?, ?)");
+						stmt3.setInt(1, Integer.parseInt("5"));
+						stmt3.setString(2, createdBy);
+						// stmt3.setInt(3, id1 + 1);
+						stmt3.executeUpdate();
+						stmt3.close();
+						stmt1.close();
+						stmt.close();
+						conn.close();
+					} catch (Exception e) {
+						System.out.println("Schema Generation Failed: " + e.getMessage());
+					}
+					
+
 				}
+				
 
 				String Query1 = ("UPDATE \"" + tenantId + "\".\"" + TableName + "\"\r\n" + "	SET created_by='"
 						+ createdBy + "', created_ts='"
