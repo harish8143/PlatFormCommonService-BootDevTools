@@ -136,5 +136,12 @@ public class TaskController {
 		response = taskService.insertTaskCategories(taskCategory);
 		return new ResponseEntity<Map<String, Object>>(response, HttpStatus.OK);
 	}
+	
+	@GetMapping(value = "/resourceTasksCount")
+	public List<Map<String, Object>> resourceTaskCount(@RequestParam Long projectId){
+		List<Map<String, Object>> response = taskService.resourceTasksCount(projectId);
+		return response;
+		
+	}	
 
 }
