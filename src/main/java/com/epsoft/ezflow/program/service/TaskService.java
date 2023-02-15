@@ -26,6 +26,7 @@ public interface TaskService {
 	
 	public Map<String, Object> insertTaskCategories(TaskCategory taskCategory);
 	
+	public List<Map<String, Object>> resourceTasksCount(Long projectId);
 	
 	
 

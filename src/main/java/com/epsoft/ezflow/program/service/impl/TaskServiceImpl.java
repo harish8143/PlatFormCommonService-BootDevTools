@@ -595,5 +595,30 @@ public class TaskServiceImpl implements TaskService {
 		}
 
 	
+		@Override
+		public List<Map<String, Object>> resourceTasksCount(Long projectId) {
+			List<Map<String, Object>> response = new ArrayList<>();
+			List<Object> resourcesList = tasksRepository.fetchResourcesByProjectId(projectId);
+			try {
+				for (Object eachResource : resourcesList) {
+					HashMap<String, Object> map = new HashMap<>();
+					List<Object> resource = tasksRepository.isresourcesPresent(projectId, eachResource);
+					if (resource.isEmpty()) {
+						map.put("userId", eachResource);
+						map.put("taskCount", 0);
+						response.add(map);
+					} else {
+						Integer tasks = tasksRepository.resourceTasksCount(projectId, eachResource);
+						map.put("userId", eachResource);
+						map.put("taskCount", tasks);
+						response.add(map);
+					}
+				}
+			} catch (Exception e) {
+				log.error("There is an error while fetching the count of each resource task" + e.getMessage());
+			}
+
+			return response;
+		}
 
 }

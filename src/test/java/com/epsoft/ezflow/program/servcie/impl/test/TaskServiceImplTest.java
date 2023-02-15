@@ -7,7 +7,10 @@ import static org.mockito.Mockito.when;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -71,6 +74,7 @@ public class TaskServiceImplTest {
 		assertEquals(task.getId(), result.get(0).getId());
 	}
 
+	
 	@Test
 	public void testFindTaskByProjectIdAndTaskId_NoTasksFound() throws Exception {
 		Long projectId = 1L;
@@ -82,6 +86,67 @@ public class TaskServiceImplTest {
 		List<Tasks> result = taskService.findTaskByProjectIdAndTaskId(projectId, taskId, timezone);
 
 		assertNull(result);
+	}
+	
+	
+	
+	@Test
+	public void testResourceTasksCountWithValidProjectId() {
+
+		Long projectId = 1L;
+		Object resource1 = "ranjith.sigiri";
+		Object resource2 = "praveen.bokkala";
+		List<Object> resourcesList = Arrays.asList(resource1, resource2);
+
+		when(tasksRepository.fetchResourcesByProjectId(projectId)).thenReturn(resourcesList);
+		when(tasksRepository.isresourcesPresent(projectId, resource1)).thenReturn(Arrays.asList(resource1));
+		when(tasksRepository.isresourcesPresent(projectId, resource2)).thenReturn(Arrays.asList(resource2));
+		when(tasksRepository.resourceTasksCount(projectId, resource1)).thenReturn(2);
+		when(tasksRepository.resourceTasksCount(projectId, resource2)).thenReturn(0);
+
+		List<Map<String, Object>> response = taskService.resourceTasksCount(projectId);
+		assertEquals(2, response.size());
+
+		Map<String, Object> expectedMap1 = new HashMap<>();
+		expectedMap1.put("userId", resource1);
+		expectedMap1.put("taskCount", 2);
+		Map<String, Object> expectedMap2 = new HashMap<>();
+		expectedMap2.put("userId", resource2);
+		expectedMap2.put("taskCount", 0);
+
+		assertEquals(expectedMap1, response.get(0));
+		assertEquals(expectedMap2, response.get(1));
+	}
+
+	@Test
+	public void testResourceTasksCountWithNoResources() {
+
+		Long projectId = 1L;
+		List<Object> resourcesList = new ArrayList<>();
+
+		when(tasksRepository.fetchResourcesByProjectId(projectId)).thenReturn(resourcesList);
+		List<Map<String, Object>> response = taskService.resourceTasksCount(projectId);
+		assertEquals(0, response.size());
+	}
+
+	@Test
+	public void testResourceTasksCountWithNullTasks() {
+		Long projectId = 1L;
+		Object resource = "ranjith.sigiri";
+		List<Object> resourcesList = Arrays.asList(resource);
+
+		when(tasksRepository.fetchResourcesByProjectId(projectId)).thenReturn(resourcesList);
+		when(tasksRepository.isresourcesPresent(projectId, resource)).thenReturn(Arrays.asList(resource));
+		when(tasksRepository.resourceTasksCount(projectId, resource)).thenReturn(null);
+
+		List<Map<String, Object>> response = taskService.resourceTasksCount(projectId);
+		assertEquals(1, response.size());
+
+		Map<String, Object> expectedMap = new HashMap<>();
+		expectedMap.put("userId", resource);
+		expectedMap.put("taskCount", 0);
+
+		assertEquals(expectedMap, response.get(0));
 	}
 
 }
