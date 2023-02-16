@@ -1680,6 +1680,9 @@ task_name character varying(255) COLLATE pg_catalog."default",
 task_meta_id integer
 );
 
+ALTER TABLE ##SCHEMA_NAME##.rpa_loop_logs
+ADD COLUMN version_new character varying;
+
 create index pi_connector_configurations_pi_id_index
    on ##SCHEMA_NAME##.pi_connector_configurations (pi_id);
 create index pi_trace_pi_id_index
