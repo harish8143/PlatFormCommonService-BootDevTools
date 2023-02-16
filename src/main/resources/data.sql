@@ -51,6 +51,7 @@ CREATE TABLE ##SCHEMA_NAME##.rpa_config_bot_environment_active_version
     bpmn_process_name character varying COLLATE pg_catalog."default",
     bpmn_process_id bigint,
     category_id integer,
+    is_bot_compiled boolean,
     CONSTRAINT rpa_config_bot_environment_active_version_pkey PRIMARY KEY (bot_version_env_id),
     CONSTRAINT uk_4y2ak4a9blk4h6nwj3g5fw5g2 UNIQUE (bot_id),
     CONSTRAINT fkoufbwd3gru88i8fdxwpfx868t FOREIGN KEY (bot_schedular_id)
