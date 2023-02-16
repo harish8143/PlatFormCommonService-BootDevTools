@@ -162,6 +162,7 @@ public class ProjectServiceImpl implements ProjectService {
 			List<Resources> resources = project.getResource();
 			Resources res = new Resources();
 			res.setResource(project.getOwner());
+			res.setResource(project.getProcessOwner());
 			resources.add(res);
 			if (resources != null) {
 				for (Resources resource : resources) {
@@ -256,6 +257,25 @@ public class ProjectServiceImpl implements ProjectService {
 		Map<String, Object> map = new HashMap<>();
 		String userName = Utils.getUserName();
 		if (projects.getType().equalsIgnoreCase("project")) {
+			
+			List<Resources> listOfResources = resourcesRepository.findResourcesByProjectId(projects.getId());
+			
+			List<String> resourceList = new ArrayList<>();
+			listOfResources.forEach(x -> {
+				resourceList.add(x.getResource());
+			});
+			if(!(resourceList.contains(projects.getProcessOwner()))){
+				Resources resource = new Resources();
+				resource.setProjectId(projects.getId());
+				resource.setResource(projects.getProcessOwner());
+				resource.setCreatedTimestamp(getCurrentTime());
+				resource.setAccess("Project");
+				resource.setLastModifiedTimestamp(getCurrentTime());
+				resource.setCreatedBy(userName);
+				resource.setLastModifiedBy(userName);
+				resourcesRepository.save(resource);
+				
+			}
 			Optional<Projects> project = projectsRepository.findById(projects.getId());
 			if (project.isPresent()) {
 				Projects newProject = project.get();
