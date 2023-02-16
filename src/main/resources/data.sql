@@ -63,7 +63,8 @@ CREATE TABLE ##SCHEMA_NAME##.rpa_config_bot_environment_active_version
         ON DELETE NO ACTION
 );
 
-
+ALTER TABLE ##SCHEMA_NAME##.rpa_config_bot_environment_active_version
+ADD COLUMN is_bot_compiled boolean;
 
 CREATE TABLE ##SCHEMA_NAME##.rpa_config_environment
 (
@@ -1678,6 +1679,9 @@ version integer,
 task_name character varying(255) COLLATE pg_catalog."default",
 task_meta_id integer
 );
+
+ALTER TABLE ##SCHEMA_NAME##.rpa_loop_logs
+ADD COLUMN version_new character varying;
 
 create index pi_connector_configurations_pi_id_index
    on ##SCHEMA_NAME##.pi_connector_configurations (pi_id);
