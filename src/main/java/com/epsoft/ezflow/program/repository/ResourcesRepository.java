@@ -35,5 +35,8 @@ public interface ResourcesRepository extends JpaRepository<Resources, Long>{
 	@Modifying
 	@Query(value = " delete from project_resources where project_id = ?1 ", nativeQuery = true)
 	public void deleteByProjectId(Long id);
+	
+	@Query(value = " select * from project_resources where project_id = ?1 ", nativeQuery = true)
+	public List<Resources> findResourcesByProjectId(Long projectId);
 
 }
