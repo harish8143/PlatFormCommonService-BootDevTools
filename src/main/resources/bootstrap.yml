@@ -9,7 +9,7 @@ spring:
         enabled: true
         prefix: git/app-config/master
         defaultContext: application
-        data-key: properties/application-qacloud.yaml
+        data-key: properties/application-devcloud.yaml
         profileSeparator: '::'
         format: YAML
     vault:
@@ -17,3 +17,4 @@ spring:
       port: 8200
       scheme: https
       token: s.V1aa4Lw6EsUItoy8a7d5axv2
+      application-name: devDB

@@ -27,6 +27,8 @@ public class TaskCategory implements Serializable{
 	private LocalDateTime createdTimestamp;
 	@Column(name = "last_modified_timestamp")
 	private LocalDateTime lastModifiedTimestamp;
+	@Column(name = "email_id")
+	private String emailId;
 	
 	@Transient
 	private String display;
@@ -76,18 +78,28 @@ public class TaskCategory implements Serializable{
 	}
 	
 	
+	public String getEmailId() {
+		return emailId;
+	}
+
+	public void setEmailId(String emailId) {
+		this.emailId = emailId;
+	}
+
 	public TaskCategory() {
 		super();
 		// TODO Auto-generated constructor stub
 	}
+	
 	@Override
 	public String toString() {
 		return "TaskCategory [id=" + id + ", category=" + category + ", createdBy=" + createdBy + ", lastModifiedBy="
 				+ lastModifiedBy + ", createdTimestamp=" + createdTimestamp + ", lastModifiedTimestamp="
-				+ lastModifiedTimestamp + "]";
+				+ lastModifiedTimestamp + ", emailId=" + emailId + "]";
 	}
+
 	public TaskCategory(Long id, String category, String createdBy, String lastModifiedBy,
-			LocalDateTime createdTimestamp, LocalDateTime lastModifiedTimestamp) {
+			LocalDateTime createdTimestamp, LocalDateTime lastModifiedTimestamp, String emailId) {
 		super();
 		this.id = id;
 		this.category = category;
@@ -95,7 +107,9 @@ public class TaskCategory implements Serializable{
 		this.lastModifiedBy = lastModifiedBy;
 		this.createdTimestamp = createdTimestamp;
 		this.lastModifiedTimestamp = lastModifiedTimestamp;
+		this.emailId = emailId;
 	}
+
 	
 	
 

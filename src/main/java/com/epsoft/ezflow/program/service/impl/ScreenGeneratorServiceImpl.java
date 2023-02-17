@@ -1,0 +1,689 @@
+package com.epsoft.ezflow.program.service.impl;
+
+import static org.mockito.ArgumentMatchers.intThat;
+
+import java.io.File;
+import java.io.IOException;
+
+//public class ScreenGeneratorServiceImpl {
+//
+//}
+
+//package com.aiotal.registration.userregistration.services;
+
+import java.sql.Connection;
+import java.sql.ResultSet;
+import java.sql.ResultSetMetaData;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.util.Calendar;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Map;
+import java.util.TimeZone;
+import java.util.UUID;
+
+import org.apache.commons.io.FileUtils;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.core.io.Resource;
+import org.springframework.jdbc.datasource.init.DatabasePopulatorUtils;
+import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
+import org.springframework.stereotype.Service;
+import org.springframework.web.bind.annotation.PathVariable;
+
+import com.epsoft.ezflow.program.model.DbConnection;
+import com.epsoft.ezflow.program.model.RequestPayLoad;
+import com.epsoft.ezflow.program.model.ScreenTable;
+import com.epsoft.ezflow.program.repository.ScreenTableRepo;
+import com.epsoft.ezflow.program.service.ScreenGeneratorService;
+
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
+@Service
+public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
+
+	public static Logger LOGGER = LogManager.getLogger(ScreenGeneratorServiceImpl.class);
+
+	@Autowired
+	ScreenTableRepo screenTableRepo;
+
+	DbConnection dbConnection = new DbConnection();
+
+	@Override
+	public List<Map<String, Object>> getScreenColumns() {
+		return screenTableRepo.getScreenColumns();
+	}
+
+	@Override
+	public Object getListOfTablesFromDB() {
+		return screenTableRepo.getlistOfTablesFromDb();
+	}
+
+	@Override
+	public List<Map<String, Object>> getListOfScreenNames() {
+		return screenTableRepo.getListOfScreenNames();
+	}
+
+//	String tenantId=Utils.getTenantId();
+	@Override
+	public void deleteDataInTable(String table_name, String column_name, Integer row_id, String tenantId)
+			throws ClassNotFoundException, SQLException {
+		String tableName = table_name;
+		String columnTable = column_name;
+		Integer rowId = row_id;
+
+		String query = ("Delete FROM \"" + tenantId + "\"." + "\"" + tableName + "\"" + " where " + "\"" + columnTable
+				+ "\"" + " =" + rowId);
+		log.info(query);
+		Connection con = dbConnection.getConnection();
+		Statement st = con.createStatement();
+		st.executeUpdate(query);
+		st.close();
+		con.close();
+
+	}
+
+	@Override
+	public List<Map> get_table_data(String tableName, String tenantId) throws ClassNotFoundException, SQLException {
+		List<Map> list1 = new LinkedList<Map>();
+
+		String query = ("SELECT * FROM \"" + tenantId + "\"." + "\"" + tableName + "\"");
+		Connection con = dbConnection.getConnection();
+		Statement st = con.createStatement();
+		ResultSet rs = st.executeQuery(query);
+		ResultSetMetaData rsmd = rs.getMetaData();
+		int columnsNumber = rsmd.getColumnCount();
+		while (rs.next()) {
+			Map obj = new LinkedHashMap();
+
+			for (int i = 1; i <= columnsNumber; i++) {
+				String columnValue = rs.getString(i);
+				obj.put(rsmd.getColumnName(i), columnValue);
+			}
+			list1.add(obj);
+
+		}
+		st.close();
+		con.close();
+		return list1;
+
+	}
+
+	@Override
+	public String update_table_row(String tablename, String fieldname, int id, RequestPayLoad requesentity,
+			String tenantId, String updateddBy) throws ClassNotFoundException, SQLException {
+
+		String Quarry1 = "UPDATE \"" + tenantId + "\"." + "\"" + tablename + "\"" + " SET";
+		String column_values = "  ";
+		List<LinkedHashMap<String, Object>> list = requesentity.getObjects();
+		for (int i = 0; i < list.size(); i++) {
+			LinkedHashMap<String, Object> linked_hashMap = list.get(i);
+			int first_column = 1;
+			for (Map.Entry<String, Object> entry : linked_hashMap.entrySet()) {
+
+				if (first_column > 1) {
+					String key_value = "\"" + entry.getKey() + "\"" + " = " + '\'' + entry.getValue() + '\'';
+					column_values = column_values + ", " + key_value;
+				} else {
+					String key_value = "\"" + entry.getKey() + "\"" + " = " + '\'' + entry.getValue() + '\'';
+					column_values = column_values + key_value;
+				}
+
+				first_column += 1;
+
+			}
+		}
+//		log.info(Quarry1 + column_values + " WHERE " + fieldname + " = " + id);
+		String query = (Quarry1 + column_values + " WHERE " + "\"" + fieldname + "\"" + " = " + id);
+		Connection con = dbConnection.getConnection();
+		Statement st = con.createStatement();
+		int rs = st.executeUpdate(query);
+
+		if (tablename.contentEquals("org_tenant")) {
+
+			String Query3 = ("UPDATE \"" + tenantId + "\".\"" + tablename + "\"\r\n" + "	SET updated_by='"
+					+ updateddBy + "', updated_ts='"
+					+ (LocalDateTime.ofInstant(Instant.now(), ZoneId.of("UTC"))).toString() + "' \r\n" + "	WHERE id="
+					+ id + "");
+
+			int res = st.executeUpdate(Query3);
+		}
+
+		String result = null;
+		if (rs > 0) {
+			result = "Fields Updated Successfully";
+		} else {
+			result = "Data Not updated Successfully";
+			log.info("Data Not updated Successfully ");
+			throw new NullPointerException("Data Not Found");
+		}
+		st.close();
+		con.close();
+
+		return result;
+	}
+
+	@Override
+	public String saveTableData(String tablename, RequestPayLoad requesentity, String tenantId, String createdBy)
+			throws ClassNotFoundException, SQLException {
+
+		String TableName = tablename;
+		String result = "Something went wrong";
+		List<LinkedHashMap<String, Object>> list = requesentity.getObjects();
+		for (int i = 0; i < list.size(); i++) {
+			LinkedHashMap<String, Object> linked_hashMap = list.get(i);
+			int first_column = 1;
+			String cols = "(";
+			String values = "(";
+			for (Map.Entry<String, Object> entry : linked_hashMap.entrySet()) {
+
+				if (first_column > 1) {
+					cols = cols + " , " + "\"" + entry.getKey() + "\"";
+					values = values + " , " + '\'' + entry.getValue() + '\'';
+
+				} else {
+					cols = cols + "\"" + entry.getKey() + "\"" + " ";
+					values = values + '\'' + entry.getValue() + '\'';
+
+				}
+				first_column += 1;
+
+			}
+
+			String resultCols = cols + " )";
+			String resultValus = values + " )";
+			String Querry = ("INSERT INTO \"" + tenantId + "\"." + "\"" + TableName + "\"" + " " + resultCols
+					+ " VALUES " + resultValus + " RETURNING *");
+			log.info(Querry);
+			Connection con = dbConnection.getConnection();
+			Statement st = con.createStatement();
+			ResultSet resultSet = st.executeQuery(Querry);
+
+			/*
+			 * Create the schema into org_tenant table
+			 */
+			if (TableName.contentEquals("org_tenant")) {
+
+				ResultSetMetaData metaData = resultSet.getMetaData();
+				int column = metaData.getColumnCount();
+				List<Object> lists = new LinkedList<>();
+				while (resultSet.next()) {
+					for (int s = 1; s <= column; s++) {
+						String colunName = resultSet.getString(s);
+						lists.add(colunName);
+					}
+				}
+				String id = lists.get(0).toString();
+				UUID schemaId = UUID.randomUUID();
+				log.info("Tenant Id is:" + schemaId.toString());
+				if (schemaId.toString() != null) {
+
+					String tenantstring = schemaId.toString();
+
+					try {
+						Resource resource = new ClassPathResource("/data.sql");
+						File file = new File("tmp.sql");
+						FileUtils.copyInputStreamToFile(resource.getInputStream(), file);
+						String content = FileUtils.readFileToString(file, "UTF-8");
+						content = content.replaceAll("##SCHEMA_NAME##", '"' + tenantstring + '"');
+						content = content.replaceAll("bottenantid", tenantstring);
+						String absolutePath = file.getAbsolutePath();
+						File tempFile = new File(absolutePath.replaceAll("tmp.sql", tenantstring + ".sql"));
+						FileUtils.writeStringToFile(tempFile, content, "UTF-8");
+					} catch (IOException e) {
+						throw new RuntimeException("Generating file failed", e);
+					}
+
+					ResourceDatabasePopulator populator = null;
+					if ("true" != null && "true".contains("true")) {
+						populator = new ResourceDatabasePopulator(new FileSystemResource(tenantstring + ".sql"));
+					} else {
+						populator = new ResourceDatabasePopulator(
+								new FileSystemResource("/workspace/" + tenantstring + ".sql"));
+					}
+
+					DatabasePopulatorUtils.execute(populator, dbConnection.getDatasoureConfig(tenantstring));
+					log.info("Successfully Created Schema And Tables");
+				}
+
+				String Query1 = ("UPDATE \"" + tenantId + "\".\"" + TableName + "\"\r\n" + "	SET created_by='"
+						+ createdBy + "', created_ts='"
+						+ (LocalDateTime.ofInstant(Instant.now(), ZoneId.of("UTC"))).toString() + "',tenant_id ='"
+						+ schemaId.toString() + "' \r\n" + "	WHERE id=" + id + "");
+				int rs = st.executeUpdate(Query1);
+				if (rs > 0) {
+					log.info("Inserted Succesfully");
+
+				} else {
+					log.info("Data Not Inserted Succesfully");
+					throw new NullPointerException("Data Not Inserted Succesfully");
+				}
+			}
+
+			result = "Inserted Succesfully";
+
+			st.close();
+			con.close();
+
+		}
+
+		return result;
+	}
+
+	@Override
+	public List<Map<String, Object>> getTheListOfColumnsBasedOnTable(@PathVariable("screen_id") Integer screen_id) {
+		return screenTableRepo.getTheListOfColumnsBasedOnTable(screen_id);
+	}
+
+	@Override
+	public List<Map<String, Object>> get_table_fields(String tablename) {
+		List<Map<String, Object>> list = screenTableRepo.onselect_table_getFields(tablename);
+
+		return list;
+	}
+
+	@Override
+	public ScreenTable savescreendata(ScreenTable ScreenTable) {
+		return screenTableRepo.save(ScreenTable);
+	}
+
+//	update in Admin Screen data in ScreenTable
+	@Override
+	public ScreenTable updateScreenTableData(long id, ScreenTable requesentity) {
+		ScreenTable ScreenTable = screenTableRepo.findById(id).get();
+		ScreenTable.setScreenType(requesentity.getScreenType());
+		ScreenTable.setScreen_Name(requesentity.getScreen_Name());
+
+		ScreenTable.setTable_Name(requesentity.getTable_Name());
+
+		ScreenTable.setAllow_Delete(requesentity.isAllow_Delete());
+
+		ScreenTable.setAllow_Edit(requesentity.isAllow_Edit());
+
+		ScreenTable.setAllow_Insert(requesentity.isAllow_Insert());
+
+		ScreenTable.setDefault_Sort(requesentity.getDefault_Sort());
+
+		ScreenTable.setDefault_Filter_Clause(requesentity.getDefault_Filter_Clause());
+
+		ScreenTable.setFields(requesentity.getFields());
+
+		ScreenTable.setFormType(requesentity.getFormType());
+
+		ScreenTable.setInsights(requesentity.getInsights());
+
+		ScreenTable.setPreferences(requesentity.getPreferences());
+
+		ScreenTable.setRow_Count(requesentity.getRow_Count());
+
+		ScreenTable.setShow_As_Child(requesentity.isShow_As_Child());
+
+		ScreenTable.setStatus(requesentity.isStatus());
+		ScreenTable result = screenTableRepo.save(ScreenTable);
+
+		return result;
+
+	}
+
+	@Override
+	public List<Map> saveScreenAndElementTabledata(ScreenTable ScreenTable, String tenantId)
+			throws ClassNotFoundException, SQLException {
+
+		ScreenTable screentable = screenTableRepo.save(ScreenTable);
+
+		String tableName = screentable.getTable_Name();
+		long Screen_ID = screentable.getScreen_ID();
+		Connection con = dbConnection.getConnection();
+		Statement st = con.createStatement();
+//		System.out.println(tableName);
+//		System.out.println(Screen_ID);
+
+//   it returns only two columns field_name and data_type
+		List<Map<String, Object>> list = screenTableRepo.onselect_table_getFields(tableName);
+
+//		System.out.println(list.size());
+		Map map = new LinkedHashMap();
+
+//System.out.println(ResponseEntity.ok(list));
+
+//		DateTimeFormatter dtf = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+//		LocalDateTime now = LocalDateTime.now();
+//		String createdtime = (dtf.format(now));
+//		System.out.println(createdtime);
+
+		TimeZone timeZone = TimeZone.getDefault();
+		Calendar calendar = Calendar.getInstance(timeZone);
+		DateFormat formatter = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+		String formattedDate = formatter.format(calendar.getTime());
+		log.info(formattedDate);
+
+		for (int k = 1; k < list.size(); k++) {
+
+			Object fieldName = (list.get(k).values()).toArray()[0];
+			Object dataType = (list.get(k).values()).toArray()[1];
+			String Display_Name = ((String) fieldName).toUpperCase();
+			String ScreenId = "ScreenId";
+			String ColumnName = "ColumnName";
+			String data_type = "data_type";
+			String DisplayName = "DisplayName";
+			String CreateDatetime = "CreateDatetime";
+			String UpdateDatetime = "UpdateDatetime";
+			String Querry = ("INSERT INTO  \"" + tenantId + "\".\"ElementTable\"  (" + "\"" + ScreenId + "\"" + ","
+					+ "\"" + ColumnName + "\"" + "," + "\"" + data_type + "\"" + " , " + "\"" + DisplayName + "\""
+					+ " , " + "\"" + CreateDatetime + "\"" + " , " + "\"" + UpdateDatetime + "\"" + ")" + "VALUES ("
+					+ '\'' + Screen_ID + '\'' + " , " + '\'' + fieldName + '\'' + " , " + '\'' + dataType + '\'' + " , "
+					+ '\'' + Display_Name + '\'' + " ," + '\'' + formattedDate + '\'' + " ," + '\'' + formattedDate
+					+ '\'' + ")");
+			log.info(Querry);
+
+			int rs = st.executeUpdate(Querry);
+
+		}
+
+// ... here return the field data based on the screen name
+//		 get the data based on the screen id
+		List<Map> list1 = new LinkedList<Map>();
+		String ElementTable = "ElementTable";
+
+		String query_togetDataFromElementTable = ("SELECT * FROM \"" + tenantId + "\"." + "\"" + ElementTable + "\""
+				+ "WHERE " + "\"ScreenId\"" + "= " + Screen_ID);
+//		Connection con = dbConnection.getConnection();
+//		Statement st = con.createStatement();
+
+		ResultSet rs = st.executeQuery(query_togetDataFromElementTable);
+		ResultSetMetaData rsmd = rs.getMetaData();
+		int columnsNumber = rsmd.getColumnCount();
+		while (rs.next()) {
+			Map obj = new LinkedHashMap();
+
+			for (int i = 1; i <= columnsNumber; i++) {
+				String columnValue = rs.getString(i);
+				obj.put(rsmd.getColumnName(i), columnValue);
+			}
+			list1.add(obj);
+
+		}
+		st.close();
+		con.close();
+		return list1;
+
+	}
+
+	@Override
+	public List<Map<String, Object>> update_element_table_row(int elementId, int screenId, RequestPayLoad requesentity,
+			String tenantId) throws ClassNotFoundException, SQLException {
+		String tablename = "ElementTable";
+		String Quarry1 = "UPDATE \"" + tenantId + "\"." + "\"" + tablename + "\"" + " SET";
+		String column_values = "  ";
+		List<LinkedHashMap<String, Object>> list = requesentity.getObjects();
+		for (int i = 0; i < list.size(); i++) {
+			LinkedHashMap<String, Object> linked_hashMap = list.get(i);
+			int first_column = 1;
+			for (Map.Entry<String, Object> entry : linked_hashMap.entrySet()) {
+
+				if (first_column > 1) {
+					String key_value = "\"" + entry.getKey() + "\"" + " = " + '\'' + entry.getValue() + '\'';
+					column_values = column_values + ", " + key_value;
+				} else {
+					String key_value = "\"" + entry.getKey() + "\"" + " = " + '\'' + entry.getValue() + '\'';
+					column_values = column_values + key_value;
+				}
+
+				first_column += 1;
+
+			}
+		}
+		String fieldname = "ElementId";
+		String query = (Quarry1 + column_values + " WHERE " + "\"" + fieldname + "\"" + " = " + elementId);
+		// System.out.println(query);
+
+		Connection con = dbConnection.getConnection();
+		Statement st = con.createStatement();
+		int rs = st.executeUpdate(query);
+
+		String result = "Failed to update";
+
+		List<Map<String, Object>> list1 = new LinkedList<Map<String, Object>>();
+		if (rs == 1) {
+			result = "fields updated successfully";
+			String ScreenId = "ScreenId";
+			String Query2 = "SELECT * FROM  \"" + tenantId + "\".\"" + tablename + "\"" + "  WHERE " + "\"" + ScreenId
+					+ "\"" + " = " + screenId;
+			ResultSet rs1 = st.executeQuery(Query2);
+			ResultSetMetaData rsmd = rs1.getMetaData();
+			int columnsNumber = rsmd.getColumnCount();
+			while (rs1.next()) {
+				Map obj = new LinkedHashMap();
+
+				for (int i = 1; i <= columnsNumber; i++) {
+					String columnValue = rs1.getString(i);
+					obj.put(rsmd.getColumnName(i), columnValue);
+				}
+				list1.add(obj);
+
+			}
+
+			st.close();
+			con.close();
+		}
+		return list1;
+
+	}
+
+	@Override
+	public void deleteDataInScreenTableAndElementTable(@PathVariable("Screen_ID") Integer Screen_ID, String tenantId)
+			throws ClassNotFoundException, SQLException {
+
+		Integer id = Screen_ID;
+
+		String query1 = ("Delete FROM \"" + tenantId + "\".\"ScreenTable\" where \"Screen_ID\" " + "=" + id);
+		String query2 = ("Delete FROM \"" + tenantId + "\".\"ElementTable\" where \"ScreenId\" " + "=" + id);
+
+		Connection con = dbConnection.getConnection();
+		Statement st = con.createStatement();
+		st.executeUpdate(query1);
+		st.executeUpdate(query2);
+		st.close();
+		con.close();
+
+	}
+
+	@Override
+	public List<Map> getUpdatedFieldsDataFromElementTable(long screenId, String tenantId)
+			throws ClassNotFoundException, SQLException {
+		List<Map> list1 = new LinkedList<Map>();
+		String ElementTable = "ElementTable";
+		String ScreenId = "ScreenId";
+		String Query = ("SELECT * FROM \"" + tenantId + "\"." + "\"" + ElementTable + "\"" + "  WHERE " + "\""
+				+ ScreenId + "\"" + " = " + screenId);
+		Connection con = dbConnection.getConnection();
+		Statement st = con.createStatement();
+
+		ResultSet rs = st.executeQuery(Query);
+		ResultSetMetaData rsmd = rs.getMetaData();
+		int columnsNumber = rsmd.getColumnCount();
+		while (rs.next()) {
+			Map obj = new LinkedHashMap();
+
+			for (int i = 1; i <= columnsNumber; i++) {
+				String columnValue = rs.getString(i);
+				obj.put(rsmd.getColumnName(i), columnValue);
+			}
+			list1.add(obj);
+
+		}
+		st.close();
+		con.close();
+
+		return list1;
+	}
+
+	@Override
+	public String updateScreenTableDataOld(int id, RequestPayLoad requesentity, String tenantId)
+			throws ClassNotFoundException, SQLException {
+
+		String Quarry1 = "UPDATE \"" + tenantId + "\".\"ScreenTable\" SET";
+		String column_values = "  ";
+//		System.out.println(column_values);
+		List<LinkedHashMap<String, Object>> list = requesentity.getObjects();
+		for (int i = 0; i < list.size(); i++) {
+			LinkedHashMap<String, Object> linked_hashMap = list.get(i);
+			int first_column = 1;
+			for (Map.Entry<String, Object> entry : linked_hashMap.entrySet()) {
+
+				if (first_column > 1) {
+					String key_value = "\"" + entry.getKey() + "\"" + " = " + '\'' + entry.getValue() + '\'';
+					column_values = column_values + ", " + key_value;
+				} else {
+					String key_value = "\"" + entry.getKey() + "\"" + " = " + '\'' + entry.getValue() + '\'';
+					column_values = column_values + key_value;
+				}
+
+				first_column += 1;
+
+			}
+		}
+//		System.out.println(Quarry1 + column_values + " WHERE " + fieldname + " = " + id);
+		String query = (Quarry1 + column_values + " WHERE \"Screen_ID\" = " + id);
+		// System.out.println(query);
+		Connection con = dbConnection.getConnection();
+		Statement st = con.createStatement();
+		int rs = st.executeUpdate(query);
+
+		String result = "Failed to update";
+//		System.out.println(rs);
+		if (rs == 1) {
+			result = "fields updated successfully";
+		}
+		st.close();
+		con.close();
+		return result;
+
+	}
+
+	@Override
+	public List<Map> getTableDataByCondition(String tablename, long screenId, String tenantId)
+			throws ClassNotFoundException, SQLException {
+
+		String Quarry = "SELECT \"ColumnName\" FROM \"" + tenantId + "\".\"ElementTable\"  WHERE  \"ScreenId\" = "
+				+ screenId + " AND " + " \"ShowGrid\" = true";
+		Connection con = dbConnection.getConnection();
+		Statement st = con.createStatement();
+
+		ResultSet rs = st.executeQuery(Quarry);
+		ResultSetMetaData rsmd = rs.getMetaData();
+		int columnsNumber = rsmd.getColumnCount();
+		List<String> list1 = new LinkedList<String>();
+		while (rs.next()) {
+
+			for (int i = 1; i <= columnsNumber; i++) {
+				String columnValue = rs.getString(i);
+				list1.add(columnValue);
+			}
+
+		}
+
+		// System.out.println(list1);
+		List<Map> list2 = new LinkedList<Map>();
+		if (list1.size() >= 1) {
+			String firstColumn = list1.get(0);
+			String columns = "\"" + firstColumn + "\"";
+			for (int i = 1; i < list1.size(); i++) {
+				String columnName = list1.get(i);
+				columns = columns + ", " + "\"" + columnName + "\"";
+			}
+
+			String primarykey = screenTableRepo.getOnlyPrimaryKey(tablename);
+			String Query1 = ("SELECT " + "\"" + primarykey + "\"" + " ," + columns + " FROM \"" + tenantId + "\"."
+					+ "\"" + tablename + "\"");
+
+			Connection con1 = dbConnection.getConnection();
+			Statement st1 = con.createStatement();
+
+			ResultSet rs1 = st1.executeQuery(Query1);
+			ResultSetMetaData rsmd1 = rs1.getMetaData();
+			int columnsNumber1 = rsmd1.getColumnCount();
+			while (rs1.next()) {
+				Map obj = new LinkedHashMap();
+
+				for (int i = 1; i <= columnsNumber1; i++) {
+					String columnValue = rs1.getString(i);
+					obj.put(rsmd1.getColumnName(i), columnValue);
+				}
+				list2.add(obj);
+
+			}
+
+			st1.close();
+			con1.close();
+			return list2;
+		}
+
+		else {
+
+			return list2;
+		}
+
+	}
+
+	@Override
+	public List<ScreenTable> getScreenByScreenType(String screenType) {
+
+		List<ScreenTable> obje = screenTableRepo.getScreenByScreenType(screenType);
+		return obje;
+	}
+
+	@Override
+	public List<Map<String, Object>> getKPIScreens() {
+		return screenTableRepo.getKPIScreens();
+
+	}
+
+	@Override
+	public List<Map<String, Object>> getDashboardData() {
+		// TODO Auto-generated method stub
+		return screenTableRepo.getDashboardData();
+		}
+
+	
+	
+	@Override
+	public List<Map> getAllOrgData() throws ClassNotFoundException, SQLException {
+		// TODO Auto-generated method stub
+		LOGGER.debug("List of getAllOrgData method started");
+		List<Map> data = new LinkedList<Map>();
+		String query= "SELECT id, tenant_name, tenant_id, updated_by,created_by, created_ts  FROM \"28b22b35-9dc5-4860-b5b5-559855d9618c\".\"org_tenant\"";
+		Statement stmtStatement = dbConnection.getConnection().createStatement();
+		ResultSet resultSet = stmtStatement.executeQuery(query);
+		ResultSetMetaData metaData = resultSet.getMetaData();
+		int colum = metaData.getColumnCount();
+		while(resultSet.next()) {
+			Map obj = new LinkedHashMap();
+			for(int i=1;i<colum;i++) {
+				String columnValue = resultSet.getString(i);
+				obj.put(metaData.getColumnName(i), columnValue);
+			}
+			data.add(obj);
+		}
+		stmtStatement.close();
+		resultSet.close();
+		return data;
+	}
+
+
+
+	
+
+}

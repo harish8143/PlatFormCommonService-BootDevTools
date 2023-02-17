@@ -16,6 +16,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.stereotype.Service;
 
 import com.aiotal.clientlib.authentication.util.Utils;
+import com.epsoft.ezflow.program.config.ResponseCode;
 import com.epsoft.ezflow.program.config.TimezoneConverter;
 import com.epsoft.ezflow.program.exception.Constants;
 import com.epsoft.ezflow.program.exception.ProgramErrorCodes;
@@ -81,6 +82,10 @@ public class TaskServiceImpl implements TaskService {
 			tasksRepository.save(task);
 			addResourcetoProject(task.getProjectId(), task.getResources(), task.getId());
 			response.put(Constants.MESSAGE, Constants.TASK_CREATED);
+			response.put("code", ResponseCode.SUCCESS.getCode());	
+			response.put( "taskId"  ,task.getId() );
+			response.put( "taskName"  ,task.getTaskName());
+			
 		} catch (Exception e) {
 			//e.printStackTrace();
 			log.error("There is an error while creating task " + e.getMessage());
@@ -420,6 +425,8 @@ public class TaskServiceImpl implements TaskService {
 		if (tasks != null) {
 
 			tasks.forEach(x -> {
+				x.setComments(null);
+				x.setHistory(null);
 				try {
 					x.setLastModifiedTimestamp(
 							TimezoneConverter.getLocalDateTime(x.getLastModifiedTimestamp(), timezone));
@@ -488,6 +495,104 @@ public class TaskServiceImpl implements TaskService {
 		// TODO Auto-generated method stub
 		return list;
 	}
+
+	
+	
+	
+	
+	@Override
+	public List<Tasks> findTaskByProjectIdAndTaskId(Long projectId,Long taskId, String timezone) throws Exception {
+		List<Tasks> task = tasksRepository.findTaskByProjectIdAndTaskId(projectId,taskId);
+
+		if (task != null) {
+
+			task.forEach(x -> {
+				try {
+					x.setLastModifiedTimestamp(
+							TimezoneConverter.getLocalDateTime(x.getLastModifiedTimestamp(), timezone));
+					x.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(x.getCreatedTimestamp(), timezone));
+					x.getComments().forEach(c -> {
+						try {
+							c.setCreatedTimestamp(
+									TimezoneConverter.getLocalDateTime(c.getCreatedTimestamp(), timezone));
+							c.setLastModifiedTimestamp(
+									TimezoneConverter.getLocalDateTime(c.getLastModifiedTimestamp(), timezone));
+						} catch (Exception e) {
+							//e.printStackTrace();
+							log.error("Error occured while converting timestamp in fetchAll comments");
+						}
+					});
+					x.getHistory().forEach(h -> {
+						try {
+							h.setCreatedTimestamp(
+									TimezoneConverter.getLocalDateTime(h.getCreatedTimestamp(), timezone));
+							h.setLastModifiedTimestamp(
+									TimezoneConverter.getLocalDateTime(h.getLastModifiedTimestamp(), timezone));
+						} catch (Exception e) {
+							//e.printStackTrace();
+							log.error("Error occured while converting timestamp in fetchAll history");
+						}
+
+					});
+				} catch (Exception e) {
+					//e.printStackTrace();
+					log.error("Error occured while converting timestamp in fetchAll tasks");
+				}
+			});
+
+		}
+
+		return task;
+	}
+	
+	
+	@Override
+	public Map<String, Object> insertTaskCategories(TaskCategory taskCategory) {
+		Map<String, Object> response = new HashMap<>();
+		String userName = Utils.getUserName();
+		String category = taskCategory.getCategory();
+		
+		List<TaskCategory> list = taskCategoryRepo.findAll();
+		List<String> categoriesList = new ArrayList<>();
+		
+		list.forEach(x -> {
+			categoriesList.add(x.getCategory().toLowerCase());
+		});
+		
+		try {
+			if(!(categoriesList.contains(category.toLowerCase()))) {
+				
+				LocalDateTime modifiedTimestamp = getCurrentTime();
+				taskCategory.setCategory(taskCategory.getCategory());
+				taskCategory.setEmailId(taskCategory.getEmailId());
+				taskCategory.setCreatedBy(userName);
+				taskCategory.setLastModifiedBy(userName);
+				taskCategory.setCreatedTimestamp(modifiedTimestamp);
+				taskCategory.setLastModifiedTimestamp(modifiedTimestamp);
+				taskCategoryRepo.save(taskCategory);
+				response.put(Constants.MESSAGE, Constants.CATEGORY_CREATED);
+				response.put("code", ResponseCode.SUCCESS.getCode());
+			}
+			else {
+				log.error("The caterory is already exists" );
+				response.put("errorCode",ProgramErrorCodes.CATEGORY_EXISTED.getErrorCode() );
+				response.put("errorMessage",ProgramErrorCodes.CATEGORY_EXISTED.getErrorMsg() );
+			}
+		}
+			
+		catch(Exception e) {
+			log.error("There is an error while creating catergory " + e.getMessage());
+			response.put("errorCode", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorCode());
+			response.put("errorMessage", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorMsg());
+			return response;
+		
+		}
+		
+			
+		
+		return response;
+		
+		}
 
 	
 

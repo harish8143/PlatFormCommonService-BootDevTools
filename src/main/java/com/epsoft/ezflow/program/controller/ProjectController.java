@@ -253,6 +253,13 @@ public class ProjectController {
 		response = projectService.fetchAllStatus();
 		return new ResponseEntity<>(response, HttpStatus.OK);
 	}
+	
+	//Projects Status
+
+		@GetMapping(value = "/getProjectsStatus")
+		public List<HashMap<String, Integer>> getProjectsStatus(@RequestParam String roles, @RequestParam String name, @RequestParam String email) throws Exception {
+			return projectService.getProjectsStatus(roles,name,email);
+		}
 
 	@PostMapping(value = "/addNewStatus")
 	public ResponseEntity<?> saveStatus(@RequestBody Status status) {
