@@ -1893,6 +1893,102 @@ TABLESPACE pg_default;
 ALTER TABLE ##SCHEMA_NAME##.rpa_groups
     OWNER to postgres;
 
+    
+    
+    
+   
+--  Screen_generation and tenant_navigation tables creation 
+    
+CREATE TABLE IF NOT EXISTS ##SCHEMA_NAME##.org_tenant
+(
+    id integer NOT NULL,
+    created_by character varying(255) COLLATE pg_catalog."default",
+    created_ts timestamp without time zone,
+    tenant_name character varying(255) COLLATE pg_catalog."default",
+    updated_by character varying(255) COLLATE pg_catalog."default",
+    updated_ts timestamp without time zone,
+    tenant_id character varying(255) COLLATE pg_catalog."default",
+    CONSTRAINT org_tenant_pkey PRIMARY KEY (id)
+)
+WITH (
+    OIDS = FALSE
+)
+TABLESPACE pg_default;
+
+ALTER TABLE ##SCHEMA_NAME##.org_tenant
+    OWNER to postgres;
+    
+  
+    
+--ScreenTable     
+CREATE TABLE IF NOT EXISTS ##SCHEMA_NAME##."ScreenTable"
+(
+    "Screen_ID" bigint NOT NULL,
+    "Screen_Name" character varying(100) COLLATE pg_catalog."default",
+    "Table_Name" character varying(100) COLLATE pg_catalog."default",
+    "Allow_Insert" boolean,
+    "Allow_Edit" boolean,
+    "Allow_Delete" boolean,
+    "Show_As_Child" boolean,
+    "Default_Sort" character varying(100) COLLATE pg_catalog."default",
+    "Default_Filter_Clause" character varying(100) COLLATE pg_catalog."default",
+    "Row_Count" integer,
+    "Preferences" character varying(50) COLLATE pg_catalog."default",
+    "Fields" character varying(100) COLLATE pg_catalog."default",
+    "Status" boolean,
+    "Insights" character varying(150) COLLATE pg_catalog."default",
+    "FormType" character varying(150) COLLATE pg_catalog."default",
+    "ScreenType" character varying(150) COLLATE pg_catalog."default",
+    CONSTRAINT "ScreenTable_pkey" PRIMARY KEY ("Screen_ID")
+)
+WITH (
+    OIDS = FALSE
+)
+TABLESPACE pg_default;
+
+ALTER TABLE ##SCHEMA_NAME##."ScreenTable"
+    OWNER to postgres;
+ 
+    
+--    ElementTable 
+CREATE TABLE IF NOT EXISTS ##SCHEMA_NAME##."ElementTable"
+(
+    "ElementId" bigint NOT NULL,
+    "ScreenId" integer,
+    "Active" boolean DEFAULT false,
+    "ColumnName" character varying(100) COLLATE pg_catalog."default",
+    "DisplayName" character varying(100) COLLATE pg_catalog."default",
+    "ColumnOrder" character varying(100) COLLATE pg_catalog."default",
+    "ShowGrid" boolean DEFAULT false,
+    "ShowSearch" boolean DEFAULT false,
+    "ShowForm" boolean DEFAULT false,
+    "Hidden" boolean DEFAULT false,
+    "DefaultValue" character varying(100) COLLATE pg_catalog."default",
+    "CreateBy" character varying(150) COLLATE pg_catalog."default",
+    "CreateDatetime" character varying(150) COLLATE pg_catalog."default",
+    "UpdateBy" character varying(150) COLLATE pg_catalog."default",
+    "UpdateDatetime" character varying(150) COLLATE pg_catalog."default",
+    "Status" boolean DEFAULT false,
+    data_type character varying(250) COLLATE pg_catalog."default",
+    widget_type character varying(250) COLLATE pg_catalog."default",
+    read_only boolean DEFAULT false,
+    mandatory boolean DEFAULT false,
+    length character varying COLLATE pg_catalog."default",
+    default_type character varying COLLATE pg_catalog."default",
+    text_align character varying COLLATE pg_catalog."default",
+    width character varying COLLATE pg_catalog."default",
+    tooltip character varying COLLATE pg_catalog."default",
+    placeholder character varying COLLATE pg_catalog."default",
+    CONSTRAINT "ElementTable_pkey" PRIMARY KEY ("ElementId")
+)
+WITH (
+    OIDS = FALSE
+)
+TABLESPACE pg_default;
+
+ALTER TABLE ##SCHEMA_NAME##."ElementTable"
+    OWNER to postgres; 
+
 /*INSERT INTO ##SCHEMA_NAME##.rpa_config_environment(
 	 active_status, active_timestamp, agent_path, comments, connection_type, created_timestamp, deploy_status, environment_name, environment_type, host_address,  password, port_number, username,tenant_id, created_by, modified_by, modified_timestamp, category_id)
 	VALUES ( 7, '2020-12-28 06:58:00.746', 12, null, 'SSH', '2020-12-28 06:58:00.746', false, 'Test_env', 'Windows', '10.11.0.156', 'kjxbN1E/IkEQiwEc3k1ADg==', 44, 'sample_123','bottenantid', 'User', 'User', '2020-12-28 06:58:00.746',5);
