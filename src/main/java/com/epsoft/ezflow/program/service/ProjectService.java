@@ -14,7 +14,7 @@ import com.epsoft.ezflow.program.model.Users;
 
 public interface ProjectService {
 
-	Map<String, Object> saveProject(Projects project);
+	Map<String, Object> saveProject(Projects project,String timezone);
 
 	Map<String, Object> updateProject(Projects projects);
 

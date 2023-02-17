@@ -145,7 +145,7 @@ public class ProjectServiceImpl implements ProjectService {
 	// {
 	// @CacheEvict(cacheNames = "projects", allEntries = true) })
 	@Override
-	public Map<String, Object> saveProject(Projects project) {
+	public Map<String, Object> saveProject(Projects project,String timezone) {
 		Map<String, Object> response = new HashMap<>();
 		String userName = Utils.getUserName();
 		try {
@@ -160,10 +160,12 @@ public class ProjectServiceImpl implements ProjectService {
 			project.setCreatedTimestamp(getCurrentTime());
 			project.setLastModifiedTimestamp(getCurrentTime());
 			List<Resources> resources = project.getResource();
-			Resources res = new Resources();
-			res.setResource(project.getOwner());
-			res.setResource(project.getProcessOwner());
-			resources.add(res);
+			Resources resourceOwner = new Resources();
+			resourceOwner.setResource(project.getOwner());
+			resources.add(resourceOwner);
+			Resources resourceProcessOwner = new Resources();
+			resourceProcessOwner.setResource(project.getProcessOwner());
+			resources.add(resourceProcessOwner);
 			if (resources != null) {
 				for (Resources resource : resources) {
 					resource.setCreatedTimestamp(getCurrentTime());
@@ -175,6 +177,15 @@ public class ProjectServiceImpl implements ProjectService {
 				}
 			}
 			Projects projectId = projectsRepository.save(project);
+			
+			project.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(project.getCreatedTimestamp(), timezone));
+			project.setLastModifiedTimestamp(TimezoneConverter.getLocalDateTime(project.getLastModifiedTimestamp(), timezone));
+			
+			for (Resources resource : resources) {
+				resource.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(resource.getCreatedTimestamp(), timezone));		
+				resource.setLastModifiedTimestamp(TimezoneConverter.getLocalDateTime(resource.getLastModifiedTimestamp(), timezone));
+			}
+
 			/*
 			 * if(null != project.getProcess()) {
 			 * bpmnProcessInfoRepo.updateProjectOwner(project.getCreatedBy(),

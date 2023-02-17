@@ -78,7 +78,7 @@ public class ProjectController {
 	int freeTrialProjectLimit;
 
 	@PostMapping(value = "/create")
-	public ResponseEntity<Map<String, Object>> createProject(@RequestBody Projects project) {
+	public ResponseEntity<Map<String, Object>> createProject(@RequestBody Projects project,@RequestHeader("timezone") String timezone) {
 		Map<String, Object> response = new HashMap<>();
 		// Usage Limitation for User Role!!
 		int userProjectCount = projectService.verifyUserRoleToCreateNewProject();
@@ -88,7 +88,7 @@ public class ProjectController {
 			return new ResponseEntity<Map<String, Object>>(response, HttpStatus.OK);
 		}
 
-		response = projectService.saveProject(project);
+		response = projectService.saveProject(project,timezone);
 		return new ResponseEntity<Map<String, Object>>(response, HttpStatus.OK);
 
 	}
