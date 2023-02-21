@@ -61,6 +61,7 @@ public class ScreenGeneratorController {
 	}
 
 	// 2.delete row in user screen
+	
 	@DeleteMapping("/delete-data-in-table/{table_name}/{column_name}/{row_id}")
 	public void deleteDataInTable(@PathVariable("table_name") String table_name,
 			@PathVariable("column_name") String column_name, @PathVariable("row_id") String row_id)
