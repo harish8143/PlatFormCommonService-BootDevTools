@@ -12,6 +12,7 @@ import org.springframework.http.ResponseEntity;
 
 
 import com.epsoft.ezflow.program.model.FilesMetaData;
+import com.epsoft.ezflow.program.model.ProjectDocumentsMaster;
 
 public interface DocumentsService {
 	
@@ -33,4 +34,6 @@ public interface DocumentsService {
 	public byte[] fileDownload(HttpServletResponse response, String fileName) throws RepositoryException, IOException;
 	
 	public InputStream fileDownloadForPDD(String fileName) throws RepositoryException, IOException;
+	
+	public ResponseEntity<Map<String, Object>> createFolder(ProjectDocumentsMaster documentdata) throws Exception;
 }
