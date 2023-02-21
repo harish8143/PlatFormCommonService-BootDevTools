@@ -163,11 +163,11 @@ public class ProjectController {
 	}
 
 	@GetMapping(value = "/findProjectById")
-	public ResponseEntity<?> fetchProjectsByProjectId(Long projectId) {
+	public ResponseEntity<?> fetchProjectsByProjectId(Long projectId,@RequestHeader("timezone") String timezone) {
 		log.debug("START: fetchProjectsByProjectId() method");
 		Projects resources = null;
 		try {
-			resources = projectService.fetchResourcesByProjectId(projectId);
+			resources = projectService.fetchResourcesByProjectId(projectId,timezone);
 		} catch (Exception e) {
 			log.error("Error occured while fetching programs" + e.getMessage());
 			return new ResponseEntity<>(Constants.RECORD_NOT_FOUND, HttpStatus.OK);

@@ -45,14 +45,15 @@ public class ProjectControllerTest {
 		private Long projectId;
 
 	    @Test
-	    public void testGetProjectsByProjectId_success() {
+	    public void testGetProjectsByProjectId_success() throws Exception {
 	    
 	        Long projectId = 1L;
 	        Projects resources = null;
-	        when(projectService.fetchResourcesByProjectId(projectId)).thenReturn(resources);
+	        String timezone = "Asia/Calcutta";
+	        when(projectService.fetchResourcesByProjectId(projectId,timezone)).thenReturn(resources);
 
 	        // when
-	        ResponseEntity<?> response = projectController.fetchProjectsByProjectId(projectId);
+	        ResponseEntity<?> response = projectController.fetchProjectsByProjectId(projectId,timezone);
 
 	        // then
 	        assertEquals(HttpStatus.OK, response.getStatusCode());
@@ -60,13 +61,14 @@ public class ProjectControllerTest {
 	    }
 
 	    @Test
-	    public void testGetProjectsByProjectId_exception() {
+	    public void testGetProjectsByProjectId_exception() throws Exception {
 	        
 	        Long projectId = 1L;
-	        when(projectService.fetchResourcesByProjectId(projectId)).thenThrow(new IllegalArgumentException("Error occured while fetching programs"));
+	        String timezone = "Asia/Calcutta";
+	        when(projectService.fetchResourcesByProjectId(projectId,timezone)).thenThrow(new IllegalArgumentException("Error occured while fetching programs"));
 
 	        // when
-	        ResponseEntity<?> response = projectController.fetchProjectsByProjectId(projectId);
+	        ResponseEntity<?> response = projectController.fetchProjectsByProjectId(projectId,timezone);
 
 	        // then
 	        assertEquals(HttpStatus.OK, response.getStatusCode());
