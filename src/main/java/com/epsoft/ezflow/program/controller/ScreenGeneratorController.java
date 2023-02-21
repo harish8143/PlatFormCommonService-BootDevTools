@@ -63,7 +63,7 @@ public class ScreenGeneratorController {
 	// 2.delete row in user screen
 	@DeleteMapping("/delete-data-in-table/{table_name}/{column_name}/{row_id}")
 	public void deleteDataInTable(@PathVariable("table_name") String table_name,
-			@PathVariable("column_name") String column_name, @PathVariable("row_id") Integer row_id)
+			@PathVariable("column_name") String column_name, @PathVariable("row_id") String row_id)
 			throws ClassNotFoundException, SQLException {
 		String tenantId = Utils.getTenantId();
 		screenGeneratorService.deleteDataInTable(table_name, column_name, row_id, tenantId);
@@ -80,7 +80,7 @@ public class ScreenGeneratorController {
 	// 3. update quarry_ update table row in user screen
 	@PutMapping("/update_table_row/{tablename}/{fieldname}/{rowid}")
 	public String update_table_row(@PathVariable("tablename") String tablename,
-			@PathVariable("fieldname") String fieldname, @PathVariable("rowid") int id,
+			@PathVariable("fieldname") String fieldname, @PathVariable("rowid") String id,
 			@RequestBody RequestPayLoad requesentity) throws ClassNotFoundException, SQLException {
 		
 		String tenantId = Utils.getTenantId();

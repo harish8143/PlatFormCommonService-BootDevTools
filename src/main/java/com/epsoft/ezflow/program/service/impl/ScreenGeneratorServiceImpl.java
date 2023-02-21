@@ -82,18 +82,18 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 
 //	String tenantId=Utils.getTenantId();
 	@Override
-	public void deleteDataInTable(String table_name, String column_name, Integer row_id, String tenantId)
+	public void deleteDataInTable(String table_name, String column_name, String row_id, String tenantId)
 			throws ClassNotFoundException, SQLException {
 		String tableName = table_name;
 		String columnTable = column_name;
-		Integer rowId = row_id;
+		String rowId = row_id;
 
 		String query = ("Delete FROM \"" + tenantId + "\"." + "\"" + tableName + "\"" + " where " + "\"" + columnTable
-				+ "\"" + " =" + rowId);
+				+ "\"" + " ='"+rowId+"'");
 		log.info(query);
 		Connection con = dbConnection.getConnection();
 		Statement st = con.createStatement();
-		st.executeUpdate(query);
+		int rs =st.executeUpdate(query);
 		st.close();
 		con.close();
 
@@ -126,7 +126,7 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 	}
 
 	@Override
-	public String update_table_row(String tablename, String fieldname, int id, RequestPayLoad requesentity,
+	public String update_table_row(String tablename, String fieldname, String id, RequestPayLoad requesentity,
 			String tenantId, String updateddBy) throws ClassNotFoundException, SQLException {
 
 		String Quarry1 = "UPDATE \"" + tenantId + "\"." + "\"" + tablename + "\"" + " SET";
@@ -150,7 +150,7 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 			}
 		}
 //		log.info(Quarry1 + column_values + " WHERE " + fieldname + " = " + id);
-		String query = (Quarry1 + column_values + " WHERE " + "\"" + fieldname + "\"" + " = " + id);
+		String query = (Quarry1 + column_values + " WHERE " + "\"" + fieldname + "\"" + " = '" + id+"'");
 		Connection con = dbConnection.getConnection();
 		Statement st = con.createStatement();
 		int rs = st.executeUpdate(query);
@@ -159,8 +159,8 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 
 			String Query3 = ("UPDATE \"" + tenantId + "\".\"" + tablename + "\"\r\n" + "	SET updated_by='"
 					+ updateddBy + "', updated_ts='"
-					+ (LocalDateTime.ofInstant(Instant.now(), ZoneId.of("UTC"))).toString() + "' \r\n" + "	WHERE id="
-					+ id + "");
+					+ (LocalDateTime.ofInstant(Instant.now(), ZoneId.of("UTC"))).toString() + "' \r\n" + "	WHERE id='"
+					+ id + "'");
 
 			int res = st.executeUpdate(Query3);
 		}
