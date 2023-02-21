@@ -43,6 +43,7 @@ import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.PathVariable;
 
+import com.aiotal.clientlib.authentication.util.Utils;
 import com.epsoft.ezflow.program.model.DbConnection;
 import com.epsoft.ezflow.program.model.RequestPayLoad;
 import com.epsoft.ezflow.program.model.ScreenTable;
@@ -631,7 +632,7 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 	@Override
 	public List<Map> getTableDataByCondition(String tablename, long screenId, String tenantId)
 			throws ClassNotFoundException, SQLException {
-
+        
 		String Quarry = "SELECT \"ColumnName\" FROM \"" + tenantId + "\".\"ElementTable\"  WHERE  \"ScreenId\" = "
 				+ screenId + " AND " + " \"ShowGrid\" = true";
 		Connection con = dbConnection.getConnection();
@@ -659,8 +660,9 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 				String columnName = list1.get(i);
 				columns = columns + ", " + "\"" + columnName + "\"";
 			}
-
-			String primarykey = screenTableRepo.getOnlyPrimaryKey(tablename);
+			
+			
+			String primarykey = screenTableRepo.getPrimarykeyColumnName(tenantId,tablename);
 			String Query1 = ("SELECT " + "\"" + primarykey + "\"" + " ," + columns + " FROM \"" + tenantId + "\"."
 					+ "\"" + tablename + "\"");
 
