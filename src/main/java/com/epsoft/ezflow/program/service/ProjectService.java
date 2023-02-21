@@ -22,7 +22,7 @@ public interface ProjectService {
 	
 	Map<String, Object> deleteProject(List<Projects> projects);
 
-	Projects fetchResourcesByProjectId(Long projectId);
+	Projects fetchResourcesByProjectId(Long projectId,String timezone) throws Exception;
 
 	Map<String, Object> updateResources(Projects projects);
 

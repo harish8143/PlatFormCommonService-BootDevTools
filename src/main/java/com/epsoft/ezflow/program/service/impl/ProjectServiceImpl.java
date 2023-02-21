@@ -148,6 +148,7 @@ public class ProjectServiceImpl implements ProjectService {
 	public Map<String, Object> saveProject(Projects project,String timezone) {
 		Map<String, Object> response = new HashMap<>();
 		String userName = Utils.getUserName();
+		String userEmail = Utils.getUserIdFromContext();
 		try {
 			Projects projects = projectsRepository.findbyProjectName(project.getProjectName());
 			if (projects != null) {
@@ -159,6 +160,7 @@ public class ProjectServiceImpl implements ProjectService {
 			project.setLastModifiedBy(userName);
 			project.setCreatedTimestamp(getCurrentTime());
 			project.setLastModifiedTimestamp(getCurrentTime());
+			project.setUserEmail(userEmail);
 			List<Resources> resources = project.getResource();
 			Resources resourceOwner = new Resources();
 			resourceOwner.setResource(project.getOwner());
@@ -267,6 +269,7 @@ public class ProjectServiceImpl implements ProjectService {
 	public Map<String, Object> updateProject(Projects projects) {
 		Map<String, Object> map = new HashMap<>();
 		String userName = Utils.getUserName();
+		String userEmail = Utils.getUserIdFromContext();
 		if (projects.getType().equalsIgnoreCase("project")) {
 			
 			List<Resources> listOfResources = resourcesRepository.findResourcesByProjectId(projects.getId());
@@ -314,6 +317,8 @@ public class ProjectServiceImpl implements ProjectService {
 				newProject.setEndDate(projects.getEndDate());
 				newProject.setLastModifiedBy(userName);
 				newProject.setLastModifiedTimestamp(getCurrentTime());
+				newProject.setUserEmail(userEmail);
+				newProject.setCorrelationID(projects.getCorrelationID());
 				// newProject.setLastUpdatedDate(new Date());
 				projectsRepository.save(newProject);
 				/*
@@ -765,9 +770,18 @@ public class ProjectServiceImpl implements ProjectService {
 	}
 
 	@Override
-	public Projects fetchResourcesByProjectId(Long projectId) {
+	public Projects fetchResourcesByProjectId(Long projectId,String timezone) throws Exception {
 
 		Projects project = projectsRepository.findProjectById(projectId);
+		project.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(project.getCreatedTimestamp(), timezone));
+		project.setLastModifiedTimestamp(TimezoneConverter.getLocalDateTime(project.getLastModifiedTimestamp(), timezone));
+		List<Resources> resources = project.getResource();
+		for (Resources resource : resources) {
+			resource.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(resource.getCreatedTimestamp(), timezone));		
+			resource.setLastModifiedTimestamp(TimezoneConverter.getLocalDateTime(resource.getLastModifiedTimestamp(), timezone));
+		}
+
+
 		return project;
 	}
 
