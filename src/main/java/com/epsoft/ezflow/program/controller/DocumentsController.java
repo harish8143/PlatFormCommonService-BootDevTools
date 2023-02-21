@@ -24,6 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.epsoft.ezflow.program.model.FileCategory;
 import com.epsoft.ezflow.program.model.FilesMetaData;
+import com.epsoft.ezflow.program.model.ProjectDocumentsMaster;
 import com.epsoft.ezflow.program.model.TaskCategory;
 import com.epsoft.ezflow.program.repository.FileCategoryRepo;
 import com.epsoft.ezflow.program.repository.FilesMetaDataRepository;
@@ -86,6 +87,14 @@ public class DocumentsController {
     public List<FileCategory> fetchCategories(){
     	return fileCategoryRepo.findAll();
     	
+    }
+    
+    @PostMapping(value = "/createFolder", consumes =  "multipart/form-data")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> createFolder(@ModelAttribute ProjectDocumentsMaster documentdata) throws Exception {
+    	
+    	return documentsService.createFolder(documentdata);
+       
     }
     
     @GetMapping("/fileCategoriesbyProject")

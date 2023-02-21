@@ -36,7 +36,9 @@ import org.springframework.web.multipart.MultipartFile;
 import com.aiotal.clientlib.authentication.util.Utils;
 import com.epsoft.ezflow.program.config.TimezoneConverter;
 import com.epsoft.ezflow.program.model.FilesMetaData;
+import com.epsoft.ezflow.program.model.ProjectDocumentsMaster;
 import com.epsoft.ezflow.program.repository.FilesMetaDataRepository;
+import com.epsoft.ezflow.program.repository.ProjectDocumentsMasterRepo;
 import com.epsoft.ezflow.program.service.DocumentsService;
 
 @Service
@@ -55,6 +57,9 @@ public class DocumentsServiceImpl implements DocumentsService {
 
 	@Autowired
 	FilesMetaDataRepository filesMetaDataRepository;
+	
+	@Autowired
+	ProjectDocumentsMasterRepo projectDocumentsMasterRepo;
 
 	@Override
 	public ResponseEntity<Map<String, Object>> uploadFileToRepo(FilesMetaData filesMetadata) throws Exception {
@@ -184,6 +189,49 @@ public class DocumentsServiceImpl implements DocumentsService {
 		filesMetaDataRepository.save(filedata);
 		ResponseEntity<Map<String, Object>> response = new ResponseEntity<Map<String, Object>>(map, HttpStatus.OK);
 		return response;
+	}
+	
+	public ResponseEntity<Map<String, Object>> createFolder(ProjectDocumentsMaster documentdata) throws Exception {
+		ProjectDocumentsMaster projectDocumentsMasterFolder = new ProjectDocumentsMaster();
+		Map<String, Object> map = new HashMap<>();
+		map.put("message", "File does not exist");
+		ResponseEntity<Map<String, Object>> response = new ResponseEntity<Map<String, Object>>(map, HttpStatus.OK);
+		if (documentdata.getDataType().toString().equalsIgnoreCase("folder")) {
+			projectDocumentsMasterFolder.setLabel(documentdata.getLabel());
+			projectDocumentsMasterFolder.setTaskId(documentdata.getTaskId());
+			projectDocumentsMasterFolder.setKey(documentdata.getKey());
+			projectDocumentsMasterFolder.setFileSize(documentdata.getFileSize());
+			projectDocumentsMasterFolder.setProjectId(documentdata.getProjectId());
+			projectDocumentsMasterFolder.setUploadedBy(Utils.getUserIdFromContext());
+			projectDocumentsMasterFolder.setUploadedDate(getCurrentTime());
+			projectDocumentsMasterFolder.setDataType(documentdata.getDataType());
+			projectDocumentsMasterFolder.setChildId(documentdata.getChildId());
+			
+			projectDocumentsMasterRepo.save(projectDocumentsMasterFolder);
+			map.put("message", "folder Saved Successfully");
+			response = new ResponseEntity<Map<String, Object>>(map, HttpStatus.OK);
+		}
+		else {
+			List<MultipartFile> file = documentdata.getFilePath();
+			for (MultipartFile multipartFile : file) {
+				String mimeType = multipartFile.getContentType();
+				uploadFile(multipartFile, mimeType);
+				ProjectDocumentsMaster projectDocumentsMaster = new ProjectDocumentsMaster();
+				projectDocumentsMaster.setTaskId(documentdata.getTaskId());
+				projectDocumentsMaster.setKey(documentdata.getKey());
+				projectDocumentsMaster.setLabel(multipartFile.getOriginalFilename());
+				projectDocumentsMaster.setFileSize(multipartFile.getSize());
+				projectDocumentsMaster.setProjectId(documentdata.getProjectId());
+				projectDocumentsMaster.setUploadedBy(Utils.getUserIdFromContext());
+				projectDocumentsMaster.setUploadedDate(getCurrentTime());
+				projectDocumentsMaster.setDataType(documentdata.getDataType());
+				projectDocumentsMaster.setChildId(documentdata.getChildId());
+				projectDocumentsMasterRepo.save(projectDocumentsMaster);
+			}
+			map.put("message", "file Saved Successfully");
+			response = new ResponseEntity<Map<String, Object>>(map, HttpStatus.OK);
+			}
+			return response;
 	}
 
 	@Override
