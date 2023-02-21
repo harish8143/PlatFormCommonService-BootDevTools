@@ -90,7 +90,7 @@ public interface ProjectsRepository extends JpaRepository<Projects, Long> {
 	@Query(value = "select * FROM files_metadata where project_id= ?1", nativeQuery = true)
 	public List<Integer> findByUploadedDocuments(Long projectId);
 	
-	@Query(value = "select resources FROM projects where id= ?1", nativeQuery = true)
+	@Query(value = "select resource FROM project_resources where id= ?1", nativeQuery = true)
 	public List<Integer> findByUsersOnboarded(Long projectId);
 	
 	
