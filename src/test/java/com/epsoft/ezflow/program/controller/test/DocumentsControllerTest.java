@@ -3,10 +3,13 @@ package com.epsoft.ezflow.program.controller.test;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -14,6 +17,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 
 import com.epsoft.ezflow.program.controller.DocumentsController;
 import com.epsoft.ezflow.program.model.ProjectDocumentsMaster;
@@ -29,6 +34,9 @@ public class DocumentsControllerTest {
 	@InjectMocks
 	private DocumentsController documentsController;
 
+	@InjectMocks
+	 private ProjectDocumentsMaster projectDocumentsMaster;
+	
 	@Test
 	public void testFetchFoldersDataByProjectId() {
 		Long projectId = 1L;
@@ -67,6 +75,40 @@ public class DocumentsControllerTest {
 	    assertNull(result);
 	}
 
+
+	@Test
+	public void updateFolderName_Success() {
+
+		ProjectDocumentsMaster projectDocumentsMaster = new ProjectDocumentsMaster();
+		projectDocumentsMaster.setLabel("new-folder-name");
+
+		Map<String, Object> response = new HashMap<>();
+		response.put("success", true);
+
+		when(documentsService.updateFolderName(any(ProjectDocumentsMaster.class))).thenReturn(response);
+
+		ResponseEntity<Map<String, Object>> result = documentsController.updateFolderName(projectDocumentsMaster);
+
+		assertEquals(HttpStatus.OK, result.getStatusCode());
+		assertEquals(response, result.getBody());
+	}
+
+	@Test
+	public void updateFolderName_Failure() {
+
+		ProjectDocumentsMaster projectDocumentsMaster = new ProjectDocumentsMaster();
+		projectDocumentsMaster.setLabel("new-folder-name");
+
+		Map<String, Object> response = new HashMap<>();
+		response.put("success", false);
+
+		when(documentsService.updateFolderName(any(ProjectDocumentsMaster.class))).thenReturn(response);
+
+		ResponseEntity<Map<String, Object>> result = documentsController.updateFolderName(projectDocumentsMaster);
+
+		assertEquals(HttpStatus.OK, result.getStatusCode());
+		assertEquals(response, result.getBody());
+	}
 
 
 }

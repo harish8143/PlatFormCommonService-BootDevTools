@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import javax.jcr.Binary;
 import javax.jcr.Node;
@@ -313,5 +314,29 @@ public class DocumentsServiceImpl implements DocumentsService {
 		return projectDocumentsMaster;
 
 	}
+	
+	
+	@Override
+	public Map<String, Object> updateFolderName(ProjectDocumentsMaster projectDocumentsMaster) {
+		Map<String, Object> map = new HashMap<>();
+
+		Optional<ProjectDocumentsMaster> projectDocumentsMasterData = projectDocumentsMasterRepo.findById(projectDocumentsMaster.getId());
+		if (projectDocumentsMasterData.isPresent()) {
+			ProjectDocumentsMaster newProjectDocumentsMaster = projectDocumentsMasterData.get();
+			newProjectDocumentsMaster.setProjectId(projectDocumentsMaster.getProjectId());
+			newProjectDocumentsMaster.setLabel(projectDocumentsMaster.getLabel());
+			newProjectDocumentsMaster.setFileSize(projectDocumentsMaster.getFileSize());
+			newProjectDocumentsMaster.setUploadedBy(projectDocumentsMaster.getUploadedBy());
+			newProjectDocumentsMaster.setTaskId(projectDocumentsMaster.getTaskId());
+			newProjectDocumentsMaster.setKey(projectDocumentsMaster.getKey());
+			newProjectDocumentsMaster.setDataType(projectDocumentsMaster.getDataType());
+			newProjectDocumentsMaster.setChildId(projectDocumentsMaster.getChildId());
+			projectDocumentsMasterRepo.save(newProjectDocumentsMaster);
+			map.put("folder", newProjectDocumentsMaster);
+			map.put("message", "Folder Updated Successfully");
+		}
+		return map;
+	}
+
 
 }
