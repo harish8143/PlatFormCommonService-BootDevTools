@@ -160,7 +160,7 @@ public class ProjectServiceImpl implements ProjectService {
 			project.setLastModifiedBy(userName);
 			project.setCreatedTimestamp(getCurrentTime());
 			project.setLastModifiedTimestamp(getCurrentTime());
-			project.setUserEmail(userEmail);
+			project.setLastModifiedByEmail(userEmail);
 			List<Resources> resources = project.getResource();
 			Resources resourceOwner = new Resources();
 			resourceOwner.setResource(project.getOwner());
@@ -317,7 +317,7 @@ public class ProjectServiceImpl implements ProjectService {
 				newProject.setEndDate(projects.getEndDate());
 				newProject.setLastModifiedBy(userName);
 				newProject.setLastModifiedTimestamp(getCurrentTime());
-				newProject.setUserEmail(userEmail);
+				newProject.setLastModifiedByEmail(userEmail);
 				newProject.setCorrelationID(projects.getCorrelationID());
 				// newProject.setLastUpdatedDate(new Date());
 				projectsRepository.save(newProject);
