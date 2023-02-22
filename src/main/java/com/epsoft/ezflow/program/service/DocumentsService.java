@@ -38,4 +38,6 @@ public interface DocumentsService {
 	public ResponseEntity<Map<String, Object>> createFolder(ProjectDocumentsMaster documentdata) throws Exception;
 	
 	public List<ProjectDocumentsMaster> fetchFoldersDataByProjectId(Long projectId);
+	
+	public Map<String, Object> updateFolderName(ProjectDocumentsMaster projectDocumentsMaster);
 }

@@ -2,6 +2,7 @@ package com.epsoft.ezflow.program.controller;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -9,6 +10,7 @@ import javax.jcr.RepositoryException;
 import javax.servlet.http.HttpServletResponse;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -136,6 +138,14 @@ public class DocumentsController {
     @GetMapping("/fetchFoldersDataByProjectId/{projectId}")
 	public List<ProjectDocumentsMaster> fetchFoldersDataByProjectId(@PathVariable Long projectId) {
 		return documentsService.fetchFoldersDataByProjectId(projectId);
+	}
+
+ 
+    @PostMapping(value = "/updateFolderName")
+	public ResponseEntity<Map<String, Object>> updateFolderName(@RequestBody ProjectDocumentsMaster projectDocumentsMaster) {
+		Map<String, Object> response = new HashMap<>();
+		response = documentsService.updateFolderName(projectDocumentsMaster);
+		return new ResponseEntity<Map<String, Object>>(response, HttpStatus.OK);
 	}
 
  
