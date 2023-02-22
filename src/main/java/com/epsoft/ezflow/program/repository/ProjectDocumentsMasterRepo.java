@@ -1,11 +1,15 @@
 package com.epsoft.ezflow.program.repository;
 
+import java.util.List;
+
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 
 import com.epsoft.ezflow.program.model.ProjectDocumentsMaster;
 
 public interface ProjectDocumentsMasterRepo extends JpaRepository<ProjectDocumentsMaster, Long> {
 	
-	
+	@Query(value = "select * from project_documents_master where project_id = ?1", nativeQuery = true)
+	public List<ProjectDocumentsMaster> findByProjectId(Long projectId);
 
 }

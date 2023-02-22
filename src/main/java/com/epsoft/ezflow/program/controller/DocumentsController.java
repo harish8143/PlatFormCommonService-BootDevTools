@@ -131,6 +131,12 @@ public class DocumentsController {
 		}
     	return list; 
     }
+    
+    
+    @GetMapping("/fetchFoldersDataByProjectId/{projectId}")
+	public List<ProjectDocumentsMaster> fetchFoldersDataByProjectId(@PathVariable Long projectId) {
+		return documentsService.fetchFoldersDataByProjectId(projectId);
+	}
 
  
 }

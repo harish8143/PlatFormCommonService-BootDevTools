@@ -304,5 +304,14 @@ public class DocumentsServiceImpl implements DocumentsService {
 			// IOUtils.toByteArray(stream);
 		
 	}
+	
+	
+	@Override
+	public List<ProjectDocumentsMaster> fetchFoldersDataByProjectId(Long projectId) {
+		
+		List<ProjectDocumentsMaster> projectDocumentsMaster = projectDocumentsMasterRepo.findByProjectId(projectId);
+		return projectDocumentsMaster;
+
+	}
 
 }
