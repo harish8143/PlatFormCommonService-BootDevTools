@@ -7,6 +7,8 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -15,6 +17,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.HttpStatus;
@@ -109,6 +112,31 @@ public class DocumentsControllerTest {
 		assertEquals(HttpStatus.OK, result.getStatusCode());
 		assertEquals(response, result.getBody());
 	}
+	
+	
+    @Test
+	public void testFetchFoldersDataByProjectIdAndTaskId() {
+		Long projectId = 1L;
+		Long taskId = 2L;
+		List<ProjectDocumentsMaster> projectDocumentsMasters = new ArrayList<>();
+		projectDocumentsMasters.add(new ProjectDocumentsMaster());
+		when(documentsService.fetchFoldersDataByProjectIdAndTaskId(projectId,taskId)).thenReturn(projectDocumentsMasters);
 
+		List<ProjectDocumentsMaster> result = documentsController.fetchFoldersDataByProjectIdAndTaskId(projectId,taskId);
+
+		assertEquals(projectDocumentsMasters, result);
+	}
+    
+    @Test
+    public void testFetchFoldersDataByProjectIdAndTaskIdReturnsEmptyList() {
+        Long projectId = 1L;
+        Long taskId = 2L;
+        List<ProjectDocumentsMaster> expectedList = Collections.emptyList();
+        Mockito.when(documentsService.fetchFoldersDataByProjectIdAndTaskId(projectId, taskId)).thenReturn(expectedList);
+
+        List<ProjectDocumentsMaster> actualList = documentsController.fetchFoldersDataByProjectIdAndTaskId(projectId, taskId);
+
+        assertTrue(actualList.isEmpty());
+    }
 
 }

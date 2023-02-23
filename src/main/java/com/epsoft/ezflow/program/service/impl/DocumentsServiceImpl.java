@@ -338,5 +338,13 @@ public class DocumentsServiceImpl implements DocumentsService {
 		return map;
 	}
 
+	
+	@Override
+	public List<ProjectDocumentsMaster> fetchFoldersDataByProjectIdAndTaskId(Long projectId, Long taskId) {
+		
+		List<ProjectDocumentsMaster> projectDocumentsMaster = projectDocumentsMasterRepo.findByProjectIdAndTaskId(projectId, taskId);
+		return projectDocumentsMaster;
+
+	}
 
 }
