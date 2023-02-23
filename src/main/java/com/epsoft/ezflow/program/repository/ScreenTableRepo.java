@@ -18,8 +18,8 @@ public interface ScreenTableRepo extends JpaRepository<ScreenTable, Long> {
 	@Query(value = "select * from \"ScreenTable\"", nativeQuery = true)
 	public List<Map<String, Object>> getScreenColumns();
 
-	@Query(value = "SELECT table_name FROM INFORMATION_SCHEMA.TABLES WHERE table_schema='28b22b35-9dc5-4860-b5b5-559855d9618c'", nativeQuery = true)
-	public List<Object> getlistOfTablesFromDb();
+	@Query(value = "SELECT table_name FROM INFORMATION_SCHEMA.TABLES WHERE table_schema=?", nativeQuery = true)
+	public List<Object> getlistOfTablesFromDb(String tenantId);
 
 //	@Query(value = "select \"Screen_ID\",\"Screen_Name\",\"Table_Name\" from \"ScreenTable\"", nativeQuery = true)
 	@Query(value = "SELECT * FROM \"ScreenTable\"", nativeQuery = true)
@@ -28,9 +28,9 @@ public interface ScreenTableRepo extends JpaRepository<ScreenTable, Long> {
 	@Query(value = "select * from \"ElementTable\" where \"ScreenId\" =?1 ", nativeQuery = true)
 	public List<Map<String, Object>> getTheListOfColumnsBasedOnTable(Integer screen_id);
 
-	@Query(value = "SELECT column_name , data_type FROM information_schema.columns WHERE table_schema = '28b22b35-9dc5-4860-b5b5-559855d9618c'"
-			+ "AND table_name   = ?1", nativeQuery = true)
-	public List<Map<String, Object>> onselect_table_getFields(String tablename);
+	@Query(value = "SELECT column_name , data_type FROM information_schema.columns WHERE table_schema = ?1"
+			+ "AND table_name   = ?2", nativeQuery = true)
+	public List<Map<String, Object>> onselect_table_getFields(String tenantId,String tablename);
 
 	@Query(value = "SELECT * FROM \"ElementTable\" WHERE \"ScreenId\" = ?1 ", nativeQuery = true)
 	public List<Map<String, Object>> update_element_table_row(int screenId);
