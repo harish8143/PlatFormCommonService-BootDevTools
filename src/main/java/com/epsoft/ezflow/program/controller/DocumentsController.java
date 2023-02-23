@@ -93,7 +93,7 @@ public class DocumentsController {
     
     @PostMapping(value = "/createFolder", consumes =  "multipart/form-data")
     @ResponseBody
-    public ResponseEntity<Map<String, Object>> createFolder(@ModelAttribute ProjectDocumentsMaster documentdata) throws Exception {
+    public ResponseEntity<Map<String, Object>> createFolder(@ModelAttribute List<ProjectDocumentsMaster> documentdata) throws Exception {
     	
     	return documentsService.createFolder(documentdata);
        
