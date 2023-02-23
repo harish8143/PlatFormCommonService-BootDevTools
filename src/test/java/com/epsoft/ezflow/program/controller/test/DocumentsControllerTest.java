@@ -13,6 +13,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import javax.jcr.RepositoryException;
+
+import org.junit.Assert;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -159,5 +162,26 @@ public class DocumentsControllerTest {
        Map<String, Object> expectedResponse = new HashMap<>();
        expectedResponse.put("Error occured while saving the chat message", "error message");
     }
+    
+    
+	@Test
+	public void testFolderCreation() throws RepositoryException {
+		List<ProjectDocumentsMaster> projectDocumentsMasterList = new ArrayList<>();
+		ProjectDocumentsMaster projectDocumentsMaster = new ProjectDocumentsMaster();
+		projectDocumentsMaster.setProjectId(1L);
+		projectDocumentsMaster.setLabel("Folder 1");
+		projectDocumentsMasterList.add(projectDocumentsMaster);
+
+		Map<String, Object> response = new HashMap<>();
+		response.put("message", "Folder created successfully");
+
+		Mockito.when(documentsService.folderCreation(projectDocumentsMasterList))
+				.thenReturn(new ResponseEntity<>(response, HttpStatus.CREATED));
+
+		ResponseEntity<Map<String, Object>> result = documentsController.folderCreation(projectDocumentsMasterList);
+
+		Assert.assertEquals(HttpStatus.CREATED, result.getStatusCode());
+		Assert.assertEquals("Folder created successfully", result.getBody().get("message"));
+	}
 
 }

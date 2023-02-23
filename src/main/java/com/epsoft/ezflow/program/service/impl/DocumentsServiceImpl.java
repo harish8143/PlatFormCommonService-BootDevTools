@@ -348,5 +348,19 @@ public class DocumentsServiceImpl implements DocumentsService {
 		return projectDocumentsMaster;
 
 	}
+	
+	
+	@Override
+	public ResponseEntity<Map<String, Object>> folderCreation(List<ProjectDocumentsMaster> projectDocumentsMaster) throws RepositoryException {
+
+		Map<String, Object> map = new HashMap<>();
+		for (ProjectDocumentsMaster projectDocumentsMasterData : projectDocumentsMaster) {
+			projectDocumentsMasterData.setUploadedDate(getCurrentTime());
+			projectDocumentsMasterData.setUploadedBy(Utils.getUserIdFromContext());
+			projectDocumentsMasterRepo.save(projectDocumentsMasterData);
+		}
+		map.put("message", "Folder saved successfully");
+		return new ResponseEntity<Map<String, Object>>(map, HttpStatus.OK);
+	}
 
 }

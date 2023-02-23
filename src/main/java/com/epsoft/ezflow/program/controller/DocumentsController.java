@@ -155,5 +155,10 @@ public class DocumentsController {
 		return documentsService.fetchFoldersDataByProjectIdAndTaskId(projectId, taskId);
 	
 	}
- 
+        
+    @PostMapping("/folderCreation")
+    public ResponseEntity<Map<String, Object>> folderCreation(@RequestBody List<ProjectDocumentsMaster> projectDocumentsMaster) throws RepositoryException{ 	
+    	return documentsService.folderCreation(projectDocumentsMaster);
+    }
+    
 }
