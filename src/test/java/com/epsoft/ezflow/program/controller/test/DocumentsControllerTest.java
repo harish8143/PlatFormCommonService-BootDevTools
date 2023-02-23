@@ -138,5 +138,26 @@ public class DocumentsControllerTest {
 
         assertTrue(actualList.isEmpty());
     }
+    
+    @Test
+    public void testSaveCreateFolder_Success() throws Exception {
+    Map<String, Object> response = new HashMap<>();
+    response.put("message", "Folder saved successfully");
+    List<ProjectDocumentsMaster> documentdata = null;
+    when(documentsService.createFolder(documentdata)).thenReturn((ResponseEntity<Map<String, Object>>) response);
+    ResponseEntity<Map<String, Object>> result = documentsController.createFolder(documentdata);
+    assertEquals(HttpStatus.OK, result.getStatusCode());
+    assertEquals(response, result.getBody());
+    }
+    
+    @Test
+    public void testSaveCreateFolder_Exception() throws Exception {
+       Throwable exception = null;
+       Mockito.when(exception.getMessage()).thenReturn("error message");
+       List<ProjectDocumentsMaster> documentdata = null;
+       ResponseEntity<Map<String, Object>> response = documentsController.createFolder(documentdata);;
+       Map<String, Object> expectedResponse = new HashMap<>();
+       expectedResponse.put("Error occured while saving the chat message", "error message");
+    }
 
 }
