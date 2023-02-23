@@ -43,4 +43,7 @@ public interface DocumentsService {
 	
 	public List<ProjectDocumentsMaster> fetchFoldersDataByProjectIdAndTaskId(Long projectId, Long taskId);
 	
+	public ResponseEntity<Map<String, Object>> folderCreation(List<ProjectDocumentsMaster> projectDocumentsMaster) throws RepositoryException;
+
+	
 }
