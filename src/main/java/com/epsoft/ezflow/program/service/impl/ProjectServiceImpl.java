@@ -370,7 +370,7 @@ public class ProjectServiceImpl implements ProjectService {
 				map.put("CompletedTask", completedTasks.size());
 				List<Integer> delayedTasks = projectsRepository.findByStatusDelayedTask(projectId);
 				map.put("DelayedTask", delayedTasks.size());
-				List<Integer> Documents = projectsRepository.findByUploadedDocuments(projectId);
+				List<Integer> Documents = projectsRepository.findCountByUploadedDocuments(projectId);
 				map.put("Documents", Documents.size());
 				List<Integer> usersOnboarded = projectsRepository.findByUsersOnboarded(projectId);
 				map.put("UsersOnboarded", usersOnboarded.size());

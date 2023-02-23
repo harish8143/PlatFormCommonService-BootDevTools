@@ -81,7 +81,7 @@ public interface ProjectsRepository extends JpaRepository<Projects, Long> {
 	@Query(value = "select * from tasks where project_id= ?1 and status IN ('In Progress', 'In review')", nativeQuery = true)
 	public List<Integer> findByStatusActive(Long projectId);
 	
-	@Query(value = "select * from tasks where project_id= ?1 and status = 'Done'", nativeQuery = true)
+	@Query(value = "select * from tasks where project_id= ?1 and status = 'Closed'", nativeQuery = true)
 	public List<Integer> findByStatusCompleted(Long projectId);
 	
 	@Query(value = "select * from tasks where project_id= ?1 and current_date>end_date", nativeQuery = true)
@@ -90,8 +90,11 @@ public interface ProjectsRepository extends JpaRepository<Projects, Long> {
 	@Query(value = "select * FROM files_metadata where project_id= ?1", nativeQuery = true)
 	public List<Integer> findByUploadedDocuments(Long projectId);
 	
-	@Query(value = "select resource FROM project_resources where id= ?1", nativeQuery = true)
+	@Query(value = "select * FROM project_resources where project_id= ?1", nativeQuery = true)
 	public List<Integer> findByUsersOnboarded(Long projectId);
+	
+	@Query(value = "select * FROM project_documents_master where project_id= ?1 and data_type <> 'folder'", nativeQuery = true)
+	public List<Integer> findCountByUploadedDocuments(Long projectId);
 	
 	
 }
