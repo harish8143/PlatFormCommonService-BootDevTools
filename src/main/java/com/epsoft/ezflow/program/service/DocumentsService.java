@@ -40,4 +40,7 @@ public interface DocumentsService {
 	public List<ProjectDocumentsMaster> fetchFoldersDataByProjectId(Long projectId);
 	
 	public Map<String, Object> updateFolderName(ProjectDocumentsMaster projectDocumentsMaster);
+	
+	public List<ProjectDocumentsMaster> fetchFoldersDataByProjectIdAndTaskId(Long projectId, Long taskId);
+	
 }

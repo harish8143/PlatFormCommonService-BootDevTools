@@ -147,6 +147,13 @@ public class DocumentsController {
 		response = documentsService.updateFolderName(projectDocumentsMaster);
 		return new ResponseEntity<Map<String, Object>>(response, HttpStatus.OK);
 	}
-
+    
+    
+    @GetMapping("/fetchFoldersDataByProjectIdAndTaskId/{projectId}/{taskId}")
+	public List<ProjectDocumentsMaster> fetchFoldersDataByProjectIdAndTaskId(@PathVariable Long projectId,
+			@PathVariable Long taskId) {
+		return documentsService.fetchFoldersDataByProjectIdAndTaskId(projectId, taskId);
+	
+	}
  
 }

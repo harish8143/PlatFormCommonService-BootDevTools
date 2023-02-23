@@ -11,5 +11,8 @@ public interface ProjectDocumentsMasterRepo extends JpaRepository<ProjectDocumen
 	
 	@Query(value = "select * from project_documents_master where project_id = ?1", nativeQuery = true)
 	public List<ProjectDocumentsMaster> findByProjectId(Long projectId);
+	
+	@Query(value = "select * from project_documents_master where project_id = ?1 and task_id =?2", nativeQuery = true)
+	public List<ProjectDocumentsMaster> findByProjectIdAndTaskId(Long projectId, Long taskId);
 
 }
