@@ -38,6 +38,7 @@ import com.aiotal.clientlib.authentication.util.Utils;
 import com.epsoft.ezflow.program.config.TimezoneConverter;
 import com.epsoft.ezflow.program.model.FilesMetaData;
 import com.epsoft.ezflow.program.model.ProjectDocumentsMaster;
+import com.epsoft.ezflow.program.model.ProjectDocumentsMaster.FileDetails;
 import com.epsoft.ezflow.program.repository.FilesMetaDataRepository;
 import com.epsoft.ezflow.program.repository.ProjectDocumentsMasterRepo;
 import com.epsoft.ezflow.program.service.DocumentsService;
@@ -386,6 +387,38 @@ public class DocumentsServiceImpl implements DocumentsService {
 		map.put("message", "File or folder deleted successfully");
 		return new ResponseEntity<Map<String, Object>>(map, HttpStatus.OK);
 	}
-
+	
+	
+	@Override
+	public ResponseEntity<Map<String, Object>> uploadMultipleFiles(ProjectDocumentsMaster projectDocumentsMaster)
+			throws Exception {
+		int i = 0;
+		Map<String, Object> map = new HashMap<>();
+		map.put("message", "File does not exist");
+		ResponseEntity<Map<String, Object>> response = new ResponseEntity<Map<String, Object>>(map, HttpStatus.OK);
+		//         File file = new File(filesMetadata.getFilePath());
+		List<MultipartFile> file = projectDocumentsMaster.getFilePath();
+		List<FileDetails> fileDetails = projectDocumentsMaster.getFileDetails();
+		for (MultipartFile multipartFile : file) {
+			String mimeType = multipartFile.getContentType();
+			uploadFile(multipartFile, mimeType);
+			ProjectDocumentsMaster projectDocumentsMasterData = new ProjectDocumentsMaster();
+			projectDocumentsMasterData.setLabel(multipartFile.getOriginalFilename());
+			projectDocumentsMasterData.setFileSize(multipartFile.getSize());
+			projectDocumentsMasterData.setProjectId(projectDocumentsMaster.getProjectId());
+			projectDocumentsMasterData.setUploadedBy(Utils.getUserIdFromContext());
+			projectDocumentsMasterData.setUploadedDate(getCurrentTime());
+			FileDetails object = fileDetails.get(i);
+			i++;
+			projectDocumentsMasterData.setChildId(object.getChildId());
+			projectDocumentsMasterData.setKey(object.getKey());
+			projectDocumentsMasterData.setDataType(object.getDataType());
+			projectDocumentsMasterData.setTaskId(object.getTaskId());
+			projectDocumentsMasterRepo.save(projectDocumentsMasterData);
+		}
+		map.put("message", "Resource Added Successfully");
+		response = new ResponseEntity<Map<String, Object>>(map, HttpStatus.OK);
+		return response;
+	}
 
 }
