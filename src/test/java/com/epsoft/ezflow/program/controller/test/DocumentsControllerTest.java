@@ -4,6 +4,7 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.ArrayList;
@@ -183,5 +184,25 @@ public class DocumentsControllerTest {
 		Assert.assertEquals(HttpStatus.CREATED, result.getStatusCode());
 		Assert.assertEquals("Folder created successfully", result.getBody().get("message"));
 	}
+	
+	@Test
+    public void testDeleteUploadedFileAndFolder() throws Exception {
+
+        List<ProjectDocumentsMaster> projectDocumentsMasters = new ArrayList<>();
+        ProjectDocumentsMaster projectDocumentsMaster = new ProjectDocumentsMaster();
+        projectDocumentsMaster.setId(1L);
+        projectDocumentsMasters.add(projectDocumentsMaster);
+
+        Map<String, Object> expectedResponse = new HashMap<>();
+        expectedResponse.put("status", "success");
+
+        when(documentsService.deleteUploadedFileAndFolder(projectDocumentsMasters)).thenReturn(new ResponseEntity<>(expectedResponse, HttpStatus.OK));
+
+        ResponseEntity<Map<String, Object>> actualResponse = documentsController.deleteUploadedFileAndFolder(projectDocumentsMasters);
+
+        assertEquals(HttpStatus.OK, actualResponse.getStatusCode());
+        assertEquals(expectedResponse, actualResponse.getBody());
+        verify(documentsService).deleteUploadedFileAndFolder(projectDocumentsMasters);
+    }
 
 }
