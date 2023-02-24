@@ -20,6 +20,8 @@ import javax.servlet.http.HttpServletResponse;
 
 import org.apache.commons.io.IOUtils;
 import org.apache.jackrabbit.commons.JcrUtils;
+import org.json.simple.JSONObject;
+import org.json.simple.parser.JSONParser;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cloud.context.config.annotation.RefreshScope;
@@ -393,13 +395,25 @@ public class DocumentsServiceImpl implements DocumentsService {
 	@Override
 	public ResponseEntity<Map<String, Object>> uploadMultipleFiles(ProjectDocumentsMaster projectDocumentsMaster)
 			throws Exception {
+		
+		JSONObject result = new JSONObject();
+		
+		ProjectDocumentsMaster resultdoc = new ProjectDocumentsMaster();
+		String fileids = projectDocumentsMaster.getFileUniqueIds();
+		JSONParser parser = new JSONParser();
+		org.json.simple.JSONArray jsonList = (org.json.simple.JSONArray) parser.parse(fileids);
+		List<String> fileUniqueIds = new ArrayList<String>();
+		//List<Object> fileUniqueIds1 = new ArrayList<Object>();
+		jsonList.forEach(x -> {
+			fileUniqueIds.add(x.toString());
+		});
 		int i = 0;
 		Map<String, Object> map = new HashMap<>();
 		map.put("message", "File does not exist");
 		ResponseEntity<Map<String, Object>> response = new ResponseEntity<Map<String, Object>>(map, HttpStatus.OK);
 		//         File file = new File(filesMetadata.getFilePath());
 		List<MultipartFile> file = projectDocumentsMaster.getFilePath();
-		List<FileDetails> fileDetails = projectDocumentsMaster.getFileDetails();
+		//List<FileDetails> fileDetails = projectDocumentsMaster.getFileDetails();
 		for (MultipartFile multipartFile : file) {
 			String mimeType = multipartFile.getContentType();
 			uploadFile(multipartFile, mimeType);
@@ -409,12 +423,11 @@ public class DocumentsServiceImpl implements DocumentsService {
 			projectDocumentsMasterData.setProjectId(projectDocumentsMaster.getProjectId());
 			projectDocumentsMasterData.setUploadedBy(Utils.getUserIdFromContext());
 			projectDocumentsMasterData.setUploadedDate(getCurrentTime());
-			FileDetails object = fileDetails.get(i);
+			projectDocumentsMasterData.setTaskId(projectDocumentsMaster.getTaskId());
+			projectDocumentsMasterData.setDataType(multipartFile.getOriginalFilename());
+			projectDocumentsMasterData.setChildId(projectDocumentsMaster.getChildId());
+			projectDocumentsMasterData.setKey(fileUniqueIds.get(i));
 			i++;
-			projectDocumentsMasterData.setChildId(object.getChildId());
-			projectDocumentsMasterData.setKey(object.getKey());
-			projectDocumentsMasterData.setDataType(object.getDataType());
-			projectDocumentsMasterData.setTaskId(object.getTaskId());
 			projectDocumentsMasterRepo.save(projectDocumentsMasterData);
 		}
 		map.put("message", "File uploaded Successfully");
