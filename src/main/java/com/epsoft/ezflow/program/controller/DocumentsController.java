@@ -155,5 +155,23 @@ public class DocumentsController {
 		return documentsService.fetchFoldersDataByProjectIdAndTaskId(projectId, taskId);
 	
 	}
- 
+        
+    @PostMapping("/folderCreation")
+    public ResponseEntity<Map<String, Object>> folderCreation(@RequestBody List<ProjectDocumentsMaster> projectDocumentsMaster) throws RepositoryException{ 	
+    	return documentsService.folderCreation(projectDocumentsMaster);
+    }
+    
+    @PostMapping("/deleteUploadedFileAndFolder")
+	public ResponseEntity<Map<String, Object>> deleteUploadedFileAndFolder(@RequestBody List<ProjectDocumentsMaster> projectDocumentsMaster)
+			throws RepositoryException {
+		return documentsService.deleteUploadedFileAndFolder(projectDocumentsMaster);
+	}
+    
+  
+	@PostMapping(value = "/uploadMultipleFiles", consumes = "multipart/form-data" )
+     @ResponseBody
+ public ResponseEntity<Map<String, Object>> uploadMultipleFiles(@ModelAttribute ProjectDocumentsMaster projectDocumentsMaster) throws Exception {
+   		return documentsService.uploadMultipleFiles(projectDocumentsMaster);
+    }
+    
 }

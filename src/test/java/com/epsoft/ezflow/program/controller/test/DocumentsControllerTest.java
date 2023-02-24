@@ -4,6 +4,7 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.ArrayList;
@@ -13,6 +14,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import javax.jcr.RepositoryException;
+
+import org.junit.Assert;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -137,6 +141,68 @@ public class DocumentsControllerTest {
         List<ProjectDocumentsMaster> actualList = documentsController.fetchFoldersDataByProjectIdAndTaskId(projectId, taskId);
 
         assertTrue(actualList.isEmpty());
+    }
+    
+    @Test
+    public void testSaveCreateFolder_Success() throws Exception {
+    Map<String, Object> response = new HashMap<>();
+    response.put("message", "Folder saved successfully");
+    List<ProjectDocumentsMaster> documentdata = null;
+    when(documentsService.createFolder(documentdata)).thenReturn((ResponseEntity<Map<String, Object>>) response);
+    ResponseEntity<Map<String, Object>> result = documentsController.createFolder(documentdata);
+    assertEquals(HttpStatus.OK, result.getStatusCode());
+    assertEquals(response, result.getBody());
+    }
+    
+    @Test
+    public void testSaveCreateFolder_Exception() throws Exception {
+       Throwable exception = null;
+       Mockito.when(exception.getMessage()).thenReturn("error message");
+       List<ProjectDocumentsMaster> documentdata = null;
+       ResponseEntity<Map<String, Object>> response = documentsController.createFolder(documentdata);;
+       Map<String, Object> expectedResponse = new HashMap<>();
+       expectedResponse.put("Error occured while saving the chat message", "error message");
+    }
+    
+    
+	@Test
+	public void testFolderCreation() throws RepositoryException {
+		List<ProjectDocumentsMaster> projectDocumentsMasterList = new ArrayList<>();
+		ProjectDocumentsMaster projectDocumentsMaster = new ProjectDocumentsMaster();
+		projectDocumentsMaster.setProjectId(1L);
+		projectDocumentsMaster.setLabel("Folder 1");
+		projectDocumentsMasterList.add(projectDocumentsMaster);
+
+		Map<String, Object> response = new HashMap<>();
+		response.put("message", "Folder created successfully");
+
+		Mockito.when(documentsService.folderCreation(projectDocumentsMasterList))
+				.thenReturn(new ResponseEntity<>(response, HttpStatus.CREATED));
+
+		ResponseEntity<Map<String, Object>> result = documentsController.folderCreation(projectDocumentsMasterList);
+
+		Assert.assertEquals(HttpStatus.CREATED, result.getStatusCode());
+		Assert.assertEquals("Folder created successfully", result.getBody().get("message"));
+	}
+	
+	@Test
+    public void testDeleteUploadedFileAndFolder() throws Exception {
+
+        List<ProjectDocumentsMaster> projectDocumentsMasters = new ArrayList<>();
+        ProjectDocumentsMaster projectDocumentsMaster = new ProjectDocumentsMaster();
+        projectDocumentsMaster.setId(1L);
+        projectDocumentsMasters.add(projectDocumentsMaster);
+
+        Map<String, Object> expectedResponse = new HashMap<>();
+        expectedResponse.put("status", "success");
+
+        when(documentsService.deleteUploadedFileAndFolder(projectDocumentsMasters)).thenReturn(new ResponseEntity<>(expectedResponse, HttpStatus.OK));
+
+        ResponseEntity<Map<String, Object>> actualResponse = documentsController.deleteUploadedFileAndFolder(projectDocumentsMasters);
+
+        assertEquals(HttpStatus.OK, actualResponse.getStatusCode());
+        assertEquals(expectedResponse, actualResponse.getBody());
+        verify(documentsService).deleteUploadedFileAndFolder(projectDocumentsMasters);
     }
 
 }
