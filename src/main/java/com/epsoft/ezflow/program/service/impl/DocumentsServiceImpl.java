@@ -36,9 +36,10 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.aiotal.clientlib.authentication.util.Utils;
 import com.epsoft.ezflow.program.config.TimezoneConverter;
+import com.epsoft.ezflow.program.model.FileDetails;
 import com.epsoft.ezflow.program.model.FilesMetaData;
 import com.epsoft.ezflow.program.model.ProjectDocumentsMaster;
-import com.epsoft.ezflow.program.model.ProjectDocumentsMaster.FileDetails;
+//import com.epsoft.ezflow.program.model.ProjectDocumentsMaster.FileDetails;
 import com.epsoft.ezflow.program.repository.FilesMetaDataRepository;
 import com.epsoft.ezflow.program.repository.ProjectDocumentsMasterRepo;
 import com.epsoft.ezflow.program.service.DocumentsService;
