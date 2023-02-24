@@ -416,7 +416,7 @@ public class DocumentsServiceImpl implements DocumentsService {
 			projectDocumentsMasterData.setTaskId(object.getTaskId());
 			projectDocumentsMasterRepo.save(projectDocumentsMasterData);
 		}
-		map.put("message", "Resource Added Successfully");
+		map.put("message", "File uploaded Successfully");
 		response = new ResponseEntity<Map<String, Object>>(map, HttpStatus.OK);
 		return response;
 	}
