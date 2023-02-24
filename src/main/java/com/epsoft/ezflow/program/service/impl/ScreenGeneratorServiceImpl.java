@@ -66,9 +66,6 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 
 	@Value("${envpassword}")
 	String envpassword;
-
-	@Value("${envdb}")
-	String envdb;
 	
 	@Value("${asimovDB}")
 	String asimovDB;
@@ -81,7 +78,7 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 	
 	public Connection getConnection() throws ClassNotFoundException, SQLException {
 		 Class.forName("org.postgresql.Driver");
-		 System.out.println(environment+""+envusername+""+envpassword+""+envdb);
+		 System.out.println(environment+""+envusername+""+envpassword+""+asimovDB);
 		 Connection connection = DriverManager.getConnection("jdbc:postgresql://"+environment+"/"+asimovDB, envusername,envpassword);
 		 log.info("Connection Established successfully");
 		 return connection;
