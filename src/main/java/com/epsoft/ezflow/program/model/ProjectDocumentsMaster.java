@@ -131,15 +131,21 @@ public class ProjectDocumentsMaster {
 			this.filePath = filePath;
 		}
 		
+		
+		
 		@Override
 		public String toString() {
 			return "ProjectDocumentsMaster [id=" + id + ", projectId=" + projectId + ", label=" + label + ", fileSize="
 					+ fileSize + ", uploadedDate=" + uploadedDate + ", uploadedBy=" + uploadedBy + ", taskId=" + taskId
-					+ ", key=" + key + ", childId=" + childId + ", dataType=" + dataType + ", filePath=" + filePath + "]";
+					+ ", key=" + key + ", dataType=" + dataType + ", childId=" + childId + ", filePath=" + filePath
+					+ ", fileDetails=" + fileDetails + ", fileUniqueIds=" + fileUniqueIds + "]";
 		}
+
+		
 		
 		public ProjectDocumentsMaster(Long id, Long projectId, String label, Long fileSize, LocalDateTime uploadedDate,
-				String uploadedBy, Long taskId, Long childId, String key, String dataType, List<MultipartFile> filePath) {
+				String uploadedBy, Long taskId, String key, String dataType, Long childId, List<MultipartFile> filePath,
+				List<FileDetails> fileDetails, String fileUniqueIds) {
 			super();
 			this.id = id;
 			this.projectId = projectId;
@@ -152,8 +158,10 @@ public class ProjectDocumentsMaster {
 			this.dataType = dataType;
 			this.childId = childId;
 			this.filePath = filePath;
+			this.fileDetails = fileDetails;
+			this.fileUniqueIds = fileUniqueIds;
 		}
-		
+
 		public ProjectDocumentsMaster() {
 			super();
 			// TODO Auto-generated constructor stub
@@ -169,44 +177,20 @@ public class ProjectDocumentsMaster {
 		public void setFileDetails(List<FileDetails> fileDetails) {
 			this.fileDetails = fileDetails;
 		}
+		
+		
+		 @Transient
+		public String fileUniqueIds;
 
-		public class FileDetails {
-			private Long childId;
-			private String key;
-			private String dataType;
-			private Long taskId;
-
-			public Long getChildId() {
-				return childId;
-			}
-
-			public void setChildId(Long childId) {
-				this.childId = childId;
-			}
-
-			public String getKey() {
-				return key;
-			}
-
-			public void setKey(String key) {
-				this.key = key;
-			}
-
-			public String getDataType() {
-				return dataType;
-			}
-
-			public void setDataType(String dataType) {
-				this.dataType = dataType;
-			}
-
-			public Long getTaskId() {
-				return taskId;
-			}
-
-			public void setTaskId(Long taskId) {
-				this.taskId = taskId;
-			}
+		public String getFileUniqueIds() {
+			return fileUniqueIds;
 		}
 
+		public void setFileUniqueIds(String fileUniqueIds) {
+			this.fileUniqueIds = fileUniqueIds;
+		}
+		 
+		 
+
+		
 	}
