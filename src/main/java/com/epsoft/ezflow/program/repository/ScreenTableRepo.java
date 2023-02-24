@@ -28,8 +28,7 @@ public interface ScreenTableRepo extends JpaRepository<ScreenTable, Long> {
 	@Query(value = "select * from \"ElementTable\" where \"ScreenId\" =?1 ", nativeQuery = true)
 	public List<Map<String, Object>> getTheListOfColumnsBasedOnTable(Integer screen_id);
 
-	@Query(value = "SELECT column_name , data_type FROM information_schema.columns WHERE table_schema = ?1"
-			+ "AND table_name   = ?2", nativeQuery = true)
+	@Query(value = "SELECT column_name , data_type FROM information_schema.columns WHERE table_schema = ?1 AND table_name   = ?2", nativeQuery = true)
 	public List<Map<String, Object>> onselect_table_getFields(String tenantId,String tablename);
 
 	@Query(value = "SELECT * FROM \"ElementTable\" WHERE \"ScreenId\" = ?1 ", nativeQuery = true)

@@ -311,7 +311,7 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 					String envpassword1 = envpassword;
 					String environment1 = environment;
 					String asimovDB1 = asimovDB;
-					String jdbcurl = "jdbc:postgresql://" + environment + "/" + envdb + "?currentSchema=public";
+					String jdbcurl = "jdbc:postgresql://" + environment + "/" + asimovDB + "?currentSchema=public";
 					dbConfig.setJdbcUrl(jdbcurl);
 					dbConfig.setUsername(envusername);
 					dbConfig.setPassword(envpassword);
