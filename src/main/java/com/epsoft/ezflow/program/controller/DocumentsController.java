@@ -161,4 +161,10 @@ public class DocumentsController {
     	return documentsService.folderCreation(projectDocumentsMaster);
     }
     
+    @PostMapping("/deleteUploadedFileAndFolder")
+	public ResponseEntity<Map<String, Object>> deleteUploadedFileAndFolder(@RequestBody List<ProjectDocumentsMaster> projectDocumentsMaster)
+			throws RepositoryException {
+		return documentsService.deleteUploadedFileAndFolder(projectDocumentsMaster);
+	}
+    
 }

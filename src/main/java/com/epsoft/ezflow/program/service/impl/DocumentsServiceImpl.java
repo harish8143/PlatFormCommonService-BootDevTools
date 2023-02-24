@@ -362,5 +362,30 @@ public class DocumentsServiceImpl implements DocumentsService {
 		map.put("message", "Folder saved successfully");
 		return new ResponseEntity<Map<String, Object>>(map, HttpStatus.OK);
 	}
+	
+	@Override
+	public ResponseEntity<Map<String, Object>> deleteUploadedFileAndFolder(List<ProjectDocumentsMaster> projectDocumentsMaster)
+			throws RepositoryException {
+
+		Map<String, Object> map = new HashMap<>();
+		for (ProjectDocumentsMaster projectDocumentsMasterData : projectDocumentsMaster) {
+			if (projectDocumentsMasterData.getDataType().toString().equalsIgnoreCase("folder")) {
+				projectDocumentsMasterRepo.deleteById(projectDocumentsMasterData.getId());
+			}
+			else {
+				Repository repository = JcrUtils.getRepository(jackrabbitUrl);
+				Session session = repository.login(new SimpleCredentials(username, userPassword.toCharArray()));
+				Node folder = session.getRootNode();
+				Node file = folder.getNode(projectDocumentsMasterData.getLabel());
+				file.remove();
+				session.save();
+				projectDocumentsMasterRepo.deleteById(projectDocumentsMasterData.getId());
+				session.logout();
+			}
+		}
+		map.put("message", "File or folder deleted successfully");
+		return new ResponseEntity<Map<String, Object>>(map, HttpStatus.OK);
+	}
+
 
 }
