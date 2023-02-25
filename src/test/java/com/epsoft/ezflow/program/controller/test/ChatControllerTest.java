@@ -49,14 +49,14 @@ public class ChatControllerTest {
 	@Test
 	public void testGetChatDataSuccess() {
 		Long projectId = 1L;
-		Long limit = 10L;
+		String timezone = "Asia/Calcutta";
 		List<ChatMessage> chatMessageList = new ArrayList<>();
 		ChatMessage chatMessage = new ChatMessage();
 		chatMessage.setId(1L);
 		chatMessage.setMessage("test message");
 		chatMessageList.add(chatMessage);
-		when(chatService.getAllChatDataOfProject(projectId, limit)).thenReturn(chatMessageList);
-		ResponseEntity<?> responseEntity = chatController.getChatData(projectId, limit);
+		when(chatService.getAllChatDataOfProject(projectId, timezone)).thenReturn(chatMessageList);
+		ResponseEntity<?> responseEntity = chatController.getChatData(projectId, timezone);
 		assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
 		assertEquals(chatMessageList, responseEntity.getBody());
 	}
@@ -64,9 +64,9 @@ public class ChatControllerTest {
 	@Test
 	public void testGetChatDataException() {
 		Long projectId = 1L;
-		Long limit = 10L;
-		when(chatService.getAllChatDataOfProject(projectId, limit)).thenThrow(new RuntimeException());
-		ResponseEntity<?> responseEntity = chatController.getChatData(projectId, limit);
+		String timezone = "Asia/Calcutta";
+		when(chatService.getAllChatDataOfProject(projectId, "Asia/Calcutta")).thenThrow(new RuntimeException());
+		ResponseEntity<?> responseEntity = chatController.getChatData(projectId, timezone);
 		assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
 		assertEquals(Constants.RECORD_NOT_FOUND, responseEntity.getBody());
 	}
