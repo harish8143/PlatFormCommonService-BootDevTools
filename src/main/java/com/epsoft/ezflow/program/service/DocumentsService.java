@@ -35,8 +35,6 @@ public interface DocumentsService {
 	
 	public InputStream fileDownloadForPDD(String fileName) throws RepositoryException, IOException;
 	
-	public ResponseEntity<Map<String, Object>> createFolder(List<ProjectDocumentsMaster> documentdata) throws Exception;
-	
 	public List<ProjectDocumentsMaster> fetchFoldersDataByProjectId(Long projectId);
 	
 	public Map<String, Object> updateFolderName(ProjectDocumentsMaster projectDocumentsMaster);

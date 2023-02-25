@@ -38,10 +38,8 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.aiotal.clientlib.authentication.util.Utils;
 import com.epsoft.ezflow.program.config.TimezoneConverter;
-import com.epsoft.ezflow.program.model.FileDetails;
 import com.epsoft.ezflow.program.model.FilesMetaData;
 import com.epsoft.ezflow.program.model.ProjectDocumentsMaster;
-//import com.epsoft.ezflow.program.model.ProjectDocumentsMaster.FileDetails;
 import com.epsoft.ezflow.program.repository.FilesMetaDataRepository;
 import com.epsoft.ezflow.program.repository.ProjectDocumentsMasterRepo;
 import com.epsoft.ezflow.program.service.DocumentsService;
@@ -196,52 +194,7 @@ public class DocumentsServiceImpl implements DocumentsService {
 		return response;
 	}
 	
-	public ResponseEntity<Map<String, Object>> createFolder(List<ProjectDocumentsMaster> documentdata) throws Exception {
-		ProjectDocumentsMaster projectDocumentsMasterFolder = new ProjectDocumentsMaster();
-		Map<String, Object> map = new HashMap<>();
-		map.put("message", "File does not exist");
-		ResponseEntity<Map<String, Object>> response = new ResponseEntity<Map<String, Object>>(map, HttpStatus.OK);
-		 for (ProjectDocumentsMaster projectDocumentsMasterData : documentdata) {
-		if (projectDocumentsMasterData.getDataType().toString().equalsIgnoreCase("folder")) {
-			projectDocumentsMasterFolder.setLabel(projectDocumentsMasterData.getLabel());
-			projectDocumentsMasterFolder.setTaskId(projectDocumentsMasterData.getTaskId());
-			projectDocumentsMasterFolder.setKey(projectDocumentsMasterData.getKey());
-			projectDocumentsMasterFolder.setFileSize(projectDocumentsMasterData.getFileSize());
-			projectDocumentsMasterFolder.setProjectId(projectDocumentsMasterData.getProjectId());
-			projectDocumentsMasterFolder.setUploadedBy(Utils.getUserIdFromContext());
-			projectDocumentsMasterFolder.setUploadedDate(getCurrentTime());
-			projectDocumentsMasterFolder.setDataType(projectDocumentsMasterData.getDataType());
-			projectDocumentsMasterFolder.setChildId(projectDocumentsMasterData.getChildId());
-			
-			projectDocumentsMasterRepo.save(projectDocumentsMasterFolder);
-			map.put("message", "folder Saved Successfully");
-			response = new ResponseEntity<Map<String, Object>>(map, HttpStatus.OK);
-		}
-		else {
-			List<MultipartFile> file = projectDocumentsMasterData.getFilePath();
-			for (MultipartFile multipartFile : file) {
-				String mimeType = multipartFile.getContentType();
-				uploadFile(multipartFile, mimeType);
-				ProjectDocumentsMaster projectDocumentsMaster = new ProjectDocumentsMaster();
-				projectDocumentsMaster.setTaskId(projectDocumentsMasterData.getTaskId());
-				projectDocumentsMaster.setKey(projectDocumentsMasterData.getKey());
-				projectDocumentsMaster.setLabel(multipartFile.getOriginalFilename());
-				projectDocumentsMaster.setFileSize(multipartFile.getSize());
-				projectDocumentsMaster.setProjectId(projectDocumentsMasterData.getProjectId());
-				projectDocumentsMaster.setUploadedBy(Utils.getUserIdFromContext());
-				projectDocumentsMaster.setUploadedDate(getCurrentTime());
-				projectDocumentsMaster.setDataType(projectDocumentsMasterData.getDataType());
-				projectDocumentsMaster.setChildId(projectDocumentsMasterData.getChildId());
-				projectDocumentsMasterRepo.save(projectDocumentsMaster);
-			}
-			map.put("message", "file Saved Successfully");
-			response = new ResponseEntity<Map<String, Object>>(map, HttpStatus.OK);
-			}
-		 }
-		return response;
-	}
-
-	@Override
+		@Override
 	public List<FilesMetaData> getAllFilesOfProjectTask(Long projectId, Long taskId) {
 		Map<String, Object> map = new HashMap<>();
 		List<FilesMetaData> filesInfo = filesMetaDataRepository.findByProjectIdAndTaskId(projectId, taskId);
@@ -403,7 +356,6 @@ public class DocumentsServiceImpl implements DocumentsService {
 		JSONParser parser = new JSONParser();
 		org.json.simple.JSONArray jsonList = (org.json.simple.JSONArray) parser.parse(fileids);
 		List<String> fileUniqueIds = new ArrayList<String>();
-		//List<Object> fileUniqueIds1 = new ArrayList<Object>();
 		jsonList.forEach(x -> {
 			fileUniqueIds.add(x.toString());
 		});
@@ -411,9 +363,8 @@ public class DocumentsServiceImpl implements DocumentsService {
 		Map<String, Object> map = new HashMap<>();
 		map.put("message", "File does not exist");
 		ResponseEntity<Map<String, Object>> response = new ResponseEntity<Map<String, Object>>(map, HttpStatus.OK);
-		//         File file = new File(filesMetadata.getFilePath());
 		List<MultipartFile> file = projectDocumentsMaster.getFilePath();
-		//List<FileDetails> fileDetails = projectDocumentsMaster.getFileDetails();
+		
 		for (MultipartFile multipartFile : file) {
 			String mimeType = multipartFile.getContentType();
 			uploadFile(multipartFile, mimeType);
@@ -424,7 +375,10 @@ public class DocumentsServiceImpl implements DocumentsService {
 			projectDocumentsMasterData.setUploadedBy(Utils.getUserIdFromContext());
 			projectDocumentsMasterData.setUploadedDate(getCurrentTime());
 			projectDocumentsMasterData.setTaskId(projectDocumentsMaster.getTaskId());
-			projectDocumentsMasterData.setDataType(multipartFile.getOriginalFilename());
+			String fileName = multipartFile.getOriginalFilename();
+			String[] parts = fileName.split("\\."); // split the filename using dot as delimiter
+			String extension = parts[parts.length-1]; // get the last part of the filename
+			projectDocumentsMasterData.setDataType(extension);
 			projectDocumentsMasterData.setChildId(projectDocumentsMaster.getChildId());
 			projectDocumentsMasterData.setKey(fileUniqueIds.get(i));
 			i++;

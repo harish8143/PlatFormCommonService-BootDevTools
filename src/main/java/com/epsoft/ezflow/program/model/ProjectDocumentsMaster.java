@@ -42,6 +42,9 @@ public class ProjectDocumentsMaster {
 		
 		@Transient
 		private List<MultipartFile> filePath;
+		
+		 @Transient
+		public String fileUniqueIds;
 
 		public Long getId() {
 			return id;
@@ -131,21 +134,27 @@ public class ProjectDocumentsMaster {
 			this.filePath = filePath;
 		}
 		
-		
-		
+		public String getFileUniqueIds() {
+			return fileUniqueIds;
+		}
+
+		public void setFileUniqueIds(String fileUniqueIds) {
+			this.fileUniqueIds = fileUniqueIds;
+		}
+
+
 		@Override
 		public String toString() {
 			return "ProjectDocumentsMaster [id=" + id + ", projectId=" + projectId + ", label=" + label + ", fileSize="
 					+ fileSize + ", uploadedDate=" + uploadedDate + ", uploadedBy=" + uploadedBy + ", taskId=" + taskId
 					+ ", key=" + key + ", dataType=" + dataType + ", childId=" + childId + ", filePath=" + filePath
-					+ ", fileDetails=" + fileDetails + ", fileUniqueIds=" + fileUniqueIds + "]";
+					+ ", fileUniqueIds=" + fileUniqueIds + "]";
 		}
 
 		
-		
 		public ProjectDocumentsMaster(Long id, Long projectId, String label, Long fileSize, LocalDateTime uploadedDate,
 				String uploadedBy, Long taskId, String key, String dataType, Long childId, List<MultipartFile> filePath,
-				List<FileDetails> fileDetails, String fileUniqueIds) {
+				String fileUniqueIds) {
 			super();
 			this.id = id;
 			this.projectId = projectId;
@@ -158,7 +167,6 @@ public class ProjectDocumentsMaster {
 			this.dataType = dataType;
 			this.childId = childId;
 			this.filePath = filePath;
-			this.fileDetails = fileDetails;
 			this.fileUniqueIds = fileUniqueIds;
 		}
 
@@ -166,31 +174,5 @@ public class ProjectDocumentsMaster {
 			super();
 			// TODO Auto-generated constructor stub
 		}
-		
-		@Transient
-		List<FileDetails> fileDetails;
-
-		public List<FileDetails> getFileDetails() {
-			return fileDetails;
-		}
-
-		public void setFileDetails(List<FileDetails> fileDetails) {
-			this.fileDetails = fileDetails;
-		}
-		
-		
-		 @Transient
-		public String fileUniqueIds;
-
-		public String getFileUniqueIds() {
-			return fileUniqueIds;
-		}
-
-		public void setFileUniqueIds(String fileUniqueIds) {
-			this.fileUniqueIds = fileUniqueIds;
-		}
-		 
-		 
-
 		
 	}
