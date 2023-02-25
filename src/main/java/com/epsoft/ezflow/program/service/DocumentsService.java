@@ -46,6 +46,7 @@ public interface DocumentsService {
 	public ResponseEntity<Map<String, Object>> deleteUploadedFileAndFolder(List<ProjectDocumentsMaster> projectDocumentsMaster) throws RepositoryException;
 	
 	public ResponseEntity<Map<String, Object>> uploadMultipleFiles(ProjectDocumentsMaster projectDocumentsMaster) throws IOException, Exception;
-
+	
+	public byte[] multifulFilesDownload(HttpServletResponse response, Long ids) throws RepositoryException, IOException;
 	
 }

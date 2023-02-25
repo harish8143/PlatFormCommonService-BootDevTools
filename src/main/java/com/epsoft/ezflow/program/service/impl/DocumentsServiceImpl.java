@@ -388,5 +388,29 @@ public class DocumentsServiceImpl implements DocumentsService {
 		response = new ResponseEntity<Map<String, Object>>(map, HttpStatus.OK);
 		return response;
 	}
+	
+	
+	@Override
+	public byte[] multifulFilesDownload(HttpServletResponse response, Long ids) throws RepositoryException, IOException {
+
+		Map<String, Object> map = new HashMap<>();
+		Repository repository = JcrUtils.getRepository(jackrabbitUrl);
+		Session session = repository.login(new SimpleCredentials(username, userPassword.toCharArray()));
+		Node folder = session.getRootNode();
+		String labelName = projectDocumentsMasterRepo.findLabelNameId(ids);
+		Node file = folder.getNode(labelName);
+		Node content = file.getNode("jcr:content");
+		String path = content.getPath();
+		Binary bin = session.getNode(path).getProperty("jcr:data").getBinary();
+		InputStream stream = bin.getStream();
+		return IOUtils.toByteArray(stream);
+//        response.setContentType("application/pdf");
+//        response.setHeader("Content-Disposition",
+//            "attachment; filename=" +fileName);
+//		  File f = new File(fileName);
+//	      FileUtils.copyInputStreamToFile(stream, f);
+//	      return new InputStreamResource(new FileInputStream(f));
+	}
+
 
 }

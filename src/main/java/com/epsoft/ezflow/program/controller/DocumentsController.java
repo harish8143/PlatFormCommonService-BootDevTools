@@ -165,5 +165,16 @@ public class DocumentsController {
  public ResponseEntity<Map<String, Object>> uploadMultipleFiles(@ModelAttribute ProjectDocumentsMaster projectDocumentsMaster) throws Exception {
    		return documentsService.uploadMultipleFiles(projectDocumentsMaster);
     }
+	
+	
+	@PostMapping("/downloadMultifulFile")
+    public List<byte[]> downloadMultifulFile(HttpServletResponse response, @RequestBody List<Long> ids) throws RepositoryException, IOException{
+    	List<byte[]> list = new ArrayList<>();
+    	for (Long id : ids) {
+    		list.add(documentsService.multifulFilesDownload(response,id));
+		}
+    	return list; 
+    }
+	
     
 }
