@@ -404,10 +404,10 @@ public class DocumentsServiceImpl implements DocumentsService {
 	
 	@Override
 	public Map<String, Object> multifulFilesDownload(HttpServletResponse response, List<Long>  ids) throws RepositoryException, IOException {
-		Map<String, Object> map = new HashMap<>();
 		Map<String, Object> responseData = new HashMap<>();
 		List<Object> list = new ArrayList<>();
     	for (Long id : ids) {
+    		Map<String, Object> map = new HashMap<>();
     		Repository repository = JcrUtils.getRepository(jackrabbitUrl);
     		Session session = repository.login(new SimpleCredentials(username, userPassword.toCharArray()));
     		Node folder = session.getRootNode();
@@ -418,8 +418,8 @@ public class DocumentsServiceImpl implements DocumentsService {
     		Binary bin = session.getNode(path).getProperty("jcr:data").getBinary();
     		InputStream stream = bin.getStream();
     		byte[] data =  IOUtils.toByteArray(stream);
-    		
-    		ProjectDocumentsMaster dowloadedData = projectDocumentsMasterRepo.getDataBasedOnId(id);
+    		ProjectDocumentsMaster dowloadedData = null;
+    		dowloadedData = projectDocumentsMasterRepo.getDataBasedOnId(id);
     		System.out.println(dowloadedData);
     		String label= dowloadedData.getLabel();
     		String dataType = dowloadedData.getDataType();
