@@ -1017,6 +1017,8 @@ CREATE TABLE ##SCHEMA_NAME##.projects
     project_purpose character varying COLLATE pg_catalog."default",
     efforts_spent character varying(255) COLLATE pg_catalog."default",
     process_owner character varying(255) COLLATE pg_catalog."default",
+    correlation_id character varying(255) COLLATE pg_catalog."default",
+    last_modified_by_email character varying(255) COLLATE pg_catalog."default",
     CONSTRAINT projects_pkey PRIMARY KEY (id),
     CONSTRAINT program_project_fk FOREIGN KEY (program_id)
         REFERENCES ##SCHEMA_NAME##.programs (id) MATCH SIMPLE
@@ -1121,6 +1123,7 @@ CREATE TABLE ##SCHEMA_NAME##.task_categories
     created_timestamp timestamp without time zone,
     last_modified_by character varying(255) COLLATE pg_catalog."default",
     last_modified_timestamp timestamp without time zone,
+     email_id character varying(255) COLLATE pg_catalog."default",
     CONSTRAINT task_categories_pkey PRIMARY KEY (id)
 )
 WITH (
@@ -1133,14 +1136,14 @@ ALTER TABLE ##SCHEMA_NAME##.task_categories
 	
 	
 INSERT INTO ##SCHEMA_NAME##.task_categories(
-	id, category, created_by, created_timestamp, last_modified_by, last_modified_timestamp)
-	VALUES (1, 'Analysis', 'Admin', '2021-07-21 11:37:55.766', 'Admin', '2021-07-21 11:37:55.766'),
-	       (2, 'RPA Implementation', 'Admin', '2021-07-21 11:37:55.766', 'Admin', '2021-07-21 11:37:55.766'),
-		   (3, 'BPMN Design', 'Admin', '2021-07-21 11:37:55.766', 'Admin', '2021-07-21 11:37:55.766'),
-		   (4, 'Task Mining', 'Admin', '2021-07-21 11:37:55.766', 'Admin', '2021-07-21 11:37:55.766'),
-		   (5, 'RPA Design', 'Admin', '2021-07-21 11:37:55.766', 'Admin', '2021-07-21 11:37:55.766'),
-                   (6, 'As-Is Process', 'Admin', '2021-07-21 11:37:55.766', 'Admin', '2021-07-21 11:37:55.766'),
-                   (7, 'To-Be Process', 'Admin', '2021-07-21 11:37:55.766', 'Admin', '2021-07-21 11:37:55.766');
+	id, category, created_by, created_timestamp, last_modified_by, last_modified_timestamp,email_id)
+	VALUES (1, 'Analysis', 'Admin', '2021-07-21 11:37:55.766', 'Admin', '2021-07-21 11:37:55.766', null),
+	       (2, 'RPA Implementation', 'Admin', '2021-07-21 11:37:55.766', 'Admin', '2021-07-21 11:37:55.766', null),
+		   (3, 'BPMN Design', 'Admin', '2021-07-21 11:37:55.766', 'Admin', '2021-07-21 11:37:55.766', null),
+		   (4, 'Task Mining', 'Admin', '2021-07-21 11:37:55.766', 'Admin', '2021-07-21 11:37:55.766', null),
+		   (5, 'RPA Design', 'Admin', '2021-07-21 11:37:55.766', 'Admin', '2021-07-21 11:37:55.766', null),
+                   (6, 'As-Is Process', 'Admin', '2021-07-21 11:37:55.766', 'Admin', '2021-07-21 11:37:55.766', null),
+                   (7, 'To-Be Process', 'Admin', '2021-07-21 11:37:55.766', 'Admin', '2021-07-21 11:37:55.766', null);
 
 		 
 
@@ -1988,6 +1991,31 @@ TABLESPACE pg_default;
 
 ALTER TABLE ##SCHEMA_NAME##."ElementTable"
     OWNER to postgres; 
+    
+    
+   -- project documents master
+CREATE TABLE IF NOT EXISTS ##SCHEMA_NAME##.project_documents_master
+(
+    id bigint NOT NULL,
+    project_id bigint,
+    label character varying COLLATE pg_catalog."default",
+    file_size bigint,
+    uploaded_date timestamp without time zone,
+    uploaded_by character varying COLLATE pg_catalog."default",
+    task_id bigint,
+    key character varying COLLATE pg_catalog."default",
+    data_type character varying COLLATE pg_catalog."default",
+    child_id bigint,
+    CONSTRAINT project_documents_master_pkey PRIMARY KEY (id)
+)
+WITH (
+    OIDS = FALSE
+)
+TABLESPACE pg_default;
+
+ALTER TABLE ##SCHEMA_NAME##.project_documents_master
+    OWNER to postgres;
+ 
 
 /*INSERT INTO ##SCHEMA_NAME##.rpa_config_environment(
 	 active_status, active_timestamp, agent_path, comments, connection_type, created_timestamp, deploy_status, environment_name, environment_type, host_address,  password, port_number, username,tenant_id, created_by, modified_by, modified_timestamp, category_id)
