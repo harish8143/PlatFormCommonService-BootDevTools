@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -37,18 +38,17 @@ public class ChatController {
 	@Autowired
 	ChatServcie chatServcie;
 
-	@MessageMapping("/chat.send")
-	@SendTo("/topic/public")
-	public ChatMessage sendMessage(@RequestBody ChatMessage chatMessage) {
-		return chatMessage;
+	@PostMapping(value = "/saveAndGetChatMessages")
+	public List<ChatMessage> getChatMessages(@RequestBody ChatMessage chatMessage,@RequestHeader("timezone") String timezone) throws Exception {
+		return chatServcie.saveChatMessage(chatMessage,timezone);
 	}
 
-	@GetMapping(value = "/getChatData/{projectId}/{limit}")
-	public ResponseEntity<?> getChatData(@PathVariable Long projectId, @PathVariable Long limit) {
+	@GetMapping(value = "/getChatData/{projectId}")
+	public ResponseEntity<?> getChatData(@PathVariable Long projectId,@RequestHeader("timezone") String timezone) {
 
 		List<ChatMessage> chatMessage = new ArrayList<>();
 		try {
-			chatMessage = chatServcie.getAllChatDataOfProject(projectId, limit);
+			chatMessage = chatServcie.getAllChatDataOfProject(projectId,timezone);
 		} catch (Exception e) {
 			log.error("Error occured while fetching the chat data" + e.getMessage());
 			return new ResponseEntity<>(Constants.RECORD_NOT_FOUND, HttpStatus.OK);
