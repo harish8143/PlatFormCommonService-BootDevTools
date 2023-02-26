@@ -37,6 +37,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.aiotal.clientlib.authentication.util.Utils;
+import com.epsoft.ezflow.program.config.ResponseCode;
 import com.epsoft.ezflow.program.config.TimezoneConverter;
 import com.epsoft.ezflow.program.model.FilesMetaData;
 import com.epsoft.ezflow.program.model.ProjectDocumentsMaster;
@@ -402,25 +403,38 @@ public class DocumentsServiceImpl implements DocumentsService {
 	
 	
 	@Override
-	public byte[] multifulFilesDownload(HttpServletResponse response, Long ids) throws RepositoryException, IOException {
-
+	public Map<String, Object> multifulFilesDownload(HttpServletResponse response, List<Long>  ids) throws RepositoryException, IOException {
 		Map<String, Object> map = new HashMap<>();
-		Repository repository = JcrUtils.getRepository(jackrabbitUrl);
-		Session session = repository.login(new SimpleCredentials(username, userPassword.toCharArray()));
-		Node folder = session.getRootNode();
-		String labelName = projectDocumentsMasterRepo.findLabelNameId(ids);
-		Node file = folder.getNode(labelName);
-		Node content = file.getNode("jcr:content");
-		String path = content.getPath();
-		Binary bin = session.getNode(path).getProperty("jcr:data").getBinary();
-		InputStream stream = bin.getStream();
-		return IOUtils.toByteArray(stream);
-//        response.setContentType("application/pdf");
-//        response.setHeader("Content-Disposition",
-//            "attachment; filename=" +fileName);
-//		  File f = new File(fileName);
-//	      FileUtils.copyInputStreamToFile(stream, f);
-//	      return new InputStreamResource(new FileInputStream(f));
+		Map<String, Object> responseData = new HashMap<>();
+		List<Object> list = new ArrayList<>();
+    	for (Long id : ids) {
+    		Repository repository = JcrUtils.getRepository(jackrabbitUrl);
+    		Session session = repository.login(new SimpleCredentials(username, userPassword.toCharArray()));
+    		Node folder = session.getRootNode();
+    		String labelName = projectDocumentsMasterRepo.findLabelNameId(id);
+    		Node file = folder.getNode(labelName);
+    		Node content = file.getNode("jcr:content");
+    		String path = content.getPath();
+    		Binary bin = session.getNode(path).getProperty("jcr:data").getBinary();
+    		InputStream stream = bin.getStream();
+    		byte[] data =  IOUtils.toByteArray(stream);
+    		
+    		ProjectDocumentsMaster dowloadedData = projectDocumentsMasterRepo.getDataBasedOnId(id);
+    		System.out.println(dowloadedData);
+    		String label= dowloadedData.getLabel();
+    		String dataType = dowloadedData.getDataType();
+    		Long fileSize = dowloadedData.getFileSize();
+    	
+    		map.put("label", label);
+    		map.put("dataType", dataType);
+    		map.put("fileSize", fileSize);
+    		map.put("data", data);
+    		list.add(map);
+		}
+    	responseData.put("message","downloaded successfully");
+    	responseData.put("code",ResponseCode.SUCCESS.getCode());
+    	responseData.put("data",list);	
+		return responseData;
 	}
 
 

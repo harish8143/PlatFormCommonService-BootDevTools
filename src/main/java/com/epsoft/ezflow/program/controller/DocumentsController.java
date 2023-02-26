@@ -168,12 +168,8 @@ public class DocumentsController {
 	
 	
 	@PostMapping("/downloadMultifulFile")
-    public List<byte[]> downloadMultifulFile(HttpServletResponse response, @RequestBody List<Long> ids) throws RepositoryException, IOException{
-    	List<byte[]> list = new ArrayList<>();
-    	for (Long id : ids) {
-    		list.add(documentsService.multifulFilesDownload(response,id));
-		}
-    	return list; 
+    public Map<String, Object> downloadMultifulFile(HttpServletResponse response, @RequestBody List<Long> ids) throws RepositoryException, IOException{
+    	return documentsService.multifulFilesDownload(response,ids);
     }
 	
     
