@@ -327,7 +327,7 @@ public class DocumentsServiceImpl implements DocumentsService {
 		map.put("data", list);
 		return new ResponseEntity<Map<String, Object>>(map, HttpStatus.OK);
 	}
-	
+
 	@Override
 	public ResponseEntity<Map<String, Object>> deleteUploadedFileAndFolder(List<ProjectDocumentsMaster> projectDocumentsMaster)
 			throws RepositoryException {
@@ -364,6 +364,7 @@ public class DocumentsServiceImpl implements DocumentsService {
 		JSONParser parser = new JSONParser();
 		org.json.simple.JSONArray jsonList = (org.json.simple.JSONArray) parser.parse(fileids);
 		List<String> fileUniqueIds = new ArrayList<String>();
+		List<Object> list = new ArrayList<>();
 		jsonList.forEach(x -> {
 			fileUniqueIds.add(x.toString());
 		});
@@ -390,9 +391,11 @@ public class DocumentsServiceImpl implements DocumentsService {
 			projectDocumentsMasterData.setChildId(projectDocumentsMaster.getChildId());
 			projectDocumentsMasterData.setKey(fileUniqueIds.get(i));
 			i++;
-			projectDocumentsMasterRepo.save(projectDocumentsMasterData);
+			ProjectDocumentsMaster filesData =projectDocumentsMasterRepo.save(projectDocumentsMasterData);
+			list.add(filesData);
 		}
 		map.put("message", "File uploaded Successfully");
+		map.put("data", list);
 		response = new ResponseEntity<Map<String, Object>>(map, HttpStatus.OK);
 		return response;
 	}
