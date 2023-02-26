@@ -78,7 +78,7 @@ public class ProjectController {
 	int freeTrialProjectLimit;
 
 	@PostMapping(value = "/create")
-	public ResponseEntity<Map<String, Object>> createProject(@RequestBody Projects project) {
+	public ResponseEntity<Map<String, Object>> createProject(@RequestBody Projects project,@RequestHeader("timezone") String timezone) {
 		Map<String, Object> response = new HashMap<>();
 		// Usage Limitation for User Role!!
 		int userProjectCount = projectService.verifyUserRoleToCreateNewProject();
@@ -88,7 +88,7 @@ public class ProjectController {
 			return new ResponseEntity<Map<String, Object>>(response, HttpStatus.OK);
 		}
 
-		response = projectService.saveProject(project);
+		response = projectService.saveProject(project,timezone);
 		return new ResponseEntity<Map<String, Object>>(response, HttpStatus.OK);
 
 	}
@@ -163,11 +163,11 @@ public class ProjectController {
 	}
 
 	@GetMapping(value = "/findProjectById")
-	public ResponseEntity<?> fetchProjectsByProjectId(Long projectId) {
+	public ResponseEntity<?> fetchProjectsByProjectId(Long projectId,@RequestHeader("timezone") String timezone) {
 		log.debug("START: fetchProjectsByProjectId() method");
 		Projects resources = null;
 		try {
-			resources = projectService.fetchResourcesByProjectId(projectId);
+			resources = projectService.fetchResourcesByProjectId(projectId,timezone);
 		} catch (Exception e) {
 			log.error("Error occured while fetching programs" + e.getMessage());
 			return new ResponseEntity<>(Constants.RECORD_NOT_FOUND, HttpStatus.OK);
@@ -256,9 +256,9 @@ public class ProjectController {
 	
 	//Projects Status
 
-		@GetMapping(value = "/getProjectsStatus")
-		public List<HashMap<String, Integer>> getProjectsStatus(@RequestParam String roles, @RequestParam String name, @RequestParam String email) throws Exception {
-			return projectService.getProjectsStatus(roles,name,email);
+		@GetMapping(value = "/getQuickSnapshots")
+		public List<HashMap<String, Integer>> getQuickSnapshots(@RequestParam Long projectId) throws Exception {
+			return projectService.getQuickSnapshots(projectId);
 		}
 
 	@PostMapping(value = "/addNewStatus")

@@ -12,6 +12,7 @@ import org.springframework.http.ResponseEntity;
 
 
 import com.epsoft.ezflow.program.model.FilesMetaData;
+import com.epsoft.ezflow.program.model.ProjectDocumentsMaster;
 
 public interface DocumentsService {
 	
@@ -33,4 +34,19 @@ public interface DocumentsService {
 	public byte[] fileDownload(HttpServletResponse response, String fileName) throws RepositoryException, IOException;
 	
 	public InputStream fileDownloadForPDD(String fileName) throws RepositoryException, IOException;
+	
+	public List<ProjectDocumentsMaster> fetchFoldersDataByProjectId(Long projectId);
+	
+	public Map<String, Object> updateFolderName(ProjectDocumentsMaster projectDocumentsMaster);
+	
+	public List<ProjectDocumentsMaster> fetchFoldersDataByProjectIdAndTaskId(Long projectId, Long taskId);
+	
+	public ResponseEntity<Map<String, Object>> folderCreation(List<ProjectDocumentsMaster> projectDocumentsMaster) throws RepositoryException;
+
+	public ResponseEntity<Map<String, Object>> deleteUploadedFileAndFolder(List<ProjectDocumentsMaster> projectDocumentsMaster) throws RepositoryException;
+	
+	public ResponseEntity<Map<String, Object>> uploadMultipleFiles(ProjectDocumentsMaster projectDocumentsMaster) throws IOException, Exception;
+	
+	public Map<String, Object> multifulFilesDownload(HttpServletResponse response,  List<Long> ids) throws RepositoryException, IOException;
+	
 }

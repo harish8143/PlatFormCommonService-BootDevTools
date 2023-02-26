@@ -42,15 +42,18 @@ public class ProjectControllerTest {
 
 		private String email;
 
+		private Long projectId;
+
 	    @Test
-	    public void testGetProjectsByProjectId_success() {
+	    public void testGetProjectsByProjectId_success() throws Exception {
 	    
 	        Long projectId = 1L;
 	        Projects resources = null;
-	        when(projectService.fetchResourcesByProjectId(projectId)).thenReturn(resources);
+	        String timezone = "Asia/Calcutta";
+	        when(projectService.fetchResourcesByProjectId(projectId,timezone)).thenReturn(resources);
 
 	        // when
-	        ResponseEntity<?> response = projectController.fetchProjectsByProjectId(projectId);
+	        ResponseEntity<?> response = projectController.fetchProjectsByProjectId(projectId,timezone);
 
 	        // then
 	        assertEquals(HttpStatus.OK, response.getStatusCode());
@@ -58,13 +61,14 @@ public class ProjectControllerTest {
 	    }
 
 	    @Test
-	    public void testGetProjectsByProjectId_exception() {
+	    public void testGetProjectsByProjectId_exception() throws Exception {
 	        
 	        Long projectId = 1L;
-	        when(projectService.fetchResourcesByProjectId(projectId)).thenThrow(new IllegalArgumentException("Error occured while fetching programs"));
+	        String timezone = "Asia/Calcutta";
+	        when(projectService.fetchResourcesByProjectId(projectId,timezone)).thenThrow(new IllegalArgumentException("Error occured while fetching programs"));
 
 	        // when
-	        ResponseEntity<?> response = projectController.fetchProjectsByProjectId(projectId);
+	        ResponseEntity<?> response = projectController.fetchProjectsByProjectId(projectId,timezone);
 
 	        // then
 	        assertEquals(HttpStatus.OK, response.getStatusCode());
@@ -105,10 +109,10 @@ public class ProjectControllerTest {
 	    }
 	    
 	    @Test
-		public void getProjectsStatus() throws Exception {
+		public void getQuickSnapshots() throws Exception {
 			
 			Mockito.when(exception.getMessage()).thenReturn("error message");
-	        List<HashMap<String, Integer>> response = projectController.getProjectsStatus(roles, name, email);;
+	        List<HashMap<String, Integer>> response = projectController.getQuickSnapshots(projectId);;
 	        Map<String, Object> expectedResponse = new HashMap<>();
 	        expectedResponse.put("Error occured while saving the chat message", "error message");
 	        //assertEquals(expectedResponse, "{Error occured while saving the chat message=error message}");

@@ -8,6 +8,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.apache.kafka.common.errors.ResourceNotFoundException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -169,5 +170,29 @@ public class TaskControllerTest {
 
 
 
+	  
+		@Test
+		public void testResourceTaskCount() {
+			Long projectId = 1L;
+			List<Map<String, Object>> expected = new ArrayList<>();
+			Map<String, Object> map1 = new HashMap<>();
+			map1.put("userId", "ranjith.sigiri");
+			map1.put("tasksCount", 2);
+			expected.add(map1);
+			Map<String, Object> map2 = new HashMap<>();
+			map2.put("userId", "praveen.bokkala");
+			map2.put("tasksCount", 2);
+			expected.add(map2);
 
-}
+			when(taskService.resourceTasksCount(projectId)).thenReturn(expected);
+			List<Map<String, Object>> actual = taskController.resourceTaskCount(projectId);
+
+			assertEquals(expected.size(), actual.size());
+			for (int i = 0; i < expected.size(); i++) {
+				Map<String, Object> expectedMap = expected.get(i);
+				Map<String, Object> actualMap = actual.get(i);
+				assertEquals(expectedMap.get("userId"), actualMap.get("userId"));
+				assertEquals(expectedMap.get("tasksCount"), actualMap.get("tasksCount"));
+			}
+		}
+	}

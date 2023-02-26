@@ -63,7 +63,8 @@ CREATE TABLE ##SCHEMA_NAME##.rpa_config_bot_environment_active_version
         ON DELETE NO ACTION
 );
 
-
+ALTER TABLE ##SCHEMA_NAME##.rpa_config_bot_environment_active_version
+ADD COLUMN is_bot_compiled boolean;
 
 CREATE TABLE ##SCHEMA_NAME##.rpa_config_environment
 (
@@ -1016,6 +1017,8 @@ CREATE TABLE ##SCHEMA_NAME##.projects
     project_purpose character varying COLLATE pg_catalog."default",
     efforts_spent character varying(255) COLLATE pg_catalog."default",
     process_owner character varying(255) COLLATE pg_catalog."default",
+    correlation_id character varying(255) COLLATE pg_catalog."default",
+    last_modified_by_email character varying(255) COLLATE pg_catalog."default",
     CONSTRAINT projects_pkey PRIMARY KEY (id),
     CONSTRAINT program_project_fk FOREIGN KEY (program_id)
         REFERENCES ##SCHEMA_NAME##.programs (id) MATCH SIMPLE
@@ -1120,6 +1123,7 @@ CREATE TABLE ##SCHEMA_NAME##.task_categories
     created_timestamp timestamp without time zone,
     last_modified_by character varying(255) COLLATE pg_catalog."default",
     last_modified_timestamp timestamp without time zone,
+     email_id character varying(255) COLLATE pg_catalog."default",
     CONSTRAINT task_categories_pkey PRIMARY KEY (id)
 )
 WITH (
@@ -1132,14 +1136,14 @@ ALTER TABLE ##SCHEMA_NAME##.task_categories
 	
 	
 INSERT INTO ##SCHEMA_NAME##.task_categories(
-	id, category, created_by, created_timestamp, last_modified_by, last_modified_timestamp)
-	VALUES (1, 'Analysis', 'Admin', '2021-07-21 11:37:55.766', 'Admin', '2021-07-21 11:37:55.766'),
-	       (2, 'RPA Implementation', 'Admin', '2021-07-21 11:37:55.766', 'Admin', '2021-07-21 11:37:55.766'),
-		   (3, 'BPMN Design', 'Admin', '2021-07-21 11:37:55.766', 'Admin', '2021-07-21 11:37:55.766'),
-		   (4, 'Task Mining', 'Admin', '2021-07-21 11:37:55.766', 'Admin', '2021-07-21 11:37:55.766'),
-		   (5, 'RPA Design', 'Admin', '2021-07-21 11:37:55.766', 'Admin', '2021-07-21 11:37:55.766'),
-                   (6, 'As-Is Process', 'Admin', '2021-07-21 11:37:55.766', 'Admin', '2021-07-21 11:37:55.766'),
-                   (7, 'To-Be Process', 'Admin', '2021-07-21 11:37:55.766', 'Admin', '2021-07-21 11:37:55.766');
+	id, category, created_by, created_timestamp, last_modified_by, last_modified_timestamp,email_id)
+	VALUES (1, 'Analysis', 'Admin', '2021-07-21 11:37:55.766', 'Admin', '2021-07-21 11:37:55.766', null),
+	       (2, 'RPA Implementation', 'Admin', '2021-07-21 11:37:55.766', 'Admin', '2021-07-21 11:37:55.766', null),
+		   (3, 'BPMN Design', 'Admin', '2021-07-21 11:37:55.766', 'Admin', '2021-07-21 11:37:55.766', null),
+		   (4, 'Task Mining', 'Admin', '2021-07-21 11:37:55.766', 'Admin', '2021-07-21 11:37:55.766', null),
+		   (5, 'RPA Design', 'Admin', '2021-07-21 11:37:55.766', 'Admin', '2021-07-21 11:37:55.766', null),
+                   (6, 'As-Is Process', 'Admin', '2021-07-21 11:37:55.766', 'Admin', '2021-07-21 11:37:55.766', null),
+                   (7, 'To-Be Process', 'Admin', '2021-07-21 11:37:55.766', 'Admin', '2021-07-21 11:37:55.766', null);
 
 		 
 
@@ -1679,6 +1683,9 @@ task_name character varying(255) COLLATE pg_catalog."default",
 task_meta_id integer
 );
 
+ALTER TABLE ##SCHEMA_NAME##.rpa_loop_logs
+ADD COLUMN version_new character varying;
+
 create index pi_connector_configurations_pi_id_index
    on ##SCHEMA_NAME##.pi_connector_configurations (pi_id);
 create index pi_trace_pi_id_index
@@ -1888,6 +1895,127 @@ TABLESPACE pg_default;
 
 ALTER TABLE ##SCHEMA_NAME##.rpa_groups
     OWNER to postgres;
+
+    
+    
+    
+   
+--  Screen_generation and tenant_navigation tables creation 
+    
+CREATE TABLE IF NOT EXISTS ##SCHEMA_NAME##.org_tenant
+(
+    id integer NOT NULL,
+    created_by character varying(255) COLLATE pg_catalog."default",
+    created_ts timestamp without time zone,
+    tenant_name character varying(255) COLLATE pg_catalog."default",
+    updated_by character varying(255) COLLATE pg_catalog."default",
+    updated_ts timestamp without time zone,
+    tenant_id character varying(255) COLLATE pg_catalog."default",
+    CONSTRAINT org_tenant_pkey PRIMARY KEY (id)
+)
+WITH (
+    OIDS = FALSE
+)
+TABLESPACE pg_default;
+
+ALTER TABLE ##SCHEMA_NAME##.org_tenant
+    OWNER to postgres;
+    
+  
+    
+--ScreenTable     
+CREATE TABLE IF NOT EXISTS ##SCHEMA_NAME##."ScreenTable"
+(
+    "Screen_ID" bigint NOT NULL,
+    "Screen_Name" character varying(100) COLLATE pg_catalog."default",
+    "Table_Name" character varying(100) COLLATE pg_catalog."default",
+    "Allow_Insert" boolean,
+    "Allow_Edit" boolean,
+    "Allow_Delete" boolean,
+    "Show_As_Child" boolean,
+    "Default_Sort" character varying(100) COLLATE pg_catalog."default",
+    "Default_Filter_Clause" character varying(100) COLLATE pg_catalog."default",
+    "Row_Count" integer,
+    "Preferences" character varying(50) COLLATE pg_catalog."default",
+    "Fields" character varying(100) COLLATE pg_catalog."default",
+    "Status" boolean,
+    "Insights" character varying(150) COLLATE pg_catalog."default",
+    "FormType" character varying(150) COLLATE pg_catalog."default",
+    "ScreenType" character varying(150) COLLATE pg_catalog."default",
+    CONSTRAINT "ScreenTable_pkey" PRIMARY KEY ("Screen_ID")
+)
+WITH (
+    OIDS = FALSE
+)
+TABLESPACE pg_default;
+
+ALTER TABLE ##SCHEMA_NAME##."ScreenTable"
+    OWNER to postgres;
+ 
+    
+--    ElementTable 
+CREATE TABLE IF NOT EXISTS ##SCHEMA_NAME##."ElementTable"
+(
+    "ElementId" bigint NOT NULL,
+    "ScreenId" integer,
+    "Active" boolean DEFAULT false,
+    "ColumnName" character varying(100) COLLATE pg_catalog."default",
+    "DisplayName" character varying(100) COLLATE pg_catalog."default",
+    "ColumnOrder" character varying(100) COLLATE pg_catalog."default",
+    "ShowGrid" boolean DEFAULT false,
+    "ShowSearch" boolean DEFAULT false,
+    "ShowForm" boolean DEFAULT false,
+    "Hidden" boolean DEFAULT false,
+    "DefaultValue" character varying(100) COLLATE pg_catalog."default",
+    "CreateBy" character varying(150) COLLATE pg_catalog."default",
+    "CreateDatetime" character varying(150) COLLATE pg_catalog."default",
+    "UpdateBy" character varying(150) COLLATE pg_catalog."default",
+    "UpdateDatetime" character varying(150) COLLATE pg_catalog."default",
+    "Status" boolean DEFAULT false,
+    data_type character varying(250) COLLATE pg_catalog."default",
+    widget_type character varying(250) COLLATE pg_catalog."default",
+    read_only boolean DEFAULT false,
+    mandatory boolean DEFAULT false,
+    length character varying COLLATE pg_catalog."default",
+    default_type character varying COLLATE pg_catalog."default",
+    text_align character varying COLLATE pg_catalog."default",
+    width character varying COLLATE pg_catalog."default",
+    tooltip character varying COLLATE pg_catalog."default",
+    placeholder character varying COLLATE pg_catalog."default",
+    CONSTRAINT "ElementTable_pkey" PRIMARY KEY ("ElementId")
+)
+WITH (
+    OIDS = FALSE
+)
+TABLESPACE pg_default;
+
+ALTER TABLE ##SCHEMA_NAME##."ElementTable"
+    OWNER to postgres; 
+    
+    
+   -- project documents master
+CREATE TABLE IF NOT EXISTS ##SCHEMA_NAME##.project_documents_master
+(
+    id bigint NOT NULL,
+    project_id bigint,
+    label character varying COLLATE pg_catalog."default",
+    file_size bigint,
+    uploaded_date timestamp without time zone,
+    uploaded_by character varying COLLATE pg_catalog."default",
+    task_id bigint,
+    key character varying COLLATE pg_catalog."default",
+    data_type character varying COLLATE pg_catalog."default",
+    child_id bigint,
+    CONSTRAINT project_documents_master_pkey PRIMARY KEY (id)
+)
+WITH (
+    OIDS = FALSE
+)
+TABLESPACE pg_default;
+
+ALTER TABLE ##SCHEMA_NAME##.project_documents_master
+    OWNER to postgres;
+ 
 
 /*INSERT INTO ##SCHEMA_NAME##.rpa_config_environment(
 	 active_status, active_timestamp, agent_path, comments, connection_type, created_timestamp, deploy_status, environment_name, environment_type, host_address,  password, port_number, username,tenant_id, created_by, modified_by, modified_timestamp, category_id)

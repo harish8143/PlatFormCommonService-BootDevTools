@@ -9,8 +9,10 @@ import org.springframework.http.ResponseEntity;
 import com.epsoft.ezflow.program.model.ChatMessage;
 
 public interface ChatServcie {
-
-	List<ChatMessage> getAllChatDataOfProject(Long projectId, Long limit);
+	
+	List<ChatMessage> saveChatMessage(ChatMessage chatMessage,String timezone);
+	
+	List<ChatMessage> getAllChatDataOfProject(Long projectId,String timezone);
 
 	Map<String, Object> saveChatData(ChatMessage chatMessage);
 	

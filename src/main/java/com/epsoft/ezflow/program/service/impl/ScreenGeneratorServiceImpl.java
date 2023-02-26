@@ -1,7 +1,5 @@
 package com.epsoft.ezflow.program.service.impl;
 
-import static org.mockito.ArgumentMatchers.intThat;
-
 import java.io.File;
 import java.io.IOException;
 
@@ -12,6 +10,8 @@ import java.io.IOException;
 //package com.aiotal.registration.userregistration.services;
 
 import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
@@ -22,7 +22,6 @@ import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.Calendar;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedList;
 import java.util.List;
@@ -34,6 +33,7 @@ import org.apache.commons.io.FileUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
@@ -42,11 +42,13 @@ import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.PathVariable;
 
-import com.epsoft.ezflow.program.model.DbConnection;
+import com.aiotal.clientlib.authentication.util.Utils;
 import com.epsoft.ezflow.program.model.RequestPayLoad;
 import com.epsoft.ezflow.program.model.ScreenTable;
 import com.epsoft.ezflow.program.repository.ScreenTableRepo;
 import com.epsoft.ezflow.program.service.ScreenGeneratorService;
+import com.zaxxer.hikari.HikariConfig;
+import com.zaxxer.hikari.HikariDataSource;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -55,12 +57,54 @@ import lombok.extern.slf4j.Slf4j;
 public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 
 	public static Logger LOGGER = LogManager.getLogger(ScreenGeneratorServiceImpl.class);
+	
+	@Value("${environment}")
+	String environment;
+
+	@Value("${envusername}")
+	String envusername;
+
+	@Value("${envpassword}")
+	String envpassword;
+	
+	@Value("${asimovDB}")
+	String asimovDB;
 
 	@Autowired
 	ScreenTableRepo screenTableRepo;
 
-	DbConnection dbConnection = new DbConnection();
+	
+//	DbConnection dbConnection = new DbConnection();
+	
+	public Connection getConnection() throws ClassNotFoundException, SQLException {
+		 Class.forName("org.postgresql.Driver");
+		 System.out.println(environment+""+envusername+""+envpassword+""+asimovDB);
+		 Connection connection = DriverManager.getConnection("jdbc:postgresql://"+environment+"/"+asimovDB, envusername,envpassword);
+		 log.info("Connection Established successfully");
+		 return connection;
+		}
 
+	
+	public HikariDataSource getDatasoureConfig(String tenantID) {
+		 HikariDataSource ds = new HikariDataSource();
+		 // ds.setPoolName("Services New" + new Date().getTime());
+		 ds.setIdleTimeout(6000);
+		 ds.setMaxLifetime(60000);
+		 ds.setMinimumIdle(0);
+		 ds.setMaximumPoolSize(5);
+		 ds.setUsername(envusername);
+		 ds.setPassword(envpassword);
+//		 String environment="pgpooldev:5430";
+//		 String envdb="eiap_dev";
+		 String url = "jdbc:postgresql://" + environment + "/" + asimovDB + "?currentSchema=" + tenantID;
+		 ds.setJdbcUrl(url);
+		 ds.setSchema(tenantID);
+		 ds.setDriverClassName("org.postgresql.Driver");
+
+		 return ds;
+	 }
+	
+	
 	@Override
 	public List<Map<String, Object>> getScreenColumns() {
 		return screenTableRepo.getScreenColumns();
@@ -68,7 +112,8 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 
 	@Override
 	public Object getListOfTablesFromDB() {
-		return screenTableRepo.getlistOfTablesFromDb();
+		String tenantId = Utils.getTenantId();
+		return screenTableRepo.getlistOfTablesFromDb(tenantId);
 	}
 
 	@Override
@@ -78,18 +123,18 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 
 //	String tenantId=Utils.getTenantId();
 	@Override
-	public void deleteDataInTable(String table_name, String column_name, Integer row_id, String tenantId)
+	public void deleteDataInTable(String table_name, String column_name, String row_id, String tenantId)
 			throws ClassNotFoundException, SQLException {
 		String tableName = table_name;
 		String columnTable = column_name;
-		Integer rowId = row_id;
+		String rowId = row_id;
 
 		String query = ("Delete FROM \"" + tenantId + "\"." + "\"" + tableName + "\"" + " where " + "\"" + columnTable
-				+ "\"" + " =" + rowId);
+				+ "\"" + " ='"+rowId+"'");
 		log.info(query);
-		Connection con = dbConnection.getConnection();
+		Connection con = getConnection();
 		Statement st = con.createStatement();
-		st.executeUpdate(query);
+		int rs =st.executeUpdate(query);
 		st.close();
 		con.close();
 
@@ -100,7 +145,7 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 		List<Map> list1 = new LinkedList<Map>();
 
 		String query = ("SELECT * FROM \"" + tenantId + "\"." + "\"" + tableName + "\"");
-		Connection con = dbConnection.getConnection();
+		Connection con = getConnection();
 		Statement st = con.createStatement();
 		ResultSet rs = st.executeQuery(query);
 		ResultSetMetaData rsmd = rs.getMetaData();
@@ -122,7 +167,7 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 	}
 
 	@Override
-	public String update_table_row(String tablename, String fieldname, int id, RequestPayLoad requesentity,
+	public String update_table_row(String tablename, String fieldname, String id, RequestPayLoad requesentity,
 			String tenantId, String updateddBy) throws ClassNotFoundException, SQLException {
 
 		String Quarry1 = "UPDATE \"" + tenantId + "\"." + "\"" + tablename + "\"" + " SET";
@@ -146,8 +191,8 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 			}
 		}
 //		log.info(Quarry1 + column_values + " WHERE " + fieldname + " = " + id);
-		String query = (Quarry1 + column_values + " WHERE " + "\"" + fieldname + "\"" + " = " + id);
-		Connection con = dbConnection.getConnection();
+		String query = (Quarry1 + column_values + " WHERE " + "\"" + fieldname + "\"" + " = '" + id+"'");
+		Connection con = getConnection();
 		Statement st = con.createStatement();
 		int rs = st.executeUpdate(query);
 
@@ -155,8 +200,8 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 
 			String Query3 = ("UPDATE \"" + tenantId + "\".\"" + tablename + "\"\r\n" + "	SET updated_by='"
 					+ updateddBy + "', updated_ts='"
-					+ (LocalDateTime.ofInstant(Instant.now(), ZoneId.of("UTC"))).toString() + "' \r\n" + "	WHERE id="
-					+ id + "");
+					+ (LocalDateTime.ofInstant(Instant.now(), ZoneId.of("UTC"))).toString() + "' \r\n" + "	WHERE id='"
+					+ id + "'");
 
 			int res = st.executeUpdate(Query3);
 		}
@@ -207,7 +252,7 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 			String Querry = ("INSERT INTO \"" + tenantId + "\"." + "\"" + TableName + "\"" + " " + resultCols
 					+ " VALUES " + resultValus + " RETURNING *");
 			log.info(Querry);
-			Connection con = dbConnection.getConnection();
+			Connection con = getConnection();
 			Statement st = con.createStatement();
 			ResultSet resultSet = st.executeQuery(Querry);
 
@@ -254,10 +299,62 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 								new FileSystemResource("/workspace/" + tenantstring + ".sql"));
 					}
 
-					DatabasePopulatorUtils.execute(populator, dbConnection.getDatasoureConfig(tenantstring));
+					DatabasePopulatorUtils.execute(populator, getDatasoureConfig(tenantstring));
 					log.info("Successfully Created Schema And Tables");
-				}
+					
+					
+					HikariConfig dbConfig = new HikariConfig();
+					String envusername1 = envusername;
+					String envpassword1 = envpassword;
+					String environment1 = environment;
+					String asimovDB1 = asimovDB;
+					String jdbcurl = "jdbc:postgresql://" + environment + "/" + asimovDB + "?currentSchema=public";
+					dbConfig.setJdbcUrl(jdbcurl);
+					dbConfig.setUsername(envusername);
+					dbConfig.setPassword(envpassword);
+					dbConfig.setDriverClassName("org.postgresql.Driver");
+					dbConfig.setIdleTimeout(6000);
+					dbConfig.setMaxLifetime(60000);
+					dbConfig.setMinimumIdle(0);
+					dbConfig.setMaximumPoolSize(5);
+					HikariDataSource ds1 = new HikariDataSource(dbConfig);
+					HikariDataSource ds = getDatasoureConfig(tenantstring);
+					try (Connection conn = ds1.getConnection()) {
+						PreparedStatement stmt1 = conn.prepareStatement("select max(id) from public.tenant_master");
+						ResultSet result2 = stmt1.executeQuery();
+						Long id2 = 0L;
+						while (result2.next()) {
+							id2 = result2.getLong(1);
+						}
+						PreparedStatement stmt = conn.prepareStatement(
+								"insert into public.tenant_master (active, password, schema, tenant_id, url, username,id) values (?, ?, ?, ?, ?, ?,?)");
+						stmt.setBoolean(1, true);
+						stmt.setString(2, ds.getPassword());
+						stmt.setString(3, tenantstring);
+						stmt.setString(4, tenantstring);
+						stmt.setString(5, ds.getJdbcUrl());
+						stmt.setString(6, ds.getUsername());
+						stmt.setLong(7, id2 + 1L);
+						stmt.executeUpdate();
+						// conn.close();
 
+						PreparedStatement stmt3 = conn.prepareStatement("insert into " + '"' + tenantstring + '"'
+								+ ".user_category (category_id,user_id) values (?, ?)");
+						stmt3.setInt(1, Integer.parseInt("5"));
+						stmt3.setString(2, createdBy);
+						// stmt3.setInt(3, id1 + 1);
+						stmt3.executeUpdate();
+						stmt3.close();
+						stmt1.close();
+						stmt.close();
+						conn.close();
+					} catch (Exception e) {
+						System.out.println("Schema Generation Failed: " + e.getMessage());
+					}
+					
+
+				}
+				
 				String Query1 = ("UPDATE \"" + tenantId + "\".\"" + TableName + "\"\r\n" + "	SET created_by='"
 						+ createdBy + "', created_ts='"
 						+ (LocalDateTime.ofInstant(Instant.now(), ZoneId.of("UTC"))).toString() + "',tenant_id ='"
@@ -289,7 +386,8 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 
 	@Override
 	public List<Map<String, Object>> get_table_fields(String tablename) {
-		List<Map<String, Object>> list = screenTableRepo.onselect_table_getFields(tablename);
+		String tenantId = Utils.getTenantId();
+		List<Map<String, Object>> list = screenTableRepo.onselect_table_getFields(tenantId,tablename);
 
 		return list;
 	}
@@ -345,13 +443,13 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 
 		String tableName = screentable.getTable_Name();
 		long Screen_ID = screentable.getScreen_ID();
-		Connection con = dbConnection.getConnection();
+		Connection con = getConnection();
 		Statement st = con.createStatement();
 //		System.out.println(tableName);
 //		System.out.println(Screen_ID);
 
 //   it returns only two columns field_name and data_type
-		List<Map<String, Object>> list = screenTableRepo.onselect_table_getFields(tableName);
+		List<Map<String, Object>> list = screenTableRepo.onselect_table_getFields(tenantId,tableName);
 
 //		System.out.println(list.size());
 		Map map = new LinkedHashMap();
@@ -449,7 +547,7 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 		String query = (Quarry1 + column_values + " WHERE " + "\"" + fieldname + "\"" + " = " + elementId);
 		// System.out.println(query);
 
-		Connection con = dbConnection.getConnection();
+		Connection con = getConnection();
 		Statement st = con.createStatement();
 		int rs = st.executeUpdate(query);
 
@@ -491,7 +589,7 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 		String query1 = ("Delete FROM \"" + tenantId + "\".\"ScreenTable\" where \"Screen_ID\" " + "=" + id);
 		String query2 = ("Delete FROM \"" + tenantId + "\".\"ElementTable\" where \"ScreenId\" " + "=" + id);
 
-		Connection con = dbConnection.getConnection();
+		Connection con = getConnection();
 		Statement st = con.createStatement();
 		st.executeUpdate(query1);
 		st.executeUpdate(query2);
@@ -508,7 +606,7 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 		String ScreenId = "ScreenId";
 		String Query = ("SELECT * FROM \"" + tenantId + "\"." + "\"" + ElementTable + "\"" + "  WHERE " + "\""
 				+ ScreenId + "\"" + " = " + screenId);
-		Connection con = dbConnection.getConnection();
+		Connection con = getConnection();
 		Statement st = con.createStatement();
 
 		ResultSet rs = st.executeQuery(Query);
@@ -558,7 +656,7 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 //		System.out.println(Quarry1 + column_values + " WHERE " + fieldname + " = " + id);
 		String query = (Quarry1 + column_values + " WHERE \"Screen_ID\" = " + id);
 		// System.out.println(query);
-		Connection con = dbConnection.getConnection();
+		Connection con = getConnection();
 		Statement st = con.createStatement();
 		int rs = st.executeUpdate(query);
 
@@ -576,10 +674,10 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 	@Override
 	public List<Map> getTableDataByCondition(String tablename, long screenId, String tenantId)
 			throws ClassNotFoundException, SQLException {
-
+        
 		String Quarry = "SELECT \"ColumnName\" FROM \"" + tenantId + "\".\"ElementTable\"  WHERE  \"ScreenId\" = "
 				+ screenId + " AND " + " \"ShowGrid\" = true";
-		Connection con = dbConnection.getConnection();
+		Connection con = getConnection();
 		Statement st = con.createStatement();
 
 		ResultSet rs = st.executeQuery(Quarry);
@@ -604,12 +702,13 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 				String columnName = list1.get(i);
 				columns = columns + ", " + "\"" + columnName + "\"";
 			}
-
-			String primarykey = screenTableRepo.getOnlyPrimaryKey(tablename);
+			
+			
+			String primarykey = screenTableRepo.getPrimarykeyColumnName(tenantId,tablename);
 			String Query1 = ("SELECT " + "\"" + primarykey + "\"" + " ," + columns + " FROM \"" + tenantId + "\"."
 					+ "\"" + tablename + "\"");
 
-			Connection con1 = dbConnection.getConnection();
+			Connection con1 = getConnection();
 			Statement st1 = con.createStatement();
 
 			ResultSet rs1 = st1.executeQuery(Query1);
@@ -664,8 +763,10 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 		// TODO Auto-generated method stub
 		LOGGER.debug("List of getAllOrgData method started");
 		List<Map> data = new LinkedList<Map>();
-		String query= "SELECT id, tenant_name, tenant_id, updated_by,created_by, created_ts  FROM \"28b22b35-9dc5-4860-b5b5-559855d9618c\".\"org_tenant\"";
-		Statement stmtStatement = dbConnection.getConnection().createStatement();
+		String tenantID = Utils.getTenantId();
+		String query= "SELECT id, tenant_name, tenant_id, updated_by,created_by, created_ts  FROM \""+tenantID+"\".\"org_tenant\"";
+		Connection connection = getConnection();
+		Statement stmtStatement = connection.createStatement();
 		ResultSet resultSet = stmtStatement.executeQuery(query);
 		ResultSetMetaData metaData = resultSet.getMetaData();
 		int colum = metaData.getColumnCount();
