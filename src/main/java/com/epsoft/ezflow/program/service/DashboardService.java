@@ -1,8 +1,12 @@
 package com.epsoft.ezflow.program.service;
 
 import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 import org.springframework.http.ResponseEntity;
+
+import com.epsoft.ezflow.program.model.DashboardList;
 
 public interface DashboardService {
 		
@@ -29,6 +33,11 @@ public interface DashboardService {
 	ResponseEntity<?> getAllTasksProgressByDuration(String duration, String roles, String name, String email);
 
 	ResponseEntity<?> gettopEffortsSpent(String roles, String name, String email);
+
+	Map<String, Object> createDashboard(DashboardList dashboardList,String timezone);
+	
+	Map<String, Object> updateDashboard(DashboardList dashboardList,String timezone) throws Exception;
+
 
 	
 

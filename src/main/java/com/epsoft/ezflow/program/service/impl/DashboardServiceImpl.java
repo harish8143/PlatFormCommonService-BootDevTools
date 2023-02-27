@@ -13,6 +13,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Optional;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
@@ -33,6 +34,11 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
 import com.aiotal.clientlib.authentication.util.Utils;
+import com.epsoft.ezflow.program.config.ResponseCode;
+import com.epsoft.ezflow.program.config.TimezoneConverter;
+import com.epsoft.ezflow.program.exception.Constants;
+import com.epsoft.ezflow.program.exception.ProgramErrorCodes;
+import com.epsoft.ezflow.program.model.DashboardList;
 import com.epsoft.ezflow.program.model.Process;
 import com.epsoft.ezflow.program.model.Projects;
 import com.epsoft.ezflow.program.model.Resources;
@@ -43,6 +49,7 @@ import com.epsoft.ezflow.program.model.Tasks;
 import com.epsoft.ezflow.program.model.Users;
 import com.epsoft.ezflow.program.repository.BpmnProcessInfoRepo;
 import com.epsoft.ezflow.program.repository.CategoryRepository;
+import com.epsoft.ezflow.program.repository.DashboardListRepo;
 import com.epsoft.ezflow.program.repository.ProgramsRepository;
 import com.epsoft.ezflow.program.repository.ProjectsRepository;
 import com.epsoft.ezflow.program.repository.ResourcesRepository;
@@ -89,6 +96,9 @@ public class DashboardServiceImpl implements DashboardService {
 	ProgramsRepository programsRepository;
 	@Autowired
 	TaskHistoryRepo taskHistoryRepository;
+	
+	@Autowired
+	DashboardListRepo dashboardListRepo;
 
 	List<Projects> projects;
 
@@ -983,5 +993,79 @@ public class DashboardServiceImpl implements DashboardService {
 		ds.setMaximumPoolSize(5);
 		return ds;
 	}
+
 	
+	@Override
+	public Map<String, Object> createDashboard(DashboardList dashboardList,String timezone) {
+		Map<String, Object> response = new HashMap<>();
+		String userName = Utils.getUserName();
+		String userEmail = Utils.getUserIdFromContext();
+		try {
+			DashboardList dashboard = dashboardListRepo.findbyDashboardName(dashboardList.getDashboardName());
+			if (dashboard != null) {
+				response.put("errorCode", ProgramErrorCodes.DASHBOARD_EXISTED.getErrorCode());
+				response.put("errorMessage", ProgramErrorCodes.DASHBOARD_EXISTED.getErrorMsg());
+				return response;
+			}
+			dashboardList.setCreatedBy(userEmail);
+			dashboardList.setCreatedTimestamp(getCurrentTime());
+			dashboardList.setLastModifiedTimestamp(getCurrentTime());
+			DashboardList dashboardId = dashboardListRepo.save(dashboardList);
+			
+			dashboardList.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(dashboardList.getCreatedTimestamp(), timezone));
+			dashboardList.setLastModifiedTimestamp(TimezoneConverter.getLocalDateTime(dashboardList.getLastModifiedTimestamp(), timezone));
+			
+			response.put("dashboard", dashboardId);
+			response.put(Constants.MESSAGE, Constants.DASHBOARD_CREATED);
+			response.put("code",ResponseCode.SUCCESS.getCode());
+		} catch (Exception e) {
+			log.error("There is an error while creating dashboard " + e.getMessage());
+			response.put("errorCode", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorCode());
+			response.put("errorMessage", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorMsg());
+			return response;
+
+		}
+		return response;
+	}
+	
+	@Override
+	public Map<String, Object> updateDashboard(DashboardList dashboardList, String timezone) throws Exception {
+		Map<String, Object> map = new HashMap<>();
+		String userName = Utils.getUserName();
+		String userEmail = Utils.getUserIdFromContext();
+		
+			Optional<DashboardList> dashboardListData = dashboardListRepo.findById(dashboardList.getId());
+			if (dashboardListData.isPresent()) {
+				if(dashboardList.isDefaultDashboard()) {
+					DashboardList newDashboard = dashboardListData.get();
+					dashboardListRepo.updateDefaultDashboard(userEmail);
+					newDashboard.setDashboardName(dashboardList.getDashboardName());
+					newDashboard.setCreatedBy(userEmail);
+					newDashboard.setFirstName(dashboardList.getFirstName());
+					newDashboard.setLastName(dashboardList.getLastName());
+					newDashboard.setLastModifiedTimestamp(getCurrentTime());
+					newDashboard.setDefaultDashboard(dashboardList.isDefaultDashboard());
+					dashboardListRepo.save(newDashboard);
+					newDashboard.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(newDashboard.getCreatedTimestamp(), timezone));
+					newDashboard.setLastModifiedTimestamp(TimezoneConverter.getLocalDateTime(newDashboard.getLastModifiedTimestamp(), timezone));
+					map.put("dashboard", newDashboard);
+					map.put("message", "Dashboard Updated Successfully");
+				}
+				else {
+					DashboardList newDashboard = dashboardListData.get();
+					newDashboard.setDashboardName(dashboardList.getDashboardName());
+					newDashboard.setCreatedBy(userEmail);
+					newDashboard.setFirstName(dashboardList.getFirstName());
+					newDashboard.setLastName(dashboardList.getLastName());
+					newDashboard.setLastModifiedTimestamp(getCurrentTime());
+					newDashboard.setDefaultDashboard(dashboardList.isDefaultDashboard());
+					dashboardListRepo.save(newDashboard);
+					newDashboard.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(newDashboard.getCreatedTimestamp(), timezone));
+					newDashboard.setLastModifiedTimestamp(TimezoneConverter.getLocalDateTime(newDashboard.getLastModifiedTimestamp(), timezone));
+					map.put("dashboard", newDashboard);
+					map.put("message", "Dashboard Updated Successfully");
+				}			
+			} 		
+		return map;
+	}
 }
