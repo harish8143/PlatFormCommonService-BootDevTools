@@ -1068,4 +1068,41 @@ public class DashboardServiceImpl implements DashboardService {
 			} 		
 		return map;
 	}
+	
+	@Override
+	public Map<String, Object> fetchDashboardListByUser(String timezone) throws Exception {
+		String userEmail = Utils.getUserIdFromContext();
+		Map<String, Object> response = new HashMap<>();
+		List<DashboardList> dashboardList = dashboardListRepo.findDashboardListByUser(userEmail);
+		try {
+			for (DashboardList eachDashboard : dashboardList) {
+				eachDashboard.setCreatedTimestamp(
+						TimezoneConverter.getLocalDateTime(eachDashboard.getCreatedTimestamp(), timezone));
+				eachDashboard.setLastModifiedTimestamp(
+						TimezoneConverter.getLocalDateTime(eachDashboard.getLastModifiedTimestamp(), timezone));
+			}
+			response.put("dataList", dashboardList);
+		} catch (Exception e) {
+			log.error("There is an error while fetching the dashboard list" + e.getMessage());
+			response.put("errorCode", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorCode());
+			response.put("errorMessage", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorMsg());
+			return response;
+		}
+
+		return response;
+	}
+	
+	
+	@Override
+	public Map<String, Object> deleteDashboardById(Long id) {
+		Map<String, Object> response = new HashMap<>();
+		Optional<DashboardList> dashboardList = dashboardListRepo.findById(id);
+		if (dashboardList != null) {
+			dashboardListRepo.deleteDashboardById(id);
+			response.put(Constants.MESSAGE, "Dashboard Deleted Successfully");
+		} else {
+			response.put(Constants.MESSAGE, "Dashboard not found");
+		}
+		return response;
+	}
 }
