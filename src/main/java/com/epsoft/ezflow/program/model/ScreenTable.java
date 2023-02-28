@@ -7,7 +7,7 @@ import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.Table;
 @Entity
-@Table(name = "`ScreenTable`",schema = "`28b22b35-9dc5-4860-b5b5-559855d9618c`")
+@Table(name = "`ScreenTable`")
 public class ScreenTable{
     static   String ScreenTable="ScreenTable";
     
