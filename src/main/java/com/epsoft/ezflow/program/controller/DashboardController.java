@@ -109,4 +109,20 @@ public class DashboardController {
 		response = dashboardService.updateDashboard(dashboardList,timezone);
 		return new ResponseEntity<Map<String, Object>>(response, HttpStatus.OK);
 	}
+	
+	@GetMapping(value = "/findDashboardListByUser")
+	public ResponseEntity<Map<String, Object>> fetchDashboardListByUser(@RequestHeader("timezone") String timezone) throws Exception {
+		Map<String, Object> response = new HashMap<>();
+		response = dashboardService.fetchDashboardListByUser(timezone);
+		return new ResponseEntity<Map<String, Object>>(response, HttpStatus.OK);
+	}
+	
+	@GetMapping(value = "/deleteDashboard")
+	public ResponseEntity<Map<String, Object>> deleteDashboard(@RequestParam("id") Long id) {
+		Map<String, Object> response = new HashMap<>();
+		response = dashboardService.deleteDashboardById(id);
+		return new ResponseEntity<>(response, HttpStatus.OK);
+
+	}
+	
 }

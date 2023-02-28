@@ -37,6 +37,10 @@ public interface DashboardService {
 	Map<String, Object> createDashboard(DashboardList dashboardList,String timezone);
 	
 	Map<String, Object> updateDashboard(DashboardList dashboardList,String timezone) throws Exception;
+	
+	Map<String, Object> fetchDashboardListByUser(String timezone) throws Exception;
+	
+	Map<String, Object> deleteDashboardById(Long id);
 
 
 	
