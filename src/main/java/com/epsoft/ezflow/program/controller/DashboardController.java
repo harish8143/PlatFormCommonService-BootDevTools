@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.epsoft.ezflow.program.model.DashboardList;
+import com.epsoft.ezflow.program.model.DashboardMetrics;
 import com.epsoft.ezflow.program.service.DashboardService;
 
 @CrossOrigin
@@ -125,4 +126,11 @@ public class DashboardController {
 
 	}
 	
+	
+	@GetMapping(value = "/findDashboardMetricsList")
+	public ResponseEntity<Map<String, Object>> fetchDashboardMetricsList() throws Exception {
+		Map<String, Object> response = new HashMap<>();
+		response = dashboardService.fetchDashboardMetricsList();
+		return new ResponseEntity<Map<String, Object>>(response, HttpStatus.OK);
+	} 	
 }

@@ -19,7 +19,7 @@ public interface DashboardListRepo extends JpaRepository<DashboardList, Long> {
 	
 	@Modifying
 	@Transactional
-	@Query(value = "update dashboard_list set default_dashboard = false where created_by?1", nativeQuery = true)
+	@Query(value = "update dashboard_list set default_dashboard = false where created_by = ?1", nativeQuery = true)
 	public void updateDefaultDashboard(String userEmail);
 	
 	@Query(value = "select * from dashboard_list where created_by = ?1", nativeQuery = true)
