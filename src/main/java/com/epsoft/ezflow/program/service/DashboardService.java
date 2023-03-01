@@ -7,6 +7,7 @@ import java.util.Map;
 import org.springframework.http.ResponseEntity;
 
 import com.epsoft.ezflow.program.model.DashboardList;
+import com.epsoft.ezflow.program.model.DashboardMetrics;
 
 public interface DashboardService {
 		
@@ -41,8 +42,7 @@ public interface DashboardService {
 	Map<String, Object> fetchDashboardListByUser(String timezone) throws Exception;
 	
 	Map<String, Object> deleteDashboardById(Long id);
-
-
 	
+	Map<String, Object> fetchDashboardMetricsList() throws Exception;
 
 }
