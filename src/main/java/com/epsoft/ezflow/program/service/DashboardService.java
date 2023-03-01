@@ -44,5 +44,7 @@ public interface DashboardService {
 	Map<String, Object> deleteDashboardById(Long id);
 	
 	Map<String, Object> fetchDashboardMetricsList() throws Exception;
+	
+	Map<String, Object> fetchDashboardWidgetsList() throws Exception;
 
 }

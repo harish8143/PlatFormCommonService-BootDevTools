@@ -40,6 +40,7 @@ import com.epsoft.ezflow.program.exception.Constants;
 import com.epsoft.ezflow.program.exception.ProgramErrorCodes;
 import com.epsoft.ezflow.program.model.DashboardList;
 import com.epsoft.ezflow.program.model.DashboardMetrics;
+import com.epsoft.ezflow.program.model.DashboardWidgets;
 import com.epsoft.ezflow.program.model.Process;
 import com.epsoft.ezflow.program.model.Projects;
 import com.epsoft.ezflow.program.model.Resources;
@@ -52,6 +53,7 @@ import com.epsoft.ezflow.program.repository.BpmnProcessInfoRepo;
 import com.epsoft.ezflow.program.repository.CategoryRepository;
 import com.epsoft.ezflow.program.repository.DashboardListRepo;
 import com.epsoft.ezflow.program.repository.DashboardMetricsRepo;
+import com.epsoft.ezflow.program.repository.DashboardWidgetsRepo;
 import com.epsoft.ezflow.program.repository.ProgramsRepository;
 import com.epsoft.ezflow.program.repository.ProjectsRepository;
 import com.epsoft.ezflow.program.repository.ResourcesRepository;
@@ -104,6 +106,9 @@ public class DashboardServiceImpl implements DashboardService {
 	
 	@Autowired
 	DashboardMetricsRepo dashboardMetricsRepo;
+	
+	@Autowired
+	DashboardWidgetsRepo dashboardWidgetsRepo;
 
 	List<Projects> projects;
 
@@ -1123,7 +1128,7 @@ public class DashboardServiceImpl implements DashboardService {
 			response.put("message", "Dashboard Metrics list fetched successfully");
 			response.put("code",ResponseCode.SUCCESS.getCode());
 		} catch (Exception e) {
-			log.error("There is an error while fetching the dashboard list" + e.getMessage());
+			log.error("There is an error while fetching the dashboard metrics list" + e.getMessage());
 			response.put("errorCode", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorCode());
 			response.put("errorMessage", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorMsg());
 			return response;
@@ -1131,5 +1136,23 @@ public class DashboardServiceImpl implements DashboardService {
 		return response;
 	}
 
-	
+
+	@Override
+	public Map<String, Object> fetchDashboardWidgetsList() throws Exception {
+		
+		Map<String, Object> response = new HashMap<>();
+		try {
+			List<DashboardWidgets> dashboardWidgetsList = dashboardWidgetsRepo.findDashboardWidgetsList();
+			response.put("data", dashboardWidgetsList);
+			response.put("message", "Dashboard Widgets list fetched successfully");
+			response.put("code",ResponseCode.SUCCESS.getCode());
+		} catch (Exception e) {
+			log.error("There is an error while fetching the dashboard widgets list" + e.getMessage());
+			response.put("errorCode", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorCode());
+			response.put("errorMessage", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorMsg());
+			return response;
+		}
+		return response;
+	}
+
 }
