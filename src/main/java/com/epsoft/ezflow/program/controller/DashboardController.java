@@ -132,5 +132,13 @@ public class DashboardController {
 		Map<String, Object> response = new HashMap<>();
 		response = dashboardService.fetchDashboardMetricsList();
 		return new ResponseEntity<Map<String, Object>>(response, HttpStatus.OK);
+	}
+	
+	@GetMapping(value = "/findDashboardWidgetsList")
+	public ResponseEntity<Map<String, Object>> fetchDashboardWidgetsList() throws Exception {
+		Map<String, Object> response = new HashMap<>();
+		response = dashboardService.fetchDashboardWidgetsList();
+		return new ResponseEntity<Map<String, Object>>(response, HttpStatus.OK);
 	} 	
+	
 }
