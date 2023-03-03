@@ -48,6 +48,6 @@ public interface DashboardService {
 	
 	Map<String, Object> fetchDashboardWidgetsList() throws Exception;
 	
-	Map<String, Object> saveDashboardMetricsWidgets(DashboardMetricsWidgets dashboardMetricsWidgets, String timezone);
+	Map<String, Object> saveDashboardMetricsWidgets(List<DashboardMetricsWidgets> dashboardMetricsWidgets, String timezone);
 
 }

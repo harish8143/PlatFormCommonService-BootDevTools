@@ -1,10 +1,19 @@
 package com.epsoft.ezflow.program.repository;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
+
 import com.epsoft.ezflow.program.model.DashboardMetricsWidgets;
 
 @Repository
 public interface DashboardMetricsWidgetsRepo extends JpaRepository<DashboardMetricsWidgets, Long> {
+	
+	@Transactional
+	@Modifying
+	@Query(value = " delete from dashboard_metrics_widgets where screen_id = ?1", nativeQuery = true)
+	public void deleteDashboardBySceenId(Long id);
 
 }
