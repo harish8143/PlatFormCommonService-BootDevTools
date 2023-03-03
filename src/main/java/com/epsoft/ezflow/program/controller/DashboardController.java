@@ -144,7 +144,7 @@ public class DashboardController {
 	
 	
 	@PostMapping(value = "/saveDashboardMetricsWidgets")
-	public ResponseEntity<Map<String, Object>> saveDashboardMetricsWidgets(@RequestBody DashboardMetricsWidgets dashboardMetricsWidgets,@RequestHeader("timezone") String timezone) {
+	public ResponseEntity<Map<String, Object>> saveDashboardMetricsWidgets(@RequestBody List<DashboardMetricsWidgets> dashboardMetricsWidgets,@RequestHeader("timezone") String timezone) {
 		Map<String, Object> response = new HashMap<>();
 		response = dashboardService.saveDashboardMetricsWidgets(dashboardMetricsWidgets,timezone);
 		return new ResponseEntity<Map<String, Object>>(response, HttpStatus.OK);

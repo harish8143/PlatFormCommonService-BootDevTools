@@ -1116,6 +1116,7 @@ public class DashboardServiceImpl implements DashboardService {
 		Optional<DashboardList> dashboardList = dashboardListRepo.findById(id);
 		if (dashboardList != null) {
 			dashboardListRepo.deleteDashboardById(id);
+			dashboardMetricsWidgetsRepo.deleteDashboardBySceenId(id);
 			response.put(Constants.MESSAGE, "Dashboard Deleted Successfully");
 		} else {
 			response.put(Constants.MESSAGE, "Dashboard not found");
@@ -1164,23 +1165,23 @@ public class DashboardServiceImpl implements DashboardService {
 	
 	
 	@Override
-	public Map<String, Object> saveDashboardMetricsWidgets(DashboardMetricsWidgets dashboardMetricsWidgets, String timezone) {
+	public Map<String, Object> saveDashboardMetricsWidgets(List<DashboardMetricsWidgets> dashboardMetricsWidgets, String timezone) {
 		Map<String, Object> response = new HashMap<>();
 		try {
-			dashboardMetricsWidgets.setCreatedTimestamp(getCurrentTime());
-			dashboardMetricsWidgets.setLastModifiedTimestamp(getCurrentTime());
-			DashboardMetricsWidgets dashboardMetricsWidgetsData = dashboardMetricsWidgetsRepo.save(dashboardMetricsWidgets);
-			
-			dashboardMetricsWidgets.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(dashboardMetricsWidgets.getCreatedTimestamp(), timezone));
-			dashboardMetricsWidgets.setLastModifiedTimestamp(TimezoneConverter.getLocalDateTime(dashboardMetricsWidgets.getLastModifiedTimestamp(), timezone));
-			
-			response.put("data", dashboardMetricsWidgetsData);
-			response.put(Constants.MESSAGE, "Dashboard Metrics and Widgets Saved Successfully");
+			for(DashboardMetricsWidgets eachDashboardMetricsWidgets : dashboardMetricsWidgets) {
+				eachDashboardMetricsWidgets.setCreatedTimestamp(getCurrentTime());
+				eachDashboardMetricsWidgets.setLastModifiedTimestamp(getCurrentTime());
+				DashboardMetricsWidgets dashboardMetricsWidgetsData = dashboardMetricsWidgetsRepo.save(eachDashboardMetricsWidgets);
+				
+				eachDashboardMetricsWidgets.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(eachDashboardMetricsWidgets.getCreatedTimestamp(), timezone));
+				eachDashboardMetricsWidgets.setLastModifiedTimestamp(TimezoneConverter.getLocalDateTime(eachDashboardMetricsWidgets.getLastModifiedTimestamp(), timezone));
+			}
+			response.put(Constants.MESSAGE, "Dashboard Metrics or Widgets Saved Successfully");
 			response.put("code",ResponseCode.SUCCESS.getCode());
 		} catch (Exception e) {
 			log.error("There is an error while saving dashboard metrics and widgets " + e.getMessage());
-			response.put("errorCode", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorCode());
-			response.put("errorMessage", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorMsg());
+			response.put("code", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorCode());
+			response.put("message", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorMsg());
 			return response;
 
 		}
