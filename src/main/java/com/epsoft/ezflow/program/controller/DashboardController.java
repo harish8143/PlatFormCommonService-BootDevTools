@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.epsoft.ezflow.program.model.DashboardList;
 import com.epsoft.ezflow.program.model.DashboardMetrics;
+import com.epsoft.ezflow.program.model.DashboardMetricsWidgets;
 import com.epsoft.ezflow.program.service.DashboardService;
 
 @CrossOrigin
@@ -139,6 +140,14 @@ public class DashboardController {
 		Map<String, Object> response = new HashMap<>();
 		response = dashboardService.fetchDashboardWidgetsList();
 		return new ResponseEntity<Map<String, Object>>(response, HttpStatus.OK);
-	} 	
+	} 
+	
+	
+	@PostMapping(value = "/saveDashboardMetricsWidgets")
+	public ResponseEntity<Map<String, Object>> saveDashboardMetricsWidgets(@RequestBody DashboardMetricsWidgets dashboardMetricsWidgets,@RequestHeader("timezone") String timezone) {
+		Map<String, Object> response = new HashMap<>();
+		response = dashboardService.saveDashboardMetricsWidgets(dashboardMetricsWidgets,timezone);
+		return new ResponseEntity<Map<String, Object>>(response, HttpStatus.OK);
+	}
 	
 }

@@ -8,6 +8,7 @@ import org.springframework.http.ResponseEntity;
 
 import com.epsoft.ezflow.program.model.DashboardList;
 import com.epsoft.ezflow.program.model.DashboardMetrics;
+import com.epsoft.ezflow.program.model.DashboardMetricsWidgets;
 
 public interface DashboardService {
 		
@@ -46,5 +47,7 @@ public interface DashboardService {
 	Map<String, Object> fetchDashboardMetricsList() throws Exception;
 	
 	Map<String, Object> fetchDashboardWidgetsList() throws Exception;
+	
+	Map<String, Object> saveDashboardMetricsWidgets(DashboardMetricsWidgets dashboardMetricsWidgets, String timezone);
 
 }
