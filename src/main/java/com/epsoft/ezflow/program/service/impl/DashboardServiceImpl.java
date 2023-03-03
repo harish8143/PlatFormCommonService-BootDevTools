@@ -40,6 +40,7 @@ import com.epsoft.ezflow.program.exception.Constants;
 import com.epsoft.ezflow.program.exception.ProgramErrorCodes;
 import com.epsoft.ezflow.program.model.DashboardList;
 import com.epsoft.ezflow.program.model.DashboardMetrics;
+import com.epsoft.ezflow.program.model.DashboardMetricsWidgets;
 import com.epsoft.ezflow.program.model.DashboardWidgets;
 import com.epsoft.ezflow.program.model.Process;
 import com.epsoft.ezflow.program.model.Projects;
@@ -53,6 +54,7 @@ import com.epsoft.ezflow.program.repository.BpmnProcessInfoRepo;
 import com.epsoft.ezflow.program.repository.CategoryRepository;
 import com.epsoft.ezflow.program.repository.DashboardListRepo;
 import com.epsoft.ezflow.program.repository.DashboardMetricsRepo;
+import com.epsoft.ezflow.program.repository.DashboardMetricsWidgetsRepo;
 import com.epsoft.ezflow.program.repository.DashboardWidgetsRepo;
 import com.epsoft.ezflow.program.repository.ProgramsRepository;
 import com.epsoft.ezflow.program.repository.ProjectsRepository;
@@ -109,8 +111,13 @@ public class DashboardServiceImpl implements DashboardService {
 	
 	@Autowired
 	DashboardWidgetsRepo dashboardWidgetsRepo;
+	
+	@Autowired
+	DashboardMetricsWidgetsRepo dashboardMetricsWidgetsRepo;
 
 	List<Projects> projects;
+	
+	
 
 	// Get Projects, Tasks and Processes
 	@Override
@@ -1025,13 +1032,13 @@ public class DashboardServiceImpl implements DashboardService {
 			dashboardList.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(dashboardList.getCreatedTimestamp(), timezone));
 			dashboardList.setLastModifiedTimestamp(TimezoneConverter.getLocalDateTime(dashboardList.getLastModifiedTimestamp(), timezone));
 			
-			response.put("dashboard", dashboardId);
+			response.put("data", dashboardId);
 			response.put(Constants.MESSAGE, Constants.DASHBOARD_CREATED);
 			response.put("code",ResponseCode.SUCCESS.getCode());
 		} catch (Exception e) {
 			log.error("There is an error while creating dashboard " + e.getMessage());
-			response.put("errorCode", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorCode());
-			response.put("errorMessage", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorMsg());
+			response.put("code", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorCode());
+			response.put("message", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorMsg());
 			return response;
 
 		}
@@ -1058,7 +1065,7 @@ public class DashboardServiceImpl implements DashboardService {
 					dashboardListRepo.save(newDashboard);
 					newDashboard.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(newDashboard.getCreatedTimestamp(), timezone));
 					newDashboard.setLastModifiedTimestamp(TimezoneConverter.getLocalDateTime(newDashboard.getLastModifiedTimestamp(), timezone));
-					map.put("dashboard", newDashboard);
+					map.put("data", newDashboard);
 					map.put("message", "Dashboard Updated Successfully");
 				}
 				else {
@@ -1072,7 +1079,7 @@ public class DashboardServiceImpl implements DashboardService {
 					dashboardListRepo.save(newDashboard);
 					newDashboard.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(newDashboard.getCreatedTimestamp(), timezone));
 					newDashboard.setLastModifiedTimestamp(TimezoneConverter.getLocalDateTime(newDashboard.getLastModifiedTimestamp(), timezone));
-					map.put("dashboard", newDashboard);
+					map.put("data", newDashboard);
 					map.put("message", "Dashboard Updated Successfully");
 				}			
 			} 		
@@ -1091,7 +1098,7 @@ public class DashboardServiceImpl implements DashboardService {
 				eachDashboard.setLastModifiedTimestamp(
 						TimezoneConverter.getLocalDateTime(eachDashboard.getLastModifiedTimestamp(), timezone));
 			}
-			response.put("dataList", dashboardList);
+			response.put("data", dashboardList);
 		} catch (Exception e) {
 			log.error("There is an error while fetching the dashboard list" + e.getMessage());
 			response.put("errorCode", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorCode());
@@ -1129,8 +1136,8 @@ public class DashboardServiceImpl implements DashboardService {
 			response.put("code",ResponseCode.SUCCESS.getCode());
 		} catch (Exception e) {
 			log.error("There is an error while fetching the dashboard metrics list" + e.getMessage());
-			response.put("errorCode", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorCode());
-			response.put("errorMessage", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorMsg());
+			response.put("code", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorCode());
+			response.put("message", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorMsg());
 			return response;
 		}
 		return response;
@@ -1148,11 +1155,37 @@ public class DashboardServiceImpl implements DashboardService {
 			response.put("code",ResponseCode.SUCCESS.getCode());
 		} catch (Exception e) {
 			log.error("There is an error while fetching the dashboard widgets list" + e.getMessage());
-			response.put("errorCode", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorCode());
-			response.put("errorMessage", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorMsg());
+			response.put("code", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorCode());
+			response.put("message", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorMsg());
 			return response;
 		}
 		return response;
 	}
+	
+	
+	@Override
+	public Map<String, Object> saveDashboardMetricsWidgets(DashboardMetricsWidgets dashboardMetricsWidgets, String timezone) {
+		Map<String, Object> response = new HashMap<>();
+		try {
+			dashboardMetricsWidgets.setCreatedTimestamp(getCurrentTime());
+			dashboardMetricsWidgets.setLastModifiedTimestamp(getCurrentTime());
+			DashboardMetricsWidgets dashboardMetricsWidgetsData = dashboardMetricsWidgetsRepo.save(dashboardMetricsWidgets);
+			
+			dashboardMetricsWidgets.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(dashboardMetricsWidgets.getCreatedTimestamp(), timezone));
+			dashboardMetricsWidgets.setLastModifiedTimestamp(TimezoneConverter.getLocalDateTime(dashboardMetricsWidgets.getLastModifiedTimestamp(), timezone));
+			
+			response.put("data", dashboardMetricsWidgetsData);
+			response.put(Constants.MESSAGE, "Dashboard Metrics and Widgets Saved Successfully");
+			response.put("code",ResponseCode.SUCCESS.getCode());
+		} catch (Exception e) {
+			log.error("There is an error while saving dashboard metrics and widgets " + e.getMessage());
+			response.put("errorCode", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorCode());
+			response.put("errorMessage", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorMsg());
+			return response;
+
+		}
+		return response;
+	}
+
 
 }
