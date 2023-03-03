@@ -34,6 +34,9 @@ public class DashboardMetricsWidgets implements Serializable {
 
 	@Column(name = "last_modified_timestamp")
 	private LocalDateTime lastModifiedTimestamp;
+	
+	@Column(name = "name")
+	private String name;
 
 	public Long getId() {
 		return id;
@@ -90,16 +93,26 @@ public class DashboardMetricsWidgets implements Serializable {
 	public void setLastModifiedTimestamp(LocalDateTime lastModifiedTimestamp) {
 		this.lastModifiedTimestamp = lastModifiedTimestamp;
 	}
+	
+	public String getName() {
+		return name;
+	}
 
+	public void setName(String name) {
+		this.name = name;
+	}
+
+	
 	@Override
 	public String toString() {
 		return "DashboardMetricsWidgets [id=" + id + ", screenId=" + screenId + ", type=" + type + ", childId="
 				+ childId + ", widgetType=" + widgetType + ", createdTimestamp=" + createdTimestamp
-				+ ", lastModifiedTimestamp=" + lastModifiedTimestamp + "]";
+				+ ", lastModifiedTimestamp=" + lastModifiedTimestamp + ", name=" + name + "]";
 	}
 
+
 	public DashboardMetricsWidgets(Long id, Long screenId, String type, Long childId, String widgetType,
-			LocalDateTime createdTimestamp, LocalDateTime lastModifiedTimestamp) {
+			LocalDateTime createdTimestamp, LocalDateTime lastModifiedTimestamp, String name) {
 		super();
 		this.id = id;
 		this.screenId = screenId;
@@ -108,6 +121,7 @@ public class DashboardMetricsWidgets implements Serializable {
 		this.widgetType = widgetType;
 		this.createdTimestamp = createdTimestamp;
 		this.lastModifiedTimestamp = lastModifiedTimestamp;
+		this.name = name;
 	}
 
 	public DashboardMetricsWidgets() {

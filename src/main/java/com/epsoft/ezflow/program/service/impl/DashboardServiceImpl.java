@@ -1020,8 +1020,8 @@ public class DashboardServiceImpl implements DashboardService {
 		try {
 			DashboardList dashboard = dashboardListRepo.findbyDashboardName(dashboardList.getDashboardName());
 			if (dashboard != null) {
-				response.put("errorCode", ProgramErrorCodes.DASHBOARD_EXISTED.getErrorCode());
-				response.put("errorMessage", ProgramErrorCodes.DASHBOARD_EXISTED.getErrorMsg());
+				response.put("code", ProgramErrorCodes.DASHBOARD_EXISTED.getErrorCode());
+				response.put("message", ProgramErrorCodes.DASHBOARD_EXISTED.getErrorMsg());
 				return response;
 			}
 			dashboardList.setCreatedBy(userEmail);
@@ -1099,10 +1099,12 @@ public class DashboardServiceImpl implements DashboardService {
 						TimezoneConverter.getLocalDateTime(eachDashboard.getLastModifiedTimestamp(), timezone));
 			}
 			response.put("data", dashboardList);
+			response.put(Constants.MESSAGE, "DashboardList Fetched Successfully");
+			response.put("code",ResponseCode.SUCCESS.getCode());
 		} catch (Exception e) {
 			log.error("There is an error while fetching the dashboard list" + e.getMessage());
-			response.put("errorCode", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorCode());
-			response.put("errorMessage", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorMsg());
+			response.put("code", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorCode());
+			response.put("message", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorMsg());
 			return response;
 		}
 
@@ -1187,6 +1189,4 @@ public class DashboardServiceImpl implements DashboardService {
 		}
 		return response;
 	}
-
-
 }
