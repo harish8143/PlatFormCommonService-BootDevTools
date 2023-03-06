@@ -1,9 +1,11 @@
 package com.epsoft.ezflow.program.controller.test;
 
 import static org.junit.Assert.assertEquals;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -78,4 +80,14 @@ public class DashboardControllerTest {
 		verify(dashboardService).deleteDashboardById(dashboardId);
 	}
 	
+	@Test
+	  public void testFetchDashboardMetricsAndWidgetsValues() throws Exception {
+	    Map<String, Object> expectedResponse = new HashMap<>();
+	    expectedResponse.put("key1", "value1");
+	    expectedResponse.put("key2", "value2");
+	    when(dashboardService.fetchDashboardMetricsAndWidgetsValues(anyLong())).thenReturn(expectedResponse);
+	    ResponseEntity<Map<String, Object>> actualResponse = dashboardController.fetchDashboardMetricsAndWidgetsValues(123L);
+	    assertEquals(HttpStatus.OK, actualResponse.getStatusCode());
+	    assertEquals(expectedResponse, actualResponse.getBody());
+	  }	
 }

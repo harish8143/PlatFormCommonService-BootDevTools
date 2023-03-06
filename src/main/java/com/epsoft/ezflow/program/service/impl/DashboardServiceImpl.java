@@ -1189,4 +1189,69 @@ public class DashboardServiceImpl implements DashboardService {
 		}
 		return response;
 	}
+
+	@Override
+	public Map<String, Object> fetchDashboardMetricsAndWidgetsValues(Long screenId) {
+		Map<String, Object> response = new HashMap<>();
+		List<DashboardMetricsWidgets> listOfMetrics = new ArrayList<>();
+		List<DashboardMetricsWidgets> listOfWidgets = new ArrayList<>();
+		List<Object> metricsValueList = new ArrayList<>();
+		List<Object> widgetsValueList = new ArrayList<>();
+		List<DashboardMetricsWidgets> dashboardMetricsWidgets = dashboardMetricsWidgetsRepo.fetchMetricsAndWidgetsList(screenId);
+		
+		for (DashboardMetricsWidgets eachDashboardMetricsWidgets : dashboardMetricsWidgets) {
+			if (eachDashboardMetricsWidgets.getType().equals("metric")) {
+				listOfMetrics.add(eachDashboardMetricsWidgets);
+			} else {
+				listOfWidgets.add(eachDashboardMetricsWidgets);
+			}
+		}
+		
+		for (DashboardMetricsWidgets eachMetric:listOfMetrics) {
+			if(eachMetric.getName().equals("Total Number of Resources")) {	
+				HashMap<String, Object> map = new HashMap<>();	
+				JdbcTemplate jdbcTemplate = new JdbcTemplate();
+				jdbcTemplate.setDataSource(getDatasoureConfig());
+				String query = "select count(*) from public.users where tenant_id = " + "'" + Utils.getTenantId() + "'";
+				int metricResourcesCount = jdbcTemplate.queryForObject(query, Integer.class);
+				map.put("id",eachMetric.getChildId());		
+				map.put("name",eachMetric.getName());
+				map.put("metricValue", metricResourcesCount);
+				metricsValueList.add(map);			
+			}
+			else if(eachMetric.getName().equals("Total Processes Documented")) {
+				HashMap<String, Object> map = new HashMap<>();	
+			    List<Integer> num = bpmnProcessInfoRepo.fetchCountOfProcess();
+			    Integer metricProcessCount = num.size();
+			    map.put("id",eachMetric.getChildId());		
+				map.put("name",eachMetric.getName());
+				map.put("metricValue", metricProcessCount);
+				metricsValueList.add(map);
+			}
+			else if(eachMetric.getName().equals("Total Processes Automated")) {
+				HashMap<String, Object> map = new HashMap<>();	
+			    Integer metricProcessAutomated = 10;
+			    map.put("id",eachMetric.getChildId());		
+				map.put("name",eachMetric.getName());
+				map.put("metricValue", metricProcessAutomated);
+				metricsValueList.add(map);
+			}
+			else if(eachMetric.getName().equals("Processes pending approval")) {
+				
+				HashMap<String, Object> map = new HashMap<>();
+			    Integer metricProcessPendingCount = bpmnProcessInfoRepo.fetchCountOfProcessPending();
+
+			    map.put("id",eachMetric.getChildId());		
+				map.put("name",eachMetric.getName());
+				map.put("metricValue", metricProcessPendingCount);
+				metricsValueList.add(map);
+			}
+		}
+		response.put("metrics", metricsValueList);
+		for(DashboardMetricsWidgets eachwidget:listOfMetrics) {
+			response.put("widgets", widgetsValueList);
+		}
+		return response;
+
+	}
 }
