@@ -4,6 +4,33 @@ plugins {
   id "maven"
   id "maven-publish"
 }
+
+task copyJarToBin {
+    copy {
+        from 'ezflow-service-config/Platform-common-service/Dockerfile'
+        into '.'
+    }
+    }
+task copyJarToBinA {
+    copy {
+        from 'ezflow-service-config/Platform-common-service/docker-compose.yml'
+        into '.'
+    }
+    }
+/*task copyJarToBinB {
+    copy {
+        from 'ezflow-service-config/aiotal-authorization-service/gradle.properties'
+        into '.'
+    }
+    }*/
+task copyJarToBinC {
+    copy {
+        from 'ezflow-service-config/Platform-common-service/bootstrap.yml'
+        into 'src/main/resources'
+    }
+}
+
+
 import groovy.util.XmlSlurper
 import groovy.xml.XmlUtil
 

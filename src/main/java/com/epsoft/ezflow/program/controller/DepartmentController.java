@@ -86,12 +86,12 @@ public class DepartmentController {
 	@DeleteMapping("/categories")
 	@ApiOperation(value = "To delete category")
 	public ResponseEntity<?> deleteCategory(@RequestBody List<Category> category) throws Exception {
-		log.info("Start of deleteCategory");
-		List<Category> result = categoryService.deleteCategory(category);
-		ResponseDto response = new ResponseDto(ResponseCode.SUCCESS.getCode(), "Successfully deleted the category",
-				result);
+		log.info("Start of deleteCategory");		
+		ResponseDto result = categoryService.deleteCategory(category);
+//		ResponseDto response = new ResponseDto(ResponseCode.SUCCESS.getCode(), "Successfully deleted the category",
+//				result);
 		log.info("END of deleteCategory");
-		return new ResponseEntity<>(response, HttpStatus.OK);
+		return new ResponseEntity<>(result, HttpStatus.OK);
 	}
 	
 	@GetMapping("/{id}")
