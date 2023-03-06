@@ -835,7 +835,8 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 		List<Map> data = new LinkedList<Map>();
 		String tenantID = Utils.getTenantId();
 		String emailString = Utils.getUserIdFromContext();
-		String query= "SELECT id, tenant_name, tenant_id, updated_by,created_by, created_ts  FROM public.client_environment WHERE created_by='"+emailString+"'";
+		String domain =  emailString.substring(emailString.indexOf("@")+1);
+		String query= "SELECT id, tenant_name, tenant_id, updated_by,created_by, created_ts  FROM public.client_environment WHERE created_by LIKE '"+ "%"+domain+"%"+"'";
 		Connection connection = getConnection();
 		Statement stmtStatement = connection.createStatement();
 		ResultSet resultSet = stmtStatement.executeQuery(query);
