@@ -13,6 +13,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Optional;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
@@ -33,6 +34,14 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
 import com.aiotal.clientlib.authentication.util.Utils;
+import com.epsoft.ezflow.program.config.ResponseCode;
+import com.epsoft.ezflow.program.config.TimezoneConverter;
+import com.epsoft.ezflow.program.exception.Constants;
+import com.epsoft.ezflow.program.exception.ProgramErrorCodes;
+import com.epsoft.ezflow.program.model.DashboardList;
+import com.epsoft.ezflow.program.model.DashboardMetrics;
+import com.epsoft.ezflow.program.model.DashboardMetricsWidgets;
+import com.epsoft.ezflow.program.model.DashboardWidgets;
 import com.epsoft.ezflow.program.model.Process;
 import com.epsoft.ezflow.program.model.Projects;
 import com.epsoft.ezflow.program.model.Resources;
@@ -43,6 +52,10 @@ import com.epsoft.ezflow.program.model.Tasks;
 import com.epsoft.ezflow.program.model.Users;
 import com.epsoft.ezflow.program.repository.BpmnProcessInfoRepo;
 import com.epsoft.ezflow.program.repository.CategoryRepository;
+import com.epsoft.ezflow.program.repository.DashboardListRepo;
+import com.epsoft.ezflow.program.repository.DashboardMetricsRepo;
+import com.epsoft.ezflow.program.repository.DashboardMetricsWidgetsRepo;
+import com.epsoft.ezflow.program.repository.DashboardWidgetsRepo;
 import com.epsoft.ezflow.program.repository.ProgramsRepository;
 import com.epsoft.ezflow.program.repository.ProjectsRepository;
 import com.epsoft.ezflow.program.repository.ResourcesRepository;
@@ -89,8 +102,22 @@ public class DashboardServiceImpl implements DashboardService {
 	ProgramsRepository programsRepository;
 	@Autowired
 	TaskHistoryRepo taskHistoryRepository;
+	
+	@Autowired
+	DashboardListRepo dashboardListRepo;
+	
+	@Autowired
+	DashboardMetricsRepo dashboardMetricsRepo;
+	
+	@Autowired
+	DashboardWidgetsRepo dashboardWidgetsRepo;
+	
+	@Autowired
+	DashboardMetricsWidgetsRepo dashboardMetricsWidgetsRepo;
 
 	List<Projects> projects;
+	
+	
 
 	// Get Projects, Tasks and Processes
 	@Override
@@ -983,5 +1010,183 @@ public class DashboardServiceImpl implements DashboardService {
 		ds.setMaximumPoolSize(5);
 		return ds;
 	}
+
 	
+	@Override
+	public Map<String, Object> createDashboard(DashboardList dashboardList,String timezone) {
+		Map<String, Object> response = new HashMap<>();
+		String userName = Utils.getUserName();
+		String userEmail = Utils.getUserIdFromContext();
+		try {
+			DashboardList dashboard = dashboardListRepo.findbyDashboardName(dashboardList.getDashboardName());
+			if (dashboard != null) {
+				response.put("code", ProgramErrorCodes.DASHBOARD_EXISTED.getErrorCode());
+				response.put("message", ProgramErrorCodes.DASHBOARD_EXISTED.getErrorMsg());
+				return response;
+			}
+			dashboardList.setCreatedBy(userEmail);
+			dashboardList.setCreatedTimestamp(getCurrentTime());
+			dashboardList.setLastModifiedTimestamp(getCurrentTime());
+			DashboardList dashboardId = dashboardListRepo.save(dashboardList);
+			
+			dashboardList.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(dashboardList.getCreatedTimestamp(), timezone));
+			dashboardList.setLastModifiedTimestamp(TimezoneConverter.getLocalDateTime(dashboardList.getLastModifiedTimestamp(), timezone));
+			
+			response.put("data", dashboardId);
+			response.put(Constants.MESSAGE, Constants.DASHBOARD_CREATED);
+			response.put("code",ResponseCode.SUCCESS.getCode());
+		} catch (Exception e) {
+			log.error("There is an error while creating dashboard " + e.getMessage());
+			response.put("code", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorCode());
+			response.put("message", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorMsg());
+			return response;
+
+		}
+		return response;
+	}
+	
+	@Override
+	public Map<String, Object> updateDashboard(DashboardList dashboardList, String timezone) throws Exception {
+		Map<String, Object> map = new HashMap<>();
+		String userName = Utils.getUserName();
+		String userEmail = Utils.getUserIdFromContext();
+		
+			Optional<DashboardList> dashboardListData = dashboardListRepo.findById(dashboardList.getId());
+			if (dashboardListData.isPresent()) {
+				if(dashboardList.isDefaultDashboard()) {
+					DashboardList newDashboard = dashboardListData.get();
+					dashboardListRepo.updateDefaultDashboard(userEmail);
+					newDashboard.setDashboardName(dashboardList.getDashboardName());
+					newDashboard.setCreatedBy(userEmail);
+					newDashboard.setFirstName(dashboardList.getFirstName());
+					newDashboard.setLastName(dashboardList.getLastName());
+					newDashboard.setLastModifiedTimestamp(getCurrentTime());
+					newDashboard.setDefaultDashboard(dashboardList.isDefaultDashboard());
+					dashboardListRepo.save(newDashboard);
+					newDashboard.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(newDashboard.getCreatedTimestamp(), timezone));
+					newDashboard.setLastModifiedTimestamp(TimezoneConverter.getLocalDateTime(newDashboard.getLastModifiedTimestamp(), timezone));
+					map.put("data", newDashboard);
+					map.put("message", "Dashboard Updated Successfully");
+				}
+				else {
+					DashboardList newDashboard = dashboardListData.get();
+					newDashboard.setDashboardName(dashboardList.getDashboardName());
+					newDashboard.setCreatedBy(userEmail);
+					newDashboard.setFirstName(dashboardList.getFirstName());
+					newDashboard.setLastName(dashboardList.getLastName());
+					newDashboard.setLastModifiedTimestamp(getCurrentTime());
+					newDashboard.setDefaultDashboard(dashboardList.isDefaultDashboard());
+					dashboardListRepo.save(newDashboard);
+					newDashboard.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(newDashboard.getCreatedTimestamp(), timezone));
+					newDashboard.setLastModifiedTimestamp(TimezoneConverter.getLocalDateTime(newDashboard.getLastModifiedTimestamp(), timezone));
+					map.put("data", newDashboard);
+					map.put("message", "Dashboard Updated Successfully");
+				}			
+			} 		
+		return map;
+	}
+	
+	@Override
+	public Map<String, Object> fetchDashboardListByUser(String timezone) throws Exception {
+		String userEmail = Utils.getUserIdFromContext();
+		Map<String, Object> response = new HashMap<>();
+		List<DashboardList> dashboardList = dashboardListRepo.findDashboardListByUser(userEmail);
+		try {
+			for (DashboardList eachDashboard : dashboardList) {
+				eachDashboard.setCreatedTimestamp(
+						TimezoneConverter.getLocalDateTime(eachDashboard.getCreatedTimestamp(), timezone));
+				eachDashboard.setLastModifiedTimestamp(
+						TimezoneConverter.getLocalDateTime(eachDashboard.getLastModifiedTimestamp(), timezone));
+			}
+			response.put("data", dashboardList);
+			response.put(Constants.MESSAGE, "DashboardList Fetched Successfully");
+			response.put("code",ResponseCode.SUCCESS.getCode());
+		} catch (Exception e) {
+			log.error("There is an error while fetching the dashboard list" + e.getMessage());
+			response.put("code", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorCode());
+			response.put("message", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorMsg());
+			return response;
+		}
+
+		return response;
+	}
+	
+	
+	@Override
+	public Map<String, Object> deleteDashboardById(Long id) {
+		Map<String, Object> response = new HashMap<>();
+		Optional<DashboardList> dashboardList = dashboardListRepo.findById(id);
+		if (dashboardList != null) {
+			dashboardListRepo.deleteDashboardById(id);
+			dashboardMetricsWidgetsRepo.deleteDashboardBySceenId(id);
+			response.put(Constants.MESSAGE, "Dashboard Deleted Successfully");
+		} else {
+			response.put(Constants.MESSAGE, "Dashboard not found");
+		}
+		return response;
+	}
+	
+	
+	
+	@Override
+	public Map<String, Object> fetchDashboardMetricsList() throws Exception {
+		
+		Map<String, Object> response = new HashMap<>();
+		try {
+			List<DashboardMetrics> dashboardMetricsList = dashboardMetricsRepo.findDashboardMetricsList();
+			response.put("data", dashboardMetricsList);
+			response.put("message", "Dashboard Metrics list fetched successfully");
+			response.put("code",ResponseCode.SUCCESS.getCode());
+		} catch (Exception e) {
+			log.error("There is an error while fetching the dashboard metrics list" + e.getMessage());
+			response.put("code", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorCode());
+			response.put("message", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorMsg());
+			return response;
+		}
+		return response;
+	}
+
+
+	@Override
+	public Map<String, Object> fetchDashboardWidgetsList() throws Exception {
+		
+		Map<String, Object> response = new HashMap<>();
+		try {
+			List<DashboardWidgets> dashboardWidgetsList = dashboardWidgetsRepo.findDashboardWidgetsList();
+			response.put("data", dashboardWidgetsList);
+			response.put("message", "Dashboard Widgets list fetched successfully");
+			response.put("code",ResponseCode.SUCCESS.getCode());
+		} catch (Exception e) {
+			log.error("There is an error while fetching the dashboard widgets list" + e.getMessage());
+			response.put("code", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorCode());
+			response.put("message", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorMsg());
+			return response;
+		}
+		return response;
+	}
+	
+	
+	@Override
+	public Map<String, Object> saveDashboardMetricsWidgets(List<DashboardMetricsWidgets> dashboardMetricsWidgets, String timezone) {
+		Map<String, Object> response = new HashMap<>();
+		try {
+			for(DashboardMetricsWidgets eachDashboardMetricsWidgets : dashboardMetricsWidgets) {
+				eachDashboardMetricsWidgets.setCreatedTimestamp(getCurrentTime());
+				eachDashboardMetricsWidgets.setLastModifiedTimestamp(getCurrentTime());
+				DashboardMetricsWidgets dashboardMetricsWidgetsData = dashboardMetricsWidgetsRepo.save(eachDashboardMetricsWidgets);
+				
+				eachDashboardMetricsWidgets.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(eachDashboardMetricsWidgets.getCreatedTimestamp(), timezone));
+				eachDashboardMetricsWidgets.setLastModifiedTimestamp(TimezoneConverter.getLocalDateTime(eachDashboardMetricsWidgets.getLastModifiedTimestamp(), timezone));
+			}
+			response.put(Constants.MESSAGE, "Dashboard Metrics or Widgets Saved Successfully");
+			response.put("code",ResponseCode.SUCCESS.getCode());
+		} catch (Exception e) {
+			log.error("There is an error while saving dashboard metrics and widgets " + e.getMessage());
+			response.put("code", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorCode());
+			response.put("message", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorMsg());
+			return response;
+
+		}
+		return response;
+	}
 }
