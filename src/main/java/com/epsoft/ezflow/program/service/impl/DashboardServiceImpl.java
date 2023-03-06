@@ -1130,13 +1130,54 @@ public class DashboardServiceImpl implements DashboardService {
 	
 	@Override
 	public Map<String, Object> fetchDashboardMetricsList() throws Exception {
-		
+
 		Map<String, Object> response = new HashMap<>();
+		List<Object> dashboardMetricsValueList = new ArrayList<>();
 		try {
 			List<DashboardMetrics> dashboardMetricsList = dashboardMetricsRepo.findDashboardMetricsList();
-			response.put("data", dashboardMetricsList);
-			response.put("message", "Dashboard Metrics list fetched successfully");
-			response.put("code",ResponseCode.SUCCESS.getCode());
+			for (DashboardMetrics eachDashboardMetrics : dashboardMetricsList) {
+				if (eachDashboardMetrics.getName().equals("Total Number of Resources")) {
+					HashMap<String, Object> map = new HashMap<>();
+					JdbcTemplate jdbcTemplate = new JdbcTemplate();
+					jdbcTemplate.setDataSource(getDatasoureConfig());
+					String query = "select count(*) from public.users where tenant_id = " + "'" + Utils.getTenantId()
+							+ "'";
+					int metricResourcesCount = jdbcTemplate.queryForObject(query, Integer.class);
+					map.put("id", eachDashboardMetrics.getId());
+					map.put("name", eachDashboardMetrics.getName());
+					map.put("description", eachDashboardMetrics.getDescription());
+					map.put("metricValue", metricResourcesCount);
+					dashboardMetricsValueList.add(map);
+				} else if (eachDashboardMetrics.getName().equals("Total Processes Documented")) {
+					HashMap<String, Object> map = new HashMap<>();
+					List<Integer> num = bpmnProcessInfoRepo.fetchCountOfProcess();
+					Integer metricProcessCount = num.size();
+					map.put("id", eachDashboardMetrics.getId());
+					map.put("name", eachDashboardMetrics.getName());
+					map.put("description", eachDashboardMetrics.getDescription());
+					map.put("metricValue", metricProcessCount);
+					dashboardMetricsValueList.add(map);
+				} else if (eachDashboardMetrics.getName().equals("Total Processes Automated")) {
+					HashMap<String, Object> map = new HashMap<>();
+					Integer metricProcessAutomated = 10;
+					map.put("id", eachDashboardMetrics.getId());
+					map.put("name", eachDashboardMetrics.getName());
+					map.put("description", eachDashboardMetrics.getDescription());
+					map.put("metricValue", metricProcessAutomated);
+					dashboardMetricsValueList.add(map);
+				} else if (eachDashboardMetrics.getName().equals("Processes pending approval")) {
+					HashMap<String, Object> map = new HashMap<>();
+					Integer metricProcessPendingCount = bpmnProcessInfoRepo.fetchCountOfProcessPending();
+					map.put("id", eachDashboardMetrics.getId());
+					map.put("name", eachDashboardMetrics.getName());
+					map.put("description", eachDashboardMetrics.getDescription());
+					map.put("metricValue", metricProcessPendingCount);
+					dashboardMetricsValueList.add(map);
+				}
+				response.put("data", dashboardMetricsValueList);
+				response.put("message", "Dashboard Metrics list fetched successfully");
+				response.put("code", ResponseCode.SUCCESS.getCode());
+			}
 		} catch (Exception e) {
 			log.error("There is an error while fetching the dashboard metrics list" + e.getMessage());
 			response.put("code", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorCode());
@@ -1145,7 +1186,6 @@ public class DashboardServiceImpl implements DashboardService {
 		}
 		return response;
 	}
-
 
 	@Override
 	public Map<String, Object> fetchDashboardWidgetsList() throws Exception {
