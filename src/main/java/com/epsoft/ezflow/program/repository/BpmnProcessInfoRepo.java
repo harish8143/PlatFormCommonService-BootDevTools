@@ -21,4 +21,10 @@ public interface BpmnProcessInfoRepo extends JpaRepository<BpmnProcessInfo, Long
 	@Query(value = "update bpmn_process_info set project_owner = ?1 where id = ?2 and active = true", nativeQuery = true)
 	void updateProjectOwner(String projectOwner , Long bpmnId);
 
+	@Query(value = "select count(*) from bpmn_process_info group by bpmn_model_id", nativeQuery = true)
+	List<Integer> fetchCountOfProcess();
+
+	@Query(value = "select count(*) from bpmn_process_info where bpmn_process_status='PENDING'",nativeQuery = true)
+	Integer fetchCountOfProcessPending();
+
 }
