@@ -3,7 +3,7 @@ version: '3.7'
 networks:
   eps_net:
     external: true
-    name: "qa_be_default"
+    name: "${DOCKER_ENV}_eps_net"
   eps_host:
     external: true
     name: host
@@ -13,9 +13,6 @@ services:
     image: ${DOCKER_REGISTRY_URL}/platform-common-service:${DOCKER_TAG}
     deploy:
       replicas: 1
-      placement:
-        constraints:
-          - node.labels.environment == qa
     networks:
       - eps_net
     logging:
