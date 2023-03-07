@@ -157,4 +157,11 @@ public class DashboardController {
 		return new ResponseEntity<Map<String, Object>>(response, HttpStatus.OK);
 	}
 	
+	@GetMapping(value = "/deleteDashboardMetricOrWidgetById")
+	public ResponseEntity<Map<String, Object>> deleteDashboardMetricOrWidgetById(@RequestParam("id") Long id) {
+		Map<String, Object> response = new HashMap<>();
+		response = dashboardService.deleteDashboardMetricOrWidgetById(id);
+		return new ResponseEntity<>(response, HttpStatus.OK);
+	}
+	
 }

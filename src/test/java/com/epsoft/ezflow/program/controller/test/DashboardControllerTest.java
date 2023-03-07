@@ -4,6 +4,7 @@ import static org.junit.Assert.assertEquals;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -12,6 +13,7 @@ import java.util.Map;
 
 import org.junit.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentMatchers;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -89,5 +91,18 @@ public class DashboardControllerTest {
 	    ResponseEntity<Map<String, Object>> actualResponse = dashboardController.fetchDashboardMetricsAndWidgetsValues(123L);
 	    assertEquals(HttpStatus.OK, actualResponse.getStatusCode());
 	    assertEquals(expectedResponse, actualResponse.getBody());
-	  }	
+	  }
+	
+	@Test
+	public void testDeleteDashboardMetricOrWidgetById() {
+	
+		Long id = 123L;
+		Map<String, Object> expectedResponse = new HashMap<>();
+		expectedResponse.put("message", "Successfully deleted metric or widget with id " + id);
+		when(dashboardService.deleteDashboardMetricOrWidgetById(id)).thenReturn(expectedResponse);
+		ResponseEntity<Map<String, Object>> actualResponse = dashboardController.deleteDashboardMetricOrWidgetById(id);
+		assertEquals(HttpStatus.OK, actualResponse.getStatusCode());
+		assertEquals(expectedResponse, actualResponse.getBody());
+		verify(dashboardService, times(1)).deleteDashboardMetricOrWidgetById(ArgumentMatchers.eq(id));
+	}
 }
