@@ -21,4 +21,9 @@ public interface DashboardMetricsWidgetsRepo extends JpaRepository<DashboardMetr
 	@Query(value = " select * from dashboard_metrics_widgets where screen_id = ?1", nativeQuery = true)
 	public List<DashboardMetricsWidgets> fetchMetricsAndWidgetsList(Long screenId);
 
+	@Transactional
+	@Modifying
+	@Query(value = " delete from dashboard_metrics_widgets where id = ?1", nativeQuery = true)
+	public void deleteDashboardMetricOrWidgetById(Long id);
+
 }

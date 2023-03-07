@@ -1288,10 +1288,23 @@ public class DashboardServiceImpl implements DashboardService {
 			}
 		}
 		response.put("metrics", metricsValueList);
-		for(DashboardMetricsWidgets eachwidget:listOfMetrics) {
-			response.put("widgets", widgetsValueList);
+		for(DashboardMetricsWidgets eachwidget:listOfWidgets) {		
 		}
+		response.put("widgets", widgetsValueList);
 		return response;
 
+	}
+
+	@Override
+	public Map<String, Object> deleteDashboardMetricOrWidgetById(Long id) {
+		Map<String, Object> response = new HashMap<>();
+		Optional<DashboardMetricsWidgets> dashboardMetricsWidgetsById = dashboardMetricsWidgetsRepo.findById(id);
+		if (dashboardMetricsWidgetsById != null) {
+			dashboardMetricsWidgetsRepo.deleteDashboardMetricOrWidgetById(id);
+			response.put(Constants.MESSAGE, "DashboardMetricOrWidget Deleted Successfully");
+		} else {
+			response.put(Constants.MESSAGE, "DashboardMetricOrWidget not found");
+		}
+		return response;
 	}
 }
