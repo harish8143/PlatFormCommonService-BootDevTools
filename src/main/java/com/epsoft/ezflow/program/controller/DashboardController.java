@@ -164,4 +164,10 @@ public class DashboardController {
 		return new ResponseEntity<>(response, HttpStatus.OK);
 	}
 	
+	@PostMapping(value = "/updateDashboardMetricsWidgets")
+	public ResponseEntity<Map<String, Object>> updateDashboardMetricsWidgets(@RequestBody List<DashboardMetricsWidgets> dashboardMetricsWidgets,@RequestParam("screenId") Long screenId,@RequestHeader("timezone") String timezone) {
+		Map<String, Object> response = new HashMap<>();
+		response = dashboardService.updateDashboardMetricsWidgets(dashboardMetricsWidgets,screenId,timezone);
+		return new ResponseEntity<Map<String, Object>>(response, HttpStatus.OK);
+	}
 }

@@ -1322,4 +1322,31 @@ public class DashboardServiceImpl implements DashboardService {
 		}
 		return response;
 	}
+
+	@Override
+	public Map<String, Object> updateDashboardMetricsWidgets(List<DashboardMetricsWidgets> dashboardMetricsWidgets,
+			Long screenId, String timezone) {
+		
+		dashboardMetricsWidgetsRepo.deleteDashboardMetricsAndWidgets(screenId);
+		Map<String, Object> response = new HashMap<>();
+		try {
+			for(DashboardMetricsWidgets eachUpdateDashboardMetricsWidgets : dashboardMetricsWidgets) {
+				eachUpdateDashboardMetricsWidgets.setCreatedTimestamp(getCurrentTime());
+				eachUpdateDashboardMetricsWidgets.setLastModifiedTimestamp(getCurrentTime());
+				DashboardMetricsWidgets updateDashboardMetricsWidgetsData = dashboardMetricsWidgetsRepo.save(eachUpdateDashboardMetricsWidgets);
+				
+				eachUpdateDashboardMetricsWidgets.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(eachUpdateDashboardMetricsWidgets.getCreatedTimestamp(), timezone));
+				eachUpdateDashboardMetricsWidgets.setLastModifiedTimestamp(TimezoneConverter.getLocalDateTime(eachUpdateDashboardMetricsWidgets.getLastModifiedTimestamp(), timezone));
+			}
+			response.put(Constants.MESSAGE, "Update Dashboard Metrics or Widgets Saved Successfully");
+			response.put("code",ResponseCode.SUCCESS.getCode());
+		} catch (Exception e) {
+			log.error("There is an error while  update dashboard metrics and widgets " + e.getMessage());
+			response.put("code", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorCode());
+			response.put("message", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorMsg());
+			return response;
+
+		}
+		return response;	
+	}
 }
