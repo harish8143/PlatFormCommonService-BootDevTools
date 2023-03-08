@@ -1159,7 +1159,13 @@ public class DashboardServiceImpl implements DashboardService {
 					dashboardMetricsValueList.add(map);
 				} else if (eachDashboardMetrics.getName().equals("Total Processes Automated")) {
 					HashMap<String, Object> map = new HashMap<>();
-					Integer metricProcessAutomated = 10;
+					List<Integer> data = bpmnProcessInfoRepo.fetchData();
+					String query = "select process_id from so_config_human_tasks where task_type = 'Automated' and bot_id != 'null' group by process_id";
+					Query q = entityManager.createNativeQuery(query);
+					List<Integer> num = q.getResultList();
+					List<Integer> commonValues = new ArrayList<>(data);
+					commonValues.retainAll(num);
+			        int metricProcessAutomated = commonValues.size();			
 					map.put("id", eachDashboardMetrics.getId());
 					map.put("name", eachDashboardMetrics.getName());
 					map.put("description", eachDashboardMetrics.getDescription());
