@@ -55,4 +55,7 @@ public interface DashboardService {
 	Map<String, Object> deleteDashboardMetricOrWidgetById(Long id);
 
 	Map<String, Object> updateDashboardMetricsWidgets(List<DashboardMetricsWidgets> dashboardMetricsWidgets,Long screenId, String timezone);
+	
+	Map<String, Object> updateNewDashboardMetricsWidgets(List<DashboardMetricsWidgets> dashboardMetricsWidgets,Long screenId, String timezone);
+	
 }
