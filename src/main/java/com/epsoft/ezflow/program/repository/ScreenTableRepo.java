@@ -29,7 +29,7 @@ public interface ScreenTableRepo extends JpaRepository<ScreenTable, Long> {
 	@Query(value = "select * from \"ElementTable\" where \"ScreenId\" =?1 ", nativeQuery = true)
 	public List<Map<String, Object>> getTheListOfColumnsBasedOnTable(Integer screen_id);
 
-	@Query(value = "SELECT column_name , data_type FROM information_schema.columns WHERE table_schema = ?1 AND table_name   = ?2", nativeQuery = true)
+	@Query(value = "SELECT column_name , data_type FROM information_schema.columns WHERE (table_schema = ?1 OR table_schema = 'public') AND table_name = ?2", nativeQuery = true)
 	public List<Map<String, Object>> onselect_table_getFields(String tenantId,String tablename);
 
 	@Query(value = "SELECT * FROM \"ElementTable\" WHERE \"ScreenId\" = ?1 ", nativeQuery = true)
@@ -47,7 +47,8 @@ public interface ScreenTableRepo extends JpaRepository<ScreenTable, Long> {
 	@Query(value = "SELECT * FROM \"dashboards\"", nativeQuery = true)
 	public List<Map<String, Object>> getDashboardData();
 	
-	@Query(value = "SELECT column_name FROM information_schema.constraint_column_usage WHERE table_schema = ?1 AND table_name = ?2 AND constraint_name LIKE '%_pkey'", nativeQuery = true )
+//	@Query(value = "SELECT column_name FROM information_schema.constraint_column_usage WHERE table_schema = ?1 AND table_name = ?2 AND constraint_name LIKE '%_pkey'", nativeQuery = true )
+	@Query(value = "SELECT column_name FROM information_schema.constraint_column_usage WHERE (table_schema = ?1 OR table_schema = 'public') AND table_name = ?2 AND constraint_name LIKE '%_pkey'",  nativeQuery = true )
 	public String getPrimarykeyColumnName(String tenantId,String tablename);
 
 //	@Query(value = "SELECT * FROM \"28b22b35-9dc5-4860-b5b5-559855d9618c\".\"org_tenant\"", nativeQuery = true)
