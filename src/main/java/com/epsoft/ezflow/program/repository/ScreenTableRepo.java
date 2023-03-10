@@ -18,7 +18,8 @@ public interface ScreenTableRepo extends JpaRepository<ScreenTable, Long> {
 	@Query(value = "select * from \"ScreenTable\"", nativeQuery = true)
 	public List<Map<String, Object>> getScreenColumns();
 
-	@Query(value = "SELECT table_name FROM INFORMATION_SCHEMA.TABLES WHERE table_schema=?", nativeQuery = true)
+//	@Query(value = "SELECT table_name FROM INFORMATION_SCHEMA.TABLES WHERE table_schema = ?1", nativeQuery = true)
+	@Query(value = "SELECT table_name FROM INFORMATION_SCHEMA.TABLES WHERE table_schema = ?1 OR table_schema = 'public'", nativeQuery = true)
 	public List<Object> getlistOfTablesFromDb(String tenantId);
 
 //	@Query(value = "select \"Screen_ID\",\"Screen_Name\",\"Table_Name\" from \"ScreenTable\"", nativeQuery = true)
