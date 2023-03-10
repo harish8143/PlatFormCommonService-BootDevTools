@@ -1349,4 +1349,41 @@ public class DashboardServiceImpl implements DashboardService {
 		}
 		return response;	
 	}
+	
+	
+	
+	@Override
+	public Map<String, Object> updateNewDashboardMetricsWidgets(List<DashboardMetricsWidgets> dashboardMetricsWidgets,
+			Long screenId, String timezone) {
+		Map<String, Object> response = new HashMap<>();
+		List<DashboardMetricsWidgets> listOfDashboardMetricsAndWidgets = dashboardMetricsWidgetsRepo.fetchMetricsAndWidgetsListBySceenId(screenId);
+		List<Long> idList = new ArrayList<>();
+		for (DashboardMetricsWidgets dashboardMetricsWidget : listOfDashboardMetricsAndWidgets) {
+			idList.add(dashboardMetricsWidget.getId());
+		}
+		try {
+			for (DashboardMetricsWidgets eachUpdateDashboardMetricsWidgets : dashboardMetricsWidgets) {
+				if (eachUpdateDashboardMetricsWidgets.getId() == null) {
+					eachUpdateDashboardMetricsWidgets.setCreatedTimestamp(getCurrentTime());
+					eachUpdateDashboardMetricsWidgets.setLastModifiedTimestamp(getCurrentTime());
+					DashboardMetricsWidgets dashboardMetricsWidgetsData = dashboardMetricsWidgetsRepo
+							.save(eachUpdateDashboardMetricsWidgets);
+				} else {
+					idList.remove(eachUpdateDashboardMetricsWidgets.getId());
+				}
+			}
+			for(Long id:idList) {
+				dashboardMetricsWidgetsRepo.deleteMetricOrWidget(id);	
+			}
+			response.put(Constants.MESSAGE, "Dashboard Metrics or Widgets Saved Successfully");
+			response.put("code", ResponseCode.SUCCESS.getCode());
+		} catch (Exception e) {
+			log.error("There is an error while saving dashboard metrics and widgets " + e.getMessage());
+			response.put("code", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorCode());
+			response.put("message", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorMsg());
+			return response;
+		}
+		return response;
+	}
+
 }
