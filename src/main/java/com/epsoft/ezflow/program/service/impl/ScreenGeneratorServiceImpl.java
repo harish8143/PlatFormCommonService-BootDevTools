@@ -776,7 +776,7 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 			String primarykey = screenTableRepo.getPrimarykeyColumnName(tenantId,tablename);
 			
 			
-			if(tablename.contentEquals("org_tenant")) {
+			if(tablename.contentEquals("client_environment")) {
 				String emailString = Utils.getUserIdFromContext();
 				String domain =  emailString.substring(emailString.indexOf("@")+1);
 				String Query2 = ("SELECT " + "\"" + primarykey + "\"" + " ," + columns + " FROM \"" + tenantId + "\"."
