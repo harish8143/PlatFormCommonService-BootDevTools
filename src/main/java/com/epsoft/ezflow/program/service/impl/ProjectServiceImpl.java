@@ -45,6 +45,7 @@ import com.epsoft.ezflow.program.model.Initiatives;
 import com.epsoft.ezflow.program.model.ProgramDetails;
 import com.epsoft.ezflow.program.model.Programs;
 import com.epsoft.ezflow.program.model.ProjectDetails;
+import com.epsoft.ezflow.program.model.ProjectRecentActivities;
 import com.epsoft.ezflow.program.model.Projects;
 import com.epsoft.ezflow.program.model.Resources;
 import com.epsoft.ezflow.program.model.Status;
@@ -54,6 +55,7 @@ import com.epsoft.ezflow.program.repository.BpmnProcessInfoRepo;
 import com.epsoft.ezflow.program.repository.CategoryRepository;
 import com.epsoft.ezflow.program.repository.InitiativesRepo;
 import com.epsoft.ezflow.program.repository.ProgramsRepository;
+import com.epsoft.ezflow.program.repository.ProjectRecentActivitiesRepo;
 import com.epsoft.ezflow.program.repository.ProjectsRepository;
 import com.epsoft.ezflow.program.repository.ResourcesRepository;
 import com.epsoft.ezflow.program.repository.StatusRepo;
@@ -140,6 +142,9 @@ public class ProjectServiceImpl implements ProjectService {
 
 	@Autowired
 	BpmnProcessInfoRepo bpmnProcessInfoRepo;
+	
+	@Autowired
+	ProjectRecentActivitiesRepo projectRecentActivitiesRepo;
 
 	// @Caching(put = { @CachePut(value = "project", key = "#project.id") }, evict =
 	// {
@@ -270,6 +275,7 @@ public class ProjectServiceImpl implements ProjectService {
 		Map<String, Object> map = new HashMap<>();
 		String userName = Utils.getUserName();
 		String userEmail = Utils.getUserIdFromContext();
+		List<ProjectRecentActivities> list = new ArrayList<ProjectRecentActivities>();
 		if (projects.getType().equalsIgnoreCase("project")) {
 			
 			List<Resources> listOfResources = resourcesRepository.findResourcesByProjectId(projects.getId());
@@ -291,6 +297,7 @@ public class ProjectServiceImpl implements ProjectService {
 				
 			}
 			Optional<Projects> project = projectsRepository.findById(projects.getId());
+			Optional<Projects> projectData = projectsRepository.findById(projects.getId());
 			if (project.isPresent()) {
 				Projects newProject = project.get();
 				newProject.setInitiatives(projects.getInitiatives());
@@ -326,6 +333,82 @@ public class ProjectServiceImpl implements ProjectService {
 				 * bpmnProcessInfoRepo.updateProjectOwner(newProject.getCreatedBy(),
 				 * Long.parseLong(newProject.getProcess())); }
 				 */
+				
+				
+				if (projects.getProjectPurpose() != null && !projectData.get().getProjectPurpose().equals(projects.getProjectPurpose())) {
+					ProjectRecentActivities projectDescription = new ProjectRecentActivities();
+					String message = "updated the project description";
+					projectDescription.setProjectId(projects.getId());
+					projectDescription.setActivity(message);
+					projectDescription.setLastModifiedByEmail(userEmail);
+					projectDescription.setLastModifiedUsername(userName);
+					projectDescription.setLastModifiedTimestamp(getCurrentTime());
+					list.add(projectDescription);
+				}				
+				if (projects.getProjectName() != null && !projectData.get().getProjectName().equals(projects.getProjectName())) {
+					ProjectRecentActivities projectName = new ProjectRecentActivities();
+					String message = "updated the project name";
+					projectName.setProjectId(projects.getId());
+					projectName.setActivity(message);
+					projectName.setLastModifiedByEmail(userEmail);
+					projectName.setLastModifiedUsername(userName);
+					projectName.setLastModifiedTimestamp(getCurrentTime());
+					list.add(projectName);
+				}
+				if (projects.getProcessOwner() != null && !projectData.get().getProcessOwner().equals(projects.getProcessOwner())) {
+					ProjectRecentActivities projectProcessOwner = new ProjectRecentActivities();
+					String message = "updated the project process owner";
+					projectProcessOwner.setProjectId(projects.getId());
+					projectProcessOwner.setActivity(message);
+					projectProcessOwner.setLastModifiedByEmail(userEmail);
+					projectProcessOwner.setLastModifiedUsername(userName);
+					projectProcessOwner.setLastModifiedTimestamp(getCurrentTime());
+					list.add(projectProcessOwner);
+				}				
+				if (projects.getMapValueChain() != null && !projectData.get().getMapValueChain().equals(projects.getMapValueChain())) {
+					ProjectRecentActivities projectDepartment = new ProjectRecentActivities();
+					String message = "updated the project department";
+					projectDepartment.setProjectId(projects.getId());
+					projectDepartment.setActivity(message);
+					projectDepartment.setLastModifiedByEmail(userEmail);
+					projectDepartment.setLastModifiedUsername(userName);
+					projectDepartment.setLastModifiedTimestamp(getCurrentTime());
+					list.add(projectDepartment);
+				}				
+				if (projects.getStatus() != null && !projectData.get().getStatus().equals(projects.getStatus())) {
+					ProjectRecentActivities projectStatus = new ProjectRecentActivities();
+					String message = "updated the project status";
+					projectStatus.setProjectId(projects.getId());
+					projectStatus.setActivity(message);
+					projectStatus.setLastModifiedByEmail(userEmail);
+					projectStatus.setLastModifiedUsername(userName);
+					projectStatus.setLastModifiedTimestamp(getCurrentTime());
+					list.add(projectStatus);
+				}		
+				if (projects.getPriority() != null && !projectData.get().getPriority().equals(projects.getPriority())) {
+					ProjectRecentActivities projectPriority = new ProjectRecentActivities();
+					String message = "updated the project priority";
+					projectPriority.setProjectId(projects.getId());
+					projectPriority.setActivity(message);
+					projectPriority.setLastModifiedByEmail(userEmail);
+					projectPriority.setLastModifiedUsername(userName);
+					projectPriority.setLastModifiedTimestamp(getCurrentTime());
+					list.add(projectPriority);
+				}
+				if (projects.getProjectPercentage() != 0 && projectData.get().getProjectPercentage()!=(projects.getProjectPercentage())) {
+					ProjectRecentActivities projectPercentage = new ProjectRecentActivities();
+					String message = "updated the project percentage";
+					projectPercentage.setProjectId(projects.getId());
+					projectPercentage.setActivity(message);
+					projectPercentage.setLastModifiedByEmail(userEmail);
+					projectPercentage.setLastModifiedUsername(userName);
+					projectPercentage.setLastModifiedTimestamp(getCurrentTime());
+					list.add(projectPercentage);
+				}
+				for (ProjectRecentActivities projectRecentActivities : list) {
+					projectRecentActivitiesRepo.save(projectRecentActivities);
+				}
+
 				map.put("project", newProject);
 				map.put("message", "Project Updated Successfully");
 			}
