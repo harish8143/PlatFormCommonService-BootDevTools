@@ -1130,13 +1130,60 @@ public class DashboardServiceImpl implements DashboardService {
 	
 	@Override
 	public Map<String, Object> fetchDashboardMetricsList() throws Exception {
-		
+
 		Map<String, Object> response = new HashMap<>();
+		List<Object> dashboardMetricsValueList = new ArrayList<>();
 		try {
 			List<DashboardMetrics> dashboardMetricsList = dashboardMetricsRepo.findDashboardMetricsList();
-			response.put("data", dashboardMetricsList);
-			response.put("message", "Dashboard Metrics list fetched successfully");
-			response.put("code",ResponseCode.SUCCESS.getCode());
+			for (DashboardMetrics eachDashboardMetrics : dashboardMetricsList) {
+				if (eachDashboardMetrics.getName().equals("Total Number of Resources")) {
+					HashMap<String, Object> map = new HashMap<>();
+					JdbcTemplate jdbcTemplate = new JdbcTemplate();
+					jdbcTemplate.setDataSource(getDatasoureConfig());
+					String query = "select count(*) from public.users where tenant_id = " + "'" + Utils.getTenantId()
+							+ "'";
+					int metricResourcesCount = jdbcTemplate.queryForObject(query, Integer.class);
+					map.put("id", eachDashboardMetrics.getId());
+					map.put("name", eachDashboardMetrics.getName());
+					map.put("description", eachDashboardMetrics.getDescription());
+					map.put("metricValue", metricResourcesCount);
+					dashboardMetricsValueList.add(map);
+				} else if (eachDashboardMetrics.getName().equals("Total Processes Documented")) {
+					HashMap<String, Object> map = new HashMap<>();
+					List<Integer> num = bpmnProcessInfoRepo.fetchCountOfProcess();
+					Integer metricProcessCount = num.size();
+					map.put("id", eachDashboardMetrics.getId());
+					map.put("name", eachDashboardMetrics.getName());
+					map.put("description", eachDashboardMetrics.getDescription());
+					map.put("metricValue", metricProcessCount);
+					dashboardMetricsValueList.add(map);
+				} else if (eachDashboardMetrics.getName().equals("Total Processes Automated")) {
+					HashMap<String, Object> map = new HashMap<>();
+					List<Integer> data = bpmnProcessInfoRepo.fetchData();
+					String query = "select process_id from so_config_human_tasks where task_type = 'Automated' and bot_id != 'null' group by process_id";
+					Query q = entityManager.createNativeQuery(query);
+					List<Integer> num = q.getResultList();
+					List<Integer> commonValues = new ArrayList<>(data);
+					commonValues.retainAll(num);
+			        int metricProcessAutomated = commonValues.size();			
+					map.put("id", eachDashboardMetrics.getId());
+					map.put("name", eachDashboardMetrics.getName());
+					map.put("description", eachDashboardMetrics.getDescription());
+					map.put("metricValue", metricProcessAutomated);
+					dashboardMetricsValueList.add(map);
+				} else if (eachDashboardMetrics.getName().equals("Processes pending approval")) {
+					HashMap<String, Object> map = new HashMap<>();
+					Integer metricProcessPendingCount = bpmnProcessInfoRepo.fetchCountOfProcessPending();
+					map.put("id", eachDashboardMetrics.getId());
+					map.put("name", eachDashboardMetrics.getName());
+					map.put("description", eachDashboardMetrics.getDescription());
+					map.put("metricValue", metricProcessPendingCount);
+					dashboardMetricsValueList.add(map);
+				}
+				response.put("data", dashboardMetricsValueList);
+				response.put("message", "Dashboard Metrics list fetched successfully");
+				response.put("code", ResponseCode.SUCCESS.getCode());
+			}
 		} catch (Exception e) {
 			log.error("There is an error while fetching the dashboard metrics list" + e.getMessage());
 			response.put("code", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorCode());
@@ -1145,7 +1192,6 @@ public class DashboardServiceImpl implements DashboardService {
 		}
 		return response;
 	}
-
 
 	@Override
 	public Map<String, Object> fetchDashboardWidgetsList() throws Exception {
@@ -1189,4 +1235,155 @@ public class DashboardServiceImpl implements DashboardService {
 		}
 		return response;
 	}
+
+	@Override
+	public Map<String, Object> fetchDashboardMetricsAndWidgetsValues(Long screenId) {
+		Map<String, Object> response = new HashMap<>();
+		List<DashboardMetricsWidgets> listOfMetrics = new ArrayList<>();
+		List<DashboardMetricsWidgets> listOfWidgets = new ArrayList<>();
+		List<Object> metricsValueList = new ArrayList<>();
+		List<Object> widgetsValueList = new ArrayList<>();
+		List<DashboardMetricsWidgets> dashboardMetricsWidgets = dashboardMetricsWidgetsRepo.fetchMetricsAndWidgetsList(screenId);
+		
+		for (DashboardMetricsWidgets eachDashboardMetricsWidgets : dashboardMetricsWidgets) {
+			if (eachDashboardMetricsWidgets.getType().equals("metric")) {
+				listOfMetrics.add(eachDashboardMetricsWidgets);
+			} else {
+				listOfWidgets.add(eachDashboardMetricsWidgets);
+			}
+		}
+		
+		for (DashboardMetricsWidgets eachMetric:listOfMetrics) {
+			if(eachMetric.getName().equals("Total Number of Resources")) {	
+				HashMap<String, Object> map = new HashMap<>();	
+				JdbcTemplate jdbcTemplate = new JdbcTemplate();
+				jdbcTemplate.setDataSource(getDatasoureConfig());
+				String query = "select count(*) from public.users where tenant_id = " + "'" + Utils.getTenantId() + "'";
+				int metricResourcesCount = jdbcTemplate.queryForObject(query, Integer.class);
+				map.put("id", eachMetric.getId());
+				map.put("childId",eachMetric.getChildId());		
+				map.put("name",eachMetric.getName());
+				map.put("metricValue", metricResourcesCount);
+				metricsValueList.add(map);			
+			}
+			else if(eachMetric.getName().equals("Total Processes Documented")) {
+				HashMap<String, Object> map = new HashMap<>();	
+			    List<Integer> num = bpmnProcessInfoRepo.fetchCountOfProcess();
+			    Integer metricProcessCount = num.size();
+			    map.put("id", eachMetric.getId());
+				map.put("childId",eachMetric.getChildId());			
+				map.put("name",eachMetric.getName());
+				map.put("metricValue", metricProcessCount);
+				metricsValueList.add(map);
+			}
+			else if(eachMetric.getName().equals("Total Processes Automated")) {
+				HashMap<String, Object> map = new HashMap<>();		
+				List<Integer> data = bpmnProcessInfoRepo.fetchData();
+				String query = "select process_id from so_config_human_tasks where task_type = 'Automated' and bot_id != 'null' group by process_id";
+				Query q = entityManager.createNativeQuery(query);
+				List<Integer> num = q.getResultList();
+				List<Integer> commonValues = new ArrayList<>(data);
+				commonValues.retainAll(num);
+		        int metricProcessAutomated = commonValues.size();	
+			    map.put("id", eachMetric.getId());
+				map.put("childId",eachMetric.getChildId());			
+				map.put("name",eachMetric.getName());
+				map.put("metricValue", metricProcessAutomated);
+				metricsValueList.add(map);
+			}
+			else if(eachMetric.getName().equals("Processes pending approval")) {
+				
+				HashMap<String, Object> map = new HashMap<>();
+			    Integer metricProcessPendingCount = bpmnProcessInfoRepo.fetchCountOfProcessPending();
+			    map.put("id", eachMetric.getId());
+				map.put("childId",eachMetric.getChildId());			
+				map.put("name",eachMetric.getName());
+				map.put("metricValue", metricProcessPendingCount);
+				metricsValueList.add(map);
+			}
+		}
+		response.put("metrics", metricsValueList);
+		for(DashboardMetricsWidgets eachwidget:listOfWidgets) {		
+		}
+		response.put("widgets", widgetsValueList);
+		return response;
+
+	}
+
+	@Override
+	public Map<String, Object> deleteDashboardMetricOrWidgetById(Long id) {
+		Map<String, Object> response = new HashMap<>();
+		Optional<DashboardMetricsWidgets> dashboardMetricsWidgetsById = dashboardMetricsWidgetsRepo.findById(id);
+		if (dashboardMetricsWidgetsById != null) {
+			dashboardMetricsWidgetsRepo.deleteDashboardMetricOrWidgetById(id);
+			response.put(Constants.MESSAGE, "DashboardMetricOrWidget Deleted Successfully");
+		} else {
+			response.put(Constants.MESSAGE, "DashboardMetricOrWidget not found");
+		}
+		return response;
+	}
+
+	@Override
+	public Map<String, Object> updateDashboardMetricsWidgets(List<DashboardMetricsWidgets> dashboardMetricsWidgets,
+			Long screenId, String timezone) {
+		
+		dashboardMetricsWidgetsRepo.deleteDashboardMetricsAndWidgets(screenId);
+		Map<String, Object> response = new HashMap<>();
+		try {
+			for(DashboardMetricsWidgets eachUpdateDashboardMetricsWidgets : dashboardMetricsWidgets) {
+				eachUpdateDashboardMetricsWidgets.setCreatedTimestamp(getCurrentTime());
+				eachUpdateDashboardMetricsWidgets.setLastModifiedTimestamp(getCurrentTime());
+				DashboardMetricsWidgets updateDashboardMetricsWidgetsData = dashboardMetricsWidgetsRepo.save(eachUpdateDashboardMetricsWidgets);
+				
+				eachUpdateDashboardMetricsWidgets.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(eachUpdateDashboardMetricsWidgets.getCreatedTimestamp(), timezone));
+				eachUpdateDashboardMetricsWidgets.setLastModifiedTimestamp(TimezoneConverter.getLocalDateTime(eachUpdateDashboardMetricsWidgets.getLastModifiedTimestamp(), timezone));
+			}
+			response.put(Constants.MESSAGE, "Update Dashboard Metrics or Widgets Saved Successfully");
+			response.put("code",ResponseCode.SUCCESS.getCode());
+		} catch (Exception e) {
+			log.error("There is an error while  update dashboard metrics and widgets " + e.getMessage());
+			response.put("code", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorCode());
+			response.put("message", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorMsg());
+			return response;
+
+		}
+		return response;	
+	}
+	
+	
+	
+	@Override
+	public Map<String, Object> updateNewDashboardMetricsWidgets(List<DashboardMetricsWidgets> dashboardMetricsWidgets,
+			Long screenId, String timezone) {
+		Map<String, Object> response = new HashMap<>();
+		List<DashboardMetricsWidgets> listOfDashboardMetricsAndWidgets = dashboardMetricsWidgetsRepo.fetchMetricsAndWidgetsListBySceenId(screenId);
+		List<Long> idList = new ArrayList<>();
+		for (DashboardMetricsWidgets dashboardMetricsWidget : listOfDashboardMetricsAndWidgets) {
+			idList.add(dashboardMetricsWidget.getId());
+		}
+		try {
+			for (DashboardMetricsWidgets eachUpdateDashboardMetricsWidgets : dashboardMetricsWidgets) {
+				if (eachUpdateDashboardMetricsWidgets.getId() == null) {
+					eachUpdateDashboardMetricsWidgets.setCreatedTimestamp(getCurrentTime());
+					eachUpdateDashboardMetricsWidgets.setLastModifiedTimestamp(getCurrentTime());
+					DashboardMetricsWidgets dashboardMetricsWidgetsData = dashboardMetricsWidgetsRepo
+							.save(eachUpdateDashboardMetricsWidgets);
+				} else {
+					idList.remove(eachUpdateDashboardMetricsWidgets.getId());
+				}
+			}
+			for(Long id:idList) {
+				dashboardMetricsWidgetsRepo.deleteMetricOrWidget(id);	
+			}
+			response.put(Constants.MESSAGE, "Dashboard Metrics or Widgets Saved Successfully");
+			response.put("code", ResponseCode.SUCCESS.getCode());
+		} catch (Exception e) {
+			log.error("There is an error while saving dashboard metrics and widgets " + e.getMessage());
+			response.put("code", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorCode());
+			response.put("message", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorMsg());
+			return response;
+		}
+		return response;
+	}
+
 }

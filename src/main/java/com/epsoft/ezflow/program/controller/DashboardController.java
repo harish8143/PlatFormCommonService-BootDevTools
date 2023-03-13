@@ -150,4 +150,32 @@ public class DashboardController {
 		return new ResponseEntity<Map<String, Object>>(response, HttpStatus.OK);
 	}
 	
+	@GetMapping(value = "/findDashboardMetricsAndWidgetsValues")
+	public ResponseEntity<Map<String, Object>> fetchDashboardMetricsAndWidgetsValues(@RequestParam("screenId") Long screenId) throws Exception {
+		Map<String, Object> response = new HashMap<>();
+		response = dashboardService.fetchDashboardMetricsAndWidgetsValues(screenId);
+		return new ResponseEntity<Map<String, Object>>(response, HttpStatus.OK);
+	}
+	
+	@GetMapping(value = "/deleteDashboardMetricOrWidgetById")
+	public ResponseEntity<Map<String, Object>> deleteDashboardMetricOrWidgetById(@RequestParam("id") Long id) {
+		Map<String, Object> response = new HashMap<>();
+		response = dashboardService.deleteDashboardMetricOrWidgetById(id);
+		return new ResponseEntity<>(response, HttpStatus.OK);
+	}
+	
+	@PostMapping(value = "/updateDashboardMetricsWidgets")
+	public ResponseEntity<Map<String, Object>> updateDashboardMetricsWidgets(@RequestBody List<DashboardMetricsWidgets> dashboardMetricsWidgets,@RequestParam("screenId") Long screenId,@RequestHeader("timezone") String timezone) {
+		Map<String, Object> response = new HashMap<>();
+		response = dashboardService.updateDashboardMetricsWidgets(dashboardMetricsWidgets,screenId,timezone);
+		return new ResponseEntity<Map<String, Object>>(response, HttpStatus.OK);
+	}
+	
+	
+	@PostMapping(value = "/updateNewDashboardMetricsWidgets")
+	public ResponseEntity<Map<String, Object>> updateNewDashboardMetricsWidgets(@RequestBody List<DashboardMetricsWidgets> dashboardMetricsWidgets,@RequestParam("screenId") Long screenId,@RequestHeader("timezone") String timezone) {
+		Map<String, Object> response = new HashMap<>();
+		response = dashboardService.updateNewDashboardMetricsWidgets(dashboardMetricsWidgets,screenId,timezone);
+		return new ResponseEntity<Map<String, Object>>(response, HttpStatus.OK);
+	}
 }
