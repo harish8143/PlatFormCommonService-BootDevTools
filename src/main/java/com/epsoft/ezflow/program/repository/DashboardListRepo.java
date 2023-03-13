@@ -29,6 +29,10 @@ public interface DashboardListRepo extends JpaRepository<DashboardList, Long> {
 	@Modifying
 	@Query(value = " delete from dashboard_list where id = ?1", nativeQuery = true)
 	public void deleteDashboardById(Long id);
+
+
+	@Query(value = "select * from dashboard_list where created_by = ?1", nativeQuery = true)
+	public List<DashboardList> findByUserEmail(String userEmail);
 	
 
 }

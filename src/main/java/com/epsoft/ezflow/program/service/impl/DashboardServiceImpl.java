@@ -1017,12 +1017,19 @@ public class DashboardServiceImpl implements DashboardService {
 		Map<String, Object> response = new HashMap<>();
 		String userName = Utils.getUserName();
 		String userEmail = Utils.getUserIdFromContext();
+		List<DashboardList> dashboardListByUser = dashboardListRepo.findByUserEmail(userEmail);
 		try {
 			DashboardList dashboard = dashboardListRepo.findbyDashboardName(dashboardList.getDashboardName());
 			if (dashboard != null) {
 				response.put("code", ProgramErrorCodes.DASHBOARD_EXISTED.getErrorCode());
 				response.put("message", ProgramErrorCodes.DASHBOARD_EXISTED.getErrorMsg());
 				return response;
+			}
+			else if(dashboardListByUser.isEmpty()) {
+				dashboardList.setDefaultDashboard(true);
+			}
+			else {
+				dashboardList.setDefaultDashboard(false);
 			}
 			dashboardList.setCreatedBy(userEmail);
 			dashboardList.setCreatedTimestamp(getCurrentTime());
