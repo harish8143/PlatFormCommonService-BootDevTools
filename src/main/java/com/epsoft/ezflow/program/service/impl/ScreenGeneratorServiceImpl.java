@@ -779,6 +779,7 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 			if(tablename.contentEquals("client_environment")) {
 				String emailString = Utils.getUserIdFromContext();
 				String domain =  emailString.substring(emailString.indexOf("@")+1);
+				
 				String Query2 = ("SELECT " + "\"" + primarykey + "\"" + " ," + columns + " FROM public.client_environment WHERE created_by LIKE '" + "%"+domain+"%"+"'");
 //						+ "\"" + tablename + "\" WHERE created_by LIKE '" + "%"+domain+"%"+"'");
 				Connection con1 = getConnection();
