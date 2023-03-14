@@ -1365,6 +1365,13 @@ public class DashboardServiceImpl implements DashboardService {
 				backgroundColor.add("#FF6384");
 				backgroundColor.add("#36A2EB");
 				backgroundColor.add("#FFCE56");
+				backgroundColor.add("#EC407A");
+				backgroundColor.add("#AB47BC");
+				backgroundColor.add("#42A5F5");
+				backgroundColor.add("#7E57C2");
+				backgroundColor.add("#66BB6A");
+				backgroundColor.add("#FFCA28");
+				backgroundColor.add("#26A69A");
 				dataset.put("backgroundColor", backgroundColor);
 				dataset.put("hoverBackgroundColor", backgroundColor);
 				datasets.add(dataset);
