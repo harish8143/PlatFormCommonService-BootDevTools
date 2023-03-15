@@ -40,6 +40,10 @@ public interface DashboardMetricsWidgetsRepo extends JpaRepository<DashboardMetr
 	@Modifying
 	@Query(value = " delete from dashboard_metrics_widgets where id = ?1", nativeQuery = true)
 	public void deleteMetricOrWidget(Long id);
+
+	
+	@Query(value = "select bot_name from public.rpa_meta_bot_master where bot_id = ?1", nativeQuery = true)
+	public Object findBotNameByBotId(int botId);
 	
 
 }
