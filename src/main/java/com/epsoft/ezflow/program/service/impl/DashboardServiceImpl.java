@@ -8,6 +8,7 @@ import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -67,6 +68,8 @@ import com.epsoft.ezflow.program.repository.ResourcesRepository;
 import com.epsoft.ezflow.program.repository.TaskHistoryRepo;
 import com.epsoft.ezflow.program.repository.TasksRepository;
 import com.epsoft.ezflow.program.service.DashboardService;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.zaxxer.hikari.HikariDataSource;
 
 import io.jsonwebtoken.lang.Collections;
@@ -1213,9 +1216,450 @@ public class DashboardServiceImpl implements DashboardService {
 	public Map<String, Object> fetchDashboardWidgetsList() throws Exception {
 		
 		Map<String, Object> response = new HashMap<>();
+		List<Object> dashboardWidgetsValueList = new ArrayList<>();
 		try {
 			List<DashboardWidgets> dashboardWidgetsList = dashboardWidgetsRepo.findDashboardWidgetsList();
-			response.put("data", dashboardWidgetsList);
+			for(DashboardWidgets eachDashboardWidgets : dashboardWidgetsList) {
+				if (eachDashboardWidgets.getName().equals("Bot Execution Status")) {
+					HashMap<String, Object> map = new HashMap<>();
+					HashMap<String, Object> sampleData = new HashMap<>();
+					List<Integer> botStatus = bpmnProcessInfoRepo.fetchBotsStatusCount();
+					Integer botStatusCount = botStatus.size();
+				    List<Integer> botSuccess = bpmnProcessInfoRepo.fetchBotsSuccessCount();
+				    Integer successBotCount = botSuccess.size();
+				    List<Integer> botFailure = bpmnProcessInfoRepo.fetchBotsFailureCount();
+				    Integer failureBotsCount = botFailure.size();
+				    List<Integer> botNew = bpmnProcessInfoRepo.fetchBotsNewCount();
+				    Integer newBotsCount = botNew.size();
+				    List<Integer> botStopped = bpmnProcessInfoRepo.fetchBotsStoppedCount();
+				    Integer stoppedBotsCount = botStopped.size();
+				    List<Integer> botKilled = bpmnProcessInfoRepo.fetchBotsKilledCount();
+				    Integer killedBotsCount = botKilled.size();
+				    List<Integer> botRunning = bpmnProcessInfoRepo.fetchBotsKilledCount();
+				    Integer runningBotsCount = botRunning.size();
+				    
+				    map.put("id", eachDashboardWidgets.getId());
+					map.put("name", eachDashboardWidgets.getName());
+					map.put("description", eachDashboardWidgets.getDescription());
+					map.put("widget_type", eachDashboardWidgets.getWidgetType());
+					map.put("department","All");
+				    
+					ArrayList<String> labels = new ArrayList<>();
+					labels.add("Success");
+					labels.add("Failure");
+					labels.add("New");
+					labels.add("Stopped");
+					labels.add("Killed");
+					labels.add("Running");
+					sampleData.put("labels", labels);
+					
+					ArrayList<HashMap<String, Object>> datasets = new ArrayList<>();
+					HashMap<String, Object> dataset = new HashMap<>();
+					ArrayList<Integer> data = new ArrayList<>();
+					
+					
+					data.add(successBotCount);
+					data.add(failureBotsCount);
+					data.add(newBotsCount);
+					data.add(stoppedBotsCount);
+					data.add(killedBotsCount);
+					data.add(runningBotsCount);
+					dataset.put("data", data);
+					ArrayList<String> backgroundColor = new ArrayList<>();
+					backgroundColor.add("#FF6384");
+					backgroundColor.add("#36A2EB");
+					backgroundColor.add("#FFCE56");
+					backgroundColor.add("#EC407A");
+					backgroundColor.add("#AB47BC");
+					backgroundColor.add("#42A5F5");
+					
+					dataset.put("backgroundColor", backgroundColor);
+					dataset.put("hoverBackgroundColor", backgroundColor);
+					datasets.add(dataset);
+					sampleData.put("datasets", datasets);
+					
+					JSONObject sampleDataJson = new JSONObject(sampleData);
+					
+					map.put("SampleData", sampleDataJson);
+			        
+			        HashMap<String, Object> chartOptions = new HashMap<>();
+			        HashMap<String, Object> plugins = new HashMap<>();
+			        HashMap<String, Object> legend = new HashMap<>();
+			        legend.put("position", "bottom");
+			        plugins.put("legend", legend);
+			        chartOptions.put("plugins", plugins);
+			        JSONObject chartOptionsJson = new JSONObject(chartOptions);
+			        map.put("chartOptions", chartOptionsJson);
+			        
+			        Map<String, Object> chartType = new HashMap<>();
+			        chartType.put("filter", "widget");
+			        List<String> chartTypesList = new ArrayList<>();
+			        chartTypesList.add("bar");
+			        chartTypesList.add("pie");
+			        chartTypesList.add("doughnut");
+			        chartType.put("types", chartTypesList);
+			        chartType.put("label", "Chart Type");
+
+			        Map<String, Object> department = new HashMap<>();
+			        department.put("filter", "department");
+			        List<String> departmentList = new ArrayList<>();
+			        departmentList.add("Engineering");
+			        departmentList.add("QA");
+			        departmentList.add("Finance");
+			        department.put("types", departmentList);
+			        department.put("label", "Department");
+
+			        List<Map<String, Object>> filterOptions = new ArrayList<>();
+			        filterOptions.add(chartType);
+			        filterOptions.add(department); 
+			        map.put("filterOptions", filterOptions);
+			        dashboardWidgetsValueList.add(map);
+				}
+				if(eachDashboardWidgets.getName().equals("Rank Average exeuction time")) {
+					HashMap<String, Object> map = new HashMap<>();
+					HashMap<String, Object> sampleData = new HashMap<>();
+					List<Long> departments = Utils.getDepartments();
+					String tenantId = Utils.getTenantId();
+					String query = "SELECT bot_id, DATE_PART('minute', end_timestamp - start_timestamp)*60+ DATE_PART('second', end_timestamp - start_timestamp) as timeDuration FROM rpa_logs_level_1 WHERE bot_id IN (SELECT bot_id FROM public.rpa_meta_bot_master WHERE bot_delete_status=false and department IN(?1) and tenant_id ='"
+							+ tenantId + "')";
+					Query q = entityManager.createNativeQuery(query);
+					q.setParameter(1, departments);
+					List<Object> logsList = q.getResultList();
+					
+					ObjectMapper mapper = new ObjectMapper();
+					JsonNode result = mapper.valueToTree(logsList);
+					
+					Map<Integer, List<Double>> groupedValues = new HashMap<>();
+					List<Object> list = new ArrayList<Object>();
+					
+					for (JsonNode jsonNode : result) {				
+						    int key = jsonNode.get(0).asInt();
+						    Double value = jsonNode.get(1).isNull() ? null : jsonNode.get(1).asDouble();
+						    if (value != null) {
+						        if (!groupedValues.containsKey(key)) {
+						            groupedValues.put(key, new ArrayList<>());
+						        }  
+						        groupedValues.get(key).add(value);
+						    }
+					}
+					for (Map.Entry<Integer, List<Double>> entry : groupedValues.entrySet()) {
+					    int botId = entry.getKey();
+					    List<Double> timeDuration = entry.getValue();
+					    double sum = 0.0;
+					    int length = timeDuration.size();
+					    for (double number : timeDuration) {
+					        sum += number;
+					    }   
+					    double average = sum / length;
+					    
+					    JSONObject jsonObject = new JSONObject();
+					    jsonObject.put("botId", botId);
+					    jsonObject.put("average", average);
+					    jsonObject.put("botName", dashboardMetricsWidgetsRepo.findBotNameByBotId(botId));
+					    System.out.println(jsonObject);
+					  
+					    list.add(jsonObject);
+					}	
+					Comparator<Object> comparator = new Comparator<Object>() {
+					    @Override
+					    public int compare(Object o1, Object o2) {
+					        double avg1 = ((Map<String, Double>) o1).get("average");
+					        double avg2 = ((Map<String, Double>) o2).get("average");
+					        return Double.compare(avg2, avg1);
+					    }
+					};		
+					list.sort(comparator);
+					List<Object> resultList = list.subList(0, Math.min(list.size(), 5));
+					
+					map.put("id", eachDashboardWidgets.getId());			
+					map.put("name",eachDashboardWidgets.getName());
+					map.put("description", eachDashboardWidgets.getDescription());
+					map.put("widget_type",eachDashboardWidgets.getWidgetType());
+					map.put("department","All");
+					
+					ArrayList<String> labels = new ArrayList<>();
+					ArrayList<HashMap<String, Object>> datasets = new ArrayList<>();
+					HashMap<String, Object> dataset = new HashMap<>();
+					ArrayList<Double> data = new ArrayList<>();
+					for (int i = 0; i < resultList.size(); i++) {
+						String botName = (String) ((JSONObject) resultList.get(i)).get("botName"); 
+						double value = (double) ((JSONObject) resultList.get(i)).get("average");	
+						labels.add((String) ((JSONObject) resultList.get(i)).get("botName"));
+						data.add((double) ((JSONObject) resultList.get(i)).get("average"));
+					}
+					sampleData.put("labels", labels);
+					dataset.put("data", data);
+					
+					ArrayList<String> backgroundColor = new ArrayList<>();
+					backgroundColor.add("#FF6384");
+					backgroundColor.add("#36A2EB");
+					backgroundColor.add("#FFCE56");
+					backgroundColor.add("#EC407A");
+					backgroundColor.add("#AB47BC");
+					dataset.put("backgroundColor", backgroundColor);
+					dataset.put("hoverBackgroundColor", backgroundColor);
+					datasets.add(dataset);
+					
+					sampleData.put("datasets", datasets);
+					JSONObject sampleDataJson = new JSONObject(sampleData);
+					map.put("SampleData", sampleDataJson);
+			        
+			        HashMap<String, Object> chartOptions = new HashMap<>();
+			        HashMap<String, Object> plugins = new HashMap<>();
+			        HashMap<String, Object> legend = new HashMap<>();
+			        legend.put("position", "bottom");
+			        plugins.put("legend", legend);
+			        chartOptions.put("plugins", plugins);
+			        JSONObject chartOptionsJson = new JSONObject(chartOptions);
+			        map.put("chartOptions", chartOptionsJson);
+			        
+			        Map<String, Object> chartType = new HashMap<>();
+			        chartType.put("filter", "widget");
+			        List<String> chartTypesList = new ArrayList<>();
+			        chartTypesList.add("bar");
+			        chartTypesList.add("pie");
+			        chartTypesList.add("doughnut");
+			        chartType.put("types", chartTypesList);
+			        chartType.put("label", "Chart Type");
+
+			        Map<String, Object> department = new HashMap<>();
+			        department.put("filter", "department");
+			        List<String> departmentList = new ArrayList<>();
+			        departmentList.add("All");
+			        departmentList.add("Engineering");
+			        departmentList.add("QA");
+			        departmentList.add("Finance");
+			        department.put("types", departmentList);
+			        department.put("label", "Department");
+
+			        List<Map<String, Object>> filterOptions = new ArrayList<>();
+			        filterOptions.add(chartType);
+			        filterOptions.add(department);
+			        map.put("filterOptions", filterOptions);
+			        
+			        dashboardWidgetsValueList.add(map);
+				}
+				if (eachDashboardWidgets.getName().equals("Total Number of Resources department wise")) {
+					HashMap<String, Object> map = new HashMap<>();
+					HashMap<String, Object> sampleData = new HashMap<>();
+					List<Integer> botStatus = bpmnProcessInfoRepo.fetchBotsStatusCount();
+					Integer botStatusCount = botStatus.size();
+				    List<Integer> botSuccess = bpmnProcessInfoRepo.fetchBotsSuccessCount();
+				    Integer successBotCount = botSuccess.size();
+				    List<Integer> botFailure = bpmnProcessInfoRepo.fetchBotsFailureCount();
+				    Integer failureBotsCount = botFailure.size();
+				    List<Integer> botNew = bpmnProcessInfoRepo.fetchBotsNewCount();
+				    Integer newBotsCount = botNew.size();
+				    List<Integer> botStopped = bpmnProcessInfoRepo.fetchBotsStoppedCount();
+				    Integer stoppedBotsCount = botStopped.size();
+				    List<Integer> botKilled = bpmnProcessInfoRepo.fetchBotsKilledCount();
+				    Integer killedBotsCount = botKilled.size();
+				    List<Integer> botRunning = bpmnProcessInfoRepo.fetchBotsKilledCount();
+				    Integer runningBotsCount = botRunning.size();
+				    
+				    map.put("id", eachDashboardWidgets.getId());
+					map.put("name", eachDashboardWidgets.getName());
+					map.put("description", eachDashboardWidgets.getDescription());
+					map.put("widget_type", eachDashboardWidgets.getWidgetType());
+					map.put("department","All");
+				    
+					ArrayList<String> labels = new ArrayList<>();
+					labels.add("Success");
+					labels.add("Failure");
+					labels.add("New");
+					labels.add("Stopped");
+					labels.add("Killed");
+					labels.add("Running");
+					sampleData.put("labels", labels);
+					
+					ArrayList<HashMap<String, Object>> datasets = new ArrayList<>();
+					HashMap<String, Object> dataset = new HashMap<>();
+					ArrayList<Integer> data = new ArrayList<>();
+					
+					
+					data.add(successBotCount);
+					data.add(failureBotsCount);
+					data.add(newBotsCount);
+					data.add(stoppedBotsCount);
+					data.add(killedBotsCount);
+					data.add(runningBotsCount);
+					dataset.put("data", data);
+					ArrayList<String> backgroundColor = new ArrayList<>();
+					backgroundColor.add("#FF6384");
+					backgroundColor.add("#36A2EB");
+					backgroundColor.add("#FFCE56");
+					backgroundColor.add("#EC407A");
+					backgroundColor.add("#AB47BC");
+					backgroundColor.add("#42A5F5");
+					
+					dataset.put("backgroundColor", backgroundColor);
+					dataset.put("hoverBackgroundColor", backgroundColor);
+					datasets.add(dataset);
+					sampleData.put("datasets", datasets);
+					
+					JSONObject sampleDataJson = new JSONObject(sampleData);
+					
+					map.put("SampleData", sampleDataJson);
+			        
+			        HashMap<String, Object> chartOptions = new HashMap<>();
+			        HashMap<String, Object> plugins = new HashMap<>();
+			        HashMap<String, Object> legend = new HashMap<>();
+			        legend.put("position", "bottom");
+			        plugins.put("legend", legend);
+			        chartOptions.put("plugins", plugins);
+			        JSONObject chartOptionsJson = new JSONObject(chartOptions);
+			        map.put("chartOptions", chartOptionsJson);
+			        
+			        Map<String, Object> chartType = new HashMap<>();
+			        chartType.put("filter", "widget");
+			        List<String> chartTypesList = new ArrayList<>();
+			        chartTypesList.add("bar");
+			        chartTypesList.add("pie");
+			        chartTypesList.add("doughnut");
+			        chartType.put("types", chartTypesList);
+			        chartType.put("label", "Chart Type");
+
+			        Map<String, Object> department = new HashMap<>();
+			        department.put("filter", "department");
+			        List<String> departmentList = new ArrayList<>();
+			        departmentList.add("Engineering");
+			        departmentList.add("QA");
+			        departmentList.add("Finance");
+			        department.put("types", departmentList);
+			        department.put("label", "Department");
+
+			        List<Map<String, Object>> filterOptions = new ArrayList<>();
+			        filterOptions.add(chartType);
+			        filterOptions.add(department); 
+			        map.put("filterOptions", filterOptions);
+			        dashboardWidgetsValueList.add(map);
+				}
+				if(eachDashboardWidgets.getName().equals("Upcoming Executions")) {
+					HashMap<String, Object> map = new HashMap<>();
+					HashMap<String, Object> sampleData = new HashMap<>();
+					List<Long> departments = Utils.getDepartments();
+					String tenantId = Utils.getTenantId();
+					String query = "SELECT bot_id, DATE_PART('minute', end_timestamp - start_timestamp)*60+ DATE_PART('second', end_timestamp - start_timestamp) as timeDuration FROM rpa_logs_level_1 WHERE bot_id IN (SELECT bot_id FROM public.rpa_meta_bot_master WHERE bot_delete_status=false and department IN(?1) and tenant_id ='"
+							+ tenantId + "')";
+					Query q = entityManager.createNativeQuery(query);
+					q.setParameter(1, departments);
+					List<Object> logsList = q.getResultList();
+					
+					ObjectMapper mapper = new ObjectMapper();
+					JsonNode result = mapper.valueToTree(logsList);
+					
+					Map<Integer, List<Double>> groupedValues = new HashMap<>();
+					List<Object> list = new ArrayList<Object>();
+					
+					for (JsonNode jsonNode : result) {				
+						    int key = jsonNode.get(0).asInt();
+						    Double value = jsonNode.get(1).isNull() ? null : jsonNode.get(1).asDouble();
+						    if (value != null) {
+						        if (!groupedValues.containsKey(key)) {
+						            groupedValues.put(key, new ArrayList<>());
+						        }  
+						        groupedValues.get(key).add(value);
+						    }
+					}
+					for (Map.Entry<Integer, List<Double>> entry : groupedValues.entrySet()) {
+					    int botId = entry.getKey();
+					    List<Double> timeDuration = entry.getValue();
+					    double sum = 0.0;
+					    int length = timeDuration.size();
+					    for (double number : timeDuration) {
+					        sum += number;
+					    }   
+					    double average = sum / length;
+					    
+					    JSONObject jsonObject = new JSONObject();
+					    jsonObject.put("botId", botId);
+					    jsonObject.put("average", average);
+					    jsonObject.put("botName", dashboardMetricsWidgetsRepo.findBotNameByBotId(botId));
+					    System.out.println(jsonObject);
+					  
+					    list.add(jsonObject);
+					}	
+					Comparator<Object> comparator = new Comparator<Object>() {
+					    @Override
+					    public int compare(Object o1, Object o2) {
+					        double avg1 = ((Map<String, Double>) o1).get("average");
+					        double avg2 = ((Map<String, Double>) o2).get("average");
+					        return Double.compare(avg2, avg1);
+					    }
+					};		
+					list.sort(comparator);
+					List<Object> resultList = list.subList(0, Math.min(list.size(), 5));
+					
+					map.put("id", eachDashboardWidgets.getId());			
+					map.put("name",eachDashboardWidgets.getName());
+					map.put("description", eachDashboardWidgets.getDescription());
+					map.put("widget_type",eachDashboardWidgets.getWidgetType());
+					map.put("department","All");
+					
+					ArrayList<String> labels = new ArrayList<>();
+					ArrayList<HashMap<String, Object>> datasets = new ArrayList<>();
+					HashMap<String, Object> dataset = new HashMap<>();
+					ArrayList<Double> data = new ArrayList<>();
+					for (int i = 0; i < resultList.size(); i++) {
+						String botName = (String) ((JSONObject) resultList.get(i)).get("botName"); 
+						double value = (double) ((JSONObject) resultList.get(i)).get("average");	
+						labels.add((String) ((JSONObject) resultList.get(i)).get("botName"));
+						data.add((double) ((JSONObject) resultList.get(i)).get("average"));
+					}
+					sampleData.put("labels", labels);
+					dataset.put("data", data);
+					
+					ArrayList<String> backgroundColor = new ArrayList<>();
+					backgroundColor.add("#FF6384");
+					backgroundColor.add("#36A2EB");
+					backgroundColor.add("#FFCE56");
+					backgroundColor.add("#EC407A");
+					backgroundColor.add("#AB47BC");
+					dataset.put("backgroundColor", backgroundColor);
+					dataset.put("hoverBackgroundColor", backgroundColor);
+					datasets.add(dataset);
+					
+					sampleData.put("datasets", datasets);
+					JSONObject sampleDataJson = new JSONObject(sampleData);
+					map.put("SampleData", sampleDataJson);
+			        
+			        HashMap<String, Object> chartOptions = new HashMap<>();
+			        HashMap<String, Object> plugins = new HashMap<>();
+			        HashMap<String, Object> legend = new HashMap<>();
+			        legend.put("position", "bottom");
+			        plugins.put("legend", legend);
+			        chartOptions.put("plugins", plugins);
+			        JSONObject chartOptionsJson = new JSONObject(chartOptions);
+			        map.put("chartOptions", chartOptionsJson);
+			        
+			        Map<String, Object> chartType = new HashMap<>();
+			        chartType.put("filter", "widget");
+			        List<String> chartTypesList = new ArrayList<>();
+			        chartTypesList.add("bar");
+			        chartTypesList.add("pie");
+			        chartTypesList.add("doughnut");
+			        chartType.put("types", chartTypesList);
+			        chartType.put("label", "Chart Type");
+
+			        Map<String, Object> department = new HashMap<>();
+			        department.put("filter", "department");
+			        List<String> departmentList = new ArrayList<>();
+			        departmentList.add("All");
+			        departmentList.add("Engineering");
+			        departmentList.add("QA");
+			        departmentList.add("Finance");
+			        department.put("types", departmentList);
+			        department.put("label", "Department");
+
+			        List<Map<String, Object>> filterOptions = new ArrayList<>();
+			        filterOptions.add(chartType);
+			        filterOptions.add(department);
+			        map.put("filterOptions", filterOptions);
+			        
+			        dashboardWidgetsValueList.add(map);
+				}
+			}
+			response.put("widgetData", dashboardWidgetsValueList);
 			response.put("message", "Dashboard Widgets list fetched successfully");
 			response.put("code",ResponseCode.SUCCESS.getCode());
 		} catch (Exception e) {
@@ -1340,20 +1784,25 @@ public class DashboardServiceImpl implements DashboardService {
 			    map.put("id", eachwidget.getId());
 				map.put("childId",eachwidget.getChildId());			
 				map.put("name",eachwidget.getName());
-				map.put("widgetType",eachwidget.getWidgetType());
-				map.put("widgetAdded", "True");
-				map.put("edit","false");
+				map.put("widget_type",eachwidget.getWidgetType());
+				map.put("department","All");
+//				map.put("widgetAdded", "True");
+//				map.put("edit","false");
+				
 				ArrayList<String> labels = new ArrayList<>();
 				labels.add("Success");
 				labels.add("Failure");
 				labels.add("New");
 				labels.add("Stopped");
 				labels.add("Killed");
+				labels.add("Running");
 				sampleData.put("labels", labels);
+				
 				ArrayList<HashMap<String, Object>> datasets = new ArrayList<>();
 				HashMap<String, Object> dataset = new HashMap<>();
 				ArrayList<Integer> data = new ArrayList<>();
-				data.add(botStatusCount);
+				
+				
 				data.add(successBotCount);
 				data.add(failureBotsCount);
 				data.add(newBotsCount);
@@ -1368,20 +1817,13 @@ public class DashboardServiceImpl implements DashboardService {
 				backgroundColor.add("#EC407A");
 				backgroundColor.add("#AB47BC");
 				backgroundColor.add("#42A5F5");
-				backgroundColor.add("#7E57C2");
-				backgroundColor.add("#66BB6A");
-				backgroundColor.add("#FFCA28");
-				backgroundColor.add("#26A69A");
+				
 				dataset.put("backgroundColor", backgroundColor);
 				dataset.put("hoverBackgroundColor", backgroundColor);
 				datasets.add(dataset);
 				sampleData.put("datasets", datasets);
-
-				// Convert sample data HashMap to JSON string
+				
 				JSONObject sampleDataJson = new JSONObject(sampleData);
-
-				// Print sample data JSON string
-				System.out.println(sampleDataJson.toString());
 				map.put("SampleData", sampleDataJson);
 		        
 		        HashMap<String, Object> chartOptions = new HashMap<>();
@@ -1390,12 +1832,7 @@ public class DashboardServiceImpl implements DashboardService {
 		        legend.put("position", "bottom");
 		        plugins.put("legend", legend);
 		        chartOptions.put("plugins", plugins);
-
-		        // Convert chart options HashMap to JSON object
 		        JSONObject chartOptionsJson = new JSONObject(chartOptions);
-
-		        // Print chart options JSON object
-		        System.out.println(chartOptionsJson.toString());
 		        map.put("chartOptions", chartOptionsJson);
 		        
 		        Map<String, Object> chartType = new HashMap<>();
@@ -1418,16 +1855,357 @@ public class DashboardServiceImpl implements DashboardService {
 
 		        List<Map<String, Object>> filterOptions = new ArrayList<>();
 		        filterOptions.add(chartType);
-		        filterOptions.add(department);
-
-		        Map<String, Object> res = new HashMap<>();
-		        res.put("filterOptions", filterOptions);
-
-		        System.out.println(response);
+		        filterOptions.add(department); 
+		        map.put("filterOptions", filterOptions);
 		        widgetsValueList.add(map);
 			}
+			if(eachwidget.getName().equals("Rank Average exeuction time")) {
+				HashMap<String, Object> map = new HashMap<>();
+				HashMap<String, Object> sampleData = new HashMap<>();
+				List<Long> departments = Utils.getDepartments();
+				String tenantId = Utils.getTenantId();
+				String query = "SELECT bot_id, DATE_PART('minute', end_timestamp - start_timestamp)*60+ DATE_PART('second', end_timestamp - start_timestamp) as timeDuration FROM rpa_logs_level_1 WHERE bot_id IN (SELECT bot_id FROM public.rpa_meta_bot_master WHERE bot_delete_status=false and department IN(?1) and tenant_id ='"
+						+ tenantId + "')";
+				Query q = entityManager.createNativeQuery(query);
+				q.setParameter(1, departments);
+				List<Object> logsList = q.getResultList();
+				
+				ObjectMapper mapper = new ObjectMapper();
+				JsonNode result = mapper.valueToTree(logsList);
+				
+				Map<Integer, List<Double>> groupedValues = new HashMap<>();
+				List<Object> list = new ArrayList<Object>();
+				
+				for (JsonNode jsonNode : result) {				
+					    int key = jsonNode.get(0).asInt();
+					    Double value = jsonNode.get(1).isNull() ? null : jsonNode.get(1).asDouble();
+					    if (value != null) {
+					        if (!groupedValues.containsKey(key)) {
+					            groupedValues.put(key, new ArrayList<>());
+					        }  
+					        groupedValues.get(key).add(value);
+					    }
+				}
+				for (Map.Entry<Integer, List<Double>> entry : groupedValues.entrySet()) {
+				    int botId = entry.getKey();
+				    List<Double> timeDuration = entry.getValue();
+				    double sum = 0.0;
+				    int length = timeDuration.size();
+				    for (double number : timeDuration) {
+				        sum += number;
+				    }   
+				    double average = sum / length;
+				    
+				    JSONObject jsonObject = new JSONObject();
+				    jsonObject.put("botId", botId);
+				    jsonObject.put("average", average);
+				    jsonObject.put("botName", dashboardMetricsWidgetsRepo.findBotNameByBotId(botId));
+				    System.out.println(jsonObject);
+				  
+				    list.add(jsonObject);
+				}	
+				Comparator<Object> comparator = new Comparator<Object>() {
+				    @Override
+				    public int compare(Object o1, Object o2) {
+				        double avg1 = ((Map<String, Double>) o1).get("average");
+				        double avg2 = ((Map<String, Double>) o2).get("average");
+				        return Double.compare(avg2, avg1);
+				    }
+				};		
+				list.sort(comparator);
+				List<Object> resultList = list.subList(0, Math.min(list.size(), 5));
+				
+				map.put("id", eachwidget.getId());
+				map.put("childId",eachwidget.getChildId());			
+				map.put("name",eachwidget.getName());
+				map.put("widget_type",eachwidget.getWidgetType());
+				map.put("department","All");
+				
+				ArrayList<String> labels = new ArrayList<>();
+				ArrayList<HashMap<String, Object>> datasets = new ArrayList<>();
+				HashMap<String, Object> dataset = new HashMap<>();
+				ArrayList<Double> data = new ArrayList<>();
+				for (int i = 0; i < resultList.size(); i++) {
+					String botName = (String) ((JSONObject) resultList.get(i)).get("botName"); 
+					double value = (double) ((JSONObject) resultList.get(i)).get("average");	
+					labels.add((String) ((JSONObject) resultList.get(i)).get("botName"));
+					data.add((double) ((JSONObject) resultList.get(i)).get("average"));
+				}
+				sampleData.put("labels", labels);
+				dataset.put("data", data);
+				
+				ArrayList<String> backgroundColor = new ArrayList<>();
+				backgroundColor.add("#FF6384");
+				backgroundColor.add("#36A2EB");
+				backgroundColor.add("#FFCE56");
+				backgroundColor.add("#EC407A");
+				backgroundColor.add("#AB47BC");
+				dataset.put("backgroundColor", backgroundColor);
+				dataset.put("hoverBackgroundColor", backgroundColor);
+				datasets.add(dataset);
+				
+				sampleData.put("datasets", datasets);
+				JSONObject sampleDataJson = new JSONObject(sampleData);
+				map.put("SampleData", sampleDataJson);
+		        
+		        HashMap<String, Object> chartOptions = new HashMap<>();
+		        HashMap<String, Object> plugins = new HashMap<>();
+		        HashMap<String, Object> legend = new HashMap<>();
+		        legend.put("position", "bottom");
+		        plugins.put("legend", legend);
+		        chartOptions.put("plugins", plugins);
+		        JSONObject chartOptionsJson = new JSONObject(chartOptions);
+		        map.put("chartOptions", chartOptionsJson);
+		        
+		        Map<String, Object> chartType = new HashMap<>();
+		        chartType.put("filter", "widget");
+		        List<String> chartTypesList = new ArrayList<>();
+		        chartTypesList.add("bar");
+		        chartTypesList.add("pie");
+		        chartTypesList.add("doughnut");
+		        chartType.put("types", chartTypesList);
+		        chartType.put("label", "Chart Type");
+
+		        Map<String, Object> department = new HashMap<>();
+		        department.put("filter", "department");
+		        List<String> departmentList = new ArrayList<>();
+		        departmentList.add("All");
+		        departmentList.add("Engineering");
+		        departmentList.add("QA");
+		        departmentList.add("Finance");
+		        department.put("types", departmentList);
+		        department.put("label", "Department");
+
+		        List<Map<String, Object>> filterOptions = new ArrayList<>();
+		        filterOptions.add(chartType);
+		        filterOptions.add(department);
+		        map.put("filterOptions", filterOptions);
+		        
+		        widgetsValueList.add(map);
+
+			}
 			
-			
+			if(eachwidget.getName().equals("Total Number of Resources department wise")) {
+				HashMap<String, Object> sampleData = new HashMap<>();
+				HashMap<String, Object> map = new HashMap<>();	
+				List<Integer> botStatus = bpmnProcessInfoRepo.fetchBotsStatusCount();
+				Integer botStatusCount = botStatus.size();
+			    List<Integer> botSuccess = bpmnProcessInfoRepo.fetchBotsSuccessCount();
+			    Integer successBotCount = botSuccess.size();
+			    List<Integer> botFailure = bpmnProcessInfoRepo.fetchBotsFailureCount();
+			    Integer failureBotsCount = botFailure.size();
+			    List<Integer> botNew = bpmnProcessInfoRepo.fetchBotsNewCount();
+			    Integer newBotsCount = botNew.size();
+			    List<Integer> botStopped = bpmnProcessInfoRepo.fetchBotsStoppedCount();
+			    Integer stoppedBotsCount = botStopped.size();
+			    List<Integer> botKilled = bpmnProcessInfoRepo.fetchBotsKilledCount();
+			    Integer killedBotsCount = botKilled.size();
+			    List<Integer> botRunning = bpmnProcessInfoRepo.fetchBotsKilledCount();
+			    Integer runningBotsCount = botRunning.size();
+			    map.put("id", eachwidget.getId());
+				map.put("childId",eachwidget.getChildId());			
+				map.put("name",eachwidget.getName());
+				map.put("widget_type",eachwidget.getWidgetType());
+				map.put("department","All");
+//				map.put("widgetAdded", "True");
+//				map.put("edit","false");
+				
+				ArrayList<String> labels = new ArrayList<>();
+				labels.add("Success");
+				labels.add("Failure");
+				labels.add("New");
+				labels.add("Stopped");
+				labels.add("Killed");
+				labels.add("Running");
+				sampleData.put("labels", labels);
+				
+				ArrayList<HashMap<String, Object>> datasets = new ArrayList<>();
+				HashMap<String, Object> dataset = new HashMap<>();
+				ArrayList<Integer> data = new ArrayList<>();
+				
+				
+				data.add(successBotCount);
+				data.add(failureBotsCount);
+				data.add(newBotsCount);
+				data.add(stoppedBotsCount);
+				data.add(killedBotsCount);
+				data.add(runningBotsCount);
+				dataset.put("data", data);
+				ArrayList<String> backgroundColor = new ArrayList<>();
+				backgroundColor.add("#FF6384");
+				backgroundColor.add("#36A2EB");
+				backgroundColor.add("#FFCE56");
+				backgroundColor.add("#EC407A");
+				backgroundColor.add("#AB47BC");
+				backgroundColor.add("#42A5F5");
+				
+				dataset.put("backgroundColor", backgroundColor);
+				dataset.put("hoverBackgroundColor", backgroundColor);
+				datasets.add(dataset);
+				sampleData.put("datasets", datasets);
+				
+				JSONObject sampleDataJson = new JSONObject(sampleData);
+				System.out.println(sampleDataJson.toString());
+				map.put("SampleData", sampleDataJson);
+		        
+		        HashMap<String, Object> chartOptions = new HashMap<>();
+		        HashMap<String, Object> plugins = new HashMap<>();
+		        HashMap<String, Object> legend = new HashMap<>();
+		        legend.put("position", "bottom");
+		        plugins.put("legend", legend);
+		        chartOptions.put("plugins", plugins);
+		        JSONObject chartOptionsJson = new JSONObject(chartOptions);
+		        map.put("chartOptions", chartOptionsJson);
+		        
+		        Map<String, Object> chartType = new HashMap<>();
+		        chartType.put("filter", "widget");
+		        List<String> chartTypesList = new ArrayList<>();
+		        chartTypesList.add("bar");
+		        chartTypesList.add("pie");
+		        chartTypesList.add("doughnut");
+		        chartType.put("types", chartTypesList);
+		        chartType.put("label", "Chart Type");
+
+		        Map<String, Object> department = new HashMap<>();
+		        department.put("filter", "department");
+		        List<String> departmentList = new ArrayList<>();
+		        departmentList.add("Engineering");
+		        departmentList.add("QA");
+		        departmentList.add("Finance");
+		        department.put("types", departmentList);
+		        department.put("label", "Department");
+
+		        List<Map<String, Object>> filterOptions = new ArrayList<>();
+		        filterOptions.add(chartType);
+		        filterOptions.add(department); 
+		        map.put("filterOptions", filterOptions);
+		        widgetsValueList.add(map);
+			}
+			if(eachwidget.getName().equals("Upcoming Executions")) {
+				HashMap<String, Object> map = new HashMap<>();
+				HashMap<String, Object> sampleData = new HashMap<>();
+				List<Long> departments = Utils.getDepartments();
+				String tenantId = Utils.getTenantId();
+				String query = "SELECT bot_id, DATE_PART('minute', end_timestamp - start_timestamp)*60+ DATE_PART('second', end_timestamp - start_timestamp) as timeDuration FROM rpa_logs_level_1 WHERE bot_id IN (SELECT bot_id FROM public.rpa_meta_bot_master WHERE bot_delete_status=false and department IN(?1) and tenant_id ='"
+						+ tenantId + "')";
+				Query q = entityManager.createNativeQuery(query);
+				q.setParameter(1, departments);
+				List<Object> logsList = q.getResultList();
+				
+				ObjectMapper mapper = new ObjectMapper();
+				JsonNode result = mapper.valueToTree(logsList);
+				
+				Map<Integer, List<Double>> groupedValues = new HashMap<>();
+				List<Object> list = new ArrayList<Object>();
+				
+				for (JsonNode jsonNode : result) {				
+					    int key = jsonNode.get(0).asInt();
+					    Double value = jsonNode.get(1).isNull() ? null : jsonNode.get(1).asDouble();
+					    if (value != null) {
+					        if (!groupedValues.containsKey(key)) {
+					            groupedValues.put(key, new ArrayList<>());
+					        }  
+					        groupedValues.get(key).add(value);
+					    }
+				}
+				for (Map.Entry<Integer, List<Double>> entry : groupedValues.entrySet()) {
+				    int botId = entry.getKey();
+				    List<Double> timeDuration = entry.getValue();
+				    double sum = 0.0;
+				    int length = timeDuration.size();
+				    for (double number : timeDuration) {
+				        sum += number;
+				    }   
+				    double average = sum / length;
+				    
+				    JSONObject jsonObject = new JSONObject();
+				    jsonObject.put("botId", botId);
+				    jsonObject.put("average", average);
+				    jsonObject.put("botName", dashboardMetricsWidgetsRepo.findBotNameByBotId(botId));
+				    System.out.println(jsonObject);
+				  
+				    list.add(jsonObject);
+				}	
+				Comparator<Object> comparator = new Comparator<Object>() {
+				    @Override
+				    public int compare(Object o1, Object o2) {
+				        double avg1 = ((Map<String, Double>) o1).get("average");
+				        double avg2 = ((Map<String, Double>) o2).get("average");
+				        return Double.compare(avg2, avg1);
+				    }
+				};		
+				list.sort(comparator);
+				List<Object> resultList = list.subList(0, Math.min(list.size(), 5));
+				
+				map.put("id", eachwidget.getId());
+				map.put("childId",eachwidget.getChildId());			
+				map.put("name",eachwidget.getName());
+				map.put("widget_type",eachwidget.getWidgetType());
+				map.put("department","All");
+				
+				ArrayList<String> labels = new ArrayList<>();
+				ArrayList<HashMap<String, Object>> datasets = new ArrayList<>();
+				HashMap<String, Object> dataset = new HashMap<>();
+				ArrayList<Double> data = new ArrayList<>();
+				for (int i = 0; i < resultList.size(); i++) {
+					String botName = (String) ((JSONObject) resultList.get(i)).get("botName"); 
+					double value = (double) ((JSONObject) resultList.get(i)).get("average");	
+					labels.add((String) ((JSONObject) resultList.get(i)).get("botName"));
+					data.add((double) ((JSONObject) resultList.get(i)).get("average"));
+				}
+				sampleData.put("labels", labels);
+				dataset.put("data", data);
+				
+				ArrayList<String> backgroundColor = new ArrayList<>();
+				backgroundColor.add("#FF6384");
+				backgroundColor.add("#36A2EB");
+				backgroundColor.add("#FFCE56");
+				backgroundColor.add("#EC407A");
+				backgroundColor.add("#AB47BC");
+				dataset.put("backgroundColor", backgroundColor);
+				dataset.put("hoverBackgroundColor", backgroundColor);
+				datasets.add(dataset);
+				
+				sampleData.put("datasets", datasets);
+				JSONObject sampleDataJson = new JSONObject(sampleData);
+				map.put("SampleData", sampleDataJson);
+		        
+		        HashMap<String, Object> chartOptions = new HashMap<>();
+		        HashMap<String, Object> plugins = new HashMap<>();
+		        HashMap<String, Object> legend = new HashMap<>();
+		        legend.put("position", "bottom");
+		        plugins.put("legend", legend);
+		        chartOptions.put("plugins", plugins);
+		        JSONObject chartOptionsJson = new JSONObject(chartOptions);
+		        map.put("chartOptions", chartOptionsJson);
+		        
+		        Map<String, Object> chartType = new HashMap<>();
+		        chartType.put("filter", "widget");
+		        List<String> chartTypesList = new ArrayList<>();
+		        chartTypesList.add("bar");
+		        chartTypesList.add("pie");
+		        chartTypesList.add("doughnut");
+		        chartType.put("types", chartTypesList);
+		        chartType.put("label", "Chart Type");
+
+		        Map<String, Object> department = new HashMap<>();
+		        department.put("filter", "department");
+		        List<String> departmentList = new ArrayList<>();
+		        departmentList.add("All");
+		        departmentList.add("Engineering");
+		        departmentList.add("QA");
+		        departmentList.add("Finance");
+		        department.put("types", departmentList);
+		        department.put("label", "Department");
+
+		        List<Map<String, Object>> filterOptions = new ArrayList<>();
+		        filterOptions.add(chartType);
+		        filterOptions.add(department);
+		        map.put("filterOptions", filterOptions);
+		        
+		        widgetsValueList.add(map);
+
+			}
 		}
 		response.put("widgets", widgetsValueList);
 		return response;
