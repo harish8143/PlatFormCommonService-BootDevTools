@@ -895,7 +895,8 @@ public class ProjectServiceImpl implements ProjectService {
 		log.debug("Adding Resources to Project By Id : " + projectId);
 		try {
 			String userName = Utils.getUserName();
-
+			String userEmail = Utils.getUserIdFromContext();
+			List<ProjectRecentActivities> list = new ArrayList<ProjectRecentActivities>();
 			List<Resources> resourceData = resourcesRepository.findByProjectId(projectId);
 			List<String> existingResources = new ArrayList<String>();
 			for (Resources resource : resourceData) {
@@ -921,6 +922,20 @@ public class ProjectServiceImpl implements ProjectService {
 					log.debug("Resource " + resource + " already added to Project : " + projectId);
 				}
 
+			}
+			
+			if(!addedResources.isEmpty()) {
+				ProjectRecentActivities onboardUsers = new ProjectRecentActivities();
+				String message = "added the project resources";
+				onboardUsers.setProjectId(projectId);
+				onboardUsers.setActivity(message);
+				onboardUsers.setLastModifiedByEmail(userEmail);
+				onboardUsers.setLastModifiedUsername(userName);
+				onboardUsers.setLastModifiedTimestamp(getCurrentTime());
+				list.add(onboardUsers);
+			}		
+			for (ProjectRecentActivities projectRecentActivities : list) {
+				projectRecentActivitiesRepo.save(projectRecentActivities);
 			}
 
 			response.put(Constants.MESSAGE, Constants.RESOURCE_ADDED);
@@ -1061,6 +1076,10 @@ public class ProjectServiceImpl implements ProjectService {
 	public Map<String, Object> deleteResourcesByProjectAndResource(List<Resources> resources) {
 		// TODO Auto-generated method stub
 		Map<String, Object> response = new HashMap<>();
+		String userName = Utils.getUserName();
+		String userEmail = Utils.getUserIdFromContext();
+		List<ProjectRecentActivities> list = new ArrayList<ProjectRecentActivities>();
+		Long projectId = null;
 		for (Resources resource : resources) {
 			Optional<Projects> project = projectsRepository.findById(resource.getProjectId());
 			String owner = project.get().getOwner();
@@ -1068,10 +1087,24 @@ public class ProjectServiceImpl implements ProjectService {
 			if (res != null) {
 				resourcesRepository.deleteResourceByProjectId(resource.getProjectId(), resource.getResource());
 				tasksRepository.updateResourceByProjectId(resource.getProjectId(), resource.getResource(), owner);
+				projectId = resource.getProjectId();
 				response.put(Constants.MESSAGE, "Resource Deleted Successfully");
 			} else {
 				response.put(Constants.MESSAGE, "Resource not found");
 			}
+		}
+		if(projectId != null) {	
+			ProjectRecentActivities deleteResources = new ProjectRecentActivities();
+			String message = "deleted the project resources";
+			deleteResources.setProjectId(projectId);
+			deleteResources.setActivity(message);
+			deleteResources.setLastModifiedByEmail(userEmail);
+			deleteResources.setLastModifiedUsername(userName);
+			deleteResources.setLastModifiedTimestamp(getCurrentTime());
+			list.add(deleteResources);
+		}	
+		for (ProjectRecentActivities projectRecentActivities : list) {
+			projectRecentActivitiesRepo.save(projectRecentActivities);
 		}
 
 		return response;
