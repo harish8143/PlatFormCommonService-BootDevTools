@@ -1902,24 +1902,24 @@ ALTER TABLE ##SCHEMA_NAME##.rpa_groups
    
 --  Screen_generation and tenant_navigation tables creation 
     
-CREATE TABLE IF NOT EXISTS ##SCHEMA_NAME##.org_tenant
-(
-    id integer NOT NULL,
-    created_by character varying(255) COLLATE pg_catalog."default",
-    created_ts timestamp without time zone,
-    tenant_name character varying(255) COLLATE pg_catalog."default",
-    updated_by character varying(255) COLLATE pg_catalog."default",
-    updated_ts timestamp without time zone,
-    tenant_id character varying(255) COLLATE pg_catalog."default",
-    CONSTRAINT org_tenant_pkey PRIMARY KEY (id)
-)
-WITH (
-    OIDS = FALSE
-)
-TABLESPACE pg_default;
-
-ALTER TABLE ##SCHEMA_NAME##.org_tenant
-    OWNER to postgres;
+--CREATE TABLE IF NOT EXISTS ##SCHEMA_NAME##.org_tenant
+--(
+--    id integer NOT NULL,
+--    created_by character varying(255) COLLATE pg_catalog."default",
+--    created_ts timestamp without time zone,
+--    tenant_name character varying(255) COLLATE pg_catalog."default",
+--    updated_by character varying(255) COLLATE pg_catalog."default",
+--    updated_ts timestamp without time zone,
+--    tenant_id character varying(255) COLLATE pg_catalog."default",
+--    CONSTRAINT org_tenant_pkey PRIMARY KEY (id)
+--)
+--WITH (
+--    OIDS = FALSE
+--)
+--TABLESPACE pg_default;
+--
+--ALTER TABLE ##SCHEMA_NAME##.org_tenant
+--    OWNER to postgres;
     
   
     
@@ -1927,7 +1927,7 @@ ALTER TABLE ##SCHEMA_NAME##.org_tenant
 CREATE TABLE IF NOT EXISTS ##SCHEMA_NAME##."ScreenTable"
 (
     "Screen_ID" bigint NOT NULL,
-    "Screen_Name" character varying(100) COLLATE pg_catalog."default",
+    "Screen_Name" character varying(255) COLLATE pg_catalog."default",
     "Table_Name" character varying(100) COLLATE pg_catalog."default",
     "Allow_Insert" boolean,
     "Allow_Edit" boolean,
