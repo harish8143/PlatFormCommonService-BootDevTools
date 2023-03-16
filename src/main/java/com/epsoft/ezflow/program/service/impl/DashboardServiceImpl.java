@@ -44,6 +44,7 @@ import com.epsoft.ezflow.program.config.ResponseCode;
 import com.epsoft.ezflow.program.config.TimezoneConverter;
 import com.epsoft.ezflow.program.exception.Constants;
 import com.epsoft.ezflow.program.exception.ProgramErrorCodes;
+import com.epsoft.ezflow.program.model.Category;
 import com.epsoft.ezflow.program.model.DashboardList;
 import com.epsoft.ezflow.program.model.DashboardMetrics;
 import com.epsoft.ezflow.program.model.DashboardMetricsWidgets;
@@ -67,6 +68,7 @@ import com.epsoft.ezflow.program.repository.ProjectsRepository;
 import com.epsoft.ezflow.program.repository.ResourcesRepository;
 import com.epsoft.ezflow.program.repository.TaskHistoryRepo;
 import com.epsoft.ezflow.program.repository.TasksRepository;
+import com.epsoft.ezflow.program.repository.UserCategoryRepo;
 import com.epsoft.ezflow.program.service.DashboardService;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -126,6 +128,9 @@ public class DashboardServiceImpl implements DashboardService {
 	
 	@Autowired
 	DashboardMetricsWidgetsRepo dashboardMetricsWidgetsRepo;
+	
+	@Autowired
+	UserCategoryRepo userCategoryRepo;
 
 	List<Projects> projects;
 	
@@ -1280,7 +1285,7 @@ public class DashboardServiceImpl implements DashboardService {
 					
 					JSONObject sampleDataJson = new JSONObject(sampleData);
 					
-					map.put("SampleData", sampleDataJson);
+					map.put("widgetData", sampleDataJson);
 			        
 			        HashMap<String, Object> chartOptions = new HashMap<>();
 			        HashMap<String, Object> plugins = new HashMap<>();
@@ -1293,6 +1298,8 @@ public class DashboardServiceImpl implements DashboardService {
 			        
 			        Map<String, Object> chartType = new HashMap<>();
 			        chartType.put("filter", "widget");
+			        chartType.put("name", "widget_type");
+			        chartType.put("fieldType", "dropdown");
 			        List<String> chartTypesList = new ArrayList<>();
 			        chartTypesList.add("bar");
 			        chartTypesList.add("pie");
@@ -1302,6 +1309,8 @@ public class DashboardServiceImpl implements DashboardService {
 
 			        Map<String, Object> department = new HashMap<>();
 			        department.put("filter", "department");
+			        department.put("name", "department");
+			        department.put("fieldType", "dropdown");	
 			        List<String> departmentList = new ArrayList<>();
 			        departmentList.add("Engineering");
 			        departmentList.add("QA");
@@ -1356,8 +1365,7 @@ public class DashboardServiceImpl implements DashboardService {
 					    jsonObject.put("botId", botId);
 					    jsonObject.put("average", average);
 					    jsonObject.put("botName", dashboardMetricsWidgetsRepo.findBotNameByBotId(botId));
-					    System.out.println(jsonObject);
-					  
+					   
 					    list.add(jsonObject);
 					}	
 					Comparator<Object> comparator = new Comparator<Object>() {
@@ -1402,7 +1410,7 @@ public class DashboardServiceImpl implements DashboardService {
 					
 					sampleData.put("datasets", datasets);
 					JSONObject sampleDataJson = new JSONObject(sampleData);
-					map.put("SampleData", sampleDataJson);
+					map.put("widgetData", sampleDataJson);
 			        
 			        HashMap<String, Object> chartOptions = new HashMap<>();
 			        HashMap<String, Object> plugins = new HashMap<>();
@@ -1415,6 +1423,8 @@ public class DashboardServiceImpl implements DashboardService {
 			        
 			        Map<String, Object> chartType = new HashMap<>();
 			        chartType.put("filter", "widget");
+			        chartType.put("name", "widget_type");
+			        chartType.put("fieldType", "dropdown");
 			        List<String> chartTypesList = new ArrayList<>();
 			        chartTypesList.add("bar");
 			        chartTypesList.add("pie");
@@ -1424,6 +1434,8 @@ public class DashboardServiceImpl implements DashboardService {
 
 			        Map<String, Object> department = new HashMap<>();
 			        department.put("filter", "department");
+			        department.put("name", "department");
+			        department.put("fieldType", "dropdown");
 			        List<String> departmentList = new ArrayList<>();
 			        departmentList.add("All");
 			        departmentList.add("Engineering");
@@ -1440,50 +1452,32 @@ public class DashboardServiceImpl implements DashboardService {
 			        dashboardWidgetsValueList.add(map);
 				}
 				if (eachDashboardWidgets.getName().equals("Total Number of Resources department wise")) {
-					HashMap<String, Object> map = new HashMap<>();
 					HashMap<String, Object> sampleData = new HashMap<>();
-					List<Integer> botStatus = bpmnProcessInfoRepo.fetchBotsStatusCount();
-					Integer botStatusCount = botStatus.size();
-				    List<Integer> botSuccess = bpmnProcessInfoRepo.fetchBotsSuccessCount();
-				    Integer successBotCount = botSuccess.size();
-				    List<Integer> botFailure = bpmnProcessInfoRepo.fetchBotsFailureCount();
-				    Integer failureBotsCount = botFailure.size();
-				    List<Integer> botNew = bpmnProcessInfoRepo.fetchBotsNewCount();
-				    Integer newBotsCount = botNew.size();
-				    List<Integer> botStopped = bpmnProcessInfoRepo.fetchBotsStoppedCount();
-				    Integer stoppedBotsCount = botStopped.size();
-				    List<Integer> botKilled = bpmnProcessInfoRepo.fetchBotsKilledCount();
-				    Integer killedBotsCount = botKilled.size();
-				    List<Integer> botRunning = bpmnProcessInfoRepo.fetchBotsKilledCount();
-				    Integer runningBotsCount = botRunning.size();
-				    
-				    map.put("id", eachDashboardWidgets.getId());
-					map.put("name", eachDashboardWidgets.getName());
-					map.put("description", eachDashboardWidgets.getDescription());
-					map.put("widget_type", eachDashboardWidgets.getWidgetType());
-					map.put("department","All");
-				    
-					ArrayList<String> labels = new ArrayList<>();
-					labels.add("Success");
-					labels.add("Failure");
-					labels.add("New");
-					labels.add("Stopped");
-					labels.add("Killed");
-					labels.add("Running");
-					sampleData.put("labels", labels);
+					HashMap<String, Object> map = new HashMap<>();	
 					
+				    map.put("id", eachDashboardWidgets.getId());		
+					map.put("name",eachDashboardWidgets.getName());
+					map.put("description", eachDashboardWidgets.getDescription());
+					map.put("widget_type",eachDashboardWidgets.getWidgetType());
+					map.put("department","All");
+					
+					List<Category> departmentDataList = categoryRepo.fetchIdAndNameOfCategory();
+					
+					ArrayList<String> labels = new ArrayList<>();
 					ArrayList<HashMap<String, Object>> datasets = new ArrayList<>();
 					HashMap<String, Object> dataset = new HashMap<>();
+					
 					ArrayList<Integer> data = new ArrayList<>();
-					
-					
-					data.add(successBotCount);
-					data.add(failureBotsCount);
-					data.add(newBotsCount);
-					data.add(stoppedBotsCount);
-					data.add(killedBotsCount);
-					data.add(runningBotsCount);
+					for (Category eachCategory : departmentDataList) {
+						String categoryName = eachCategory.getCategoryName();
+						Long categoryId = eachCategory.getCategoryId();
+						labels.add(categoryName);
+						Integer resourcesCount =userCategoryRepo.findCountOfResourcesBasedOnDepart(categoryId);
+						data.add(resourcesCount);
+					}
+					sampleData.put("labels", labels);
 					dataset.put("data", data);
+
 					ArrayList<String> backgroundColor = new ArrayList<>();
 					backgroundColor.add("#FF6384");
 					backgroundColor.add("#36A2EB");
@@ -1498,8 +1492,7 @@ public class DashboardServiceImpl implements DashboardService {
 					sampleData.put("datasets", datasets);
 					
 					JSONObject sampleDataJson = new JSONObject(sampleData);
-					
-					map.put("SampleData", sampleDataJson);
+					map.put("widgetData", sampleDataJson);
 			        
 			        HashMap<String, Object> chartOptions = new HashMap<>();
 			        HashMap<String, Object> plugins = new HashMap<>();
@@ -1512,6 +1505,8 @@ public class DashboardServiceImpl implements DashboardService {
 			        
 			        Map<String, Object> chartType = new HashMap<>();
 			        chartType.put("filter", "widget");
+			        chartType.put("name", "widget_type");
+			        chartType.put("fieldType", "dropdown");
 			        List<String> chartTypesList = new ArrayList<>();
 			        chartTypesList.add("bar");
 			        chartTypesList.add("pie");
@@ -1521,6 +1516,8 @@ public class DashboardServiceImpl implements DashboardService {
 
 			        Map<String, Object> department = new HashMap<>();
 			        department.put("filter", "department");
+			        department.put("name", "department");
+			        department.put("fieldType", "dropdown");
 			        List<String> departmentList = new ArrayList<>();
 			        departmentList.add("Engineering");
 			        departmentList.add("QA");
@@ -1575,7 +1572,6 @@ public class DashboardServiceImpl implements DashboardService {
 					    jsonObject.put("botId", botId);
 					    jsonObject.put("average", average);
 					    jsonObject.put("botName", dashboardMetricsWidgetsRepo.findBotNameByBotId(botId));
-					    System.out.println(jsonObject);
 					  
 					    list.add(jsonObject);
 					}	
@@ -1621,7 +1617,7 @@ public class DashboardServiceImpl implements DashboardService {
 					
 					sampleData.put("datasets", datasets);
 					JSONObject sampleDataJson = new JSONObject(sampleData);
-					map.put("SampleData", sampleDataJson);
+					map.put("widgetData", sampleDataJson);
 			        
 			        HashMap<String, Object> chartOptions = new HashMap<>();
 			        HashMap<String, Object> plugins = new HashMap<>();
@@ -1634,6 +1630,8 @@ public class DashboardServiceImpl implements DashboardService {
 			        
 			        Map<String, Object> chartType = new HashMap<>();
 			        chartType.put("filter", "widget");
+			        chartType.put("name", "widget_type");
+			        chartType.put("fieldType", "dropdown");
 			        List<String> chartTypesList = new ArrayList<>();
 			        chartTypesList.add("bar");
 			        chartTypesList.add("pie");
@@ -1643,6 +1641,8 @@ public class DashboardServiceImpl implements DashboardService {
 
 			        Map<String, Object> department = new HashMap<>();
 			        department.put("filter", "department");
+			        department.put("name", "department");
+			        department.put("fieldType", "dropdown");
 			        List<String> departmentList = new ArrayList<>();
 			        departmentList.add("All");
 			        departmentList.add("Engineering");
@@ -1786,8 +1786,7 @@ public class DashboardServiceImpl implements DashboardService {
 				map.put("name",eachwidget.getName());
 				map.put("widget_type",eachwidget.getWidgetType());
 				map.put("department","All");
-//				map.put("widgetAdded", "True");
-//				map.put("edit","false");
+
 				
 				ArrayList<String> labels = new ArrayList<>();
 				labels.add("Success");
@@ -1824,7 +1823,7 @@ public class DashboardServiceImpl implements DashboardService {
 				sampleData.put("datasets", datasets);
 				
 				JSONObject sampleDataJson = new JSONObject(sampleData);
-				map.put("SampleData", sampleDataJson);
+				map.put("widgetData", sampleDataJson);
 		        
 		        HashMap<String, Object> chartOptions = new HashMap<>();
 		        HashMap<String, Object> plugins = new HashMap<>();
@@ -1837,6 +1836,8 @@ public class DashboardServiceImpl implements DashboardService {
 		        
 		        Map<String, Object> chartType = new HashMap<>();
 		        chartType.put("filter", "widget");
+		        chartType.put("name", "widget_type");
+		        chartType.put("fieldType", "dropdown");
 		        List<String> chartTypesList = new ArrayList<>();
 		        chartTypesList.add("bar");
 		        chartTypesList.add("pie");
@@ -1846,6 +1847,8 @@ public class DashboardServiceImpl implements DashboardService {
 
 		        Map<String, Object> department = new HashMap<>();
 		        department.put("filter", "department");
+		        department.put("name", "department");
+		        department.put("fieldType", "dropdown");
 		        List<String> departmentList = new ArrayList<>();
 		        departmentList.add("Engineering");
 		        departmentList.add("QA");
@@ -1900,8 +1903,7 @@ public class DashboardServiceImpl implements DashboardService {
 				    jsonObject.put("botId", botId);
 				    jsonObject.put("average", average);
 				    jsonObject.put("botName", dashboardMetricsWidgetsRepo.findBotNameByBotId(botId));
-				    System.out.println(jsonObject);
-				  
+				    
 				    list.add(jsonObject);
 				}	
 				Comparator<Object> comparator = new Comparator<Object>() {
@@ -1946,7 +1948,7 @@ public class DashboardServiceImpl implements DashboardService {
 				
 				sampleData.put("datasets", datasets);
 				JSONObject sampleDataJson = new JSONObject(sampleData);
-				map.put("SampleData", sampleDataJson);
+				map.put("widgetData", sampleDataJson);
 		        
 		        HashMap<String, Object> chartOptions = new HashMap<>();
 		        HashMap<String, Object> plugins = new HashMap<>();
@@ -1959,6 +1961,8 @@ public class DashboardServiceImpl implements DashboardService {
 		        
 		        Map<String, Object> chartType = new HashMap<>();
 		        chartType.put("filter", "widget");
+		        chartType.put("name", "widget_type");
+		        chartType.put("fieldType", "dropdown");
 		        List<String> chartTypesList = new ArrayList<>();
 		        chartTypesList.add("bar");
 		        chartTypesList.add("pie");
@@ -1968,6 +1972,8 @@ public class DashboardServiceImpl implements DashboardService {
 
 		        Map<String, Object> department = new HashMap<>();
 		        department.put("filter", "department");
+		        department.put("name", "department");
+		        department.put("fieldType", "dropdown");
 		        List<String> departmentList = new ArrayList<>();
 		        departmentList.add("All");
 		        departmentList.add("Engineering");
@@ -1986,51 +1992,33 @@ public class DashboardServiceImpl implements DashboardService {
 			}
 			
 			if(eachwidget.getName().equals("Total Number of Resources department wise")) {
+				
 				HashMap<String, Object> sampleData = new HashMap<>();
 				HashMap<String, Object> map = new HashMap<>();	
-				List<Integer> botStatus = bpmnProcessInfoRepo.fetchBotsStatusCount();
-				Integer botStatusCount = botStatus.size();
-			    List<Integer> botSuccess = bpmnProcessInfoRepo.fetchBotsSuccessCount();
-			    Integer successBotCount = botSuccess.size();
-			    List<Integer> botFailure = bpmnProcessInfoRepo.fetchBotsFailureCount();
-			    Integer failureBotsCount = botFailure.size();
-			    List<Integer> botNew = bpmnProcessInfoRepo.fetchBotsNewCount();
-			    Integer newBotsCount = botNew.size();
-			    List<Integer> botStopped = bpmnProcessInfoRepo.fetchBotsStoppedCount();
-			    Integer stoppedBotsCount = botStopped.size();
-			    List<Integer> botKilled = bpmnProcessInfoRepo.fetchBotsKilledCount();
-			    Integer killedBotsCount = botKilled.size();
-			    List<Integer> botRunning = bpmnProcessInfoRepo.fetchBotsKilledCount();
-			    Integer runningBotsCount = botRunning.size();
+				
 			    map.put("id", eachwidget.getId());
 				map.put("childId",eachwidget.getChildId());			
 				map.put("name",eachwidget.getName());
 				map.put("widget_type",eachwidget.getWidgetType());
 				map.put("department","All");
-//				map.put("widgetAdded", "True");
-//				map.put("edit","false");
+				
+				List<Category> departmentDataList = categoryRepo.fetchIdAndNameOfCategory();
 				
 				ArrayList<String> labels = new ArrayList<>();
-				labels.add("Success");
-				labels.add("Failure");
-				labels.add("New");
-				labels.add("Stopped");
-				labels.add("Killed");
-				labels.add("Running");
-				sampleData.put("labels", labels);
-				
 				ArrayList<HashMap<String, Object>> datasets = new ArrayList<>();
 				HashMap<String, Object> dataset = new HashMap<>();
+				
 				ArrayList<Integer> data = new ArrayList<>();
-				
-				
-				data.add(successBotCount);
-				data.add(failureBotsCount);
-				data.add(newBotsCount);
-				data.add(stoppedBotsCount);
-				data.add(killedBotsCount);
-				data.add(runningBotsCount);
+				for (Category eachCategory : departmentDataList) {
+					String categoryName = eachCategory.getCategoryName();
+					Long categoryId = eachCategory.getCategoryId();
+					labels.add(categoryName);
+					Integer resourcesCount =userCategoryRepo.findCountOfResourcesBasedOnDepart(categoryId);
+					data.add(resourcesCount);
+				}
+				sampleData.put("labels", labels);
 				dataset.put("data", data);
+
 				ArrayList<String> backgroundColor = new ArrayList<>();
 				backgroundColor.add("#FF6384");
 				backgroundColor.add("#36A2EB");
@@ -2045,8 +2033,7 @@ public class DashboardServiceImpl implements DashboardService {
 				sampleData.put("datasets", datasets);
 				
 				JSONObject sampleDataJson = new JSONObject(sampleData);
-				System.out.println(sampleDataJson.toString());
-				map.put("SampleData", sampleDataJson);
+				map.put("widgetData", sampleDataJson);
 		        
 		        HashMap<String, Object> chartOptions = new HashMap<>();
 		        HashMap<String, Object> plugins = new HashMap<>();
@@ -2059,6 +2046,8 @@ public class DashboardServiceImpl implements DashboardService {
 		        
 		        Map<String, Object> chartType = new HashMap<>();
 		        chartType.put("filter", "widget");
+		        chartType.put("name", "widget_type");
+		        chartType.put("fieldType", "dropdown");
 		        List<String> chartTypesList = new ArrayList<>();
 		        chartTypesList.add("bar");
 		        chartTypesList.add("pie");
@@ -2068,6 +2057,8 @@ public class DashboardServiceImpl implements DashboardService {
 
 		        Map<String, Object> department = new HashMap<>();
 		        department.put("filter", "department");
+		        department.put("name", "department");
+		        department.put("fieldType", "dropdown");
 		        List<String> departmentList = new ArrayList<>();
 		        departmentList.add("Engineering");
 		        departmentList.add("QA");
@@ -2080,6 +2071,7 @@ public class DashboardServiceImpl implements DashboardService {
 		        filterOptions.add(department); 
 		        map.put("filterOptions", filterOptions);
 		        widgetsValueList.add(map);
+
 			}
 			if(eachwidget.getName().equals("Upcoming Executions")) {
 				HashMap<String, Object> map = new HashMap<>();
@@ -2168,7 +2160,7 @@ public class DashboardServiceImpl implements DashboardService {
 				
 				sampleData.put("datasets", datasets);
 				JSONObject sampleDataJson = new JSONObject(sampleData);
-				map.put("SampleData", sampleDataJson);
+				map.put("widgetData", sampleDataJson);
 		        
 		        HashMap<String, Object> chartOptions = new HashMap<>();
 		        HashMap<String, Object> plugins = new HashMap<>();
@@ -2181,6 +2173,8 @@ public class DashboardServiceImpl implements DashboardService {
 		        
 		        Map<String, Object> chartType = new HashMap<>();
 		        chartType.put("filter", "widget");
+		        chartType.put("name", "widget_type");
+		        chartType.put("fieldType", "dropdown");
 		        List<String> chartTypesList = new ArrayList<>();
 		        chartTypesList.add("bar");
 		        chartTypesList.add("pie");
@@ -2190,6 +2184,8 @@ public class DashboardServiceImpl implements DashboardService {
 
 		        Map<String, Object> department = new HashMap<>();
 		        department.put("filter", "department");
+		        department.put("name", "department");
+		        department.put("fieldType", "dropdown");
 		        List<String> departmentList = new ArrayList<>();
 		        departmentList.add("All");
 		        departmentList.add("Engineering");
