@@ -2288,4 +2288,31 @@ public class DashboardServiceImpl implements DashboardService {
 		return response;
 	}
 
+	@Override
+	public Map<String, Object> updateEachDashboardMetricsOrWidgets(List<DashboardMetricsWidgets> dashboardMetricsWidgets, String timezone) throws Exception {
+		Map<String, Object> response = new HashMap<>();
+		List<Object> myList = new ArrayList<Object>();
+		for(DashboardMetricsWidgets eachDashboardMetricsWidgets: dashboardMetricsWidgets) {
+			Optional<DashboardMetricsWidgets> dashboardMetricWidget = dashboardMetricsWidgetsRepo.findById(eachDashboardMetricsWidgets.getId());
+			if(dashboardMetricWidget.isPresent()) {
+				DashboardMetricsWidgets newDashboardMetricWidget = dashboardMetricWidget.get();
+				newDashboardMetricWidget.setScreenId(eachDashboardMetricsWidgets.getScreenId());
+				newDashboardMetricWidget.setType(eachDashboardMetricsWidgets.getType());
+				newDashboardMetricWidget.setChildId(eachDashboardMetricsWidgets.getChildId());
+				newDashboardMetricWidget.setWidgetType(eachDashboardMetricsWidgets.getWidgetType());
+				newDashboardMetricWidget.setName(eachDashboardMetricsWidgets.getName());
+				newDashboardMetricWidget.setLastModifiedTimestamp(getCurrentTime());
+				dashboardMetricsWidgetsRepo.save(newDashboardMetricWidget);
+				
+				newDashboardMetricWidget.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(newDashboardMetricWidget.getCreatedTimestamp(), timezone));
+				newDashboardMetricWidget.setLastModifiedTimestamp(TimezoneConverter.getLocalDateTime(newDashboardMetricWidget.getLastModifiedTimestamp(), timezone));
+				
+				myList.add(newDashboardMetricWidget);
+			}
+		}
+		response.put(Constants.MESSAGE, "Dashboard Metrics or Widgets Updated Successfully");
+		response.put("code", ResponseCode.SUCCESS.getCode());
+		return response;
+	}
+
 }
