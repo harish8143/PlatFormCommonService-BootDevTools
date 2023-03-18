@@ -45,5 +45,17 @@ public interface DashboardMetricsWidgetsRepo extends JpaRepository<DashboardMetr
 	@Query(value = "select bot_name from public.rpa_meta_bot_master where bot_id = ?1", nativeQuery = true)
 	public Object findBotNameByBotId(int botId);
 	
+	@Query(value = "select process_id from so_config_process_scheduler where schedular_action_status = 'Running' GROUP BY process_id",nativeQuery = true)
+	public List<Integer> fetchListofRunningProcessOf();
+
+	@Query(value = "select process_id from so_config_process_scheduler where schedular_action_status = 'Running' and process_id =?1",nativeQuery = true)
+	public Integer fetchProcessId(Integer eachInt);
+
+	@Query(value = "select process_name from so_config_process_scheduler where schedular_action_status = 'Running' and process_id =?1",nativeQuery = true)
+	public String fetchProcessName(Integer eachInt);
+
+	@Query(value = "select next_run_time from so_config_process_scheduler where schedular_action_status = 'Running' and process_id =?1",nativeQuery = true)
+	public String fetchNextRunTime(Integer eachInt);
+
 
 }
