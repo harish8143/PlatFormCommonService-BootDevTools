@@ -20,6 +20,9 @@ public class DashboardWidgets {
 
 	@Column(name = "description")
 	private String description;
+	
+	@Column(name = "widget_type")
+	private String widgetType;
 
 	public Long getId() {
 		return id;
@@ -45,16 +48,26 @@ public class DashboardWidgets {
 		this.description = description;
 	}
 
-	@Override
-	public String toString() {
-		return "DashboardWidgets [id=" + id + ", name=" + name + ", description=" + description + "]";
+	public String getWidgetType() {
+		return widgetType;
 	}
 
-	public DashboardWidgets(Long id, String name, String description) {
+	public void setWidgetType(String widgetType) {
+		this.widgetType = widgetType;
+	}
+
+	@Override
+	public String toString() {
+		return "DashboardWidgets [id=" + id + ", name=" + name + ", description=" + description + ", widgetType="
+				+ widgetType + "]";
+	}
+
+	public DashboardWidgets(Long id, String name, String description, String widgetType) {
 		super();
 		this.id = id;
 		this.name = name;
 		this.description = description;
+		this.widgetType = widgetType;
 	}
 
 	public DashboardWidgets() {

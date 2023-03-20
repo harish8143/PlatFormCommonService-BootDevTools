@@ -1902,24 +1902,24 @@ ALTER TABLE ##SCHEMA_NAME##.rpa_groups
    
 --  Screen_generation and tenant_navigation tables creation 
     
-CREATE TABLE IF NOT EXISTS ##SCHEMA_NAME##.org_tenant
-(
-    id integer NOT NULL,
-    created_by character varying(255) COLLATE pg_catalog."default",
-    created_ts timestamp without time zone,
-    tenant_name character varying(255) COLLATE pg_catalog."default",
-    updated_by character varying(255) COLLATE pg_catalog."default",
-    updated_ts timestamp without time zone,
-    tenant_id character varying(255) COLLATE pg_catalog."default",
-    CONSTRAINT org_tenant_pkey PRIMARY KEY (id)
-)
-WITH (
-    OIDS = FALSE
-)
-TABLESPACE pg_default;
-
-ALTER TABLE ##SCHEMA_NAME##.org_tenant
-    OWNER to postgres;
+--CREATE TABLE IF NOT EXISTS ##SCHEMA_NAME##.org_tenant
+--(
+--    id integer NOT NULL,
+--    created_by character varying(255) COLLATE pg_catalog."default",
+--    created_ts timestamp without time zone,
+--    tenant_name character varying(255) COLLATE pg_catalog."default",
+--    updated_by character varying(255) COLLATE pg_catalog."default",
+--    updated_ts timestamp without time zone,
+--    tenant_id character varying(255) COLLATE pg_catalog."default",
+--    CONSTRAINT org_tenant_pkey PRIMARY KEY (id)
+--)
+--WITH (
+--    OIDS = FALSE
+--)
+--TABLESPACE pg_default;
+--
+--ALTER TABLE ##SCHEMA_NAME##.org_tenant
+--    OWNER to postgres;
     
   
     
@@ -1927,7 +1927,7 @@ ALTER TABLE ##SCHEMA_NAME##.org_tenant
 CREATE TABLE IF NOT EXISTS ##SCHEMA_NAME##."ScreenTable"
 (
     "Screen_ID" bigint NOT NULL,
-    "Screen_Name" character varying(100) COLLATE pg_catalog."default",
+    "Screen_Name" character varying(255) COLLATE pg_catalog."default",
     "Table_Name" character varying(100) COLLATE pg_catalog."default",
     "Allow_Insert" boolean,
     "Allow_Edit" boolean,
@@ -2015,7 +2015,76 @@ TABLESPACE pg_default;
 
 ALTER TABLE ##SCHEMA_NAME##.project_documents_master
     OWNER to postgres;
- 
+    
+    
+--chat message
+CREATE TABLE IF NOT EXISTS ##SCHEMA_NAME##.chat_message
+(
+    id bigint NOT NULL,
+    message character varying COLLATE pg_catalog."default",
+    project_id integer,
+    user_id character varying COLLATE pg_catalog."default",
+    rm_id integer,
+    created_timestamp timestamp without time zone,
+    first_name character varying COLLATE pg_catalog."default",
+    last_name character varying COLLATE pg_catalog."default",
+    reply_message character varying COLLATE pg_catalog."default",
+    pinned_message boolean,
+    CONSTRAINT chat_message_pkey PRIMARY KEY (id)
+)
+WITH (
+    OIDS = FALSE
+)
+TABLESPACE pg_default;
+
+ALTER TABLE ##SCHEMA_NAME##.chat_message
+    OWNER to postgres;
+    
+    
+-- dashboard-list
+CREATE TABLE IF NOT EXISTS ##SCHEMA_NAME##.dashboard_list
+(
+    id bigint NOT NULL,
+    dashboard_name character varying(255) COLLATE pg_catalog."default",
+    created_by character varying(255) COLLATE pg_catalog."default",
+    created_timestamp timestamp without time zone,
+    last_modified_timestamp timestamp without time zone,
+    default_dashboard boolean,
+    first_name character varying(255) COLLATE pg_catalog."default",
+    last_name character varying(255) COLLATE pg_catalog."default",
+    CONSTRAINT dashboard_list_pkey PRIMARY KEY (id)
+)
+WITH (
+    OIDS = FALSE
+)
+TABLESPACE pg_default;
+
+ALTER TABLE ##SCHEMA_NAME##.dashboard_list
+    OWNER to postgres;
+	
+	
+    
+-- dashboard-metrics-widgets
+CREATE TABLE IF NOT EXISTS ##SCHEMA_NAME##.dashboard_metrics_widgets
+(
+    id bigint NOT NULL,
+    screen_id bigint,
+    type character varying COLLATE pg_catalog."default",
+    child_id bigint,
+    widget_type character varying COLLATE pg_catalog."default",
+    created_timestamp timestamp without time zone,
+    last_modified_timestamp timestamp without time zone,
+    name character varying COLLATE pg_catalog."default",
+    CONSTRAINT dashboard_metrics_widgets_pkey PRIMARY KEY (id)
+)
+WITH (
+    OIDS = FALSE
+)
+TABLESPACE pg_default;
+
+ALTER TABLE ##SCHEMA_NAME##.dashboard_metrics_widgets
+    OWNER to postgres;
+
 
 /*INSERT INTO ##SCHEMA_NAME##.rpa_config_environment(
 	 active_status, active_timestamp, agent_path, comments, connection_type, created_timestamp, deploy_status, environment_name, environment_type, host_address,  password, port_number, username,tenant_id, created_by, modified_by, modified_timestamp, category_id)

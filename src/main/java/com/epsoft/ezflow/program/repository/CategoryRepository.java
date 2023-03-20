@@ -38,4 +38,7 @@ public interface CategoryRepository extends JpaRepository<Category, Long> {
 	@Query(nativeQuery = true, value = "SELECT category_name FROM category where category_id = ?1 ")
 	String findCategoryNameByDeptId(Long categoryId);
 
+	@Query(value = "select * from category",nativeQuery = true)
+	List<Category> fetchIdAndNameOfCategory();
+
 }
