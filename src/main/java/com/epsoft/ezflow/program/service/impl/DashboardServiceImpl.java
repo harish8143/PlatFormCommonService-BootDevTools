@@ -1,5 +1,6 @@
 package com.epsoft.ezflow.program.service.impl;
 
+import java.math.BigInteger;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.LocalDateTime;
@@ -1228,51 +1229,30 @@ public class DashboardServiceImpl implements DashboardService {
 				if (eachDashboardWidgets.getName().equals("Bot Execution Status")) {
 					HashMap<String, Object> map = new HashMap<>();
 					HashMap<String, Object> sampleData = new HashMap<>();
-					List<Integer> botStatus = bpmnProcessInfoRepo.fetchBotsStatusCount();
-					Integer botStatusCount = botStatus.size();
-				    List<Integer> botSuccess = bpmnProcessInfoRepo.fetchBotsSuccessCount();
-				    Integer successBotCount = botSuccess.size();
-				    List<Integer> botFailure = bpmnProcessInfoRepo.fetchBotsFailureCount();
-				    Integer failureBotsCount = botFailure.size();
-				    List<Integer> botNew = bpmnProcessInfoRepo.fetchBotsNewCount();
-				    Integer newBotsCount = botNew.size();
-				    List<Integer> botStopped = bpmnProcessInfoRepo.fetchBotsStoppedCount();
-				    Integer stoppedBotsCount = botStopped.size();
-				    List<Integer> botKilled = bpmnProcessInfoRepo.fetchBotsKilledCount();
-				    Integer killedBotsCount = botKilled.size();
-				    List<Integer> botRunning = bpmnProcessInfoRepo.fetchBotsKilledCount();
-				    Integer runningBotsCount = botRunning.size();
-				    
+					
 				    map.put("id", eachDashboardWidgets.getId());
 					map.put("name", eachDashboardWidgets.getName());
 					map.put("description", eachDashboardWidgets.getDescription());
 					map.put("widget_type", eachDashboardWidgets.getWidgetType());
 					map.put("department","All");
 				    
-					ArrayList<String> labels = new ArrayList<>();
-					labels.add("Success");
-					labels.add("Failure");
-					labels.add("New");
-					labels.add("Stopped");
-					labels.add("Killed");
-					labels.add("Running");
-					sampleData.put("labels", labels);
+					List<Map<String, Object>> botStatusCounts = bpmnProcessInfoRepo.fetchStatusAndCountBots();
 					
+					ArrayList<String> labels = new ArrayList<>();
 					ArrayList<HashMap<String, Object>> datasets = new ArrayList<>();
 					HashMap<String, Object> dataset = new HashMap<>();
-					ArrayList<Integer> data = new ArrayList<>();
+					ArrayList<BigInteger> data = new ArrayList<>();
 					
-					
-					data.add(successBotCount);
-					data.add(failureBotsCount);
-					data.add(newBotsCount);
-					data.add(stoppedBotsCount);
-					data.add(killedBotsCount);
-					data.add(runningBotsCount);
+					for (Map<String, Object> eachBotStatusCount : botStatusCounts) {
+				    	String botStatus = (String) eachBotStatusCount.get("bot_status");
+				        BigInteger botCount = (BigInteger) eachBotStatusCount.get("bot_count");
+				    	labels.add(botStatus);
+				    	data.add(botCount);    	
+					}
+					sampleData.put("labels", labels);
 					dataset.put("data", data);
 					datasets.add(dataset);
 					sampleData.put("datasets", datasets);
-					
 					JSONObject sampleDataJson = new JSONObject(sampleData);
 					
 					map.put("widgetData", sampleDataJson);
@@ -1607,56 +1587,37 @@ public class DashboardServiceImpl implements DashboardService {
 		for(DashboardMetricsWidgets eachwidget:listOfWidgets) {	
 			if(eachwidget.getName().equals("Bot Execution Status")) {
 				HashMap<String, Object> sampleData = new HashMap<>();
-				HashMap<String, Object> map = new HashMap<>();	
-				List<Integer> botStatus = bpmnProcessInfoRepo.fetchBotsStatusCount();
-				Integer botStatusCount = botStatus.size();
-			    List<Integer> botSuccess = bpmnProcessInfoRepo.fetchBotsSuccessCount();
-			    Integer successBotCount = botSuccess.size();
-			    List<Integer> botFailure = bpmnProcessInfoRepo.fetchBotsFailureCount();
-			    Integer failureBotsCount = botFailure.size();
-			    List<Integer> botNew = bpmnProcessInfoRepo.fetchBotsNewCount();
-			    Integer newBotsCount = botNew.size();
-			    List<Integer> botStopped = bpmnProcessInfoRepo.fetchBotsStoppedCount();
-			    Integer stoppedBotsCount = botStopped.size();
-			    List<Integer> botKilled = bpmnProcessInfoRepo.fetchBotsKilledCount();
-			    Integer killedBotsCount = botKilled.size();
-			    List<Integer> botRunning = bpmnProcessInfoRepo.fetchBotsKilledCount();
-			    Integer runningBotsCount = botRunning.size();
-			    map.put("id", eachwidget.getId());
+				HashMap<String, Object> map = new HashMap<>();
+				
+				map.put("id", eachwidget.getId());
 				map.put("childId",eachwidget.getChildId());			
 				map.put("name",eachwidget.getName());
 				map.put("widget_type",eachwidget.getWidgetType());
 				map.put("department","All");
-
+			    
+				List<Map<String, Object>> botStatusCounts = bpmnProcessInfoRepo.fetchStatusAndCountBots();
 				
 				ArrayList<String> labels = new ArrayList<>();
-				labels.add("Success");
-				labels.add("Failure");
-				labels.add("New");
-				labels.add("Stopped");
-				labels.add("Killed");
-				labels.add("Running");
-				sampleData.put("labels", labels);
-				
 				ArrayList<HashMap<String, Object>> datasets = new ArrayList<>();
 				HashMap<String, Object> dataset = new HashMap<>();
-				ArrayList<Integer> data = new ArrayList<>();
+				ArrayList<BigInteger> data = new ArrayList<>();
 				
-				
-				data.add(successBotCount);
-				data.add(failureBotsCount);
-				data.add(newBotsCount);
-				data.add(stoppedBotsCount);
-				data.add(killedBotsCount);
-				data.add(runningBotsCount);
+				for (Map<String, Object> eachBotStatusCount : botStatusCounts) {
+			    	String botStatus = (String) eachBotStatusCount.get("bot_status");
+			        BigInteger botCount = (BigInteger) eachBotStatusCount.get("bot_count");
+			    	labels.add(botStatus);
+			    	data.add(botCount);    	
+				}
+				sampleData.put("labels", labels);
 				dataset.put("data", data);
 				datasets.add(dataset);
 				sampleData.put("datasets", datasets);
-				
 				JSONObject sampleDataJson = new JSONObject(sampleData);
+				
 				map.put("widgetData", sampleDataJson);
-		        
-		        HashMap<String, Object> chartOptions = new HashMap<>();
+
+				
+				HashMap<String, Object> chartOptions = new HashMap<>();
 		        HashMap<String, Object> plugins = new HashMap<>();
 		        HashMap<String, Object> legend = new HashMap<>();
 		        legend.put("position", "bottom");
