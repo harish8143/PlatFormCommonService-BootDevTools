@@ -46,14 +46,14 @@ public class ChatServiceImpl implements ChatServcie {
 				response.put(Constants.MESSAGE, Constants.CHAT_MESSAGE);
 			} else {
 				if (chatMessage.isPinnedMessage()) {
-					chatRepository.updatePinnedMessage();
+					chatRepository.updatePinnedMessage(projectId);
 					chatRepository.updatePinnedMessageById(id);
 					chatMessages = chatRepository.getChatMessagesByProjectId(projectId);
 					for (ChatMessage eachChatMessage : chatMessages) {
 						eachChatMessage.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(eachChatMessage.getCreatedTimestamp(), timezone));		
 					}
 				} else {
-					chatRepository.updatePinnedMessage();
+					chatRepository.updatePinnedMessage(projectId);
 					chatMessages = chatRepository.getChatMessagesByProjectId(projectId);
 					for (ChatMessage eachChatMessage : chatMessages) {
 						eachChatMessage.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(eachChatMessage.getCreatedTimestamp(), timezone));		
