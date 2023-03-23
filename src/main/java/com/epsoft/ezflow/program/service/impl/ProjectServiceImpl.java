@@ -1217,4 +1217,23 @@ public class ProjectServiceImpl implements ProjectService {
 		return program;
 	}
 
+
+	public List<ProjectRecentActivities> getRecentActivities(Long projectId, String timezone) {
+
+			List<ProjectRecentActivities> recentActivities = projectRecentActivitiesRepo.getListRecentActivities(projectId);
+
+			for (ProjectRecentActivities projectRecentActivities : recentActivities) {
+
+				try {
+					projectRecentActivities.setLastModifiedTimestamp(
+							TimezoneConverter.getLocalDateTime(projectRecentActivities.getLastModifiedTimestamp(), timezone));
+				} catch (Exception e) {
+					e.printStackTrace();
+				}
+
+			}
+
+			return recentActivities;
+		}
+
 }
