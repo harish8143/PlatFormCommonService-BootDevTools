@@ -11,7 +11,7 @@ import com.epsoft.ezflow.program.model.DashboardMetrics;
 @Repository
 public interface DashboardMetricsRepo extends JpaRepository<DashboardMetrics, Long> {
 
-	@Query(value = "select * from dashboard_metrics", nativeQuery = true)
+	@Query(value = "select * from public.dashboard_metrics", nativeQuery = true)
 	public List<DashboardMetrics> findDashboardMetricsList();
 
 }

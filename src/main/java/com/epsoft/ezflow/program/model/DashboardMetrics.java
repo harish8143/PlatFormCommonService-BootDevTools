@@ -10,7 +10,7 @@ import javax.persistence.Id;
 import javax.persistence.Table;
 
 @Entity
-@Table(name = "dashboard_metrics")
+@Table(name = "dashboard_metrics", schema = "public")
 public class DashboardMetrics implements Serializable {
 
 	@Id
