@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 
 import com.epsoft.ezflow.program.model.Initiatives;
+import com.epsoft.ezflow.program.model.ProjectRecentActivities;
 import com.epsoft.ezflow.program.model.Projects;
 import com.epsoft.ezflow.program.model.Resources;
 import com.epsoft.ezflow.program.model.Status;
@@ -53,6 +54,8 @@ public interface ProjectService {
 	List<Projects> fetchAllByProgramId(Long programId, String timezone) throws Exception;
 
 	List<HashMap<String, Integer>> getQuickSnapshots(Long projectId) throws Exception;
+	
+	List<ProjectRecentActivities> getRecentActivities(Long projectId, String timezone);
 
 }
 
