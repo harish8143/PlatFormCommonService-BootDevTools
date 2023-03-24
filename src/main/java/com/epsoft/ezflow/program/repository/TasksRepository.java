@@ -74,4 +74,8 @@ public interface TasksRepository extends JpaRepository<Tasks, Long> {
 	@Query(value = "select resources from tasks where project_id = ?1 and resources=?2", nativeQuery = true)
 	public List<Object> isresourcesPresent(Long projectId, Object eachResource);
 
+	
+	@Query(value = "select * from tasks where id = ?1", nativeQuery = true)
+	public Tasks getTaskDetailsById(Long id);
+
 }
