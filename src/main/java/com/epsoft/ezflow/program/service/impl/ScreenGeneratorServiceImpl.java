@@ -862,7 +862,7 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 		String tenantID = Utils.getTenantId();
 		String emailString = Utils.getUserIdFromContext();
 		String domain =  emailString.substring(emailString.indexOf("@")+1);
-		String query= "SELECT id, tenant_name, tenant_id, updated_by,created_by, created_ts  FROM public.client_environment WHERE created_by LIKE '"+ "%"+domain+"%"+"'";
+		String query= "SELECT id, tenant_name, tenant_id, role, updated_by,created_by, created_ts  FROM public.client_environment WHERE created_by LIKE '"+ "%"+domain+"%"+"'";
 		Connection connection = getConnection();
 		Statement stmtStatement = connection.createStatement();
 		ResultSet resultSet = stmtStatement.executeQuery(query);
