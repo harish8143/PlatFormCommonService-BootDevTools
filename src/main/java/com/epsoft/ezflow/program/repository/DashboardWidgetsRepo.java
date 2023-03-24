@@ -11,7 +11,7 @@ import com.epsoft.ezflow.program.model.DashboardWidgets;
 @Repository
 public interface DashboardWidgetsRepo extends JpaRepository<DashboardWidgets, Long> {
 	
-	@Query(value = "select * from dashboard_widgets", nativeQuery = true)
+	@Query(value = "select * from public.dashboard_widgets", nativeQuery = true)
 	public List<DashboardWidgets> findDashboardWidgetsList();
 	
 

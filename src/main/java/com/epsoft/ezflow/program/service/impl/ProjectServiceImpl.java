@@ -6,6 +6,8 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -500,24 +502,28 @@ public class ProjectServiceImpl implements ProjectService {
 			 */
 
 			projects = projectsRepository.findByNameAndResourceAndCategoryAndOwner(name, email, processNames);
+			// Sort projects list by id in descending order
+			Collections.sort(projects, Comparator.comparingLong(Projects::getId).reversed());
 			projects.forEach(x -> {
 				x.setResource(null);
 				x.setResources(null);
 				x.setTasks(null);
 				if (x.getProgram() != null)
 					x.setType("Project");
-				/*
-				 * try { x.setLastModifiedTimestamp(
-				 * TimezoneConverter.getLocalDateTime(x.getLastModifiedTimestamp(), timezone));
-				 * x.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(x.
-				 * getCreatedTimestamp(), timezone)); } catch (Exception e) { //
-				 * e.printStackTrace(); log.error("Error occured while converting timestamp " +
-				 * e.getMessage()); }
-				 */
+				
+				  try { x.setLastModifiedTimestamp(
+				  TimezoneConverter.getLocalDateTime(x.getLastModifiedTimestamp(), timezone));
+				  x.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(x.
+				  getCreatedTimestamp(), timezone)); } catch (Exception e) { //
+				  e.printStackTrace(); log.error("Error occured while converting timestamp " +
+				  e.getMessage()); }
+				 
 
 			});
 
 			programs = programsRepository.findByNameAndProcess(name, processNames);
+			// Sort programs list by id in descending order
+			Collections.sort(programs, Comparator.comparingLong(Programs::getId).reversed());
 			programs.forEach(x -> {
 				x.setProject(null);
 				x.setExistingprojects(null);
@@ -526,17 +532,17 @@ public class ProjectServiceImpl implements ProjectService {
 			});
 			// -- optimizing it to comment unwanted fields, need to remove it in future
 
-			/*
-			 * programs.forEach(x -> { x.setType("Program"); try {
-			 * x.setLastModifiedTimestamp(
-			 * TimezoneConverter.getLocalDateTime(x.getLastModifiedTimestamp(), timezone));
-			 * x.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(x.
-			 * getCreatedTimestamp(), timezone)); } catch (Exception e) { //
-			 * e.printStackTrace(); log.error("Error occured while converting timestamp " +
-			 * e.getMessage()); }
-			 * 
-			 * });
-			 */
+			
+			  programs.forEach(x -> { x.setType("Program"); try {
+			  x.setLastModifiedTimestamp(
+			  TimezoneConverter.getLocalDateTime(x.getLastModifiedTimestamp(), timezone));
+			  x.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(x.
+			  getCreatedTimestamp(), timezone)); } catch (Exception e) { //
+			  e.printStackTrace(); log.error("Error occured while converting timestamp " +
+			  e.getMessage()); }
+			  
+			  });
+			 
 			// List<Object> list = new ArrayList<>();
 			list.add(programs);
 			list.add(1, projects);
@@ -545,30 +551,34 @@ public class ProjectServiceImpl implements ProjectService {
 		} else if (roles != null && roles.contains("Process Architect") || roles.contains("User")) {
 
 			projects = projectsRepository.findByNameAndResourceAndCategory(name, email, processNames);
+			// Sort projects list by id in descending order
+			Collections.sort(projects, Comparator.comparingLong(Projects::getId).reversed());
 			projects.forEach(x -> {
 				if (x.getProgram() != null)
 					x.setType("Project");
-				/*
-				 * try { x.setLastModifiedTimestamp(
-				 * TimezoneConverter.getLocalDateTime(x.getLastModifiedTimestamp(), timezone));
-				 * x.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(x.
-				 * getCreatedTimestamp(), timezone)); } catch (Exception e) { //
-				 * e.printStackTrace(); log.error("Error occured while converting timestamp " +
-				 * e.getMessage()); }
-				 */
+				
+				  try { x.setLastModifiedTimestamp(
+				  TimezoneConverter.getLocalDateTime(x.getLastModifiedTimestamp(), timezone));
+				  x.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(x.
+				  getCreatedTimestamp(), timezone)); } catch (Exception e) { //
+				  e.printStackTrace(); log.error("Error occured while converting timestamp " +
+				  e.getMessage()); }
+				 
 
 			});
 			programs = programsRepository.findByNameAndProcess(name, processNames);
+			// Sort programs list by id in descending order
+			Collections.sort(programs, Comparator.comparingLong(Programs::getId).reversed());
 			programs.forEach(x -> {
 				x.setType("Program");
-				/*
-				 * try { x.setLastModifiedTimestamp(
-				 * TimezoneConverter.getLocalDateTime(x.getLastModifiedTimestamp(), timezone));
-				 * x.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(x.
-				 * getCreatedTimestamp(), timezone)); } catch (Exception e) { //
-				 * e.printStackTrace(); log.error("Error occured while converting timestamp " +
-				 * e.getMessage()); }
-				 */
+				
+				  try { x.setLastModifiedTimestamp(
+				  TimezoneConverter.getLocalDateTime(x.getLastModifiedTimestamp(), timezone));
+				  x.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(x.
+				  getCreatedTimestamp(), timezone)); } catch (Exception e) { //
+				  e.printStackTrace(); log.error("Error occured while converting timestamp " +
+				  e.getMessage()); }
+				 
 
 			});
 			// List<Object> list = new ArrayList<>();
@@ -580,31 +590,35 @@ public class ProjectServiceImpl implements ProjectService {
 		} else if (roles != null && (roles.contains("RPA Developer") || roles.contains("Process Analyst"))) {
 			// List<Object> list = new ArrayList<>();
 			projects = projectsRepository.findByResourceAndCategory(email, processNames);
+			// Sort projects list by id in descending order
+			Collections.sort(projects, Comparator.comparingLong(Projects::getId).reversed());
 			projects.forEach(x -> {
 				if (x.getProgram() != null)
 					x.setType("Project");
-				/*
-				 * try { x.setLastModifiedTimestamp(
-				 * TimezoneConverter.getLocalDateTime(x.getLastModifiedTimestamp(), timezone));
-				 * x.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(x.
-				 * getCreatedTimestamp(), timezone)); } catch (Exception e) { //
-				 * e.printStackTrace(); log.error("Error occured while converting timestamp " +
-				 * e.getMessage()); }
-				 */
+				
+				  try { x.setLastModifiedTimestamp(
+				  TimezoneConverter.getLocalDateTime(x.getLastModifiedTimestamp(), timezone));
+				  x.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(x.
+				  getCreatedTimestamp(), timezone)); } catch (Exception e) { //
+				  e.printStackTrace(); log.error("Error occured while converting timestamp " +
+				  e.getMessage()); }
+				 
 
 			});
 			// list.add(projects);
 			programs = programsRepository.findByNameAndProcess("NA", processNames);
+			// Sort programs list by id in descending order
+			Collections.sort(programs, Comparator.comparingLong(Programs::getId).reversed());
 			programs.forEach(x -> {
 				x.setType("Program");
-				/*
-				 * try { x.setLastModifiedTimestamp(
-				 * TimezoneConverter.getLocalDateTime(x.getLastModifiedTimestamp(), timezone));
-				 * x.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(x.
-				 * getCreatedTimestamp(), timezone)); } catch (Exception e) { //
-				 * e.printStackTrace(); log.error("Error occured while converting timestamp " +
-				 * e.getMessage()); }
-				 */
+				
+				  try { x.setLastModifiedTimestamp(
+				  TimezoneConverter.getLocalDateTime(x.getLastModifiedTimestamp(), timezone));
+				  x.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(x.
+				  getCreatedTimestamp(), timezone)); } catch (Exception e) { //
+				  e.printStackTrace(); log.error("Error occured while converting timestamp " +
+				  e.getMessage()); }
+				 
 
 			});
 			// List<Object> list = new ArrayList<>();
@@ -615,35 +629,39 @@ public class ProjectServiceImpl implements ProjectService {
 
 		else if (roles.contains("System Admin")) {
 			projects = projectsRepository.findAll();
+			// Sort projects list by id in descending order
+			Collections.sort(projects, Comparator.comparingLong(Projects::getId).reversed());
 			projects.forEach(x -> {
 				x.setResource(null);
 				x.setResources(null);
 				x.setTasks(null);
 				if (x.getProgram() != null)
 					x.setType("Project");
-				/*
-				 * try { x.setLastModifiedTimestamp(
-				 * TimezoneConverter.getLocalDateTime(x.getLastModifiedTimestamp(), timezone));
-				 * x.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(x.
-				 * getCreatedTimestamp(), timezone)); } catch (Exception e) { //
-				 * e.printStackTrace(); log.error("Error occured while converting timestamp " +
-				 * e.getMessage()); }
-				 */
+				
+				  try { x.setLastModifiedTimestamp(
+				  TimezoneConverter.getLocalDateTime(x.getLastModifiedTimestamp(), timezone));
+				  x.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(x.
+				  getCreatedTimestamp(), timezone)); } catch (Exception e) { //
+				  e.printStackTrace(); log.error("Error occured while converting timestamp " +
+				  e.getMessage()); }
+				 
 
 			});
 			programs = programsRepository.findAll();
+			// Sort programs list by id in descending order
+			Collections.sort(programs, Comparator.comparingLong(Programs::getId).reversed());
 			programs.forEach(x -> {
 				x.setProject(null);
 				x.setExistingprojects(null);
 				x.setType("Program");
-				/*
-				 * try { x.setLastModifiedTimestamp(
-				 * TimezoneConverter.getLocalDateTime(x.getLastModifiedTimestamp(), timezone));
-				 * x.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(x.
-				 * getCreatedTimestamp(), timezone)); } catch (Exception e) { //
-				 * e.printStackTrace(); log.error("Error occured while converting timestamp " +
-				 * e.getMessage()); }
-				 */
+				
+				  try { x.setLastModifiedTimestamp(
+				  TimezoneConverter.getLocalDateTime(x.getLastModifiedTimestamp(), timezone));
+				  x.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(x.
+				  getCreatedTimestamp(), timezone)); } catch (Exception e) { //
+				  e.printStackTrace(); log.error("Error occured while converting timestamp " +
+				  e.getMessage()); }
+				 
 
 			});
 			// List<Object> list = new ArrayList<>();

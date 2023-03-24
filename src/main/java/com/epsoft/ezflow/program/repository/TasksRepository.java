@@ -24,7 +24,7 @@ public interface TasksRepository extends JpaRepository<Tasks, Long> {
 			String summary, LocalDateTime modifiedTimestamp, String userName, Long id,Date endDate,String resources,
 			String taskName,String taskCategory,String correlationID,String process);
 
-	@Query(value = "select * from tasks where project_id = ?1", nativeQuery = true)
+	@Query(value = "select * from tasks where project_id = ?1 order by id desc", nativeQuery = true)
 	public List<Tasks> findByProjectId(Long projectId);
 	
 	@Query(value = "select task_category from tasks where project_id = ?1", nativeQuery = true)
