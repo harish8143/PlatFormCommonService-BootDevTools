@@ -484,10 +484,9 @@ public class ProjectController {
 	}
 	
 	@GetMapping(value = "/get-list-of-recentActivities")
-	public ResponseEntity<?> getListOfRecentActivities(@RequestParam Long projectId) {
+	public ResponseEntity<?> getListOfRecentActivities(@RequestParam Long projectId,@RequestHeader("timezone") String timezone) {
 		List<ProjectRecentActivities> recentActivities = new ArrayList<>();
 		try {
-			String timezone = null;
 			recentActivities = projectService.getRecentActivities(projectId, timezone);
 		} catch (Exception e) {
 			log.error("Error occured while fetching programs" + e.getMessage());
