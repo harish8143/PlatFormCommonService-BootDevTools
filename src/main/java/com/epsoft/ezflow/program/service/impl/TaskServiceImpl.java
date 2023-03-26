@@ -202,7 +202,7 @@ public class TaskServiceImpl implements TaskService {
 				Tasks taskDetails = tasksRepository.getTaskDetailsById(task.getId());
 				
 				ProjectRecentActivities taskDelete = new ProjectRecentActivities();
-				String message = "Deleted the task"+ taskDetails.getTaskName();
+				String message = "Deleted the task "+ taskDetails.getTaskName();
 				taskDelete.setProjectId(taskDetails.getProjectId());
 				taskDelete.setActivity(message);
 				taskDelete.setLastModifiedByEmail(userEmail);
@@ -407,7 +407,7 @@ public class TaskServiceImpl implements TaskService {
 				}
 				if (tasks.getStatus() != null && !task.get().getStatus().equals(tasks.getStatus())) {
 					ProjectRecentActivities projectTaskStatus = new ProjectRecentActivities();
-					String activity = "Updated the "+tasks.getStatus()+ " task status from "+task.get().getStatus()+" to "+ tasks.getStatus();
+					String activity = "Updated the "+tasks.getTaskName()+ " task status from "+task.get().getStatus()+" to "+ tasks.getStatus();
 					projectTaskStatus.setProjectId(tasks.getProjectId());
 					projectTaskStatus.setActivity(activity);
 					projectTaskStatus.setLastModifiedByEmail(userEmail);
@@ -475,7 +475,7 @@ public class TaskServiceImpl implements TaskService {
 				
 				if (tasks.getResources() != null && !task.get().getResources().equals(tasks.getResources())) {
 					ProjectRecentActivities projectTaskResources = new ProjectRecentActivities();
-					String activity = "Updated the "+tasks.getResources()+" task resources from "+task.get().getResources()+" to " +tasks.getResources();
+					String activity = "Updated the "+tasks.getTaskName()+" task resources from "+task.get().getResources()+" to " +tasks.getResources();
 					projectTaskResources.setProjectId(tasks.getProjectId());
 					projectTaskResources.setActivity(activity);
 					projectTaskResources.setLastModifiedByEmail(userEmail);
