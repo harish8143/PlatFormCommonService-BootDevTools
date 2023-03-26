@@ -41,8 +41,10 @@ import com.epsoft.ezflow.program.config.ResponseCode;
 import com.epsoft.ezflow.program.config.TimezoneConverter;
 import com.epsoft.ezflow.program.model.FilesMetaData;
 import com.epsoft.ezflow.program.model.ProjectDocumentsMaster;
+import com.epsoft.ezflow.program.model.ProjectRecentActivities;
 import com.epsoft.ezflow.program.repository.FilesMetaDataRepository;
 import com.epsoft.ezflow.program.repository.ProjectDocumentsMasterRepo;
+import com.epsoft.ezflow.program.repository.ProjectRecentActivitiesRepo;
 import com.epsoft.ezflow.program.service.DocumentsService;
 
 @Service
@@ -64,6 +66,9 @@ public class DocumentsServiceImpl implements DocumentsService {
 	
 	@Autowired
 	ProjectDocumentsMasterRepo projectDocumentsMasterRepo;
+	
+	@Autowired
+	ProjectRecentActivitiesRepo projectRecentActivitiesRepo;
 
 	@Override
 	public ResponseEntity<Map<String, Object>> uploadFileToRepo(FilesMetaData filesMetadata) throws Exception {
@@ -278,9 +283,11 @@ public class DocumentsServiceImpl implements DocumentsService {
 	
 	@Override
 	public Map<String, Object> updateFolderName(ProjectDocumentsMaster projectDocumentsMaster) {
+		String userName = Utils.getUserName();
+		String userEmail = Utils.getUserIdFromContext();
 		Map<String, Object> map = new HashMap<>();
-
 		Optional<ProjectDocumentsMaster> projectDocumentsMasterData = projectDocumentsMasterRepo.findById(projectDocumentsMaster.getId());
+		Optional<ProjectDocumentsMaster> projectDocument = projectDocumentsMasterRepo.findById(projectDocumentsMaster.getId());
 		if (projectDocumentsMasterData.isPresent()) {
 			ProjectDocumentsMaster newProjectDocumentsMaster = projectDocumentsMasterData.get();
 			newProjectDocumentsMaster.setProjectId(projectDocumentsMaster.getProjectId());
@@ -292,6 +299,18 @@ public class DocumentsServiceImpl implements DocumentsService {
 			newProjectDocumentsMaster.setDataType(projectDocumentsMaster.getDataType());
 			newProjectDocumentsMaster.setChildId(projectDocumentsMaster.getChildId());
 			projectDocumentsMasterRepo.save(newProjectDocumentsMaster);
+			if (projectDocumentsMaster.getLabel() != null && !projectDocument.get().getLabel().equals(projectDocumentsMaster.getLabel())) {
+				ProjectRecentActivities folderRename = new ProjectRecentActivities();
+				String message = "Updated the folder name from "+projectDocument.get().getLabel()+" to "+projectDocumentsMaster.getLabel();
+				folderRename.setProjectId(projectDocumentsMaster.getProjectId());
+				folderRename.setActivity(message);
+				folderRename.setLastModifiedByEmail(userEmail);
+				folderRename.setLastModifiedUsername(userName);
+				folderRename.setLastModifiedTimestamp(getCurrentTime());
+				projectRecentActivitiesRepo.save(folderRename);
+			}
+			
+			
 			map.put("folder", newProjectDocumentsMaster);
 			map.put("message", "Folder Updated Successfully");
 		}
@@ -332,10 +351,13 @@ public class DocumentsServiceImpl implements DocumentsService {
 	@Override
 	public ResponseEntity<Map<String, Object>> deleteUploadedFileAndFolder(List<ProjectDocumentsMaster> projectDocumentsMaster)
 			throws RepositoryException {
-
+		String userName = Utils.getUserName();
+		String userEmail = Utils.getUserIdFromContext();
 		Map<String, Object> map = new HashMap<>();
+		Long projectId = null;
 		for (ProjectDocumentsMaster projectDocumentsMasterData : projectDocumentsMaster) {
 			if (projectDocumentsMasterData.getDataType().toString().equalsIgnoreCase("folder")) {
+				projectId = projectDocumentsMasterData.getProjectId();
 				projectDocumentsMasterRepo.deleteById(projectDocumentsMasterData.getId());
 			}
 			else {
@@ -349,6 +371,16 @@ public class DocumentsServiceImpl implements DocumentsService {
 				session.logout();
 			}
 		}
+		ProjectRecentActivities deleteFolder = new ProjectRecentActivities();
+		String message = "Deleted the Folder or File";
+		deleteFolder.setProjectId(projectId);
+		deleteFolder.setActivity(message);
+		deleteFolder.setLastModifiedByEmail(userEmail);
+		deleteFolder.setLastModifiedUsername(userName);
+		deleteFolder.setLastModifiedTimestamp(getCurrentTime());
+		projectRecentActivitiesRepo.save(deleteFolder);
+		
+		
 		map.put("message", "File or folder deleted successfully");
 		return new ResponseEntity<Map<String, Object>>(map, HttpStatus.OK);
 	}
@@ -357,7 +389,8 @@ public class DocumentsServiceImpl implements DocumentsService {
 	@Override
 	public ResponseEntity<Map<String, Object>> uploadMultipleFiles(ProjectDocumentsMaster projectDocumentsMaster)
 			throws Exception {
-		
+		String userName = Utils.getUserName();
+		String userEmail = Utils.getUserIdFromContext();
 		JSONObject result = new JSONObject();
 		
 		ProjectDocumentsMaster resultdoc = new ProjectDocumentsMaster();
@@ -395,6 +428,16 @@ public class DocumentsServiceImpl implements DocumentsService {
 			ProjectDocumentsMaster filesData =projectDocumentsMasterRepo.save(projectDocumentsMasterData);
 			list.add(filesData);
 		}
+		
+		ProjectRecentActivities uploadFiles = new ProjectRecentActivities();
+		String message = "Uploaded the File or Image";
+		uploadFiles.setProjectId(projectDocumentsMaster.getProjectId());
+		uploadFiles.setActivity(message);
+		uploadFiles.setLastModifiedByEmail(userEmail);
+		uploadFiles.setLastModifiedUsername(userName);
+		uploadFiles.setLastModifiedTimestamp(getCurrentTime());
+		projectRecentActivitiesRepo.save(uploadFiles);
+		
 		map.put("message", "File uploaded Successfully");
 		map.put("data", list);
 		response = new ResponseEntity<Map<String, Object>>(map, HttpStatus.OK);
@@ -404,8 +447,11 @@ public class DocumentsServiceImpl implements DocumentsService {
 	
 	@Override
 	public Map<String, Object> multifulFilesDownload(HttpServletResponse response, List<Long>  ids) throws RepositoryException, IOException {
+		String userName = Utils.getUserName();
+		String userEmail = Utils.getUserIdFromContext();
 		Map<String, Object> responseData = new HashMap<>();
 		List<Object> list = new ArrayList<>();
+		Long projectId = null;
     	for (Long id : ids) {
     		Map<String, Object> map = new HashMap<>();
     		Repository repository = JcrUtils.getRepository(jackrabbitUrl);
@@ -424,13 +470,22 @@ public class DocumentsServiceImpl implements DocumentsService {
     		String label= dowloadedData.getLabel();
     		String dataType = dowloadedData.getDataType();
     		Long fileSize = dowloadedData.getFileSize();
-    	
+    		projectId = dowloadedData.getProjectId();
     		map.put("label", label);
     		map.put("dataType", dataType);
     		map.put("fileSize", fileSize);
     		map.put("data", data);
     		list.add(map);
 		}
+    	ProjectRecentActivities dowloadedFile = new ProjectRecentActivities();
+		String message = "Dowloaded the File or Image";
+		dowloadedFile.setProjectId(projectId);
+		dowloadedFile.setActivity(message);
+		dowloadedFile.setLastModifiedByEmail(userEmail);
+		dowloadedFile.setLastModifiedUsername(userName);
+		dowloadedFile.setLastModifiedTimestamp(getCurrentTime());
+		projectRecentActivitiesRepo.save(dowloadedFile);
+    	
     	responseData.put("message","downloaded successfully");
     	responseData.put("code",ResponseCode.SUCCESS.getCode());
     	responseData.put("data",list);	

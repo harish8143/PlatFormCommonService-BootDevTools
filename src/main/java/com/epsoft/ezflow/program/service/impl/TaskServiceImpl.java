@@ -88,7 +88,7 @@ public class TaskServiceImpl implements TaskService {
 			tasksRepository.save(task);
 			addResourcetoProject(task.getProjectId(), task.getResources(), task.getId());
 			ProjectRecentActivities taskCreation = new ProjectRecentActivities();
-			String message = "created the task "+task.getTaskName();
+			String message = "Created the task "+task.getTaskName();
 			taskCreation.setProjectId(task.getProjectId());
 			taskCreation.setActivity(message);
 			taskCreation.setLastModifiedByEmail(userEmail);
@@ -202,7 +202,7 @@ public class TaskServiceImpl implements TaskService {
 				Tasks taskDetails = tasksRepository.getTaskDetailsById(task.getId());
 				
 				ProjectRecentActivities taskDelete = new ProjectRecentActivities();
-				String message = "deleted "+ taskDetails.getTaskName()+ " task ";
+				String message = "Deleted the task"+ taskDetails.getTaskName();
 				taskDelete.setProjectId(taskDetails.getProjectId());
 				taskDelete.setActivity(message);
 				taskDelete.setLastModifiedByEmail(userEmail);
@@ -256,7 +256,7 @@ public class TaskServiceImpl implements TaskService {
 									&& !existingComment.getComments().equals(comment.getComments())) {
 								
 								ProjectRecentActivities projectTaskComment = new ProjectRecentActivities();
-								String activity = "updated the "+tasks.getTaskName()+" comment ";
+								String activity = "Updated comment in "+tasks.getTaskName()+" task ";
 								projectTaskComment.setProjectId(tasks.getProjectId());
 								projectTaskComment.setActivity(activity);
 								projectTaskComment.setLastModifiedByEmail(userEmail);
@@ -290,7 +290,7 @@ public class TaskServiceImpl implements TaskService {
 							taskCommentsRepository.save(comment);
 							
 							ProjectRecentActivities projectTaskComments = new ProjectRecentActivities();
-							String activity = "Added the "+tasks.getTaskName()+" comment ";
+							String activity = "Added comment in "+tasks.getTaskName()+" task";
 							projectTaskComments.setProjectId(tasks.getProjectId());
 							projectTaskComments.setActivity(activity);
 							projectTaskComments.setLastModifiedByEmail(userEmail);
@@ -315,7 +315,7 @@ public class TaskServiceImpl implements TaskService {
 				
 				if (tasks.getTaskName() != null && !task.get().getTaskName().equals(tasks.getTaskName())) {
 					ProjectRecentActivities projectTaskName = new ProjectRecentActivities();
-					String activity = "updated the "+tasks.getTaskName()+" task name from "+task.get().getTaskName()+" to "+tasks.getTaskName();
+					String activity = "Updated the task name from "+task.get().getTaskName()+" to "+tasks.getTaskName();
 					projectTaskName.setProjectId(tasks.getProjectId());
 					projectTaskName.setActivity(activity);
 					projectTaskName.setLastModifiedByEmail(userEmail);
@@ -340,7 +340,7 @@ public class TaskServiceImpl implements TaskService {
 				// if( perc == 0);
 				if (tasks.getPercentageComplete() != 0 && perc != tasks.getPercentageComplete()) {
 					ProjectRecentActivities projectTaskPercentage = new ProjectRecentActivities();
-					String activity = "updated the " +tasks.getTaskName()+ " task percenatge from " + perc + "% to " +  tasks.getPercentageComplete()+ "% ";
+					String activity = "Updated the " +tasks.getTaskName()+ " task percenatge from " + perc + "% to " +  tasks.getPercentageComplete()+ "% ";
 					projectTaskPercentage.setProjectId(tasks.getProjectId());
 					projectTaskPercentage.setActivity(activity);
 					projectTaskPercentage.setLastModifiedByEmail(userEmail);
@@ -361,7 +361,7 @@ public class TaskServiceImpl implements TaskService {
 				}
 				if (tasks.getPriority() != null && !task.get().getPriority().equals(tasks.getPriority())) {
 					ProjectRecentActivities projectTaskPriority = new ProjectRecentActivities();
-					String activity = "updated the "+tasks.getTaskName()+ " task priority from "+task.get().getPriority()+" to "+tasks.getPriority();
+					String activity = "Updated the "+tasks.getTaskName()+ " task priority from "+task.get().getPriority()+" to "+tasks.getPriority();
 					projectTaskPriority.setProjectId(tasks.getProjectId());
 					projectTaskPriority.setActivity(activity);
 					projectTaskPriority.setLastModifiedByEmail(userEmail);
@@ -384,7 +384,7 @@ public class TaskServiceImpl implements TaskService {
 				}
 				if (tasks.getDescription() != null && !task.get().getDescription().equals(tasks.getDescription())) {
 					ProjectRecentActivities projectTaskDescription = new ProjectRecentActivities();
-					String activity = "updated the "+tasks.getTaskName()+" task description";
+					String activity = "Updated the "+tasks.getTaskName()+" task description";
 					projectTaskDescription.setProjectId(tasks.getProjectId());
 					projectTaskDescription.setActivity(activity);
 					projectTaskDescription.setLastModifiedByEmail(userEmail);
@@ -407,7 +407,7 @@ public class TaskServiceImpl implements TaskService {
 				}
 				if (tasks.getStatus() != null && !task.get().getStatus().equals(tasks.getStatus())) {
 					ProjectRecentActivities projectTaskStatus = new ProjectRecentActivities();
-					String activity = "updated the "+tasks.getStatus()+ " task status from "+task.get().getStatus()+" to "+ tasks.getStatus();
+					String activity = "Updated the "+tasks.getStatus()+ " task status from "+task.get().getStatus()+" to "+ tasks.getStatus();
 					projectTaskStatus.setProjectId(tasks.getProjectId());
 					projectTaskStatus.setActivity(activity);
 					projectTaskStatus.setLastModifiedByEmail(userEmail);
@@ -452,7 +452,7 @@ public class TaskServiceImpl implements TaskService {
 				SimpleDateFormat sf = new SimpleDateFormat("dd-MM-yyyy");
 				if (tasks.getEndDate() != null && ! sf.format(task.get().getEndDate()).equals(sf.format(tasks.getEndDate()))) {
 					ProjectRecentActivities projectTaskEndDate = new ProjectRecentActivities();
-					String activity = "updated the "+tasks.getTaskName()+" task due date from "+task.get().getEndDate()+" to "+tasks.getEndDate();
+					String activity = "Updated the "+tasks.getTaskName()+" task due date from "+task.get().getEndDate()+" to "+tasks.getEndDate();
 					projectTaskEndDate.setProjectId(tasks.getProjectId());
 					projectTaskEndDate.setActivity(activity);
 					projectTaskEndDate.setLastModifiedByEmail(userEmail);
@@ -475,7 +475,7 @@ public class TaskServiceImpl implements TaskService {
 				
 				if (tasks.getResources() != null && !task.get().getResources().equals(tasks.getResources())) {
 					ProjectRecentActivities projectTaskResources = new ProjectRecentActivities();
-					String activity = "updated the "+tasks.getResources()+" task resources from "+task.get().getResources()+" to " +tasks.getResources();
+					String activity = "Updated the "+tasks.getResources()+" task resources from "+task.get().getResources()+" to " +tasks.getResources();
 					projectTaskResources.setProjectId(tasks.getProjectId());
 					projectTaskResources.setActivity(activity);
 					projectTaskResources.setLastModifiedByEmail(userEmail);
@@ -499,7 +499,7 @@ public class TaskServiceImpl implements TaskService {
 				
 				if (tasks.getTaskCategory() != null && !task.get().getTaskCategory().equals(tasks.getTaskCategory())) {
 					ProjectRecentActivities projectTaskCategory = new ProjectRecentActivities();
-					String activity = "updated the "+tasks.getTaskName()+" task category from "+task.get().getTaskCategory()+" to "+tasks.getTaskCategory();
+					String activity = "Updated the "+tasks.getTaskName()+" task category from "+task.get().getTaskCategory()+" to "+tasks.getTaskCategory();
 					projectTaskCategory.setProjectId(tasks.getProjectId());
 					projectTaskCategory.setActivity(activity);
 					projectTaskCategory.setLastModifiedByEmail(userEmail);
