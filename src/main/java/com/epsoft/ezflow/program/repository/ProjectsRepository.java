@@ -95,6 +95,12 @@ public interface ProjectsRepository extends JpaRepository<Projects, Long> {
 	
 	@Query(value = "select * FROM project_documents_master where project_id= ?1 and data_type <> 'folder'", nativeQuery = true)
 	public List<Integer> findCountByUploadedDocuments(Long projectId);
+
+	@Query(value = "select project_name from projects where id= ?1", nativeQuery = true)
+	public String findProjectName(Long projectId);
+	
+	@Query(value = "select project_name from projects where id= ?1", nativeQuery = true)
+	public String fetchProjectName(Long projectId);
 	
 	
 }
