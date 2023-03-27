@@ -7,6 +7,7 @@ import java.util.Map;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -16,12 +17,14 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.aiotal.clientlib.authentication.util.Utils;
 import com.epsoft.ezflow.program.model.RequestPayLoad;
 import com.epsoft.ezflow.program.model.ScreenTable;
 import com.epsoft.ezflow.program.service.ScreenGeneratorService;
+
 
 
 @CrossOrigin
@@ -221,6 +224,31 @@ public class ScreenGeneratorController {
 			LOGGER.debug("response" + e.getMessage());
 		}
 		 return response;
+	}
+	
+	@PostMapping(value = "/check-tenant")
+	public ResponseEntity<Object> checktenantName(@RequestParam String tenant_name) throws SQLException {
+
+		LOGGER.debug("Start of saveBot method");
+		String tenantId = Utils.getTenantId();
+		try {
+			boolean response = screenGeneratorService.checkBotName(tenantId, tenant_name);
+			LOGGER.info("Check bot response : " + response);
+			LOGGER.debug("End of checkBot method");
+
+			return new ResponseEntity<Object>(response, HttpStatus.OK);
+		} catch (Exception e) {
+
+			if (e instanceof SQLException) {
+				LOGGER.error("Exception occured while fetching data  with error code {} " + e);
+				throw new SQLException(e.getMessage());
+			}
+
+			else {
+				LOGGER.error("Exception occured while fetching the tenant_name with error code DATA_NOT_FOUND.getErrorCode()");
+			}
+		}
+		return null;
 	}
 }
 

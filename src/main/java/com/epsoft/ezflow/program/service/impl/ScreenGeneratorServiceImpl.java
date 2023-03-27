@@ -31,6 +31,10 @@ import java.util.Map;
 import java.util.TimeZone;
 import java.util.UUID;
 
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
+import javax.persistence.Query;
+
 import org.apache.commons.io.FileUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -879,6 +883,20 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 		stmtStatement.close();
 		resultSet.close();
 		return data;
+	}
+	@PersistenceContext(unitName = "entityManagerFactory")
+	EntityManager entityManager;
+
+	@Override
+	public boolean checkBotName(String tenantId, String tenant_name) {
+		// TODO Auto-generated method stub
+		String checkQuery = "select count(*) from public.client_environment where tenant_id ='"
+//				+ tenantId + "' and bot_name='" + botName + "';";
+				+ tenantId + "' AND LOWER(tenant_name) = LOWER('"+ tenant_name+ "')";
+		Query q = entityManager.createNativeQuery(checkQuery);
+		Integer counter = Integer.valueOf(q.getSingleResult().toString());
+		boolean result = counter == 0 ? true : false;
+		return result;
 	}
 
 
