@@ -13,16 +13,16 @@ import com.epsoft.ezflow.program.model.ChatMessage;
 @Repository
 public interface ChatRepository extends JpaRepository<ChatMessage, Long>{
 	
-	@Query(value = "select * from chat_message where project_id=?1", nativeQuery = true)
+	@Query(value = "select * from chat_message where project_id=?1 order by id", nativeQuery = true)
 	List<ChatMessage> getAllChatDataOfProject(Long projectId);
 	
-	@Query(value = "select * from chat_message where project_id=?1", nativeQuery = true)
+	@Query(value = "select * from chat_message where project_id=?1 order by id", nativeQuery = true)
 	List<ChatMessage> getChatMessagesByProjectId(int projectId);
 	
 	@Modifying
 	@Transactional
-	@Query(value = "update chat_message set pinned_message = false", nativeQuery = true)
-	public void updatePinnedMessage();
+	@Query(value = "update chat_message set pinned_message = false where project_id =?1", nativeQuery = true)
+	public void updatePinnedMessage(Integer projectId);
 	
 	@Modifying
 	@Transactional

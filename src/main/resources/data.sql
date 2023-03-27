@@ -1088,7 +1088,7 @@ CREATE TABLE ##SCHEMA_NAME##.tasks
     approvers character varying(255) COLLATE pg_catalog."default",
     created_by character varying(255) COLLATE pg_catalog."default",
     created_timestamp timestamp without time zone,
-    description character varying(255) COLLATE pg_catalog."default",
+    description character varying COLLATE pg_catalog."default",
     end_date timestamp without time zone,
     last_modified_by character varying(255) COLLATE pg_catalog."default",
     last_modified_timestamp timestamp without time zone,
@@ -2085,6 +2085,27 @@ TABLESPACE pg_default;
 ALTER TABLE ##SCHEMA_NAME##.dashboard_metrics_widgets
     OWNER to postgres;
 
+    
+    
+-- project-recent-activites 
+CREATE TABLE IF NOT EXISTS ##SCHEMA_NAME##.project_recent_activities
+(
+    id bigint NOT NULL,
+    project_id bigint,
+    activity text COLLATE pg_catalog."default",
+    last_modified_by_email character varying COLLATE pg_catalog."default",
+    last_modified_timestamp timestamp without time zone,
+    last_modified_username character varying COLLATE pg_catalog."default",
+    CONSTRAINT project_recent_activities_pkey PRIMARY KEY (id)
+)
+WITH (
+    OIDS = FALSE
+)
+TABLESPACE pg_default;
+
+ALTER TABLE ##SCHEMA_NAME##.project_recent_activities
+    OWNER to postgres;
+ 
 
 /*INSERT INTO ##SCHEMA_NAME##.rpa_config_environment(
 	 active_status, active_timestamp, agent_path, comments, connection_type, created_timestamp, deploy_status, environment_name, environment_type, host_address,  password, port_number, username,tenant_id, created_by, modified_by, modified_timestamp, category_id)

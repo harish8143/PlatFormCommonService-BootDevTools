@@ -29,6 +29,7 @@ import com.epsoft.ezflow.program.exception.ProgramErrorCodes;
 import com.epsoft.ezflow.program.model.Initiatives;
 import com.epsoft.ezflow.program.model.ProcessQuestionnaire;
 import com.epsoft.ezflow.program.model.ProcessUnderstanding;
+import com.epsoft.ezflow.program.model.ProjectRecentActivities;
 import com.epsoft.ezflow.program.model.Projects;
 import com.epsoft.ezflow.program.model.Resources;
 import com.epsoft.ezflow.program.model.RpaDesign;
@@ -480,6 +481,18 @@ public class ProjectController {
 
 		}
 		return new ResponseEntity<>(json, HttpStatus.OK);
+	}
+	
+	@GetMapping(value = "/get-list-of-recentActivities")
+	public ResponseEntity<?> getListOfRecentActivities(@RequestParam Long projectId,@RequestHeader("timezone") String timezone) {
+		List<ProjectRecentActivities> recentActivities = new ArrayList<>();
+		try {
+			recentActivities = projectService.getRecentActivities(projectId, timezone);
+		} catch (Exception e) {
+			log.error("Error occured while fetching programs" + e.getMessage());
+			return new ResponseEntity<>(Constants.RECORD_NOT_FOUND, HttpStatus.OK);
+		}
+		return new ResponseEntity<>(recentActivities, HttpStatus.OK);
 	}
 	
 	
