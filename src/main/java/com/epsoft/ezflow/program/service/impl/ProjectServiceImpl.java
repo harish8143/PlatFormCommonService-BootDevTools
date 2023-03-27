@@ -359,7 +359,7 @@ public class ProjectServiceImpl implements ProjectService {
 				}
 				if (projects.getProcessOwner() != null && !projectData.get().getProcessOwner().equals(projects.getProcessOwner())) {
 					ProjectRecentActivities projectProcessOwner = new ProjectRecentActivities();
-					String message = "Updated the project process owner from "+projectData.get().getProcessOwner()+" to "+projects.getProcessOwner();
+					String message = "Updated the process owner";
 					projectProcessOwner.setProjectId(projects.getId());
 					projectProcessOwner.setActivity(message);
 					projectProcessOwner.setLastModifiedByEmail(userEmail);
@@ -946,11 +946,11 @@ public class ProjectServiceImpl implements ProjectService {
 			if(!addedResources.isEmpty()) {	
 				ProjectRecentActivities onboardUsers = new ProjectRecentActivities();
 				if(addedResources.size()==1) {
-					String message = "User onboarded to "+projectName+" project";
+					String message = "User onboarded";
 					onboardUsers.setActivity(message);
 				}
 				else {
-					String message = "Users onboarded to "+projectName+" project";
+					String message = "Users onboarded";
 					onboardUsers.setActivity(message);
 				}
 				onboardUsers.setProjectId(projectId);
@@ -1121,7 +1121,7 @@ public class ProjectServiceImpl implements ProjectService {
 		if(projectId != null) {	
 			String projectName = projectsRepository.fetchProjectName(projectId);
 			ProjectRecentActivities deleteResources = new ProjectRecentActivities();
-			String message = "User deleted from "+projectName+" project";
+			String message = "User deleted from this project";
 			deleteResources.setProjectId(projectId);
 			deleteResources.setActivity(message);
 			deleteResources.setLastModifiedByEmail(userEmail);
