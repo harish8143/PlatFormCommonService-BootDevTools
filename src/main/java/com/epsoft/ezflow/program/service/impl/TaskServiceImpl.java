@@ -255,14 +255,14 @@ public class TaskServiceImpl implements TaskService {
 							if (comment.getComments() != null
 									&& !existingComment.getComments().equals(comment.getComments())) {
 								
-								ProjectRecentActivities projectTaskComment = new ProjectRecentActivities();
-								String activity = "Updated comment in "+tasks.getTaskName()+" task ";
-								projectTaskComment.setProjectId(tasks.getProjectId());
-								projectTaskComment.setActivity(activity);
-								projectTaskComment.setLastModifiedByEmail(userEmail);
-								projectTaskComment.setLastModifiedUsername(userName);
-								projectTaskComment.setLastModifiedTimestamp(getCurrentTime());
-								listOfProjectTaskRecentActivites.add(projectTaskComment);
+//								ProjectRecentActivities projectTaskComment = new ProjectRecentActivities();
+//								String activity = "Updated comment in "+tasks.getTaskName()+" task ";
+//								projectTaskComment.setProjectId(tasks.getProjectId());
+//								projectTaskComment.setActivity(activity);
+//								projectTaskComment.setLastModifiedByEmail(userEmail);
+//								projectTaskComment.setLastModifiedUsername(userName);
+//								projectTaskComment.setLastModifiedTimestamp(getCurrentTime());
+//								listOfProjectTaskRecentActivites.add(projectTaskComment);
 								
 								
 								TaskHistory commentHistory1 = new TaskHistory();
@@ -289,14 +289,14 @@ public class TaskServiceImpl implements TaskService {
 							comment.setLastModifiedUserEmail(userEmail);
 							taskCommentsRepository.save(comment);
 							
-							ProjectRecentActivities projectTaskComments = new ProjectRecentActivities();
-							String activity = "Added comment in "+tasks.getTaskName()+" task";
-							projectTaskComments.setProjectId(tasks.getProjectId());
-							projectTaskComments.setActivity(activity);
-							projectTaskComments.setLastModifiedByEmail(userEmail);
-							projectTaskComments.setLastModifiedUsername(userName);
-							projectTaskComments.setLastModifiedTimestamp(getCurrentTime());
-							listOfProjectTaskRecentActivites.add(projectTaskComments);
+//							ProjectRecentActivities projectTaskComments = new ProjectRecentActivities();
+//							String activity = "Added comment in "+tasks.getTaskName()+" task";
+//							projectTaskComments.setProjectId(tasks.getProjectId());
+//							projectTaskComments.setActivity(activity);
+//							projectTaskComments.setLastModifiedByEmail(userEmail);
+//							projectTaskComments.setLastModifiedUsername(userName);
+//							projectTaskComments.setLastModifiedTimestamp(getCurrentTime());
+//							listOfProjectTaskRecentActivites.add(projectTaskComments);
 							
 							TaskHistory commentHistory = new TaskHistory();
 							String message = userName + " updated the comment on ";
@@ -475,7 +475,7 @@ public class TaskServiceImpl implements TaskService {
 				
 				if (tasks.getResources() != null && !task.get().getResources().equals(tasks.getResources())) {
 					ProjectRecentActivities projectTaskResources = new ProjectRecentActivities();
-					String activity = "Updated the "+tasks.getTaskName()+" task resources from "+task.get().getResources()+" to " +tasks.getResources();
+					String activity = "Updated the "+tasks.getTaskName()+" resources";
 					projectTaskResources.setProjectId(tasks.getProjectId());
 					projectTaskResources.setActivity(activity);
 					projectTaskResources.setLastModifiedByEmail(userEmail);
