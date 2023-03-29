@@ -1631,9 +1631,9 @@ public class DashboardServiceImpl implements DashboardService {
 		        chartType.put("name", "widget_type");
 		        chartType.put("fieldType", "dropdown");
 		        List<String> chartTypesList = new ArrayList<>();
-		        chartTypesList.add("bar");
-		        chartTypesList.add("pie");
-		        chartTypesList.add("doughnut");
+		        chartTypesList.add("Bar");
+		        chartTypesList.add("Pie");
+		        chartTypesList.add("Doughnut");
 		        chartType.put("types", chartTypesList);
 		        chartType.put("label", "Chart Type");
 
@@ -1747,9 +1747,9 @@ public class DashboardServiceImpl implements DashboardService {
 		        chartType.put("name", "widget_type");
 		        chartType.put("fieldType", "dropdown");
 		        List<String> chartTypesList = new ArrayList<>();
-		        chartTypesList.add("bar");
-		        chartTypesList.add("pie");
-		        chartTypesList.add("doughnut");
+		        chartTypesList.add("Bar");
+		        chartTypesList.add("Pie");
+		        chartTypesList.add("Doughnut");
 		        chartType.put("types", chartTypesList);
 		        chartType.put("label", "Chart Type");
 
@@ -1821,9 +1821,9 @@ public class DashboardServiceImpl implements DashboardService {
 		        chartType.put("name", "widget_type");
 		        chartType.put("fieldType", "dropdown");
 		        List<String> chartTypesList = new ArrayList<>();
-		        chartTypesList.add("bar");
-		        chartTypesList.add("pie");
-		        chartTypesList.add("doughnut");
+		        chartTypesList.add("Bar");
+		        chartTypesList.add("Pie");
+		        chartTypesList.add("Doughnut");
 		        chartType.put("types", chartTypesList);
 		        chartType.put("label", "Chart Type");
 
