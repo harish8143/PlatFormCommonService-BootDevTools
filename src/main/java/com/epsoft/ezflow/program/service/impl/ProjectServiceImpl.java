@@ -280,12 +280,12 @@ public class ProjectServiceImpl implements ProjectService {
 		List<ProjectRecentActivities> list = new ArrayList<ProjectRecentActivities>();
 		if (projects.getType().equalsIgnoreCase("project")) {
 			
-			List<Projects> projectsDataByName = projectsRepository.fetchbyProjectName(projects.getProjectName());
-			if (!projectsDataByName.isEmpty()) {
-				map.put("errorCode", ProgramErrorCodes.PROJECT_EXISTED.getErrorCode());
-				map.put("errorMessage", ProgramErrorCodes.PROJECT_EXISTED.getErrorMsg());
-				return map;
-			}
+//			List<Projects> projectsDataByName = projectsRepository.fetchbyProjectName(projects.getProjectName());
+//			if (!projectsDataByName.isEmpty()) {
+//				map.put("errorCode", ProgramErrorCodes.PROJECT_EXISTED.getErrorCode());
+//				map.put("errorMessage", ProgramErrorCodes.PROJECT_EXISTED.getErrorMsg());
+//				return map;
+//			}
 			
 			List<Resources> listOfResources = resourcesRepository.findResourcesByProjectId(projects.getId());
 			
