@@ -1037,8 +1037,8 @@ public class DashboardServiceImpl implements DashboardService {
 		String userEmail = Utils.getUserIdFromContext();
 		List<DashboardList> dashboardListByUser = dashboardListRepo.findByUserEmail(userEmail);
 		try {
-			DashboardList dashboard = dashboardListRepo.findbyDashboardName(dashboardList.getDashboardName());
-			if (dashboard != null) {
+			List<DashboardList> dashboard = dashboardListRepo.findbyDashboardName(dashboardList.getDashboardName());
+			if (!dashboard.isEmpty()) {
 				response.put("code", ProgramErrorCodes.DASHBOARD_EXISTED.getErrorCode());
 				response.put("message", ProgramErrorCodes.DASHBOARD_EXISTED.getErrorMsg());
 				return response;
@@ -1075,7 +1075,12 @@ public class DashboardServiceImpl implements DashboardService {
 		Map<String, Object> map = new HashMap<>();
 		String userName = Utils.getUserName();
 		String userEmail = Utils.getUserIdFromContext();
-		
+		List<DashboardList> dashboard = dashboardListRepo.findbyDashboardName(dashboardList.getDashboardName());
+		if (!dashboard.isEmpty()) {
+			map.put("code", ProgramErrorCodes.DASHBOARD_EXISTED.getErrorCode());
+			map.put("message", ProgramErrorCodes.DASHBOARD_EXISTED.getErrorMsg());
+			return map;
+		}
 			Optional<DashboardList> dashboardListData = dashboardListRepo.findById(dashboardList.getId());
 			if (dashboardListData.isPresent()) {
 				if(dashboardList.isDefaultDashboard()) {

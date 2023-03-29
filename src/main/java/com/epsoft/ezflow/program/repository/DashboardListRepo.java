@@ -14,7 +14,7 @@ import com.epsoft.ezflow.program.model.DashboardList;
 public interface DashboardListRepo extends JpaRepository<DashboardList, Long> {
 	
 	@Query(value = "select * from dashboard_list where dashboard_name = ?1", nativeQuery = true)
-	public DashboardList findbyDashboardName(String dashboardName);
+	public List<DashboardList> findbyDashboardName(String dashboardName);
 	
 	
 	@Modifying
@@ -22,7 +22,7 @@ public interface DashboardListRepo extends JpaRepository<DashboardList, Long> {
 	@Query(value = "update dashboard_list set default_dashboard = false where created_by = ?1", nativeQuery = true)
 	public void updateDefaultDashboard(String userEmail);
 	
-	@Query(value = "select * from dashboard_list where created_by = ?1", nativeQuery = true)
+	@Query(value = "select * from dashboard_list where created_by = ?1 order by default_dashboard desc", nativeQuery = true)
 	public List<DashboardList> findDashboardListByUser(String userEmail);
 	
 	@Transactional
