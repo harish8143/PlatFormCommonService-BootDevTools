@@ -157,8 +157,8 @@ public class ProjectServiceImpl implements ProjectService {
 		String userName = Utils.getUserName();
 		String userEmail = Utils.getUserIdFromContext();
 		try {
-			Projects projects = projectsRepository.findbyProjectName(project.getProjectName());
-			if (projects != null) {
+			List<Projects> projects = projectsRepository.findbyProjectName(project.getProjectName());
+			if (!projects.isEmpty()) {
 				response.put("errorCode", ProgramErrorCodes.PROJECT_EXISTED.getErrorCode());
 				response.put("errorMessage", ProgramErrorCodes.PROJECT_EXISTED.getErrorMsg());
 				return response;
@@ -279,6 +279,13 @@ public class ProjectServiceImpl implements ProjectService {
 		String userEmail = Utils.getUserIdFromContext();
 		List<ProjectRecentActivities> list = new ArrayList<ProjectRecentActivities>();
 		if (projects.getType().equalsIgnoreCase("project")) {
+			
+			List<Projects> projectsDataByName = projectsRepository.fetchbyProjectName(projects.getProjectName());
+			if (!projectsDataByName.isEmpty()) {
+				map.put("errorCode", ProgramErrorCodes.PROJECT_EXISTED.getErrorCode());
+				map.put("errorMessage", ProgramErrorCodes.PROJECT_EXISTED.getErrorMsg());
+				return map;
+			}
 			
 			List<Resources> listOfResources = resourcesRepository.findResourcesByProjectId(projects.getId());
 			
@@ -1050,8 +1057,8 @@ public class ProjectServiceImpl implements ProjectService {
 		Map<String, Object> response = new HashMap<>();
 		String userName = Utils.getUserName();
 		try {
-			Projects projects = projectsRepository.findbyProjectName(project.getProjectName());
-			if (projects != null) {
+			List<Projects> projects = projectsRepository.findbyProjectName(project.getProjectName());
+			if (!projects.isEmpty()) {
 				response.put("errorCode", ProgramErrorCodes.PROJECT_EXISTED.getErrorCode());
 				response.put("errorMessage", ProgramErrorCodes.PROJECT_EXISTED.getErrorMsg());
 				return response;
