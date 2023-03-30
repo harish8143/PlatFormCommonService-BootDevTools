@@ -204,6 +204,7 @@ CREATE TABLE ##SCHEMA_NAME##.rpa_config_task
     bot_active_version_id integer NOT NULL,
     task_sub_category_id character varying(255),
     x_coordinate character varying(255),
+    task_configuration character varying(25000),
     y_coordinate character varying(255),
     node_id character varying(255),
     CONSTRAINT rpa_config_task_pkey PRIMARY KEY (bot_task_id),
@@ -2107,6 +2108,57 @@ ALTER TABLE ##SCHEMA_NAME##.project_recent_activities
     OWNER to postgres;
  
 
+    
+/*connection manager*/
+    
+CREATE TABLE IF NOT EXISTS ##SCHEMA_NAME##.configured_connection
+(
+    id character varying(255) NOT NULL,
+    connector_name character varying(255) COLLATE pg_catalog."default",
+    connection_logo bytea,
+    created_by character varying(255) COLLATE pg_catalog."default",
+    modified_by character varying(255) COLLATE pg_catalog."default",
+    created_at timestamp with time zone,
+    modified_at timestamp with time zone,
+    CONSTRAINT configured_connection_pkey PRIMARY KEY (id)
+)
+WITH (
+    OIDS = FALSE
+)
+TABLESPACE pg_default;
+
+ALTER TABLE ##SCHEMA_NAME##.configured_connection
+    OWNER to postgres;
+    
+CREATE TABLE IF NOT EXISTS ##SCHEMA_NAME##.configured_action
+(
+    id character varying(255) NOT NULL,
+    fk_connection_id character varying(255) COLLATE pg_catalog."default",
+    connector_name character varying(255) COLLATE pg_catalog."default",
+    description character varying(255) COLLATE pg_catalog."default",
+    action_type character varying(255) COLLATE pg_catalog."default",
+    configuration character varying(25000) COLLATE pg_catalog."default",
+    created_by character varying(255) COLLATE pg_catalog."default",
+    modified_by character varying(255) COLLATE pg_catalog."default",
+    created_at timestamp with time zone,
+    modified_at timestamp with time zone,
+    action_logo bytea,
+    CONSTRAINT configured_action_pkey PRIMARY KEY (id),
+    CONSTRAINT fk_configured_connection FOREIGN KEY (fk_connection_id)
+        REFERENCES ##SCHEMA_NAME##.configured_connection (id) MATCH SIMPLE
+        ON UPDATE NO ACTION
+        ON DELETE NO ACTION
+)
+WITH (
+    OIDS = FALSE
+)
+TABLESPACE pg_default;
+
+ALTER TABLE ##SCHEMA_NAME##.configured_action
+    OWNER to postgres;
+    
+    
+    
 /*INSERT INTO ##SCHEMA_NAME##.rpa_config_environment(
 	 active_status, active_timestamp, agent_path, comments, connection_type, created_timestamp, deploy_status, environment_name, environment_type, host_address,  password, port_number, username,tenant_id, created_by, modified_by, modified_timestamp, category_id)
 	VALUES ( 7, '2020-12-28 06:58:00.746', 12, null, 'SSH', '2020-12-28 06:58:00.746', false, 'Test_env', 'Windows', '10.11.0.156', 'kjxbN1E/IkEQiwEc3k1ADg==', 44, 'sample_123','bottenantid', 'User', 'User', '2020-12-28 06:58:00.746',5);
