@@ -13,7 +13,7 @@ import com.epsoft.ezflow.program.model.DashboardList;
 @Repository
 public interface DashboardListRepo extends JpaRepository<DashboardList, Long> {
 	
-	@Query(value = "select * from dashboard_list where dashboard_name = ?1", nativeQuery = true)
+	@Query(value = "select * from dashboard_list where LOWER(dashboard_name) = LOWER(?1)", nativeQuery = true)
 	public List<DashboardList> findbyDashboardName(String dashboardName);
 	
 	
@@ -33,6 +33,8 @@ public interface DashboardListRepo extends JpaRepository<DashboardList, Long> {
 
 	@Query(value = "select * from dashboard_list where created_by = ?1", nativeQuery = true)
 	public List<DashboardList> findByUserEmail(String userEmail);
-	
 
+	@Query(value = "select * from dashboard_list where LOWER(dashboard_name) = LOWER(?1)", nativeQuery = true)
+	public List<DashboardList> fetchByDashboardList(String dashboardName);
+	
 }
