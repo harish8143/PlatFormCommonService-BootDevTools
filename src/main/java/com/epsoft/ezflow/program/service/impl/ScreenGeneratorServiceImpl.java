@@ -768,16 +768,18 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 	        String primaryKey = screenTableRepo.getPrimarykeyColumnName(tenantId, tablename);
 	        String columns = "\"" + String.join("\",\"", columnNames) + "\"";
 
-	        String schema = "SELECT table_schema FROM information_schema.tables WHERE table_name = '" + tablename + "';";
+            String schema = "SELECT table_schema FROM information_schema.tables WHERE table_name = '" + tablename + "' AND (table_schema = 'public' OR table_schema = '"+tenantId+"');";
 
 	        try (Connection con = getConnection();
 	             Statement st = con.createStatement();
 	             ResultSet rs = st.executeQuery(schema)) {
 
 	            String schemaName = null;
+	            
 
 	            if (rs.next()) {
-	                schemaName = rs.getString(1);
+	                schemaName = rs.getString("table_schema");
+	                System.out.println(schemaName);
 	            }
 
 	            String query1;
