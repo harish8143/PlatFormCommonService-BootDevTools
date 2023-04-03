@@ -1037,8 +1037,8 @@ public class DashboardServiceImpl implements DashboardService {
 		String userEmail = Utils.getUserIdFromContext();
 		List<DashboardList> dashboardListByUser = dashboardListRepo.findByUserEmail(userEmail);
 		try {
-			DashboardList dashboard = dashboardListRepo.findbyDashboardName(dashboardList.getDashboardName());
-			if (dashboard != null) {
+			List<DashboardList> dashboard = dashboardListRepo.findbyDashboardName(dashboardList.getDashboardName());
+			if (!dashboard.isEmpty()) {
 				response.put("code", ProgramErrorCodes.DASHBOARD_EXISTED.getErrorCode());
 				response.put("message", ProgramErrorCodes.DASHBOARD_EXISTED.getErrorMsg());
 				return response;
@@ -1075,39 +1075,58 @@ public class DashboardServiceImpl implements DashboardService {
 		Map<String, Object> map = new HashMap<>();
 		String userName = Utils.getUserName();
 		String userEmail = Utils.getUserIdFromContext();
-		
-			Optional<DashboardList> dashboardListData = dashboardListRepo.findById(dashboardList.getId());
-			if (dashboardListData.isPresent()) {
-				if(dashboardList.isDefaultDashboard()) {
-					DashboardList newDashboard = dashboardListData.get();
-					dashboardListRepo.updateDefaultDashboard(userEmail);
-					newDashboard.setDashboardName(dashboardList.getDashboardName());
-					newDashboard.setCreatedBy(userEmail);
-					newDashboard.setFirstName(dashboardList.getFirstName());
-					newDashboard.setLastName(dashboardList.getLastName());
-					newDashboard.setLastModifiedTimestamp(getCurrentTime());
-					newDashboard.setDefaultDashboard(dashboardList.isDefaultDashboard());
-					dashboardListRepo.save(newDashboard);
-					newDashboard.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(newDashboard.getCreatedTimestamp(), timezone));
-					newDashboard.setLastModifiedTimestamp(TimezoneConverter.getLocalDateTime(newDashboard.getLastModifiedTimestamp(), timezone));
-					map.put("data", newDashboard);
-					map.put("message", "Dashboard Updated Successfully");
+		Optional<DashboardList> dashboardListData = dashboardListRepo.findById(dashboardList.getId());
+		Optional<DashboardList> dashboardListById = dashboardListRepo.findById(dashboardList.getId());
+		if (dashboardListData.isPresent()) {
+			if (dashboardList.isDefaultDashboard()) {
+				DashboardList newDashboard = dashboardListData.get();
+				if (dashboardList.getDashboardName() != null && !dashboardListById.get().getDashboardName().equals(dashboardList.getDashboardName())) {
+					List<DashboardList> DashboardListByName = dashboardListRepo.fetchByDashboardList(dashboardList.getDashboardName());
+					if (!DashboardListByName.isEmpty()) {
+						map.put("errorCode", ProgramErrorCodes.DASHBOARD_EXISTED.getErrorCode());
+						map.put("errorMessage", ProgramErrorCodes.DASHBOARD_EXISTED.getErrorMsg());
+						return map;
+					}
 				}
-				else {
-					DashboardList newDashboard = dashboardListData.get();
-					newDashboard.setDashboardName(dashboardList.getDashboardName());
-					newDashboard.setCreatedBy(userEmail);
-					newDashboard.setFirstName(dashboardList.getFirstName());
-					newDashboard.setLastName(dashboardList.getLastName());
-					newDashboard.setLastModifiedTimestamp(getCurrentTime());
-					newDashboard.setDefaultDashboard(dashboardList.isDefaultDashboard());
-					dashboardListRepo.save(newDashboard);
-					newDashboard.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(newDashboard.getCreatedTimestamp(), timezone));
-					newDashboard.setLastModifiedTimestamp(TimezoneConverter.getLocalDateTime(newDashboard.getLastModifiedTimestamp(), timezone));
-					map.put("data", newDashboard);
-					map.put("message", "Dashboard Updated Successfully");
-				}			
-			} 		
+				dashboardListRepo.updateDefaultDashboard(userEmail);
+				newDashboard.setDashboardName(dashboardList.getDashboardName());
+				newDashboard.setCreatedBy(userEmail);
+				newDashboard.setFirstName(dashboardList.getFirstName());
+				newDashboard.setLastName(dashboardList.getLastName());
+				newDashboard.setLastModifiedTimestamp(getCurrentTime());
+				newDashboard.setDefaultDashboard(dashboardList.isDefaultDashboard());
+				dashboardListRepo.save(newDashboard);
+				newDashboard.setCreatedTimestamp(
+						TimezoneConverter.getLocalDateTime(newDashboard.getCreatedTimestamp(), timezone));
+				newDashboard.setLastModifiedTimestamp(
+						TimezoneConverter.getLocalDateTime(newDashboard.getLastModifiedTimestamp(), timezone));
+				map.put("data", newDashboard);
+				map.put("message", "Dashboard Updated Successfully");
+			} else {
+				DashboardList newDashboard = dashboardListData.get();
+				if (dashboardList.getDashboardName() != null && !dashboardListById.get().getDashboardName().equals(dashboardList.getDashboardName())) {
+					List<DashboardList> DashboardListByName = dashboardListRepo.fetchByDashboardList(dashboardList.getDashboardName());
+					if (!DashboardListByName.isEmpty()) {
+						map.put("errorCode", ProgramErrorCodes.DASHBOARD_EXISTED.getErrorCode());
+						map.put("errorMessage", ProgramErrorCodes.DASHBOARD_EXISTED.getErrorMsg());
+						return map;
+					}
+				}
+				newDashboard.setDashboardName(dashboardList.getDashboardName());
+				newDashboard.setCreatedBy(userEmail);
+				newDashboard.setFirstName(dashboardList.getFirstName());
+				newDashboard.setLastName(dashboardList.getLastName());
+				newDashboard.setLastModifiedTimestamp(getCurrentTime());
+				newDashboard.setDefaultDashboard(dashboardList.isDefaultDashboard());
+				dashboardListRepo.save(newDashboard);
+				newDashboard.setCreatedTimestamp(
+						TimezoneConverter.getLocalDateTime(newDashboard.getCreatedTimestamp(), timezone));
+				newDashboard.setLastModifiedTimestamp(
+						TimezoneConverter.getLocalDateTime(newDashboard.getLastModifiedTimestamp(), timezone));
+				map.put("data", newDashboard);
+				map.put("message", "Dashboard Updated Successfully");
+			}
+		}
 		return map;
 	}
 	
@@ -1631,9 +1650,9 @@ public class DashboardServiceImpl implements DashboardService {
 		        chartType.put("name", "widget_type");
 		        chartType.put("fieldType", "dropdown");
 		        List<String> chartTypesList = new ArrayList<>();
-		        chartTypesList.add("bar");
-		        chartTypesList.add("pie");
-		        chartTypesList.add("doughnut");
+		        chartTypesList.add("Bar");
+		        chartTypesList.add("Pie");
+		        chartTypesList.add("Doughnut");
 		        chartType.put("types", chartTypesList);
 		        chartType.put("label", "Chart Type");
 
@@ -1747,9 +1766,9 @@ public class DashboardServiceImpl implements DashboardService {
 		        chartType.put("name", "widget_type");
 		        chartType.put("fieldType", "dropdown");
 		        List<String> chartTypesList = new ArrayList<>();
-		        chartTypesList.add("bar");
-		        chartTypesList.add("pie");
-		        chartTypesList.add("doughnut");
+		        chartTypesList.add("Bar");
+		        chartTypesList.add("Pie");
+		        chartTypesList.add("Doughnut");
 		        chartType.put("types", chartTypesList);
 		        chartType.put("label", "Chart Type");
 
@@ -1821,9 +1840,9 @@ public class DashboardServiceImpl implements DashboardService {
 		        chartType.put("name", "widget_type");
 		        chartType.put("fieldType", "dropdown");
 		        List<String> chartTypesList = new ArrayList<>();
-		        chartTypesList.add("bar");
-		        chartTypesList.add("pie");
-		        chartTypesList.add("doughnut");
+		        chartTypesList.add("Bar");
+		        chartTypesList.add("Pie");
+		        chartTypesList.add("Doughnut");
 		        chartType.put("types", chartTypesList);
 		        chartType.put("label", "Chart Type");
 

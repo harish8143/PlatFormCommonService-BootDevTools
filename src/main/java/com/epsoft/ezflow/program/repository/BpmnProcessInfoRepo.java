@@ -33,30 +33,12 @@ public interface BpmnProcessInfoRepo extends JpaRepository<BpmnProcessInfo, Long
 	List<Integer> fetchData();
 	
 	
-	@Query(value = "SELECT all_statuses.meta_status_definition AS bot_status, " 
-            + "COALESCE(counted_bots.bot_count, 0) AS bot_count " 
-            + "FROM ( " 
-            + "SELECT meta_status_definition " 
-            + "FROM public.rpa_meta_status " 
-            + "WHERE meta_status_definition IN ('Success', 'Failure', 'New', 'Running', 'Killed', 'Stopped') " 
-            + ") all_statuses " 
-            + "LEFT JOIN ( " 
-            + "SELECT public.rpa_meta_status.meta_status_definition AS bot_status, " 
-            + "COUNT(CASE " 
-            + "WHEN rpa_config_bot_environment_active_version.bot_run_status_id = public.rpa_meta_status.meta_status_code THEN 1 " 
-            + "ELSE NULL " 
-            + "END) AS bot_count " 
-            + "FROM rpa_config_bot_environment_active_version " 
-            + "INNER JOIN public.rpa_meta_bot_master ON rpa_config_bot_environment_active_version.bot_id = rpa_meta_bot_master.bot_id " 
-            + "LEFT OUTER JOIN category ON rpa_meta_bot_master.department = category.category_id " 
-            + "LEFT OUTER JOIN public.rpa_meta_status ON rpa_meta_status.meta_status_code = rpa_config_bot_environment_active_version.bot_run_status_id " 
-            + "WHERE public.rpa_meta_bot_master.bot_delete_status = false " 
-            + "AND public.rpa_meta_status.meta_status_definition IN ('Success', 'Failure', 'New', 'Running', 'Killed', 'Stopped') " 
-            + "GROUP BY public.rpa_meta_status.meta_status_definition " 
-            + ") counted_bots " 
-            + "ON all_statuses.meta_status_definition = counted_bots.bot_status", 
-            nativeQuery = true)
-			List<Map<String, Object>> fetchStatusAndCountBots();
+	@Query(value = "select meta_status_definition as bot_status ,COUNT(rpa_config_bot_environment_active_version.bot_id) as bot_count FROM rpa_config_bot_environment_active_version \r\n"
+		+ "INNER JOIN public.rpa_meta_bot_master ON rpa_config_bot_environment_active_version.bot_id=rpa_meta_bot_master.bot_id\r\n"
+		+ "LEFT OUTER JOIN category ON rpa_meta_bot_master.department=category.category_id\r\n"
+		+"INNER JOIN public.rpa_meta_status ON rpa_meta_status.meta_status_code=rpa_config_bot_environment_active_version.bot_run_status_id\r\n"
+		+"WHERE public.rpa_meta_bot_master.bot_delete_status = false  AND public.rpa_meta_status.meta_status_definition IN ('Success', 'Failure', 'New', 'Running', 'Killed', 'Stopped')\r\n"
+		+"GROUP BY public.rpa_meta_status.meta_status_definition", nativeQuery = true)
+	List<Map<String, Object>> fetchStatusAndCountBots();
 
-	
 	}

@@ -157,8 +157,8 @@ public class ProjectServiceImpl implements ProjectService {
 		String userName = Utils.getUserName();
 		String userEmail = Utils.getUserIdFromContext();
 		try {
-			Projects projects = projectsRepository.findbyProjectName(project.getProjectName());
-			if (projects != null) {
+			List<Projects> projects = projectsRepository.findbyProjectName(project.getProjectName());
+			if (!projects.isEmpty()) {
 				response.put("errorCode", ProgramErrorCodes.PROJECT_EXISTED.getErrorCode());
 				response.put("errorMessage", ProgramErrorCodes.PROJECT_EXISTED.getErrorMsg());
 				return response;
@@ -279,29 +279,19 @@ public class ProjectServiceImpl implements ProjectService {
 		String userEmail = Utils.getUserIdFromContext();
 		List<ProjectRecentActivities> list = new ArrayList<ProjectRecentActivities>();
 		if (projects.getType().equalsIgnoreCase("project")) {
-			
-			List<Resources> listOfResources = resourcesRepository.findResourcesByProjectId(projects.getId());
-			
-			List<String> resourceList = new ArrayList<>();
-			listOfResources.forEach(x -> {
-				resourceList.add(x.getResource());
-			});
-			if(!(resourceList.contains(projects.getProcessOwner()))){
-				Resources resource = new Resources();
-				resource.setProjectId(projects.getId());
-				resource.setResource(projects.getProcessOwner());
-				resource.setCreatedTimestamp(getCurrentTime());
-				resource.setAccess("Project");
-				resource.setLastModifiedTimestamp(getCurrentTime());
-				resource.setCreatedBy(userName);
-				resource.setLastModifiedBy(userName);
-				resourcesRepository.save(resource);
-				
-			}
 			Optional<Projects> project = projectsRepository.findById(projects.getId());
 			Optional<Projects> projectData = projectsRepository.findById(projects.getId());
 			if (project.isPresent()) {
 				Projects newProject = project.get();
+				if (projects.getProjectName() != null && !projectData.get().getProjectName().equals(projects.getProjectName())) {
+					List<Projects> projectsDataByName = projectsRepository.fetchByProjectName(projects.getProjectName());
+					if (!projectsDataByName.isEmpty()) {
+						map.put("errorCode", ProgramErrorCodes.PROJECT_EXISTED.getErrorCode());
+						map.put("errorMessage", ProgramErrorCodes.PROJECT_EXISTED.getErrorMsg());
+						return map;
+					}
+				}		
+				newProject.setProjectName(projects.getProjectName());
 				newProject.setInitiatives(projects.getInitiatives());
 				/*
 				 * if(!newProject.getProcess().equalsIgnoreCase(projects.getProcess())) {
@@ -310,7 +300,6 @@ public class ProjectServiceImpl implements ProjectService {
 				 */
 				newProject.setProcessOwner(projects.getProcessOwner());
 				newProject.setProcess(projects.getProcess());
-				newProject.setProjectName(projects.getProjectName());
 				newProject.setProjectPercentage(projects.getProjectPercentage());
 				newProject.setProjectPurpose(projects.getProjectPurpose());
 				newProject.setProjectHealth(projects.getProjectHealth());
@@ -336,6 +325,22 @@ public class ProjectServiceImpl implements ProjectService {
 				 * Long.parseLong(newProject.getProcess())); }
 				 */
 				
+				List<Resources> listOfResources = resourcesRepository.findResourcesByProjectId(projects.getId());		
+				List<String> resourceList = new ArrayList<>();
+				listOfResources.forEach(x -> {
+					resourceList.add(x.getResource());
+				});
+				if(!(resourceList.contains(projects.getProcessOwner()))){
+					Resources resource = new Resources();
+					resource.setProjectId(projects.getId());
+					resource.setResource(projects.getProcessOwner());
+					resource.setCreatedTimestamp(getCurrentTime());
+					resource.setAccess("Project");
+					resource.setLastModifiedTimestamp(getCurrentTime());
+					resource.setCreatedBy(userName);
+					resource.setLastModifiedBy(userName);
+					resourcesRepository.save(resource);			
+				}
 				
 				if (projects.getProjectPurpose() != null && !projectData.get().getProjectPurpose().equals(projects.getProjectPurpose())) {
 					ProjectRecentActivities projectDescription = new ProjectRecentActivities();
@@ -1050,8 +1055,8 @@ public class ProjectServiceImpl implements ProjectService {
 		Map<String, Object> response = new HashMap<>();
 		String userName = Utils.getUserName();
 		try {
-			Projects projects = projectsRepository.findbyProjectName(project.getProjectName());
-			if (projects != null) {
+			List<Projects> projects = projectsRepository.findbyProjectName(project.getProjectName());
+			if (!projects.isEmpty()) {
 				response.put("errorCode", ProgramErrorCodes.PROJECT_EXISTED.getErrorCode());
 				response.put("errorMessage", ProgramErrorCodes.PROJECT_EXISTED.getErrorMsg());
 				return response;

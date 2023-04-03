@@ -15,8 +15,8 @@ import com.epsoft.ezflow.program.model.Projects;
 @Repository
 public interface ProjectsRepository extends JpaRepository<Projects, Long> {
 
-	@Query(value = "select * from projects where project_name = ?1", nativeQuery = true)
-	public Projects findbyProjectName(String projectName);
+	@Query(value = "select * from projects where LOWER(project_name) = LOWER(?1)", nativeQuery = true)
+	public List<Projects> findbyProjectName(String projectName);
 
 	@Query(value = "select * from projects where program_id = ?1", nativeQuery = true)
 	public List<Projects> findByProgramId(Long programId);
@@ -101,6 +101,9 @@ public interface ProjectsRepository extends JpaRepository<Projects, Long> {
 	
 	@Query(value = "select project_name from projects where id= ?1", nativeQuery = true)
 	public String fetchProjectName(Long projectId);
+
+	@Query(value = "select * from projects where LOWER(project_name) = LOWER(?1)", nativeQuery = true)
+	public List<Projects> fetchByProjectName(String projectName);
 	
 	
 }
