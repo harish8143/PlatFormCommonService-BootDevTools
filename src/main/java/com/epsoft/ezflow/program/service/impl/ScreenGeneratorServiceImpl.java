@@ -745,96 +745,74 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 
 	@Override
 	public List<Map> getTableDataByCondition(String tablename, long screenId, String tenantId)
-			throws ClassNotFoundException, SQLException {
-        
-		String Quarry = "SELECT \"ColumnName\" FROM \"" + tenantId + "\".\"ElementTable\"  WHERE  \"ScreenId\" = "
-				+ screenId + " AND " + " \"ShowGrid\" = true";
-		Connection con = getConnection();
-		Statement st = con.createStatement();
+	        throws ClassNotFoundException, SQLException {
+	        
+	    String query = "SELECT \"ColumnName\" FROM \"" + tenantId + "\".\"ElementTable\" WHERE \"ScreenId\" = "
+	            + screenId + " AND \"ShowGrid\" = true";
+	    
+	    List<String> columnNames = new LinkedList<>();
+	    
+	    try (Connection con = getConnection();
+	         Statement st = con.createStatement();
+	         ResultSet rs = st.executeQuery(query)) {
 
-		ResultSet rs = st.executeQuery(Quarry);
-		ResultSetMetaData rsmd = rs.getMetaData();
-		int columnsNumber = rsmd.getColumnCount();
-		List<String> list1 = new LinkedList<String>();
-		while (rs.next()) {
+	        while (rs.next()) {
+	            columnNames.add(rs.getString(1));
+	        }
 
-			for (int i = 1; i <= columnsNumber; i++) {
-				String columnValue = rs.getString(i);
-				list1.add(columnValue);
-			}
+	    }
 
-		}
+	    List<Map> tableData = new LinkedList<>();
 
-		// System.out.println(list1);
-		List<Map> list2 = new LinkedList<Map>();
-		
-		if (list1.size() >= 1) {
-			String firstColumn = list1.get(0);
-			String columns = "\"" + firstColumn + "\"";
-			for (int i = 1; i < list1.size(); i++) {
-				String columnName = list1.get(i);
-				columns = columns + ", " + "\"" + columnName + "\"";
-			}
-			
-			
-			String primarykey = screenTableRepo.getPrimarykeyColumnName(tenantId,tablename);
-			
-			
-			if(tablename.contentEquals("client_environment")) {
-				String emailString = Utils.getUserIdFromContext();
-				String domain =  emailString.substring(emailString.indexOf("@")+1);
-				String Query2 = ("SELECT " + "\"" + primarykey + "\"" + " ," + columns + " FROM  public. \"" 
-						 + tablename + "\" WHERE created_by LIKE '" + "%"+domain+"%"+"'");
-				Connection con1 = getConnection();
-				Statement st1 = con1.createStatement();
-				ResultSet rs1 = st1.executeQuery(Query2);
-				ResultSetMetaData rsmd1 = rs1.getMetaData();
-				int columnsNumber1 = rsmd1.getColumnCount();
-				while (rs1.next()) {
-					Map obj1 = new LinkedHashMap();
-					for (int i = 1; i <= columnsNumber1; i++) {
-						String columnValue = rs1.getString(i);
-						obj1.put(rsmd1.getColumnName(i), columnValue);
-					}
-					list2.add(obj1);
-				 }
-				con1.close();
-				st1.close();
-				return list2;
-			}
-			else
-			      {
-			String Query1 = ("SELECT " + "\"" + primarykey + "\"" + " ," + columns + " FROM \"" + tenantId + "\"."
-					+ "\"" + tablename + "\"");
+	    if (!columnNames.isEmpty()) {
+	        String primaryKey = screenTableRepo.getPrimarykeyColumnName(tenantId, tablename);
+	        String columns = "\"" + String.join("\",\"", columnNames) + "\"";
 
-			Connection con1 = getConnection();
-			Statement st1 = con.createStatement();
-			ResultSet rs1 = st1.executeQuery(Query1);
-			ResultSetMetaData rsmd1 = rs1.getMetaData();
-			int columnsNumber1 = rsmd1.getColumnCount();
-			while (rs1.next()) {
-				Map obj = new LinkedHashMap();
+	        String schema = "SELECT table_schema FROM information_schema.tables WHERE table_name = '" + tablename + "';";
 
-				for (int i = 1; i <= columnsNumber1; i++) {
-					String columnValue = rs1.getString(i);
-					obj.put(rsmd1.getColumnName(i), columnValue);
-				}
-				list2.add(obj);
+	        try (Connection con = getConnection();
+	             Statement st = con.createStatement();
+	             ResultSet rs = st.executeQuery(schema)) {
 
-		     }
-			st1.close();
-			con1.close();
-			return list2;
-		   }
-		}
+	            String schemaName = null;
 
-		else {
-            con.close();
-            st.close();
-			return list2;
-		}
+	            if (rs.next()) {
+	                schemaName = rs.getString(1);
+	            }
 
+	            String query1;
 
+	            if (tablename.equals("client_environment")) {
+	                String domain = Utils.getUserIdFromContext().substring(Utils.getUserIdFromContext().indexOf("@") + 1);
+	                query1 = "SELECT \"" + primaryKey + "\", " + columns + " FROM public.\"" + tablename + "\""
+	                        + " WHERE created_by LIKE '%" + domain + "%';";
+	            } else if (schemaName.equals("public")) {
+	                query1 = "SELECT \"" + primaryKey + "\", " + columns + " FROM public.\"" + tablename + "\";";
+	            } else {
+	                query1 = "SELECT \"" + primaryKey + "\", " + columns + " FROM \"" + tenantId + "\".\"" + tablename + "\";";
+	            }
+
+	            try (ResultSet rs1 = st.executeQuery(query1)) {
+	                ResultSetMetaData rsmd1 = rs1.getMetaData();
+	                int columnsNumber1 = rsmd1.getColumnCount();
+
+	                while (rs1.next()) {
+	                    Map<String, Object> row = new LinkedHashMap<>();
+
+	                    for (int i = 1; i <= columnsNumber1; i++) {
+	                        String columnName = rsmd1.getColumnName(i);
+	                        Object columnValue = rs1.getObject(i);
+	                        row.put(columnName, columnValue);
+	                    }
+
+	                    tableData.add(row);
+	                }
+	            }
+	        }
+
+	    }
+
+	    return tableData;
 	}
 
 	@Override
