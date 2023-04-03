@@ -868,9 +868,10 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 	@Override
 	public boolean checkBotName(String tenantId, String tenant_name) {
 		// TODO Auto-generated method stub
-		String checkQuery = "select count(*) from public.client_environment where tenant_id ='"
-//				+ tenantId + "' and bot_name='" + botName + "';";
-				+ tenantId + "' AND LOWER(tenant_name) = LOWER('"+ tenant_name+ "')";
+		String emailString = Utils.getUserIdFromContext();
+		String domain =  emailString.substring(emailString.indexOf("@")+1);
+	    String checkQuery = "SELECT COUNT(*) FROM public.client_environment WHERE created_by LIKE '%"
+	            + domain + "%' AND LOWER(tenant_name) = LOWER('" + tenant_name + "')";
 		Query q = entityManager.createNativeQuery(checkQuery);
 		Integer counter = Integer.valueOf(q.getSingleResult().toString());
 		boolean result = counter == 0 ? true : false;
