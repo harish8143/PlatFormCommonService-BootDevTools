@@ -1,7 +1,9 @@
 package com.epsoft.ezflow.program.service.impl;
 
 import java.io.IOException;
+
 import java.io.InputStream;
+import java.net.http.HttpHeaders;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.ArrayList;
@@ -17,6 +19,7 @@ import javax.jcr.RepositoryException;
 import javax.jcr.Session;
 import javax.jcr.SimpleCredentials;
 import javax.servlet.http.HttpServletResponse;
+
 
 import org.apache.commons.io.IOUtils;
 import org.apache.jackrabbit.commons.JcrUtils;
@@ -46,6 +49,9 @@ import com.epsoft.ezflow.program.repository.FilesMetaDataRepository;
 import com.epsoft.ezflow.program.repository.ProjectDocumentsMasterRepo;
 import com.epsoft.ezflow.program.repository.ProjectRecentActivitiesRepo;
 import com.epsoft.ezflow.program.service.DocumentsService;
+import com.google.common.net.MediaType;
+
+import io.swagger.models.Response;
 
 @Service
 @Configuration
@@ -491,6 +497,23 @@ public class DocumentsServiceImpl implements DocumentsService {
     	responseData.put("data",list);	
 		return responseData;
 	}
-
+	
+	@Override
+	public ResponseEntity<byte[]> viewDocuments(HttpServletResponse response, Long id) throws RepositoryException, IOException {
+	    Repository repository = JcrUtils.getRepository(jackrabbitUrl);
+	    Session session = repository.login(new SimpleCredentials(username, userPassword.toCharArray()));
+	    Node documentNode = session.getNodeByIdentifier(id.toString());
+	    if (documentNode == null) {
+	        return new ResponseEntity<>("Document not found".getBytes(), HttpStatus.NOT_FOUND);
+	    }
+	    org.springframework.http.HttpHeaders headers = new org.springframework.http.HttpHeaders();
+	    headers.setContentType(org.springframework.http.MediaType.valueOf(documentNode.getProperty("jcr:mimeType").getString()));
+	    headers.set("Content-Disposition", "inline; filename=\"" + documentNode.getName() + "\"");
+	    headers.setContentDispositionFormData(documentNode.getName(), documentNode.getName());
+	    byte[] documentBytes = documentNode.getProperty("jcr:data").getBinary().getStream().readAllBytes();
+	    String documentUrl = "/documents/" + id.toString();
+	    headers.set("Link", "<" + documentUrl + ">; rel=\"alternate\"; type=\"" + documentNode.getProperty("jcr:mimeType").getString() + "\"");
+	    return new ResponseEntity<>(documentBytes, headers, HttpStatus.OK);
+	}
 
 }
