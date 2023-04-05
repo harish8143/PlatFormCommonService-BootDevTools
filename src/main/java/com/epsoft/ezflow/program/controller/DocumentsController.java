@@ -173,7 +173,7 @@ public class DocumentsController {
     }
 	
 	@GetMapping("/viewUploadedDocument")
-    public ResponseEntity<byte[]> viewDocument(HttpServletResponse response, @RequestBody Long id) throws RepositoryException, IOException{
+    public ResponseEntity<byte[]> viewDocument(HttpServletResponse response, @RequestParam Long id) throws RepositoryException, IOException{
     	return documentsService.viewDocuments(response,id);
     }
 	
