@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 
 import javax.jcr.RepositoryException;
+import javax.jcr.Session;
 import javax.servlet.http.HttpServletResponse;
 
 import org.springframework.http.ResponseEntity;
@@ -13,6 +14,8 @@ import org.springframework.http.ResponseEntity;
 
 import com.epsoft.ezflow.program.model.FilesMetaData;
 import com.epsoft.ezflow.program.model.ProjectDocumentsMaster;
+
+import io.swagger.models.Response;
 
 public interface DocumentsService {
 	
@@ -48,5 +51,7 @@ public interface DocumentsService {
 	public ResponseEntity<Map<String, Object>> uploadMultipleFiles(ProjectDocumentsMaster projectDocumentsMaster) throws IOException, Exception;
 	
 	public Map<String, Object> multifulFilesDownload(HttpServletResponse response,  List<Long> ids) throws RepositoryException, IOException;
+
+	public ResponseEntity<byte[]> viewDocuments(HttpServletResponse response, Long id) throws RepositoryException, IOException;
 	
 }

@@ -172,5 +172,10 @@ public class DocumentsController {
     	return documentsService.multifulFilesDownload(response,ids);
     }
 	
+	@GetMapping("/viewUploadedDocument")
+    public ResponseEntity<byte[]> viewDocument(HttpServletResponse response, @RequestBody Long id) throws RepositoryException, IOException{
+    	return documentsService.viewDocuments(response,id);
+    }
+	
     
 }
