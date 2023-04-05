@@ -1,9 +1,9 @@
 package com.epsoft.ezflow.program.service.impl;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 
 import java.io.InputStream;
-import java.net.http.HttpHeaders;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.ArrayList;
@@ -510,7 +510,14 @@ public class DocumentsServiceImpl implements DocumentsService {
 	    headers.setContentType(org.springframework.http.MediaType.valueOf(documentNode.getProperty("jcr:mimeType").getString()));
 	    headers.set("Content-Disposition", "inline; filename=\"" + documentNode.getName() + "\"");
 	    headers.setContentDispositionFormData(documentNode.getName(), documentNode.getName());
-	    byte[] documentBytes = documentNode.getProperty("jcr:data").getBinary().getStream().readAllBytes();
+	    InputStream documentStream = documentNode.getProperty("jcr:data").getBinary().getStream();
+	    ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+	    byte[] buffer = new byte[4096];
+	    int length;
+	    while ((length = documentStream.read(buffer)) != -1) {
+	        outputStream.write(buffer, 0, length);
+	    }
+	    byte[] documentBytes = outputStream.toByteArray();
 	    String documentUrl = "/documents/" + id.toString();
 	    headers.set("Link", "<" + documentUrl + ">; rel=\"alternate\"; type=\"" + documentNode.getProperty("jcr:mimeType").getString() + "\"");
 	    return new ResponseEntity<>(documentBytes, headers, HttpStatus.OK);
