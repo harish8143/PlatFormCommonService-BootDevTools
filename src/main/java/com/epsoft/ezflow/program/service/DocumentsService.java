@@ -2,6 +2,7 @@ package com.epsoft.ezflow.program.service;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.URISyntaxException;
 import java.util.List;
 import java.util.Map;
 
@@ -52,6 +53,6 @@ public interface DocumentsService {
 	
 	public Map<String, Object> multifulFilesDownload(HttpServletResponse response,  List<Long> ids) throws RepositoryException, IOException;
 
-	public ResponseEntity<byte[]> viewDocuments(HttpServletResponse response, Long id) throws RepositoryException, IOException;
+	public ResponseEntity<Object> getDocumentLinkById(long id) throws IOException, URISyntaxException;
 	
 }
