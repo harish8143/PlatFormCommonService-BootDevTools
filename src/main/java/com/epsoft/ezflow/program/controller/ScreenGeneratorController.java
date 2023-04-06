@@ -96,14 +96,13 @@ public class ScreenGeneratorController {
 	}
 
 	// save new rows in table in user screen
-	@PostMapping("/savetabledata/{tablename}/{masterTenant}")
-	public String saveNewtabledata(@PathVariable("tablename") String tablename, @PathVariable("masterTenant") String masterTenant,
+	@PostMapping("/savetabledata/{tablename}")
+	public String saveNewtabledata(@PathVariable("tablename") String tablename,
 			@RequestBody RequestPayLoad requesentity) throws ClassNotFoundException, SQLException {
 		
 		String tenantId = Utils.getTenantId();
 		String createdBy = Utils.getUserIdFromContext();
-		return screenGeneratorService.saveTableData(tablename, requesentity, tenantId, createdBy,masterTenant);
-
+		return screenGeneratorService.saveTableData(tablename, requesentity, tenantId, createdBy);
 	}
 
 	// get list of columns from element table based on screen id in user screen
@@ -210,7 +209,7 @@ public class ScreenGeneratorController {
 		return ResponseEntity.ok(data);
 	}
 
-	@GetMapping("/get-allorgtenent-data")
+	@GetMapping("/get-allorgtenent-data")	
 	public List<Map> getallOrgData() {
 		LOGGER.debug("start of getAllOrgTenent-table");
 		List<Map> response = null;

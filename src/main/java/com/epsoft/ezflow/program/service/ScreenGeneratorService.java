@@ -34,7 +34,7 @@ public interface ScreenGeneratorService {
 			throws ClassNotFoundException, SQLException;
 
 	// save
-	public String saveTableData(String tablename, RequestPayLoad requesentity,String tenantId,String createdBy, String masterTenant)
+	public String saveTableData(String tablename, RequestPayLoad requesentity,String tenantId,String createdBy)
 			throws ClassNotFoundException, SQLException;
 
 	public List<Map<String, Object>> getTheListOfColumnsBasedOnTable(@PathVariable("screen_id") Integer screen_id);
