@@ -1,7 +1,21 @@
 package com.epsoft.ezflow.program.service.impl;
 
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.net.URI;
+import java.net.URISyntaxException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.util.Base64;
+
+import org.apache.http.HttpHeaders;
+import org.apache.http.HttpResponse;
+import org.apache.http.client.HttpClient;
+import org.apache.http.client.methods.HttpGet;
+import org.apache.http.impl.client.HttpClientBuilder;
+import org.json.JSONObject;
+import org.springframework.http.MediaType;
+
 
 import java.io.InputStream;
 import java.time.LocalDateTime;
@@ -23,7 +37,6 @@ import javax.servlet.http.HttpServletResponse;
 
 import org.apache.commons.io.IOUtils;
 import org.apache.jackrabbit.commons.JcrUtils;
-import org.json.simple.JSONObject;
 import org.json.simple.parser.JSONParser;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -35,8 +48,6 @@ import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
-import org.springframework.util.Base64Utils;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.aiotal.clientlib.authentication.util.Utils;
@@ -49,11 +60,10 @@ import com.epsoft.ezflow.program.repository.FilesMetaDataRepository;
 import com.epsoft.ezflow.program.repository.ProjectDocumentsMasterRepo;
 import com.epsoft.ezflow.program.repository.ProjectRecentActivitiesRepo;
 import com.epsoft.ezflow.program.service.DocumentsService;
-import com.google.common.net.MediaType;
-
-import io.swagger.models.Response;
+import lombok.extern.log4j.Log4j2;
 
 @Service
+@Log4j2
 @Configuration
 @RefreshScope
 public class DocumentsServiceImpl implements DocumentsService {
@@ -497,30 +507,25 @@ public class DocumentsServiceImpl implements DocumentsService {
     	responseData.put("data",list);	
 		return responseData;
 	}
-	
-	@Override
-	public ResponseEntity<byte[]> viewDocuments(HttpServletResponse response, Long id) throws RepositoryException, IOException {
-	    Repository repository = JcrUtils.getRepository(jackrabbitUrl);
-	    Session session = repository.login(new SimpleCredentials(username, userPassword.toCharArray()));
-	    Node documentNode = session.getNodeByIdentifier(id.toString());
-	    if (documentNode == null) {
-	        return new ResponseEntity<>("Document not found".getBytes(), HttpStatus.NOT_FOUND);
-	    }
-	    org.springframework.http.HttpHeaders headers = new org.springframework.http.HttpHeaders();
-	    headers.setContentType(org.springframework.http.MediaType.valueOf(documentNode.getProperty("jcr:mimeType").getString()));
-	    headers.set("Content-Disposition", "inline; filename=\"" + documentNode.getName() + "\"");
-	    headers.setContentDispositionFormData(documentNode.getName(), documentNode.getName());
-	    InputStream documentStream = documentNode.getProperty("jcr:data").getBinary().getStream();
-	    ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
-	    byte[] buffer = new byte[4096];
-	    int length;
-	    while ((length = documentStream.read(buffer)) != -1) {
-	        outputStream.write(buffer, 0, length);
-	    }
-	    byte[] documentBytes = outputStream.toByteArray();
-	    String documentUrl = "/documents/" + id.toString();
-	    headers.set("Link", "<" + documentUrl + ">; rel=\"alternate\"; type=\"" + documentNode.getProperty("jcr:mimeType").getString() + "\"");
-	    return new ResponseEntity<>(documentBytes, headers, HttpStatus.OK);
-	}
+
+	  @Override
+	  public ResponseEntity<Object> getDocumentLinkById(long id) throws RepositoryException, IOException, URISyntaxException {
+		  log.debug("Fetching Document By Id : " + id);
+		    String documentIdString = Long.toString(id);
+		    URI uri = new URI(jackrabbitUrl + "/content/" + documentIdString + ".json");
+		    HttpGet request = new HttpGet(uri);
+		    String auth = username + ":" + userPassword;
+		    byte[] encodedAuth = Base64.getEncoder().encode(auth.getBytes(StandardCharsets.UTF_8));
+		    String authHeader = "Basic " + new String(encodedAuth);
+		    request.setHeader(HttpHeaders.AUTHORIZATION, authHeader);
+		    HttpClient client = HttpClientBuilder.create().build();
+		    HttpResponse response = client.execute(request);
+		    String jsonResponse = new String(Files.readAllBytes(Paths.get(response.getEntity().getContent().toString())));
+		    JSONObject jsonObject = new JSONObject(jsonResponse);
+		    String documentLink = jackrabbitUrl + jsonObject.getJSONObject("jcr:content").getString("jcr:data");
+		    org.springframework.http.HttpHeaders headers = new org.springframework.http.HttpHeaders();
+		    headers.setContentType(MediaType.APPLICATION_JSON);
+		    return new ResponseEntity<>(documentLink, headers, HttpStatus.OK);
+		}
 
 }

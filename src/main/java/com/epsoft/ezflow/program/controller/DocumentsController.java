@@ -1,6 +1,7 @@
 package com.epsoft.ezflow.program.controller;
 
 import java.io.IOException;
+import java.net.URISyntaxException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -173,8 +174,8 @@ public class DocumentsController {
     }
 	
 	@GetMapping("/viewUploadedDocument")
-    public ResponseEntity<byte[]> viewDocument(HttpServletResponse response, @RequestParam Long id) throws RepositoryException, IOException{
-    	return documentsService.viewDocuments(response,id);
+    public ResponseEntity<Object> fetchDocumentLinkById(@RequestParam long id) throws RepositoryException, IOException, URISyntaxException{
+    	return documentsService.getDocumentLinkById(id);
     }
 	
     
