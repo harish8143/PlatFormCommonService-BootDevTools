@@ -268,7 +268,8 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 	}
 
 	@Override
-	public String saveTableData(String tablename, RequestPayLoad requesentity, String tenantId, String createdBy)
+	public String saveTableData(String tablename, RequestPayLoad requesentity, String tenantId, String createdBy,
+			String masterTenant)
 			throws ClassNotFoundException, SQLException {
 
 		String TableName = tablename;
@@ -409,9 +410,9 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 					String Query2 = ("UPDATE  public.client_environment "+"	SET created_by='"
 							+ createdBy + "', created_ts='"
 							+ (LocalDateTime.ofInstant(Instant.now(), ZoneId.of("UTC"))).toString() + "',tenant_id ='"
-							+ schemaId.toString() + "' \r\n" + "	WHERE id=" + id1 + "");
+							+ schemaId.toString() + "',master_tenant ='" + masterTenant + "'	WHERE id=" + id1 + "");
 				
-				int rs1 = st.executeUpdate(Query2);
+ 				int rs1 = st.executeUpdate(Query2);
 				if (rs1 > 0) {
 					log.info("Inserted Succesfully");
 
@@ -839,14 +840,11 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 	
 	
 	@Override
-	public List<Map> getAllOrgData() throws ClassNotFoundException, SQLException {
+	public List<Map> getAllOrgData(String master_tenant) throws ClassNotFoundException, SQLException {
 		// TODO Auto-generated method stub
 		LOGGER.debug("List of getAllOrgData method started");
 		List<Map> data = new LinkedList<Map>();
-		String tenantID = Utils.getTenantId();
-		String emailString = Utils.getUserIdFromContext();
-		String domain =  emailString.substring(emailString.indexOf("@")+1);
-		String query= "SELECT id, tenant_name, tenant_id, role, updated_by, created_by, created_ts FROM public.client_environment WHERE created_by LIKE '"+ "%"+domain+"%"+"'";
+		String query= "SELECT id, tenant_name, tenant_id, master_tenant, role, updated_by, created_by, created_ts FROM public.client_environment WHERE master_tenant = '"+ master_tenant +"'";
 		Connection connection = getConnection();
 		Statement stmtStatement = connection.createStatement();
 		ResultSet resultSet = stmtStatement.executeQuery(query);
@@ -868,17 +866,18 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 	EntityManager entityManager;
 
 	@Override
-	public boolean checkBotName(String tenantId, String tenant_name) {
+	public boolean checkBotName(String tenantId, String tenant_name,String master_tenant) {
 		// TODO Auto-generated method stub
-		String emailString = Utils.getUserIdFromContext();
-		String domain =  emailString.substring(emailString.indexOf("@")+1);
-	    String checkQuery = "SELECT COUNT(*) FROM public.client_environment WHERE created_by LIKE '%"
-	            + domain + "%' AND LOWER(tenant_name) = LOWER('" + tenant_name + "')";
+	    String checkQuery = "SELECT COUNT(*) FROM public.client_environment WHERE master_tenant = '"
+	            + master_tenant + "' AND LOWER(tenant_name) = LOWER('" + tenant_name + "')";
 		Query q = entityManager.createNativeQuery(checkQuery);
 		Integer counter = Integer.valueOf(q.getSingleResult().toString());
 		boolean result = counter == 0 ? true : false;
 		return result;
 	}
+
+
+
 
 
 

@@ -34,7 +34,7 @@ public interface ScreenGeneratorService {
 			throws ClassNotFoundException, SQLException;
 
 	// save
-	public String saveTableData(String tablename, RequestPayLoad requesentity,String tenantId,String createdBy)
+	public String saveTableData(String tablename, RequestPayLoad requesentity,String tenantId,String createdBy, String masterTenant)
 			throws ClassNotFoundException, SQLException;
 
 	public List<Map<String, Object>> getTheListOfColumnsBasedOnTable(@PathVariable("screen_id") Integer screen_id);
@@ -62,13 +62,14 @@ public interface ScreenGeneratorService {
 
 	public List<ScreenTable> getScreenByScreenType(String screenType);
 	
-	public List<Map> getAllOrgData() throws ClassNotFoundException, SQLException;
+	public List<Map> getAllOrgData(String master_tenant) throws ClassNotFoundException, SQLException;
 	
 	public List<Map<String, Object>> getKPIScreens();
 
 	public List<Map<String, Object>> getDashboardData();
 
-	public boolean checkBotName(String tenantId, String tenant_name);
+	public boolean checkBotName(String tenantId, String tenant_name, String master_tenant);
+
 
 
 	
