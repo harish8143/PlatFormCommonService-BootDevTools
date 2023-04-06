@@ -3,7 +3,9 @@ package com.epsoft.ezflow.program.repository;
 import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.epsoft.ezflow.program.model.ProjectDocumentsMaster;
 
@@ -21,4 +23,9 @@ public interface ProjectDocumentsMasterRepo extends JpaRepository<ProjectDocumen
 	@Query(value = "select * from project_documents_master where id=?1", nativeQuery = true)
 	public ProjectDocumentsMaster getDataBasedOnId(Long ids);
 
+	@Transactional
+	@Modifying
+	@Query(value = "delete from project_documents_master where project_id = ?1", nativeQuery = true)
+	public void deleteByProjectId(Long projectId);
+	
 }
