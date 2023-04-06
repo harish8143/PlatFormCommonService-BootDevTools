@@ -508,17 +508,13 @@ public class DocumentsServiceImpl implements DocumentsService {
 		return responseData;
 	}
 
-	  private static final String JACKRABBIT_URL = "jackrabbitUrl";
-	  private static final String JACKRABBIT_USERNAME = "username";
-	  private static final String JACKRABBIT_PASSWORD = "userPassword";
-
 	  @Override
 	  public ResponseEntity<Object> getDocumentLinkById(long id) throws RepositoryException, IOException, URISyntaxException {
 		  log.debug("Fetching Document By Id : " + id);
 		    String documentIdString = Long.toString(id);
-		    URI uri = new URI(JACKRABBIT_URL + "/content/" + documentIdString + ".json");
+		    URI uri = new URI(jackrabbitUrl + "/content/" + documentIdString + ".json");
 		    HttpGet request = new HttpGet(uri);
-		    String auth = JACKRABBIT_USERNAME + ":" + JACKRABBIT_PASSWORD;
+		    String auth = username + ":" + userPassword;
 		    byte[] encodedAuth = Base64.getEncoder().encode(auth.getBytes(StandardCharsets.UTF_8));
 		    String authHeader = "Basic " + new String(encodedAuth);
 		    request.setHeader(HttpHeaders.AUTHORIZATION, authHeader);
@@ -526,7 +522,7 @@ public class DocumentsServiceImpl implements DocumentsService {
 		    HttpResponse response = client.execute(request);
 		    String jsonResponse = new String(Files.readAllBytes(Paths.get(response.getEntity().getContent().toString())));
 		    JSONObject jsonObject = new JSONObject(jsonResponse);
-		    String documentLink = JACKRABBIT_URL + jsonObject.getJSONObject("jcr:content").getString("jcr:data");
+		    String documentLink = jackrabbitUrl + jsonObject.getJSONObject("jcr:content").getString("jcr:data");
 		    org.springframework.http.HttpHeaders headers = new org.springframework.http.HttpHeaders();
 		    headers.setContentType(MediaType.APPLICATION_JSON);
 		    return new ResponseEntity<>(documentLink, headers, HttpStatus.OK);
