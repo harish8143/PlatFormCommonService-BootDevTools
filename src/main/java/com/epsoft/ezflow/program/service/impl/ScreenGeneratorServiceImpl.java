@@ -268,8 +268,7 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 	}
 
 	@Override
-	public String saveTableData(String tablename, RequestPayLoad requesentity, String tenantId, String createdBy,
-			String masterTenant)
+	public String saveTableData(String tablename, RequestPayLoad requesentity, String tenantId, String createdBy)
 			throws ClassNotFoundException, SQLException {
 
 		String TableName = tablename;
@@ -406,7 +405,17 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 				}
 				
 				if(TableName.contentEquals("client_environment")) {
-				
+					String masterTenantQuery = "SELECT master_tenant FROM public.client_environment WHERE tenant_id = '" + tenantId + "';";
+					Connection connection = getConnection();
+					Statement stmt = connection.createStatement();
+
+					ResultSet rs = stmt.executeQuery(masterTenantQuery);
+					String masterTenant = null;
+
+					if (rs.next()) {
+						masterTenant = rs.getString("master_tenant");
+						System.out.println(masterTenant);
+					}
 					String Query2 = ("UPDATE  public.client_environment "+"	SET created_by='"
 							+ createdBy + "', created_ts='"
 							+ (LocalDateTime.ofInstant(Instant.now(), ZoneId.of("UTC"))).toString() + "',tenant_id ='"
