@@ -210,12 +210,12 @@ public class ScreenGeneratorController {
 		return ResponseEntity.ok(data);
 	}
 
-	@GetMapping("/get-allorgtenent-data/{master_tenant}")
-	public List<Map> getallOrgData(@PathVariable("master_tenant") String master_tenant) {
+	@GetMapping("/get-allorgtenent-data")
+	public List<Map> getallOrgData() {
 		LOGGER.debug("start of getAllOrgTenent-table");
 		List<Map> response = null;
 		try {
-		    response = screenGeneratorService.getAllOrgData(master_tenant);
+		    response = screenGeneratorService.getAllOrgData();
 			LOGGER.info("ORG Table response : " + response);
 			LOGGER.debug("End of ORG Table response");
 		} catch (Exception e) {

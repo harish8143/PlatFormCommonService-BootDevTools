@@ -840,28 +840,42 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 	
 	
 	@Override
-	public List<Map> getAllOrgData(String master_tenant) throws ClassNotFoundException, SQLException {
+	public List<Map> getAllOrgData() throws ClassNotFoundException, SQLException {
 		// TODO Auto-generated method stub
 		LOGGER.debug("List of getAllOrgData method started");
 		List<Map> data = new LinkedList<Map>();
-		String query= "SELECT id, tenant_name, tenant_id, master_tenant, role, updated_by, created_by, created_ts FROM public.client_environment WHERE master_tenant = '"+ master_tenant +"'";
+		String tenantID = Utils.getTenantId();
+		String masterTenantQuery = "SELECT master_tenant FROM public.client_environment WHERE tenant_id = '" + tenantID + "';";
 		Connection connection = getConnection();
-		Statement stmtStatement = connection.createStatement();
-		ResultSet resultSet = stmtStatement.executeQuery(query);
+		Statement stmt = connection.createStatement();
+
+		ResultSet rs = stmt.executeQuery(masterTenantQuery);
+		String masterTenant = null;
+
+		if (rs.next()) {
+			masterTenant = rs.getString("master_tenant");
+			System.out.println(masterTenant);
+		}
+
+		String query= "SELECT id, tenant_name, tenant_id, master_tenant, role, updated_by, created_by, created_ts FROM public.client_environment WHERE master_tenant = '"+ masterTenant +"'";
+		ResultSet resultSet = stmt.executeQuery(query);
 		ResultSetMetaData metaData = resultSet.getMetaData();
 		int colum = metaData.getColumnCount();
 		while(resultSet.next()) {
 			Map obj = new LinkedHashMap();
-			for(int i=1;i<colum;i++) {
+			for(int i=1;i<=colum;i++) { // changed loop condition to include the last column
 				String columnValue = resultSet.getString(i);
 				obj.put(metaData.getColumnName(i), columnValue);
 			}
 			data.add(obj);
 		}
-		stmtStatement.close();
+		// close ResultSet, Statement, and Connection objects
 		resultSet.close();
+		stmt.close();
+		connection.close();
 		return data;
 	}
+	
 	@PersistenceContext(unitName = "entityManagerFactory")
 	EntityManager entityManager;
 
