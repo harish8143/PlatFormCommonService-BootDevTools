@@ -96,14 +96,13 @@ public class ScreenGeneratorController {
 	}
 
 	// save new rows in table in user screen
-	@PostMapping("/savetabledata/{tablename}")
-
-	public String saveNewtabledata(@PathVariable("tablename") String tablename,
+	@PostMapping("/savetabledata/{tablename}/{masterTenant}")
+	public String saveNewtabledata(@PathVariable("tablename") String tablename, @PathVariable("masterTenant") String masterTenant,
 			@RequestBody RequestPayLoad requesentity) throws ClassNotFoundException, SQLException {
 		
 		String tenantId = Utils.getTenantId();
 		String createdBy = Utils.getUserIdFromContext();
-		return screenGeneratorService.saveTableData(tablename, requesentity, tenantId, createdBy);
+		return screenGeneratorService.saveTableData(tablename, requesentity, tenantId, createdBy,masterTenant);
 
 	}
 
@@ -211,12 +210,12 @@ public class ScreenGeneratorController {
 		return ResponseEntity.ok(data);
 	}
 
-	@GetMapping("/get-allorgtenent-data")
-	public List<Map> getallOrgData() {
+	@GetMapping("/get-allorgtenent-data/{master_tenant}")
+	public List<Map> getallOrgData(@PathVariable("master_tenant") String master_tenant) {
 		LOGGER.debug("start of getAllOrgTenent-table");
 		List<Map> response = null;
 		try {
-		    response = screenGeneratorService.getAllOrgData();
+		    response = screenGeneratorService.getAllOrgData(master_tenant);
 			LOGGER.info("ORG Table response : " + response);
 			LOGGER.debug("End of ORG Table response");
 		} catch (Exception e) {
@@ -226,13 +225,13 @@ public class ScreenGeneratorController {
 		 return response;
 	}
 	
-	@PostMapping(value = "/check-tenant")
-	public ResponseEntity<Object> checktenantName(@RequestParam String tenant_name) throws SQLException {
+	@PostMapping(value = "/check-tenant/{master_tenant}")
+	public ResponseEntity<Object> checktenantName(@RequestParam String tenant_name, @PathVariable("master_tenant") String master_tenant) throws SQLException {
 
 		LOGGER.debug("Start of saveBot method");
 		String tenantId = Utils.getTenantId();
 		try {
-			boolean response = screenGeneratorService.checkBotName(tenantId, tenant_name);
+			boolean response = screenGeneratorService.checkBotName(tenantId, tenant_name,master_tenant);
 			LOGGER.info("Check bot response : " + response);
 			LOGGER.debug("End of checkBot method");
 
