@@ -53,6 +53,6 @@ public interface DocumentsService {
 	
 	public Map<String, Object> multifulFilesDownload(HttpServletResponse response,  List<Long> ids) throws RepositoryException, IOException;
 
-	public ResponseEntity<Object> getDocumentLinkById(long id) throws IOException, URISyntaxException;
+	public ResponseEntity<Object> getDocumentLinkById(long id) throws RepositoryException, IOException, URISyntaxException;
 	
 }

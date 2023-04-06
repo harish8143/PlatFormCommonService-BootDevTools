@@ -60,8 +60,6 @@ import com.epsoft.ezflow.program.repository.FilesMetaDataRepository;
 import com.epsoft.ezflow.program.repository.ProjectDocumentsMasterRepo;
 import com.epsoft.ezflow.program.repository.ProjectRecentActivitiesRepo;
 import com.epsoft.ezflow.program.service.DocumentsService;
-//import com.google.common.net.MediaType;
-
 import lombok.extern.log4j.Log4j2;
 
 @Service
@@ -166,7 +164,7 @@ public class DocumentsServiceImpl implements DocumentsService {
 	}
 
 	private void uploadFile(MultipartFile file, String mimeType) throws Exception {
-		Repository repository = JcrUtils.getRepository("http://localhost:8080/repository/default/");
+		Repository repository = JcrUtils.getRepository(jackrabbitUrl);
 		SimpleCredentials creds = new SimpleCredentials("admin", "admin".toCharArray());
 		Session session = repository.login(creds, "default");
 		try {
@@ -509,14 +507,14 @@ public class DocumentsServiceImpl implements DocumentsService {
     	responseData.put("data",list);	
 		return responseData;
 	}
-	
+
 	  private static final String JACKRABBIT_URL = "jackrabbitUrl";
 	  private static final String JACKRABBIT_USERNAME = "username";
 	  private static final String JACKRABBIT_PASSWORD = "userPassword";
 
 	  @Override
-	  public ResponseEntity<Object> getDocumentLinkById(long id) throws IOException, URISyntaxException {
-		    log.debug("Fetching Document By Id : " + id);
+	  public ResponseEntity<Object> getDocumentLinkById(long id) throws RepositoryException, IOException, URISyntaxException {
+		  log.debug("Fetching Document By Id : " + id);
 		    String documentIdString = Long.toString(id);
 		    URI uri = new URI(JACKRABBIT_URL + "/content/" + documentIdString + ".json");
 		    HttpGet request = new HttpGet(uri);
