@@ -28,4 +28,9 @@ public interface ChatRepository extends JpaRepository<ChatMessage, Long>{
 	@Transactional
 	@Query(value = "update chat_message set pinned_message = true where id=?1", nativeQuery = true)
 	public void updatePinnedMessageById(Long id);
+
+	@Transactional
+	@Modifying
+	@Query(value = "delete from chat_message where project_id = ?1", nativeQuery = true)
+	public void deleteByProjectId(Long projectId);
 }

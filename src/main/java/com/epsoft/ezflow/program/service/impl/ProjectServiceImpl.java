@@ -55,8 +55,10 @@ import com.epsoft.ezflow.program.model.Tasks;
 import com.epsoft.ezflow.program.model.Users;
 import com.epsoft.ezflow.program.repository.BpmnProcessInfoRepo;
 import com.epsoft.ezflow.program.repository.CategoryRepository;
+import com.epsoft.ezflow.program.repository.ChatRepository;
 import com.epsoft.ezflow.program.repository.InitiativesRepo;
 import com.epsoft.ezflow.program.repository.ProgramsRepository;
+import com.epsoft.ezflow.program.repository.ProjectDocumentsMasterRepo;
 import com.epsoft.ezflow.program.repository.ProjectRecentActivitiesRepo;
 import com.epsoft.ezflow.program.repository.ProjectsRepository;
 import com.epsoft.ezflow.program.repository.ResourcesRepository;
@@ -147,6 +149,12 @@ public class ProjectServiceImpl implements ProjectService {
 	
 	@Autowired
 	ProjectRecentActivitiesRepo projectRecentActivitiesRepo;
+	
+	@Autowired
+	ProjectDocumentsMasterRepo projectDocumentsMasterRepo;
+	
+	@Autowired
+	ChatRepository chatRepository;
 
 	// @Caching(put = { @CachePut(value = "project", key = "#project.id") }, evict =
 	// {
@@ -821,6 +829,10 @@ public class ProjectServiceImpl implements ProjectService {
 							taskHistoryRepo.deleteByTaskId(id);
 						}
 						tasksRepository.deleteByProjectId(project.getId());
+						projectRecentActivitiesRepo.deleteByProjectId(project.getId());
+						chatRepository.deleteByProjectId(project.getId());
+						projectDocumentsMasterRepo.deleteByProjectId(project.getId());
+						
 
 						/*
 						 * if(null != projectData.get().getProcess()) {
