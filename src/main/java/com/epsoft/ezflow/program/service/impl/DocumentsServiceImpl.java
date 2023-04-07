@@ -28,6 +28,7 @@ import java.util.Optional;
 
 import javax.jcr.Binary;
 import javax.jcr.Node;
+import javax.jcr.NodeIterator;
 import javax.jcr.Repository;
 import javax.jcr.RepositoryException;
 import javax.jcr.Session;
@@ -48,6 +49,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.util.Base64Utils;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.aiotal.clientlib.authentication.util.Utils;
@@ -527,5 +529,65 @@ public class DocumentsServiceImpl implements DocumentsService {
 		    headers.setContentType(MediaType.APPLICATION_JSON);
 		    return new ResponseEntity<>(documentLink, headers, HttpStatus.OK);
 		}
+	  
+	  @Override
+	  public ResponseEntity<Object> getDocumentLinkId(long id) throws RepositoryException, IOException, URISyntaxException {
+		  log.debug("Fetching Document By Id : " + id);
+		  Repository repository = JcrUtils.getRepository(jackrabbitUrl);
+  		  Session session = repository.login(new SimpleCredentials(username, userPassword.toCharArray()));
+  		  Node folder = session.getRootNode();
+  		  String labelName = projectDocumentsMasterRepo.findLabelNameId(id);
+  		  String documentLink = null;
+  		  NodeIterator iter = folder.getNodes();
+  		  while (iter.hasNext()) {
+  		    Node node = iter.nextNode();
+  		    if (node.hasProperty("jcr:content/jcr:title")) {
+  		        String title = node.getProperty("jcr:content/jcr:title").getString();
+  		        if (title.equals(labelName)) {
+  		            String documentPath = node.getPath();
+  		            documentLink = jackrabbitUrl + documentPath.substring(1);
+  		            break;
+  		        }
+  		    }
+  		}
+  		ResponseEntity<Object> response = new ResponseEntity<Object>(documentLink, HttpStatus.OK);
+		return response;  
+	  }
+	  
+	  @Override
+	  public byte[] test(long id) throws RepositoryException, IOException { 
+		  Repository repository = JcrUtils.getRepository(jackrabbitUrl);//https://jackrabbit.dev.epsoftinc.com:8443/server 
+		  Session session = repository.login(new SimpleCredentials(username, userPassword.toCharArray())); 
+		  Node folder = session.getRootNode(); 
+		  String labelName = projectDocumentsMasterRepo.findLabelNameId(id); 
+		  Node file = folder.getNode(labelName); 
+		  Node content = file.getNode("jcr:content"); 
+		  String path = content.getPath(); 
+		  Binary bin = session.getNode(path).getProperty("jcr:data").getBinary(); 
+		  InputStream stream = bin.getStream(); 
+		  byte[] data = IOUtils.toByteArray(stream); 
+		  String encodedText = Base64Utils.encodeToString(data); 
+		  byte[] bytes = Base64.getDecoder().decode(encodedText); 
+		  log.debug(encodedText); 
+		  return bytes; 
+		  }
+	  
+	  @Override
+	  public byte[] test2(Long id) throws RepositoryException, IOException {
+		  Repository repository = JcrUtils.getRepository(jackrabbitUrl);//https://jackrabbit.dev.epsoftinc.com:8443/server 
+		  Session session = repository.login(new SimpleCredentials(username, userPassword.toCharArray())); 
+		  Node folder = session.getRootNode(); 
+		  String labelName = projectDocumentsMasterRepo.findLabelNameId(id); 
+		  Node file = folder.getNode(labelName); 
+		  Node content = file.getNode("jcr:content"); 
+		  String path = content.getPath(); 
+		  Binary bin = session.getNode(path).getProperty("jcr:data").getBinary(); 
+		  InputStream stream = bin.getStream(); 
+		  byte[] data = IOUtils.toByteArray(stream); 
+		  String encodedText = Base64Utils.encodeToString(data); 
+		  byte[] bytes = Base64.getDecoder().decode(data); 
+		  log.debug(encodedText); 
+		  return data; 
+		  }
 
 }

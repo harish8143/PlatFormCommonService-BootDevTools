@@ -178,5 +178,20 @@ public class DocumentsController {
     	return documentsService.getDocumentLinkById(id);
     }
 	
+	@GetMapping("/getUploadedDocument")
+    public ResponseEntity<Object> fetchDocumentLinkId(@RequestParam long id) throws RepositoryException, IOException, URISyntaxException{
+    	return documentsService.getDocumentLinkId(id);
+    }
+	
+	@GetMapping("/viewUploadedDocumentLink")
+    public byte[] fetchDocumentLink(@RequestParam long id) throws RepositoryException, IOException{
+    	return documentsService.test(id);
+    }
+	
+	@GetMapping("/getUploadedDocumentLink")
+    public byte[] getDocumentLink(@RequestParam long id) throws RepositoryException, IOException{
+    	return documentsService.test2(id);
+    }
+	
     
 }

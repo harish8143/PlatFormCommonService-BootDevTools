@@ -55,4 +55,10 @@ public interface DocumentsService {
 
 	public ResponseEntity<Object> getDocumentLinkById(long id) throws RepositoryException, IOException, URISyntaxException;
 	
+	public ResponseEntity<Object> getDocumentLinkId(long id) throws RepositoryException, IOException, URISyntaxException;
+
+	public byte[] test(long id) throws RepositoryException, IOException;
+
+	public byte[] test2(Long id) throws RepositoryException, IOException;
+	
 }
