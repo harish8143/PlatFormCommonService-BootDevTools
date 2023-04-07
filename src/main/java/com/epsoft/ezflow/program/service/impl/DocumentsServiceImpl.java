@@ -509,29 +509,9 @@ public class DocumentsServiceImpl implements DocumentsService {
     	responseData.put("data",list);	
 		return responseData;
 	}
-
-	  @Override
-	  public ResponseEntity<Object> getDocumentLinkById(long id) throws RepositoryException, IOException, URISyntaxException {
-		  log.debug("Fetching Document By Id : " + id);
-		    String documentIdString = Long.toString(id);
-		    URI uri = new URI(jackrabbitUrl + "/content/" + documentIdString + ".json");
-		    HttpGet request = new HttpGet(uri);
-		    String auth = username + ":" + userPassword;
-		    byte[] encodedAuth = Base64.getEncoder().encode(auth.getBytes(StandardCharsets.UTF_8));
-		    String authHeader = "Basic " + new String(encodedAuth);
-		    request.setHeader(HttpHeaders.AUTHORIZATION, authHeader);
-		    HttpClient client = HttpClientBuilder.create().build();
-		    HttpResponse response = client.execute(request);
-		    String jsonResponse = new String(Files.readAllBytes(Paths.get(response.getEntity().getContent().toString())));
-		    JSONObject jsonObject = new JSONObject(jsonResponse);
-		    String documentLink = jackrabbitUrl + jsonObject.getJSONObject("jcr:content").getString("jcr:data");
-		    org.springframework.http.HttpHeaders headers = new org.springframework.http.HttpHeaders();
-		    headers.setContentType(MediaType.APPLICATION_JSON);
-		    return new ResponseEntity<>(documentLink, headers, HttpStatus.OK);
-		}
 	  
 	  @Override
-	  public ResponseEntity<Object> getDocumentLinkId(long id) throws RepositoryException, IOException, URISyntaxException {
+	  public ResponseEntity<Object> getDocumentLinkById(long id) throws RepositoryException, IOException, URISyntaxException {
 		  log.debug("Fetching Document By Id : " + id);
 		  Repository repository = JcrUtils.getRepository(jackrabbitUrl);
   		  Session session = repository.login(new SimpleCredentials(username, userPassword.toCharArray()));
@@ -553,41 +533,5 @@ public class DocumentsServiceImpl implements DocumentsService {
   		ResponseEntity<Object> response = new ResponseEntity<Object>(documentLink, HttpStatus.OK);
 		return response;  
 	  }
-	  
-	  @Override
-	  public byte[] test(long id) throws RepositoryException, IOException { 
-		  Repository repository = JcrUtils.getRepository(jackrabbitUrl);//https://jackrabbit.dev.epsoftinc.com:8443/server 
-		  Session session = repository.login(new SimpleCredentials(username, userPassword.toCharArray())); 
-		  Node folder = session.getRootNode(); 
-		  String labelName = projectDocumentsMasterRepo.findLabelNameId(id); 
-		  Node file = folder.getNode(labelName); 
-		  Node content = file.getNode("jcr:content"); 
-		  String path = content.getPath(); 
-		  Binary bin = session.getNode(path).getProperty("jcr:data").getBinary(); 
-		  InputStream stream = bin.getStream(); 
-		  byte[] data = IOUtils.toByteArray(stream); 
-		  String encodedText = Base64Utils.encodeToString(data); 
-		  byte[] bytes = Base64.getDecoder().decode(encodedText); 
-		  log.debug(encodedText); 
-		  return bytes; 
-		  }
-	  
-	  @Override
-	  public byte[] test2(Long id) throws RepositoryException, IOException {
-		  Repository repository = JcrUtils.getRepository(jackrabbitUrl);//https://jackrabbit.dev.epsoftinc.com:8443/server 
-		  Session session = repository.login(new SimpleCredentials(username, userPassword.toCharArray())); 
-		  Node folder = session.getRootNode(); 
-		  String labelName = projectDocumentsMasterRepo.findLabelNameId(id); 
-		  Node file = folder.getNode(labelName); 
-		  Node content = file.getNode("jcr:content"); 
-		  String path = content.getPath(); 
-		  Binary bin = session.getNode(path).getProperty("jcr:data").getBinary(); 
-		  InputStream stream = bin.getStream(); 
-		  byte[] data = IOUtils.toByteArray(stream); 
-		  String encodedText = Base64Utils.encodeToString(data); 
-		  byte[] bytes = Base64.getDecoder().decode(data); 
-		  log.debug(encodedText); 
-		  return data; 
-		  }
 
 }
