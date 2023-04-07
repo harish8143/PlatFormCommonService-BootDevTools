@@ -52,13 +52,7 @@ public interface DocumentsService {
 	public ResponseEntity<Map<String, Object>> uploadMultipleFiles(ProjectDocumentsMaster projectDocumentsMaster) throws IOException, Exception;
 	
 	public Map<String, Object> multifulFilesDownload(HttpServletResponse response,  List<Long> ids) throws RepositoryException, IOException;
-
-	public ResponseEntity<Object> getDocumentLinkById(long id) throws RepositoryException, IOException, URISyntaxException;
 	
-	public ResponseEntity<Object> getDocumentLinkId(long id) throws RepositoryException, IOException, URISyntaxException;
-
-	public byte[] test(long id) throws RepositoryException, IOException;
-
-	public byte[] test2(Long id) throws RepositoryException, IOException;
+	public ResponseEntity<Object> getDocumentLinkById(long id) throws RepositoryException, IOException, URISyntaxException;
 	
 }
