@@ -39,6 +39,7 @@ public class ScreenControllerTest {
     @Test
     @Ignore
     public void testgetallOrdgtabledata() throws Exception {
+    	String master_tenant = "8454bfg-dv687fds-76987";
     	Mockito.when(screenGeneratorServiceImpl.getAllOrgData());
     	ResponseEntity<Object> response = (ResponseEntity<Object>) screenGeneratorController.getallOrgData();
     	HashMap<String, String> expected = new HashMap<>();
@@ -51,6 +52,7 @@ public class ScreenControllerTest {
     @Test
     public void testgetallOrdgtabledata1() throws Exception {
     	Long id = 1L;
+    	String master_tenant = "8454bfg-dv687fds-76987";
     	when(screenGeneratorServiceImpl.getAllOrgData()).thenThrow(new IllegalArgumentException("Error occured while fetching org_tenet data"));
     	List<Map> response = screenGeneratorController.getallOrgData();
     	HashMap<String, String> expected = new HashMap<>();

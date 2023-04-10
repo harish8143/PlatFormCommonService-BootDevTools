@@ -99,6 +99,7 @@ public class ScreenGenerationTest {
 	@Test
     public void testGetAllOrgData_success() {
       try {
+    	  String master_tenant = "8454bfg-dv687fds-76987";
         screenGeneratorController.getallOrgData();
     } catch (Exception e) {
       LOGGER.error("testGetAllOrgData_success:" + e);
@@ -108,6 +109,7 @@ public class ScreenGenerationTest {
  
 	@Test
     public void testGetallOrgData_Exception() throws ClassNotFoundException, SQLException {
+		String master_tenant = "8454bfg-dv687fds-76987";
       when(screenGeneratorService.getAllOrgData()).thenThrow(new RuntimeException("Test Exception"));
       List<Map> response = screenGeneratorController.getallOrgData();
       assertNotNull(response);

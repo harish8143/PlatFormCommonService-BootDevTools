@@ -1037,7 +1037,7 @@ public class DashboardServiceImpl implements DashboardService {
 		String userEmail = Utils.getUserIdFromContext();
 		List<DashboardList> dashboardListByUser = dashboardListRepo.findByUserEmail(userEmail);
 		try {
-			List<DashboardList> dashboard = dashboardListRepo.findbyDashboardName(dashboardList.getDashboardName());
+			List<DashboardList> dashboard = dashboardListRepo.findbyDashboardName(dashboardList.getDashboardName(),userEmail );
 			if (!dashboard.isEmpty()) {
 				response.put("code", ProgramErrorCodes.DASHBOARD_EXISTED.getErrorCode());
 				response.put("message", ProgramErrorCodes.DASHBOARD_EXISTED.getErrorMsg());
@@ -1081,10 +1081,10 @@ public class DashboardServiceImpl implements DashboardService {
 			if (dashboardList.isDefaultDashboard()) {
 				DashboardList newDashboard = dashboardListData.get();
 				if (dashboardList.getDashboardName() != null && !dashboardListById.get().getDashboardName().equals(dashboardList.getDashboardName())) {
-					List<DashboardList> DashboardListByName = dashboardListRepo.fetchByDashboardList(dashboardList.getDashboardName());
+					List<DashboardList> DashboardListByName = dashboardListRepo.fetchByDashboardList(dashboardList.getDashboardName(), userEmail);
 					if (!DashboardListByName.isEmpty()) {
-						map.put("errorCode", ProgramErrorCodes.DASHBOARD_EXISTED.getErrorCode());
-						map.put("errorMessage", ProgramErrorCodes.DASHBOARD_EXISTED.getErrorMsg());
+						map.put("code", ProgramErrorCodes.DASHBOARD_EXISTED.getErrorCode());
+						map.put("message", ProgramErrorCodes.DASHBOARD_EXISTED.getErrorMsg());
 						return map;
 					}
 				}
@@ -1101,14 +1101,15 @@ public class DashboardServiceImpl implements DashboardService {
 				newDashboard.setLastModifiedTimestamp(
 						TimezoneConverter.getLocalDateTime(newDashboard.getLastModifiedTimestamp(), timezone));
 				map.put("data", newDashboard);
+				map.put("code",ResponseCode.SUCCESS.getCode());
 				map.put("message", "Dashboard Updated Successfully");
 			} else {
 				DashboardList newDashboard = dashboardListData.get();
 				if (dashboardList.getDashboardName() != null && !dashboardListById.get().getDashboardName().equals(dashboardList.getDashboardName())) {
-					List<DashboardList> DashboardListByName = dashboardListRepo.fetchByDashboardList(dashboardList.getDashboardName());
+					List<DashboardList> DashboardListByName = dashboardListRepo.fetchByDashboardList(dashboardList.getDashboardName(), userEmail);
 					if (!DashboardListByName.isEmpty()) {
-						map.put("errorCode", ProgramErrorCodes.DASHBOARD_EXISTED.getErrorCode());
-						map.put("errorMessage", ProgramErrorCodes.DASHBOARD_EXISTED.getErrorMsg());
+						map.put("code", ProgramErrorCodes.DASHBOARD_EXISTED.getErrorCode());
+						map.put("message", ProgramErrorCodes.DASHBOARD_EXISTED.getErrorMsg());
 						return map;
 					}
 				}
@@ -1124,6 +1125,7 @@ public class DashboardServiceImpl implements DashboardService {
 				newDashboard.setLastModifiedTimestamp(
 						TimezoneConverter.getLocalDateTime(newDashboard.getLastModifiedTimestamp(), timezone));
 				map.put("data", newDashboard);
+				map.put("code",ResponseCode.SUCCESS.getCode());
 				map.put("message", "Dashboard Updated Successfully");
 			}
 		}

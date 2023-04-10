@@ -405,13 +405,23 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 				}
 				
 				if(TableName.contentEquals("client_environment")) {
-				
+					String masterTenantQuery = "SELECT master_tenant FROM public.client_environment WHERE tenant_id = '" + tenantId + "';";
+					Connection connection = getConnection();
+					Statement stmt = connection.createStatement();
+
+					ResultSet rs = stmt.executeQuery(masterTenantQuery);
+					String masterTenant = null;
+
+					if (rs.next()) {
+						masterTenant = rs.getString("master_tenant");
+						System.out.println(masterTenant);
+					}
 					String Query2 = ("UPDATE  public.client_environment "+"	SET created_by='"
 							+ createdBy + "', created_ts='"
 							+ (LocalDateTime.ofInstant(Instant.now(), ZoneId.of("UTC"))).toString() + "',tenant_id ='"
-							+ schemaId.toString() + "' \r\n" + "	WHERE id=" + id1 + "");
+							+ schemaId.toString() + "',master_tenant ='" + masterTenant + "'	WHERE id=" + id1 + "");
 				
-				int rs1 = st.executeUpdate(Query2);
+ 				int rs1 = st.executeUpdate(Query2);
 				if (rs1 > 0) {
 					log.info("Inserted Succesfully");
 
@@ -768,16 +778,18 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 	        String primaryKey = screenTableRepo.getPrimarykeyColumnName(tenantId, tablename);
 	        String columns = "\"" + String.join("\",\"", columnNames) + "\"";
 
-	        String schema = "SELECT table_schema FROM information_schema.tables WHERE table_name = '" + tablename + "';";
+            String schema = "SELECT table_schema FROM information_schema.tables WHERE table_name = '" + tablename + "' AND (table_schema = 'public' OR table_schema = '"+tenantId+"');";
 
 	        try (Connection con = getConnection();
 	             Statement st = con.createStatement();
 	             ResultSet rs = st.executeQuery(schema)) {
 
 	            String schemaName = null;
+	            
 
 	            if (rs.next()) {
-	                schemaName = rs.getString(1);
+	                schemaName = rs.getString("table_schema");
+	                System.out.println(schemaName);
 	            }
 
 	            String query1;
@@ -842,40 +854,53 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 		LOGGER.debug("List of getAllOrgData method started");
 		List<Map> data = new LinkedList<Map>();
 		String tenantID = Utils.getTenantId();
-		String emailString = Utils.getUserIdFromContext();
-		String domain =  emailString.substring(emailString.indexOf("@")+1);
-		String query= "SELECT id, tenant_name, tenant_id, role, updated_by, created_by, created_ts FROM public.client_environment WHERE created_by LIKE '"+ "%"+domain+"%"+"'";
+		String masterTenantQuery = "SELECT master_tenant FROM public.client_environment WHERE tenant_id = '" + tenantID + "';";
 		Connection connection = getConnection();
-		Statement stmtStatement = connection.createStatement();
-		ResultSet resultSet = stmtStatement.executeQuery(query);
+		Statement stmt = connection.createStatement();
+
+		ResultSet rs = stmt.executeQuery(masterTenantQuery);
+		String masterTenant = null;
+
+		if (rs.next()) {
+			masterTenant = rs.getString("master_tenant");
+			System.out.println(masterTenant);
+		}
+
+		String query= "SELECT id, tenant_name, tenant_id, master_tenant, role, updated_by, created_by, created_ts FROM public.client_environment WHERE master_tenant = '"+ masterTenant +"'";
+		ResultSet resultSet = stmt.executeQuery(query);
 		ResultSetMetaData metaData = resultSet.getMetaData();
 		int colum = metaData.getColumnCount();
 		while(resultSet.next()) {
 			Map obj = new LinkedHashMap();
-			for(int i=1;i<colum;i++) {
+			for(int i=1;i<=colum;i++) { // changed loop condition to include the last column
 				String columnValue = resultSet.getString(i);
 				obj.put(metaData.getColumnName(i), columnValue);
 			}
 			data.add(obj);
 		}
-		stmtStatement.close();
+		// close ResultSet, Statement, and Connection objects
 		resultSet.close();
+		stmt.close();
+		connection.close();
 		return data;
 	}
+	
 	@PersistenceContext(unitName = "entityManagerFactory")
 	EntityManager entityManager;
 
 	@Override
-	public boolean checkBotName(String tenantId, String tenant_name) {
+	public boolean checkBotName(String tenantId, String tenant_name,String master_tenant) {
 		// TODO Auto-generated method stub
-		String checkQuery = "select count(*) from public.client_environment where tenant_id ='"
-//				+ tenantId + "' and bot_name='" + botName + "';";
-				+ tenantId + "' AND LOWER(tenant_name) = LOWER('"+ tenant_name+ "')";
+	    String checkQuery = "SELECT COUNT(*) FROM public.client_environment WHERE master_tenant = '"
+	            + master_tenant + "' AND LOWER(tenant_name) = LOWER('" + tenant_name + "')";
 		Query q = entityManager.createNativeQuery(checkQuery);
 		Integer counter = Integer.valueOf(q.getSingleResult().toString());
 		boolean result = counter == 0 ? true : false;
 		return result;
 	}
+
+
+
 
 
 

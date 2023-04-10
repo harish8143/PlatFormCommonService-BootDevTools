@@ -1,6 +1,22 @@
 package com.epsoft.ezflow.program.service.impl;
 
 import java.io.IOException;
+import java.net.URI;
+import java.net.URISyntaxException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.util.Base64;
+
+import org.apache.http.HttpHeaders;
+import org.apache.http.HttpResponse;
+import org.apache.http.client.HttpClient;
+import org.apache.http.client.methods.HttpGet;
+import org.apache.http.impl.client.HttpClientBuilder;
+import org.json.JSONObject;
+import org.springframework.http.MediaType;
+
+
 import java.io.InputStream;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -12,15 +28,16 @@ import java.util.Optional;
 
 import javax.jcr.Binary;
 import javax.jcr.Node;
+import javax.jcr.NodeIterator;
 import javax.jcr.Repository;
 import javax.jcr.RepositoryException;
 import javax.jcr.Session;
 import javax.jcr.SimpleCredentials;
 import javax.servlet.http.HttpServletResponse;
 
+
 import org.apache.commons.io.IOUtils;
 import org.apache.jackrabbit.commons.JcrUtils;
-import org.json.simple.JSONObject;
 import org.json.simple.parser.JSONParser;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -33,7 +50,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.util.Base64Utils;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.aiotal.clientlib.authentication.util.Utils;
@@ -46,8 +62,10 @@ import com.epsoft.ezflow.program.repository.FilesMetaDataRepository;
 import com.epsoft.ezflow.program.repository.ProjectDocumentsMasterRepo;
 import com.epsoft.ezflow.program.repository.ProjectRecentActivitiesRepo;
 import com.epsoft.ezflow.program.service.DocumentsService;
+import lombok.extern.log4j.Log4j2;
 
 @Service
+@Log4j2
 @Configuration
 @RefreshScope
 public class DocumentsServiceImpl implements DocumentsService {
@@ -491,6 +509,29 @@ public class DocumentsServiceImpl implements DocumentsService {
     	responseData.put("data",list);	
 		return responseData;
 	}
-
+	  
+	  @Override
+	  public ResponseEntity<Object> getDocumentLinkById(long id) throws RepositoryException, IOException, URISyntaxException {
+		  log.debug("Fetching Document By Id : " + id);
+		  Repository repository = JcrUtils.getRepository(jackrabbitUrl);
+  		  Session session = repository.login(new SimpleCredentials(username, userPassword.toCharArray()));
+  		  Node folder = session.getRootNode();
+  		  String labelName = projectDocumentsMasterRepo.findLabelNameId(id);
+  		  String documentLink = null;
+  		  NodeIterator iter = folder.getNodes();
+  		  while (iter.hasNext()) {
+  		    Node node = iter.nextNode();
+  		    if (node.hasProperty("jcr:content/jcr:title")) {
+  		        String title = node.getProperty("jcr:content/jcr:title").getString();
+  		        if (title.equals(labelName)) {
+  		            String documentPath = node.getPath();
+  		            documentLink = jackrabbitUrl + documentPath.substring(1);
+  		            break;
+  		        }
+  		    }
+  		}
+  		ResponseEntity<Object> response = new ResponseEntity<Object>(documentLink, HttpStatus.OK);
+		return response;  
+	  }
 
 }

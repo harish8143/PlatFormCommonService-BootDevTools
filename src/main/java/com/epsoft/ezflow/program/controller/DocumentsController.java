@@ -1,6 +1,7 @@
 package com.epsoft.ezflow.program.controller;
 
 import java.io.IOException;
+import java.net.URISyntaxException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -170,6 +171,11 @@ public class DocumentsController {
 	@PostMapping("/downloadMultifulFile")
     public Map<String, Object> downloadMultifulFile(HttpServletResponse response, @RequestBody List<Long> ids) throws RepositoryException, IOException{
     	return documentsService.multifulFilesDownload(response,ids);
+    }
+	
+	@GetMapping("/getUploadedDocument")
+    public ResponseEntity<Object> fetchDocumentLinkById(@RequestParam long id) throws RepositoryException, IOException, URISyntaxException{
+    	return documentsService.getDocumentLinkById(id);
     }
 	
     

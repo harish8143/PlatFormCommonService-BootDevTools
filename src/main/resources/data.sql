@@ -143,6 +143,8 @@ CREATE TABLE ##SCHEMA_NAME##.rpa_config_connections
     active_status integer,
     tenant_id character varying(255) COLLATE pg_catalog."default",
     category_id integer,
+    role character varying(255) COLLATE pg_catalog."default",
+    warehouse character varying(255) COLLATE pg_catalog."default",
     CONSTRAINT rpa_config_connections_pkey PRIMARY KEY (connection_id)
 )
 WITH (
@@ -523,6 +525,9 @@ CREATE TABLE ##SCHEMA_NAME##.rpa_config_credentials
     outbound_address character varying(255) COLLATE pg_catalog."default",
     outbound_address_port character varying(255) COLLATE pg_catalog."default",
     category_id integer,
+    office_tenant character varying COLLATE pg_catalog."default",
+    client_id character varying COLLATE pg_catalog."default",
+    client_secret character varying COLLATE pg_catalog."default",
     CONSTRAINT rpa_config_credentials_pkey PRIMARY KEY (credential_id)
 );
 

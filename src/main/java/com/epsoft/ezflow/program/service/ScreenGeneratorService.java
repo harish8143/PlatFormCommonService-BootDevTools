@@ -68,7 +68,8 @@ public interface ScreenGeneratorService {
 
 	public List<Map<String, Object>> getDashboardData();
 
-	public boolean checkBotName(String tenantId, String tenant_name);
+	public boolean checkBotName(String tenantId, String tenant_name, String master_tenant);
+
 
 
 	
