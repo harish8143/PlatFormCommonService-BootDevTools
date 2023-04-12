@@ -137,9 +137,11 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 		String rowId = row_id;
 		
 		if(table_name.contentEquals("client_environment")) {
-		String sql = ("DELETE FROM public.client_environment WHERE "
+//		String sql = ("DELETE FROM public.client_environment WHERE "
 //			           + "(SELECT tenant_id FROM \"" + tenantId + "\"." + "\"" + tableName + "\"" + " where " + "\""
-                       + "\"" + columnTable + "\"" +" ='"+rowId+"'");
+//                       + "\"" + columnTable + "\"" +" ='"+rowId+"'");
+			String sql = "UPDATE public.client_environment SET delete_status = true WHERE "
+			+ "\"" + columnTable + "\"" +" ='"+rowId+"'";
 			log.info(sql);
 			Connection con = getConnection();
 			Statement st = con.createStatement();
@@ -416,7 +418,7 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 						masterTenant = rs.getString("master_tenant");
 						System.out.println(masterTenant);
 					}
-					String Query2 = ("UPDATE  public.client_environment "+"	SET created_by='"
+					String Query2 = ("UPDATE  public.client_environment "+"	SET delete_status = false, created_by='"
 							+ createdBy + "', created_ts='"
 							+ (LocalDateTime.ofInstant(Instant.now(), ZoneId.of("UTC"))).toString() + "',tenant_id ='"
 							+ schemaId.toString() + "',master_tenant ='" + masterTenant + "'	WHERE id=" + id1 + "");
@@ -854,7 +856,7 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 		LOGGER.debug("List of getAllOrgData method started");
 		List<Map> data = new LinkedList<Map>();
 		String tenantID = Utils.getTenantId();
-		String masterTenantQuery = "SELECT master_tenant FROM public.client_environment WHERE tenant_id = '" + tenantID + "';";
+		String masterTenantQuery = "SELECT master_tenant FROM public.client_environment WHERE delete_status = false AND tenant_id = '" + tenantID + "';";
 		Connection connection = getConnection();
 		Statement stmt = connection.createStatement();
 
@@ -866,7 +868,7 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 			System.out.println(masterTenant);
 		}
 
-		String query= "SELECT id, tenant_name, tenant_id, master_tenant, role, updated_by, created_by, created_ts FROM public.client_environment WHERE master_tenant = '"+ masterTenant +"'";
+		String query= "SELECT id, tenant_name, tenant_id, master_tenant, role, updated_by, created_by, created_ts FROM public.client_environment WHERE delete_status = false AND master_tenant = '"+ masterTenant +"'";
 		ResultSet resultSet = stmt.executeQuery(query);
 		ResultSetMetaData metaData = resultSet.getMetaData();
 		int colum = metaData.getColumnCount();
@@ -900,10 +902,14 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 	}
 
 
-
-
-
-
-	
+	@Override
+	public boolean checkScreenName(String tenantId, String Screen_Name) {
+		// TODO Auto-generated method stub
+		String queryString = "SELECT COUNT(*) FROM \"" + tenantId + "\".\"ScreenTable\" WHERE LOWER(\"Screen_Name\") = LOWER('" + Screen_Name + "')";
+		Query q = entityManager.createNativeQuery(queryString);
+		Integer counter = Integer.valueOf(q.getSingleResult().toString());
+		boolean result = counter == 0 ? true : false;
+		return result;
+	}
 
 }
