@@ -1929,10 +1929,12 @@ ALTER TABLE ##SCHEMA_NAME##.rpa_groups
     
   
     
---ScreenTable     
+--ScreenTable 
+CREATE SEQUENCE ##SCHEMA_NAME##.ScreenTable_Screen_ID_seq START 1;
+    
 CREATE TABLE IF NOT EXISTS ##SCHEMA_NAME##."ScreenTable"
 (
-    "Screen_ID" bigint NOT NULL,
+    "Screen_ID" integer NOT NULL DEFAULT nextval('##SCHEMA_NAME##.ScreenTable_Screen_ID_seq'::regclass),
     "Screen_Name" character varying(255) COLLATE pg_catalog."default",
     "Table_Name" character varying(100) COLLATE pg_catalog."default",
     "Allow_Insert" boolean,
@@ -1960,9 +1962,11 @@ ALTER TABLE ##SCHEMA_NAME##."ScreenTable"
  
     
 --    ElementTable 
+CREATE SEQUENCE ##SCHEMA_NAME##.ElementTable_ElementId_seq START 1;
+
 CREATE TABLE IF NOT EXISTS ##SCHEMA_NAME##."ElementTable"
 (
-    "ElementId" bigint NOT NULL,
+    "ElementId" integer NOT NULL DEFAULT nextval('##SCHEMA_NAME##.ElementTable_ElementId_seq'::regclass),
     "ScreenId" integer,
     "Active" boolean DEFAULT false,
     "ColumnName" character varying(100) COLLATE pg_catalog."default",
