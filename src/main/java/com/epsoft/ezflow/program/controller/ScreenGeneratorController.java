@@ -232,7 +232,6 @@ public class ScreenGeneratorController {
 		try {
 			boolean response = screenGeneratorService.checkBotName(tenantId, tenant_name,master_tenant);
 			LOGGER.info("Check bot response : " + response);
-			LOGGER.debug("End of checkBot method");
 
 			return new ResponseEntity<Object>(response, HttpStatus.OK);
 		} catch (Exception e) {
@@ -244,6 +243,30 @@ public class ScreenGeneratorController {
 
 			else {
 				LOGGER.error("Exception occured while fetching the tenant_name with error code DATA_NOT_FOUND.getErrorCode()");
+			}
+		}
+		return null;
+	}
+	
+	@PostMapping(value = "/check-ScreenName")
+	public ResponseEntity<Object> checkScreenName(@RequestParam String Screen_Name) throws SQLException {
+
+		LOGGER.debug("Start of saveBot method");
+		String tenantId = Utils.getTenantId();
+		try {
+			boolean response = screenGeneratorService.checkScreenName(tenantId, Screen_Name);
+			LOGGER.info("Check Screen response : " + response);
+
+			return new ResponseEntity<Object>(response, HttpStatus.OK);
+		} catch (Exception e) {
+
+			if (e instanceof SQLException) {
+				LOGGER.error("Exception occured while fetching data  with error code {} " + e);
+				throw new SQLException(e.getMessage());
+			}
+
+			else {
+				LOGGER.error("Exception occured while fetching the ScreenName with error code DATA_NOT_FOUND.getErrorCode()");
 			}
 		}
 		return null;

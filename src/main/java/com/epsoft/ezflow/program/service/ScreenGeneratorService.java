@@ -70,6 +70,8 @@ public interface ScreenGeneratorService {
 
 	public boolean checkBotName(String tenantId, String tenant_name, String master_tenant);
 
+	public boolean checkScreenName(String tenantId, String Screen_Name);
+
 
 
 	
