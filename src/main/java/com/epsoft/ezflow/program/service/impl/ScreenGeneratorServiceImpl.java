@@ -2,6 +2,7 @@ package com.epsoft.ezflow.program.service.impl;
 
 import static org.mockito.ArgumentMatchers.intThat;
 
+
 import java.io.File;
 import java.io.IOException;
 
@@ -130,16 +131,26 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 
 
 	@Override
-	public void deleteDataInTable(String table_name, String column_name, String row_id, String tenantId)
+	public String deleteDataInTable(String table_name, String column_name, String row_id, String tenantId)
 			throws ClassNotFoundException, SQLException {
 		String tableName = table_name;
 		String columnTable = column_name;
 		String rowId = row_id;
-		
+		String response = "Data Deleted successfully";
 		if(table_name.contentEquals("client_environment")) {
-//		String sql = ("DELETE FROM public.client_environment WHERE "
-//			           + "(SELECT tenant_id FROM \"" + tenantId + "\"." + "\"" + tableName + "\"" + " where " + "\""
-//                       + "\"" + columnTable + "\"" +" ='"+rowId+"'");
+			String masterTenantQuery = "SELECT master_tenant FROM public.client_environment WHERE delete_status = false AND tenant_id = '" + tenantId + "';";
+			Connection connection = getConnection();
+			Statement stmt = connection.createStatement();
+
+			ResultSet rs1 = stmt.executeQuery(masterTenantQuery);
+			String masterTenant = null;
+			if (rs1.next()) {
+				masterTenant = rs1.getString("master_tenant");
+				System.out.println(masterTenant);
+			}if(tenantId.equals(masterTenant)) {
+			    response = "Tenant cannot be deleted as it is the master tenant.";
+			    return response;
+			}
 			String sql = "UPDATE public.client_environment SET delete_status = true WHERE "
 			+ "\"" + columnTable + "\"" +" ='"+rowId+"'";
 			log.info(sql);
@@ -147,6 +158,7 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 			Statement st = con.createStatement();
 			int rs = st.executeUpdate(sql);	
 			log.info("Data  deleted from public client_env table");
+			return response;
 		}else {
 			String query = ("Delete FROM \"" + tenantId + "\"." + "\"" + tableName + "\"" + " where " + "\"" + columnTable
 					+ "\"" + " ='"+rowId+"'");
@@ -160,6 +172,8 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 			con.close();
 			log.info("data deleted from given table :" +tableName);
 			}
+		return  response;
+			
 	}
 
 	@Override
@@ -797,9 +811,19 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 	            String query1;
 
 	            if (tablename.equals("client_environment")) {
-	                String domain = Utils.getUserIdFromContext().substring(Utils.getUserIdFromContext().indexOf("@") + 1);
+	            	String masterTenantQuery = "SELECT master_tenant FROM public.client_environment WHERE delete_status = false AND tenant_id = '" + tenantId + "';";
+	        		Connection connection = getConnection();
+	        		Statement stmt = connection.createStatement();
+
+	        		ResultSet rs1 = stmt.executeQuery(masterTenantQuery);
+	        		String masterTenant = null;
+
+	        		if (rs1.next()) {
+	        			masterTenant = rs1.getString("master_tenant");
+	        			System.out.println(masterTenant);
+	        		}
 	                query1 = "SELECT \"" + primaryKey + "\", " + columns + " FROM public.\"" + tablename + "\""
-	                        + " WHERE created_by LIKE '%" + domain + "%';";
+	                        + " WHERE delete_status = false AND master_tenant = '" + masterTenant + "';";
 	            } else if (schemaName.equals("public")) {
 	                query1 = "SELECT \"" + primaryKey + "\", " + columns + " FROM public.\"" + tablename + "\";";
 	            } else {

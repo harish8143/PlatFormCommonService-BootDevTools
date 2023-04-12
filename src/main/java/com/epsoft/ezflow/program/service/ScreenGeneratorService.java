@@ -24,7 +24,7 @@ public interface ScreenGeneratorService {
 
 	public List<Map<String, Object>> getListOfScreenNames();
 
-	public void deleteDataInTable(String table_name, String column_name, String row_id,String tenantId)
+	public String deleteDataInTable(String table_name, String column_name, String row_id,String tenantId)
 			throws ClassNotFoundException, SQLException;
 
 	public List<Map> get_table_data(String tablename,String tenantId) throws ClassNotFoundException, SQLException;
