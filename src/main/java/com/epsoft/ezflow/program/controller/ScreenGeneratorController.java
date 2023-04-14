@@ -66,11 +66,11 @@ public class ScreenGeneratorController {
 	// 2.delete row in user screen
 	
 	@DeleteMapping("/delete-data-in-table/{table_name}/{column_name}/{row_id}")
-	public void deleteDataInTable(@PathVariable("table_name") String table_name,
+	public String deleteDataInTable(@PathVariable("table_name") String table_name,
 			@PathVariable("column_name") String column_name, @PathVariable("row_id") String row_id)
 			throws ClassNotFoundException, SQLException {
 		String tenantId = Utils.getTenantId();
-		screenGeneratorService.deleteDataInTable(table_name, column_name, row_id, tenantId);
+		return screenGeneratorService.deleteDataInTable(table_name, column_name, row_id, tenantId);
 	}
 
 	// 3.get the table data based on screen name in user screen
