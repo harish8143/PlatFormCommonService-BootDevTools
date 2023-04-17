@@ -1,7 +1,7 @@
 package com.epsoft.ezflow.program.service.impl;
 
 import static org.mockito.ArgumentMatchers.intThat;
-
+import static org.mockito.ArgumentMatchers.nullable;
 
 import java.io.File;
 import java.io.IOException;
@@ -137,17 +137,18 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 		String columnTable = column_name;
 		String rowId = row_id;
 		String response = "Data Deleted successfully";
-		if(table_name.contentEquals("client_environment")) {
-			String masterTenantQuery = "SELECT master_tenant FROM public.client_environment WHERE delete_status = false AND tenant_id = '" + tenantId + "';";
+		String DefaultTenantName = "Production";
+		if(table_name.contentEquals("client_environment")){
+			String masterTenantQuery = "SELECT tenant_name FROM public.client_environment WHERE delete_status = false AND id = '" + row_id + "';";
 			Connection connection = getConnection();
 			Statement stmt = connection.createStatement();
 
 			ResultSet rs1 = stmt.executeQuery(masterTenantQuery);
-			String masterTenant = null;
+			String Tenantname = null;
 			if (rs1.next()) {
-				masterTenant = rs1.getString("master_tenant");
-				System.out.println(masterTenant);
-			}if(tenantId.equals(masterTenant)) {
+				Tenantname = rs1.getString("tenant_name");
+				System.out.println(Tenantname);
+			}if(DefaultTenantName.equals(Tenantname)) {
 			    response = "Tenant cannot be deleted as it is the master tenant.";
 			    return response;
 			}
@@ -160,19 +161,36 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 			log.info("Data  deleted from public client_env table");
 			return response;
 		}else {
-			String query = ("Delete FROM \"" + tenantId + "\"." + "\"" + tableName + "\"" + " where " + "\"" + columnTable
-					+ "\"" + " ='"+rowId+"'");
+			String schema = "SELECT table_schema FROM information_schema.tables WHERE table_name = '" + table_name + "' AND (table_schema = 'public' OR table_schema = '"+tenantId+"');";
+	        try (Connection con = getConnection();
+	             Statement st = con.createStatement();
+	             ResultSet rs = st.executeQuery(schema)) {
+	            String schemaName = null;
+	       
+	            if (rs.next()) {
+	                schemaName = rs.getString("table_schema");
+	                System.out.println(schemaName);
+	            }
+	            String query = "";
+	            if(schemaName.equals("public")) {
+	            query = ("Delete FROM public." + "\""  + tableName + "\"" + " where " + "\"" + columnTable
+	     					+ "\"" + " ='"+rowId+"';");	
+	            }else {
+			    query = ("Delete FROM \"" + tenantId + "\"." + "\"" + tableName + "\"" + " where " + "\"" + columnTable
+					+ "\"" + " ='"+rowId+"';");
+			    }
 			log.info(query);
-			Connection con = getConnection();
-			Statement st = con.createStatement();
-			int rs = st.executeUpdate(query);
-			
-			
+			Connection con1 = getConnection();
+			Statement st1 = con1.createStatement();
+			int rs1 = st1.executeUpdate(query);
+			st1.close();
+			con1.close();
 			st.close();
 			con.close();
 			log.info("data deleted from given table :" +tableName);
 			}
 		return  response;
+		}
 			
 	}
 
@@ -206,6 +224,7 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 			String tenantId, String updateddBy) throws ClassNotFoundException, SQLException {
 
 		String Quarry1 = "UPDATE \"" + tenantId + "\"." + "\"" + tablename + "\"" + " SET";
+		String Quarry3 = "UPDATE public."+tablename+" SET";
 		String column_values = "  ";
 		List<LinkedHashMap<String, Object>> list = requesentity.getObjects();
 		for (int i = 0; i < list.size(); i++) {
@@ -227,7 +246,6 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 		}
 		
 		if (tablename.contentEquals("client_environment")) {
-
 //			String updateClientenv = ("UPDATE public.client_environment SET" + column_values + " WHERE tenant_id IN "+
 //					"(SELECT tenant_id FROM \"" + tenantId + "\"." + "\"" + tablename + "\"" + " where " + "\""
 //					+ fieldname + "\"" +" ='"+id+"'"+" )");
@@ -254,6 +272,7 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 			}else {
 				result = "Data Not updated Successfully";
 				log.info("Data Not updated Successfully ");
+				log.info("data not updated in client_env tadle && table not contain org_tenant");
 				throw new NullPointerException("Data Not Found");
 			}
 			st.close();
@@ -261,14 +280,30 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 			return result;
 			
 		}else {
-			log.info("data not updated in client_env tadle && table not contain org_tenant");
-			String query = (Quarry1 + column_values + " WHERE " + "\"" + fieldname + "\"" + " = '" + id+"'");
+			String schema = "SELECT table_schema FROM information_schema.tables WHERE table_name = '" + tablename + "' AND (table_schema = 'public' OR table_schema = '"+tenantId+"');";
+	        try (Connection con = getConnection();
+	             Statement st = con.createStatement();
+	             ResultSet rs = st.executeQuery(schema)) {
+
+	            String schemaName = null;
+	            
+
+	            if (rs.next()) {
+	                schemaName = rs.getString("table_schema");
+	                System.out.println(schemaName);
+	            }
+	            String query = null;
+	         if(schemaName.contains("public")){
+	           query = (Quarry3 + column_values + " WHERE " + "\"" + fieldname + "\"" + " = '" + id+"'"); 
+	        } else {
+	           query = (Quarry1 + column_values + " WHERE " + "\"" + fieldname + "\"" + " = '" + id+"'");
+	        }
 			System.out.println(query);
-			Connection con = getConnection();
-			Statement st = con.createStatement();
-			int rs = st.executeUpdate(query);
+			Connection con1 = getConnection();
+			Statement st1 = con.createStatement();
+			int rs1 = st.executeUpdate(query);
 			String result = null;
-			if (rs > 0) {
+			if (rs1 > 0) {
 				result = "Fields Updated Successfully";
 			} else {
 				result = "Data Not updated Successfully";
@@ -277,9 +312,8 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 			}
 			st.close();
 			con.close();
-
 			return result;
-		}
+		}}
 		
 	}
 
@@ -312,7 +346,6 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 
 			String resultCols = cols + " )";
 			String resultValus = values + " )";
-			
 			/*
 			 * Create the schema into org_tenant table
 			 */
@@ -451,13 +484,34 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 				}
 				
 			}
-			else {
-			String Querry = ("INSERT INTO \"" + tenantId + "\"." + "\"" + TableName + "\"" + " " + resultCols
-					+ " VALUES " + resultValus + " RETURNING *");
-			log.info(Querry);
-			Connection con = getConnection();
-			Statement st = con.createStatement();
-			ResultSet resultSet = st.executeQuery(Querry);
+			else{
+				String schema = "SELECT table_schema FROM information_schema.tables WHERE table_name = '" + tablename + "' AND (table_schema = 'public' OR table_schema = '"+tenantId+"');";
+
+		        try (Connection con = getConnection();
+		             Statement st = con.createStatement();
+		             ResultSet rs = st.executeQuery(schema)) {
+
+		            String schemaName = null;
+		            
+
+		            if (rs.next()) {
+		                schemaName = rs.getString("table_schema");
+		                System.out.println(schemaName);
+		            }
+		            String Querry = null;
+		            if(schemaName.equals("public")) {
+				    	 Querry = ("INSERT INTO public. \"" + TableName + "\"" + " " + resultCols
+				    			+ "VALUES" + resultValus + "RETURNING *");
+				    	log.info(Querry);
+				      }else {
+				    	 Querry = ("INSERT INTO \"" + tenantId + "\"." + "\"" + TableName + "\"" + " " + resultCols
+									+ " VALUES " + resultValus + " RETURNING *"); 
+				    	  log.info(Querry);
+				      }
+
+			Connection con1 = getConnection();
+			Statement st1 = con1.createStatement();
+			ResultSet resultSet = st1.executeQuery(Querry);
 
 			ResultSetMetaData metaData = resultSet.getMetaData();
 			int column = metaData.getColumnCount();
@@ -469,12 +523,15 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 				}
 			}
 			result = "Inserted Succesfully";
-			st.close();
-			con.close();
+			st1.close();
+			con1.close();
 		  }
 			result = "Inserted Succesfully";
 		}
 		return result;
+	}
+		return result;
+		
 	}
 
 	@Override
