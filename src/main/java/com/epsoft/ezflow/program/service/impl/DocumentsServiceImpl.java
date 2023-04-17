@@ -317,16 +317,16 @@ public class DocumentsServiceImpl implements DocumentsService {
 			newProjectDocumentsMaster.setDataType(projectDocumentsMaster.getDataType());
 			newProjectDocumentsMaster.setChildId(projectDocumentsMaster.getChildId());
 			projectDocumentsMasterRepo.save(newProjectDocumentsMaster);
-			if (projectDocumentsMaster.getLabel() != null && !projectDocument.get().getLabel().equals(projectDocumentsMaster.getLabel())) {
-				ProjectRecentActivities folderRename = new ProjectRecentActivities();
-				String message = "Updated the folder name from "+projectDocument.get().getLabel()+" to "+projectDocumentsMaster.getLabel();
-				folderRename.setProjectId(projectDocumentsMaster.getProjectId());
-				folderRename.setActivity(message);
-				folderRename.setLastModifiedByEmail(userEmail);
-				folderRename.setLastModifiedUsername(userName);
-				folderRename.setLastModifiedTimestamp(getCurrentTime());
-				projectRecentActivitiesRepo.save(folderRename);
-			}
+//			if (projectDocumentsMaster.getLabel() != null && !projectDocument.get().getLabel().equals(projectDocumentsMaster.getLabel())) {
+//				ProjectRecentActivities folderRename = new ProjectRecentActivities();
+//				String message = "Updated the folder name from "+projectDocument.get().getLabel()+" to "+projectDocumentsMaster.getLabel();
+//				folderRename.setProjectId(projectDocumentsMaster.getProjectId());
+//				folderRename.setActivity(message);
+//				folderRename.setLastModifiedByEmail(userEmail);
+//				folderRename.setLastModifiedUsername(userName);
+//				folderRename.setLastModifiedTimestamp(getCurrentTime());
+//				projectRecentActivitiesRepo.save(folderRename);
+//			}
 			
 			
 			map.put("folder", newProjectDocumentsMaster);
@@ -495,14 +495,14 @@ public class DocumentsServiceImpl implements DocumentsService {
     		map.put("data", data);
     		list.add(map);
 		}
-    	ProjectRecentActivities dowloadedFile = new ProjectRecentActivities();
-		String message = "Dowloaded the File or Image";
-		dowloadedFile.setProjectId(projectId);
-		dowloadedFile.setActivity(message);
-		dowloadedFile.setLastModifiedByEmail(userEmail);
-		dowloadedFile.setLastModifiedUsername(userName);
-		dowloadedFile.setLastModifiedTimestamp(getCurrentTime());
-		projectRecentActivitiesRepo.save(dowloadedFile);
+//    	ProjectRecentActivities dowloadedFile = new ProjectRecentActivities();
+//		String message = "Dowloaded the File or Image";
+//		dowloadedFile.setProjectId(projectId);
+//		dowloadedFile.setActivity(message);
+//		dowloadedFile.setLastModifiedByEmail(userEmail);
+//		dowloadedFile.setLastModifiedUsername(userName);
+//		dowloadedFile.setLastModifiedTimestamp(getCurrentTime());
+//		projectRecentActivitiesRepo.save(dowloadedFile);
     	
     	responseData.put("message","downloaded successfully");
     	responseData.put("code",ResponseCode.SUCCESS.getCode());

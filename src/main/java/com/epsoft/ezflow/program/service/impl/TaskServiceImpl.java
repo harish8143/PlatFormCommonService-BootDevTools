@@ -339,14 +339,14 @@ public class TaskServiceImpl implements TaskService {
 				int perc = task.get().getPercentageComplete();
 				// if( perc == 0);
 				if (tasks.getPercentageComplete() != 0 && perc != tasks.getPercentageComplete()) {
-					ProjectRecentActivities projectTaskPercentage = new ProjectRecentActivities();
-					String activity = "Updated the " +tasks.getTaskName()+ " task percenatge from " + perc + "% to " +  tasks.getPercentageComplete()+ "% ";
-					projectTaskPercentage.setProjectId(tasks.getProjectId());
-					projectTaskPercentage.setActivity(activity);
-					projectTaskPercentage.setLastModifiedByEmail(userEmail);
-					projectTaskPercentage.setLastModifiedUsername(userName);
-					projectTaskPercentage.setLastModifiedTimestamp(getCurrentTime());
-					listOfProjectTaskRecentActivites.add(projectTaskPercentage);
+//					ProjectRecentActivities projectTaskPercentage = new ProjectRecentActivities();
+//					String activity = "Updated the " +tasks.getTaskName()+ " task percenatge from " + perc + "% to " +  tasks.getPercentageComplete()+ "% ";
+//					projectTaskPercentage.setProjectId(tasks.getProjectId());
+//					projectTaskPercentage.setActivity(activity);
+//					projectTaskPercentage.setLastModifiedByEmail(userEmail);
+//					projectTaskPercentage.setLastModifiedUsername(userName);
+//					projectTaskPercentage.setLastModifiedTimestamp(getCurrentTime());
+//					listOfProjectTaskRecentActivites.add(projectTaskPercentage);
 	
 					String message = userName + " updated the percentage complete on ";
 					history.setTaskId(tasks.getId());
