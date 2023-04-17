@@ -1,7 +1,7 @@
 package com.epsoft.ezflow.program.service.impl;
 
 import static org.mockito.ArgumentMatchers.intThat;
-
+import static org.mockito.ArgumentMatchers.nullable;
 
 import java.io.File;
 import java.io.IOException;
@@ -312,7 +312,6 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 
 			String resultCols = cols + " )";
 			String resultValus = values + " )";
-			
 			/*
 			 * Create the schema into org_tenant table
 			 */
@@ -451,13 +450,34 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 				}
 				
 			}
-			else {
-			String Querry = ("INSERT INTO \"" + tenantId + "\"." + "\"" + TableName + "\"" + " " + resultCols
-					+ " VALUES " + resultValus + " RETURNING *");
-			log.info(Querry);
-			Connection con = getConnection();
-			Statement st = con.createStatement();
-			ResultSet resultSet = st.executeQuery(Querry);
+			else{
+				String schema = "SELECT table_schema FROM information_schema.tables WHERE table_name = '" + tablename + "' AND (table_schema = 'public' OR table_schema = '"+tenantId+"');";
+
+		        try (Connection con = getConnection();
+		             Statement st = con.createStatement();
+		             ResultSet rs = st.executeQuery(schema)) {
+
+		            String schemaName = null;
+		            
+
+		            if (rs.next()) {
+		                schemaName = rs.getString("table_schema");
+		                System.out.println(schemaName);
+		            }
+		            String Querry = null;
+		            if(schemaName.equals("public")) {
+				    	 Querry = ("INSERT INTO public. \"" + TableName + "\"" + " " + resultCols
+				    			+ "VALUES" + resultValus + "RETURNING *");
+				    	log.info(Querry);
+				      }else {
+				    	 Querry = ("INSERT INTO \"" + tenantId + "\"." + "\"" + TableName + "\"" + " " + resultCols
+									+ " VALUES " + resultValus + " RETURNING *"); 
+				    	  log.info(Querry);
+				      }
+
+			Connection con1 = getConnection();
+			Statement st1 = con1.createStatement();
+			ResultSet resultSet = st1.executeQuery(Querry);
 
 			ResultSetMetaData metaData = resultSet.getMetaData();
 			int column = metaData.getColumnCount();
@@ -469,12 +489,15 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 				}
 			}
 			result = "Inserted Succesfully";
-			st.close();
-			con.close();
+			st1.close();
+			con1.close();
 		  }
 			result = "Inserted Succesfully";
 		}
 		return result;
+	}
+		return result;
+		
 	}
 
 	@Override
