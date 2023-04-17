@@ -137,17 +137,18 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 		String columnTable = column_name;
 		String rowId = row_id;
 		String response = "Data Deleted successfully";
-		if(table_name.contentEquals("client_environment")) {
-			String masterTenantQuery = "SELECT master_tenant FROM public.client_environment WHERE delete_status = false AND tenant_id = '" + tenantId + "';";
+		String DefaultTenantName = "Production";
+		if(table_name.contentEquals("client_environment")){
+			String masterTenantQuery = "SELECT tenant_name FROM public.client_environment WHERE delete_status = false AND id = '" + row_id + "';";
 			Connection connection = getConnection();
 			Statement stmt = connection.createStatement();
 
 			ResultSet rs1 = stmt.executeQuery(masterTenantQuery);
-			String masterTenant = null;
+			String Tenantname = null;
 			if (rs1.next()) {
-				masterTenant = rs1.getString("master_tenant");
-				System.out.println(masterTenant);
-			}if(tenantId.equals(masterTenant)) {
+				Tenantname = rs1.getString("tenant_name");
+				System.out.println(Tenantname);
+			}if(DefaultTenantName.equals(Tenantname)) {
 			    response = "Tenant cannot be deleted as it is the master tenant.";
 			    return response;
 			}
@@ -160,19 +161,36 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 			log.info("Data  deleted from public client_env table");
 			return response;
 		}else {
-			String query = ("Delete FROM \"" + tenantId + "\"." + "\"" + tableName + "\"" + " where " + "\"" + columnTable
-					+ "\"" + " ='"+rowId+"'");
+			String schema = "SELECT table_schema FROM information_schema.tables WHERE table_name = '" + table_name + "' AND (table_schema = 'public' OR table_schema = '"+tenantId+"');";
+	        try (Connection con = getConnection();
+	             Statement st = con.createStatement();
+	             ResultSet rs = st.executeQuery(schema)) {
+	            String schemaName = null;
+	       
+	            if (rs.next()) {
+	                schemaName = rs.getString("table_schema");
+	                System.out.println(schemaName);
+	            }
+	            String query = "";
+	            if(schemaName.equals("public")) {
+	            query = ("Delete FROM public." + "\""  + tableName + "\"" + " where " + "\"" + columnTable
+	     					+ "\"" + " ='"+rowId+"';");	
+	            }else {
+			    query = ("Delete FROM \"" + tenantId + "\"." + "\"" + tableName + "\"" + " where " + "\"" + columnTable
+					+ "\"" + " ='"+rowId+"';");
+			    }
 			log.info(query);
-			Connection con = getConnection();
-			Statement st = con.createStatement();
-			int rs = st.executeUpdate(query);
-			
-			
+			Connection con1 = getConnection();
+			Statement st1 = con1.createStatement();
+			int rs1 = st1.executeUpdate(query);
+			st1.close();
+			con1.close();
 			st.close();
 			con.close();
 			log.info("data deleted from given table :" +tableName);
 			}
 		return  response;
+		}
 			
 	}
 
