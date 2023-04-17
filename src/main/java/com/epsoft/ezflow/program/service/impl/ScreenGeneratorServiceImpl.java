@@ -206,6 +206,7 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 			String tenantId, String updateddBy) throws ClassNotFoundException, SQLException {
 
 		String Quarry1 = "UPDATE \"" + tenantId + "\"." + "\"" + tablename + "\"" + " SET";
+		String Quarry3 = "UPDATE public."+tablename+" SET";
 		String column_values = "  ";
 		List<LinkedHashMap<String, Object>> list = requesentity.getObjects();
 		for (int i = 0; i < list.size(); i++) {
@@ -227,7 +228,6 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 		}
 		
 		if (tablename.contentEquals("client_environment")) {
-
 //			String updateClientenv = ("UPDATE public.client_environment SET" + column_values + " WHERE tenant_id IN "+
 //					"(SELECT tenant_id FROM \"" + tenantId + "\"." + "\"" + tablename + "\"" + " where " + "\""
 //					+ fieldname + "\"" +" ='"+id+"'"+" )");
@@ -254,6 +254,7 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 			}else {
 				result = "Data Not updated Successfully";
 				log.info("Data Not updated Successfully ");
+				log.info("data not updated in client_env tadle && table not contain org_tenant");
 				throw new NullPointerException("Data Not Found");
 			}
 			st.close();
@@ -261,14 +262,30 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 			return result;
 			
 		}else {
-			log.info("data not updated in client_env tadle && table not contain org_tenant");
-			String query = (Quarry1 + column_values + " WHERE " + "\"" + fieldname + "\"" + " = '" + id+"'");
+			String schema = "SELECT table_schema FROM information_schema.tables WHERE table_name = '" + tablename + "' AND (table_schema = 'public' OR table_schema = '"+tenantId+"');";
+	        try (Connection con = getConnection();
+	             Statement st = con.createStatement();
+	             ResultSet rs = st.executeQuery(schema)) {
+
+	            String schemaName = null;
+	            
+
+	            if (rs.next()) {
+	                schemaName = rs.getString("table_schema");
+	                System.out.println(schemaName);
+	            }
+	            String query = null;
+	         if(schemaName.contains("public")){
+	           query = (Quarry3 + column_values + " WHERE " + "\"" + fieldname + "\"" + " = '" + id+"'"); 
+	        } else {
+	           query = (Quarry1 + column_values + " WHERE " + "\"" + fieldname + "\"" + " = '" + id+"'");
+	        }
 			System.out.println(query);
-			Connection con = getConnection();
-			Statement st = con.createStatement();
-			int rs = st.executeUpdate(query);
+			Connection con1 = getConnection();
+			Statement st1 = con.createStatement();
+			int rs1 = st.executeUpdate(query);
 			String result = null;
-			if (rs > 0) {
+			if (rs1 > 0) {
 				result = "Fields Updated Successfully";
 			} else {
 				result = "Data Not updated Successfully";
@@ -277,9 +294,8 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 			}
 			st.close();
 			con.close();
-
 			return result;
-		}
+		}}
 		
 	}
 
