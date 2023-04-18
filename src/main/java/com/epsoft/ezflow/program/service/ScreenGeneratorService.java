@@ -24,13 +24,13 @@ public interface ScreenGeneratorService {
 
 	public List<Map<String, Object>> getListOfScreenNames();
 
-	public String deleteDataInTable(String table_name, String column_name, String row_id,String tenantId)
+	public Map<String, Object> deleteDataInTable(String table_name, String column_name, String row_id,String tenantId)
 			throws ClassNotFoundException, SQLException;
 
 	public List<Map> get_table_data(String tablename,String tenantId) throws ClassNotFoundException, SQLException;
 
 	// update table data
-	public String update_table_row(String tablename, String fieldname, String id, RequestPayLoad requesentity,String tenantId,String updatedBy)
+	public Map<String, Object> update_table_row(String tablename, String fieldname, String id, RequestPayLoad requesentity,String tenantId,String updatedBy)
 			throws ClassNotFoundException, SQLException;
 
 	// save

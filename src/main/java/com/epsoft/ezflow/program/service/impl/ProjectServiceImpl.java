@@ -410,6 +410,7 @@ public class ProjectServiceImpl implements ProjectService {
 					projectPriority.setLastModifiedTimestamp(getCurrentTime());
 					list.add(projectPriority);
 				}
+
 				if (projects.getProjectPercentage() != 0 && !projectData.get().getProjectPercentage().equals(projects.getProjectPercentage()))  {
 					ProjectRecentActivities projectPercentage = new ProjectRecentActivities();
 					String message = "Updated the project percentage from "+projectData.get().getProjectPercentage()+"% to "+projects.getProjectPercentage()+"%";
@@ -420,6 +421,17 @@ public class ProjectServiceImpl implements ProjectService {
 					projectPercentage.setLastModifiedTimestamp(getCurrentTime());
 					list.add(projectPercentage);
 				}
+//				if (projects.getProjectPercentage() != 0 && projectData.get().getProjectPercentage()!=(projects.getProjectPercentage())) {
+//					ProjectRecentActivities projectPercentage = new ProjectRecentActivities();
+//					String message = "Updated the project percentage from "+projectData.get().getProjectPercentage()+"% to "+projects.getProjectPercentage()+"%";
+//					projectPercentage.setProjectId(projects.getId());
+//					projectPercentage.setActivity(message);
+//					projectPercentage.setLastModifiedByEmail(userEmail);
+//					projectPercentage.setLastModifiedUsername(userName);
+//					projectPercentage.setLastModifiedTimestamp(getCurrentTime());
+//					list.add(projectPercentage);
+//				}
+
 				for (ProjectRecentActivities projectRecentActivities : list) {
 					projectRecentActivitiesRepo.save(projectRecentActivities);
 				}

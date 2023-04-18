@@ -1226,7 +1226,10 @@ public class DashboardServiceImpl implements DashboardService {
 					map.put("metricValue", metricProcessPendingCount);
 					dashboardMetricsValueList.add(map);
 				}
-				response.put("data", dashboardMetricsValueList);
+				List<Object> sortedDashboardMetricsValueList = dashboardMetricsValueList.stream()
+				        .sorted(Comparator.comparingLong(o -> ((Map<String, Long>) o).get("id")))
+				        .collect(Collectors.toList());
+				response.put("data", sortedDashboardMetricsValueList);
 				response.put("message", "Dashboard Metrics list fetched successfully");
 				response.put("code", ResponseCode.SUCCESS.getCode());
 			}
@@ -1416,65 +1419,31 @@ public class DashboardServiceImpl implements DashboardService {
 			        dashboardWidgetsValueList.add(map);
 				}
 				if (eachDashboardWidgets.getId() == 3) {
-					HashMap<String, Object> sampleData = new HashMap<>();
 					HashMap<String, Object> map = new HashMap<>();	
 					
 				    map.put("id", eachDashboardWidgets.getId());		
 					map.put("name",eachDashboardWidgets.getName());
 					map.put("description", eachDashboardWidgets.getDescription());
 					map.put("widget_type",eachDashboardWidgets.getWidgetType());
-					map.put("department","All");
 					
 					List<Category> departmentDataList = categoryRepo.fetchIdAndNameOfCategory();
-					
-					ArrayList<String> labels = new ArrayList<>();
-					ArrayList<HashMap<String, Object>> datasets = new ArrayList<>();
-					HashMap<String, Object> dataset = new HashMap<>();
-					
-					ArrayList<Integer> data = new ArrayList<>();
+					List<Object> listOfResourcesCountBasedOnDepartment = new ArrayList<Object>();
 					for (Category eachCategory : departmentDataList) {
 						String categoryName = eachCategory.getCategoryName();
 						Long categoryId = eachCategory.getCategoryId();
-						labels.add(categoryName);
 						Integer resourcesCount =userCategoryRepo.findCountOfResourcesBasedOnDepart(categoryId);
-						data.add(resourcesCount);
+						HashMap<String, Object> responsedata = new HashMap<>();
+						responsedata.put("categoryId", categoryId);
+						responsedata.put("name", categoryName);
+						responsedata.put("value", resourcesCount);
+						listOfResourcesCountBasedOnDepartment.add(responsedata);
 					}
-					sampleData.put("labels", labels);
-					dataset.put("data", data);
-					datasets.add(dataset);
-					sampleData.put("datasets", datasets);
 					
-					JSONObject sampleDataJson = new JSONObject(sampleData);
-					map.put("widgetData", sampleDataJson);
-
-			        
-			        Map<String, Object> chartType = new HashMap<>();
-			        chartType.put("filter", "widget");
-			        chartType.put("name", "widget_type");
-			        chartType.put("fieldType", "dropdown");
-			        List<String> chartTypesList = new ArrayList<>();
-			        chartTypesList.add("bar");
-			        chartTypesList.add("pie");
-			        chartTypesList.add("doughnut");
-			        chartType.put("types", chartTypesList);
-			        chartType.put("label", "Chart Type");
-
-			        Map<String, Object> department = new HashMap<>();
-			        department.put("filter", "department");
-			        department.put("name", "department");
-			        department.put("fieldType", "dropdown");
-			        List<String> departmentList = new ArrayList<>();
-			        departmentList.add("Engineering");
-			        departmentList.add("QA");
-			        departmentList.add("Finance");
-			        department.put("types", departmentList);
-			        department.put("label", "Department");
-
-			        List<Map<String, Object>> filterOptions = new ArrayList<>();
-			        filterOptions.add(chartType);
-			        filterOptions.add(department); 
-			        map.put("filterOptions", filterOptions);
+					List<Object> listOfResourcesCount = listOfResourcesCountBasedOnDepartment.stream().sorted(Comparator.comparingInt(o -> -((Map<String, Integer>) o).get("value"))).collect(Collectors.toList());
+					
+			        map.put("widgetData", listOfResourcesCount);
 			        dashboardWidgetsValueList.add(map);
+
 				}
 				if(eachDashboardWidgets.getId() == 4) {
 					HashMap<String, Object> map = new HashMap<>();
@@ -1501,7 +1470,10 @@ public class DashboardServiceImpl implements DashboardService {
 
 				}
 			}
-			response.put("widgetData", dashboardWidgetsValueList);
+			List<Object> sortedDashboardWidgetsValueList = dashboardWidgetsValueList.stream()
+			        .sorted(Comparator.comparingLong(o -> ((Map<String, Long>) o).get("id")))
+			        .collect(Collectors.toList());
+			response.put("widgetData", sortedDashboardWidgetsValueList);
 			response.put("message", "Dashboard Widgets list fetched successfully");
 			response.put("code",ResponseCode.SUCCESS.getCode());
 		} catch (Exception e) {
@@ -1796,75 +1768,28 @@ public class DashboardServiceImpl implements DashboardService {
 			}
 			
 			if(eachwidget.getChildId() == 3) {
-				
-				HashMap<String, Object> sampleData = new HashMap<>();
-				HashMap<String, Object> map = new HashMap<>();	
-				
-			    map.put("id", eachwidget.getId());
+				HashMap<String, Object> map = new HashMap<>();
+				map.put("id", eachwidget.getId());
 				map.put("childId",eachwidget.getChildId());			
 				map.put("name",eachwidget.getName());
 				map.put("widget_type",eachwidget.getWidgetType());
-				map.put("department","All");
 				
 				List<Category> departmentDataList = categoryRepo.fetchIdAndNameOfCategory();
-				
-				ArrayList<String> labels = new ArrayList<>();
-				ArrayList<HashMap<String, Object>> datasets = new ArrayList<>();
-				HashMap<String, Object> dataset = new HashMap<>();
-				
-				ArrayList<Integer> data = new ArrayList<>();
+				List<Object> listOfResourcesCountBasedOnDepartment = new ArrayList<Object>();
 				for (Category eachCategory : departmentDataList) {
 					String categoryName = eachCategory.getCategoryName();
 					Long categoryId = eachCategory.getCategoryId();
-					labels.add(categoryName);
 					Integer resourcesCount =userCategoryRepo.findCountOfResourcesBasedOnDepart(categoryId);
-					data.add(resourcesCount);
-				}
-				sampleData.put("labels", labels);
-				dataset.put("data", data);
-				datasets.add(dataset);
-				sampleData.put("datasets", datasets);
+					HashMap<String, Object> responsedata = new HashMap<>();
+					responsedata.put("categoryId", categoryId);
+					responsedata.put("name", categoryName);
+					responsedata.put("value", resourcesCount);
+					listOfResourcesCountBasedOnDepartment.add(responsedata);
+				}		
+				List<Object> listOfResourcesCount = listOfResourcesCountBasedOnDepartment.stream().sorted(Comparator.comparingInt(o -> -((Map<String, Integer>) o).get("value"))).collect(Collectors.toList());
 				
-				JSONObject sampleDataJson = new JSONObject(sampleData);
-				map.put("widgetData", sampleDataJson);
-		        
-		        HashMap<String, Object> chartOptions = new HashMap<>();
-		        HashMap<String, Object> plugins = new HashMap<>();
-		        HashMap<String, Object> legend = new HashMap<>();
-		        legend.put("position", "bottom");
-		        plugins.put("legend", legend);
-		        chartOptions.put("plugins", plugins);
-		        JSONObject chartOptionsJson = new JSONObject(chartOptions);
-		        map.put("chartOptions", chartOptionsJson);
-		        
-		        Map<String, Object> chartType = new HashMap<>();
-		        chartType.put("filter", "widget");
-		        chartType.put("name", "widget_type");
-		        chartType.put("fieldType", "dropdown");
-		        List<String> chartTypesList = new ArrayList<>();
-		        chartTypesList.add("Bar");
-		        chartTypesList.add("Pie");
-		        chartTypesList.add("Doughnut");
-		        chartType.put("types", chartTypesList);
-		        chartType.put("label", "Chart Type");
-
-		        Map<String, Object> department = new HashMap<>();
-		        department.put("filter", "department");
-		        department.put("name", "department");
-		        department.put("fieldType", "dropdown");
-		        List<String> departmentList = new ArrayList<>();
-		        departmentList.add("Engineering");
-		        departmentList.add("QA");
-		        departmentList.add("Finance");
-		        department.put("types", departmentList);
-		        department.put("label", "Department");
-
-		        List<Map<String, Object>> filterOptions = new ArrayList<>();
-		        filterOptions.add(chartType);
-		        filterOptions.add(department); 
-		        map.put("filterOptions", filterOptions);
+		        map.put("widgetData", listOfResourcesCount);
 		        widgetsValueList.add(map);
-
 			}
 			if(eachwidget.getChildId() == 4) {
 				HashMap<String, Object> map = new HashMap<>();

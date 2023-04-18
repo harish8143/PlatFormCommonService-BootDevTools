@@ -14,7 +14,7 @@ import com.epsoft.ezflow.program.model.ProjectRecentActivities;
 @Repository
 public interface ProjectRecentActivitiesRepo extends JpaRepository<ProjectRecentActivities, Long> {
 	
-	@Query(value = "SELECT * FROM project_recent_activities where project_id= ?1 order by last_modified_timestamp desc", nativeQuery = true)
+	@Query(value = "SELECT * FROM project_recent_activities where project_id= ?1 order by last_modified_timestamp desc LIMIT 4", nativeQuery = true)
 	public  List<ProjectRecentActivities> getListRecentActivities(Long projectId);
 
 	@Transactional
