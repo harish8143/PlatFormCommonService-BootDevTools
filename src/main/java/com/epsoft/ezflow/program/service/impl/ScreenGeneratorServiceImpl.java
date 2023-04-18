@@ -25,6 +25,7 @@ import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.Calendar;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedList;
 import java.util.List;
@@ -131,12 +132,12 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 
 
 	@Override
-	public String deleteDataInTable(String table_name, String column_name, String row_id, String tenantId)
+	public Map<String, Object> deleteDataInTable(String table_name, String column_name, String row_id, String tenantId)
 			throws ClassNotFoundException, SQLException {
 		String tableName = table_name;
 		String columnTable = column_name;
 		String rowId = row_id;
-		String response = "Data Deleted successfully";
+		Map<String, Object> response = new HashMap<>();
 		String DefaultTenantName = "Production";
 		if(table_name.contentEquals("client_environment")){
 			String masterTenantQuery = "SELECT tenant_name FROM public.client_environment WHERE delete_status = false AND id = '" + row_id + "';";
@@ -149,7 +150,7 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 				Tenantname = rs1.getString("tenant_name");
 				System.out.println(Tenantname);
 			}if(DefaultTenantName.equals(Tenantname)) {
-			    response = "Tenant cannot be deleted as it is the master tenant.";
+			    response.put("message", "Tenant Cannot be Deleted as it is a Master Tenant: "+ Tenantname +"");
 			    return response;
 			}
 			String sql = "UPDATE public.client_environment SET delete_status = true WHERE "
@@ -159,7 +160,8 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 			Statement st = con.createStatement();
 			int rs = st.executeUpdate(sql);	
 			log.info("Data  deleted from public client_env table");
-			return response;
+			 response.put("message", "Deleted "+ Tenantname +" Successfully");
+			 return response;
 		}else {
 			String schema = "SELECT table_schema FROM information_schema.tables WHERE table_name = '" + table_name + "' AND (table_schema = 'public' OR table_schema = '"+tenantId+"');";
 	        try (Connection con = getConnection();
@@ -189,8 +191,9 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 			con.close();
 			log.info("data deleted from given table :" +tableName);
 			}
-		return  response;
+		  response.put("message", "Data Deleted Successfully");
 		}
+		return response;
 			
 	}
 
@@ -220,12 +223,14 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 	}
 
 	@Override
-	public String update_table_row(String tablename, String fieldname, String id, RequestPayLoad requesentity,
+	public Map<String, Object> update_table_row(String tablename, String fieldname, String id, RequestPayLoad requesentity,
 			String tenantId, String updateddBy) throws ClassNotFoundException, SQLException {
 
 		String Quarry1 = "UPDATE \"" + tenantId + "\"." + "\"" + tablename + "\"" + " SET";
 		String Quarry3 = "UPDATE public."+tablename+" SET";
 		String column_values = "  ";
+		String DefaultTenantName = "Production";
+		Map<String, Object> response = new HashMap<>();
 		List<LinkedHashMap<String, Object>> list = requesentity.getObjects();
 		for (int i = 0; i < list.size(); i++) {
 			LinkedHashMap<String, Object> linked_hashMap = list.get(i);
@@ -252,12 +257,24 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 //			Connection con = getConnection();
 //			Statement st = con.createStatement();
 //			int rs1 = st.executeUpdate(updateClientenv);
-			
+			String masterTenantQuery = "SELECT tenant_name FROM public.client_environment WHERE delete_status = false AND id = '" + id + "';";
+			Connection connection = getConnection();
+			Statement stmt = connection.createStatement();
+
+			ResultSet rs1 = stmt.executeQuery(masterTenantQuery);
+			String Tenantname = null;
+			if (rs1.next()) {
+				Tenantname = rs1.getString("tenant_name");
+				System.out.println(Tenantname);
+			}if(DefaultTenantName.equals(Tenantname)) {
+			    response.put("message", "Tenant Cannot be Updated as it is a Master Tenant: "+ Tenantname +"");
+			    return response;
+			}
 			String  Quarry2 = "UPDATE public.client_environment SET";
 			String query = (Quarry2 + column_values + " WHERE " + "\"" + fieldname + "\"" + " = '" + id+"'");
 			Connection con = getConnection();
 			Statement st = con.createStatement();
-			int rs1 = st.executeUpdate(query);
+			int rs2 = st.executeUpdate(query);
 			
 			String query12 = ("UPDATE  public.client_environment " + "	SET updated_by='"
 					+ updateddBy + "', updated_ts='"
@@ -267,17 +284,19 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 			int res1 = st.executeUpdate(query12);
 			String result = null;
 			log.info("data updated in client_env tadle");
-			if(rs1>0 && res1>0) {
+			if(rs2>0 && res1>0) {
+				response.put("message", "Fields Updated Successfully");
 				 result = "Fields Updated Successfully";
 			}else {
 				result = "Data Not updated Successfully";
+				response.put("message", "Data Not updated Successfully");
 				log.info("Data Not updated Successfully ");
 				log.info("data not updated in client_env tadle && table not contain org_tenant");
 				throw new NullPointerException("Data Not Found");
 			}
 			st.close();
 			con.close();
-			return result;
+			return response;
 			
 		}else {
 			String schema = "SELECT table_schema FROM information_schema.tables WHERE table_name = '" + tablename + "' AND (table_schema = 'public' OR table_schema = '"+tenantId+"');";
@@ -305,14 +324,16 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 			String result = null;
 			if (rs1 > 0) {
 				result = "Fields Updated Successfully";
+				response.put("message", "Fields Updated Successfully");
 			} else {
 				result = "Data Not updated Successfully";
+				response.put("message", "Data Not updated Successfully");
 				log.info("Data Not updated Successfully ");
 				throw new NullPointerException("Data Not Found");
 			}
 			st.close();
 			con.close();
-			return result;
+			return response;
 		}}
 		
 	}
