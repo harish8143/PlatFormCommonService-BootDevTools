@@ -52,6 +52,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.PathVariable;
 
 import com.aiotal.clientlib.authentication.util.Utils;
+import com.epsoft.ezflow.program.exception.ProgramErrorCodes;
 import com.epsoft.ezflow.program.model.RequestPayLoad;
 import com.epsoft.ezflow.program.model.ScreenTable;
 import com.epsoft.ezflow.program.repository.ScreenTableRepo;
@@ -148,9 +149,9 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 			String Tenantname = null;
 			if (rs1.next()) {
 				Tenantname = rs1.getString("tenant_name");
-				System.out.println(Tenantname);
 			}if(DefaultTenantName.equals(Tenantname)) {
-			    response.put("message", "Tenant Cannot be Deleted as it is a Master Tenant: "+ Tenantname +"");
+				response.put("Code",ProgramErrorCodes.MASTERTENANTDELETE_FAILURE.getErrorCode());
+				response.put("message",ProgramErrorCodes.MASTERTENANTDELETE_FAILURE.getErrorMsg());
 			    return response;
 			}
 			String sql = "UPDATE public.client_environment SET delete_status = true WHERE "
@@ -160,7 +161,8 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 			Statement st = con.createStatement();
 			int rs = st.executeUpdate(sql);	
 			log.info("Data  deleted from public client_env table");
-			 response.put("message", "Deleted "+ Tenantname +" Successfully");
+			 response.put("Code",ProgramErrorCodes.TENANTDELETED_SUCCESS.getErrorCode());
+			 response.put("message",ProgramErrorCodes.TENANTDELETED_SUCCESS.getErrorMsg());
 			 return response;
 		}else {
 			String schema = "SELECT table_schema FROM information_schema.tables WHERE table_name = '" + table_name + "' AND (table_schema = 'public' OR table_schema = '"+tenantId+"');";
@@ -171,7 +173,6 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 	       
 	            if (rs.next()) {
 	                schemaName = rs.getString("table_schema");
-	                System.out.println(schemaName);
 	            }
 	            String query = "";
 	            if(schemaName.equals("public")) {
@@ -191,7 +192,8 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 			con.close();
 			log.info("data deleted from given table :" +tableName);
 			}
-		  response.put("message", "Data Deleted Successfully");
+		  response.put("Code", ProgramErrorCodes.FIELDSDELETED_SUCCESS.getErrorCode());
+		  response.put("message", ProgramErrorCodes.FIELDSDELETED_SUCCESS.getErrorMsg());
 		}
 		return response;
 			
@@ -267,7 +269,8 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 				Tenantname = rs1.getString("tenant_name");
 				System.out.println(Tenantname);
 			}if(DefaultTenantName.equals(Tenantname)) {
-			    response.put("message", "Tenant Cannot be Updated as it is a Master Tenant: "+ Tenantname +"");
+			    response.put("Code", ProgramErrorCodes.MASTERTENANTUPDATE_FAILURE.getErrorCode());
+			    response.put("message", ProgramErrorCodes.MASTERTENANTUPDATE_FAILURE.getErrorMsg());
 			    return response;
 			}
 			String  Quarry2 = "UPDATE public.client_environment SET";
@@ -285,11 +288,13 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 			String result = null;
 			log.info("data updated in client_env tadle");
 			if(rs2>0 && res1>0) {
-				response.put("message", "Fields Updated Successfully");
+				response.put("Code",ProgramErrorCodes.FIELDSUPDATED_SUCCESS.getErrorCode());
+				response.put("message",ProgramErrorCodes.FIELDSUPDATED_SUCCESS.getErrorMsg());
 				 result = "Fields Updated Successfully";
 			}else {
 				result = "Data Not updated Successfully";
-				response.put("message", "Data Not updated Successfully");
+				response.put("Code", ProgramErrorCodes.FIELDSUPDATED_FAILURE.getErrorCode());
+				response.put("message", ProgramErrorCodes.FIELDSUPDATED_FAILURE.getErrorMsg());
 				log.info("Data Not updated Successfully ");
 				log.info("data not updated in client_env tadle && table not contain org_tenant");
 				throw new NullPointerException("Data Not Found");
@@ -324,10 +329,12 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 			String result = null;
 			if (rs1 > 0) {
 				result = "Fields Updated Successfully";
-				response.put("message", "Fields Updated Successfully");
+				response.put("Code",ProgramErrorCodes.FIELDSUPDATED_SUCCESS.getErrorCode());
+				response.put("message",ProgramErrorCodes.FIELDSUPDATED_SUCCESS.getErrorMsg());
 			} else {
 				result = "Data Not updated Successfully";
-				response.put("message", "Data Not updated Successfully");
+				response.put("Code", ProgramErrorCodes.FIELDSUPDATED_FAILURE.getErrorCode());
+				response.put("message", ProgramErrorCodes.FIELDSUPDATED_FAILURE.getErrorMsg());
 				log.info("Data Not updated Successfully ");
 				throw new NullPointerException("Data Not Found");
 			}
