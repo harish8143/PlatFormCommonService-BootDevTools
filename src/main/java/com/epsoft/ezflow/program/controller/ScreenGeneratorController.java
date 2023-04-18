@@ -1,6 +1,9 @@
 package com.epsoft.ezflow.program.controller;
 
+import static org.mockito.ArgumentMatchers.nullable;
+
 import java.sql.SQLException;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -66,11 +69,13 @@ public class ScreenGeneratorController {
 	// 2.delete row in user screen
 	
 	@DeleteMapping("/delete-data-in-table/{table_name}/{column_name}/{row_id}")
-	public String deleteDataInTable(@PathVariable("table_name") String table_name,
+	public ResponseEntity<Map<String, Object>> deleteDataInTable(@PathVariable("table_name") String table_name,
 			@PathVariable("column_name") String column_name, @PathVariable("row_id") String row_id)
 			throws ClassNotFoundException, SQLException {
 		String tenantId = Utils.getTenantId();
-		return screenGeneratorService.deleteDataInTable(table_name, column_name, row_id, tenantId);
+		Map<String, Object> response = new HashMap<>();
+		response = screenGeneratorService.deleteDataInTable(table_name, column_name, row_id, tenantId);
+		return new ResponseEntity<Map<String, Object>>(response, HttpStatus.OK);
 	}
 
 	// 3.get the table data based on screen name in user screen
@@ -83,16 +88,15 @@ public class ScreenGeneratorController {
 
 	// 3. update quarry_ update table row in user screen
 	@PutMapping("/update_table_row/{tablename}/{fieldname}/{rowid}")
-	public String update_table_row(@PathVariable("tablename") String tablename,
+	public ResponseEntity<Map<String, Object>> update_table_row(@PathVariable("tablename") String tablename,
 			@PathVariable("fieldname") String fieldname, @PathVariable("rowid") String id,
 			@RequestBody RequestPayLoad requesentity) throws ClassNotFoundException, SQLException {
-		
+		Map<String, Object> response = new HashMap<>();
 		String tenantId = Utils.getTenantId();
 		String updatedBy = Utils.getUserName();
-		String data = screenGeneratorService.update_table_row(tablename, fieldname, id, requesentity, tenantId,
+		response = screenGeneratorService.update_table_row(tablename, fieldname, id, requesentity, tenantId,
 				updatedBy);
-
-		return data;
+		return new ResponseEntity<Map<String, Object>>(response, HttpStatus.OK);
 	}
 
 	// save new rows in table in user screen
