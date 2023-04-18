@@ -198,7 +198,7 @@ public class DashboardServiceImpl implements DashboardService {
 		JdbcTemplate jdbcTemplate = new JdbcTemplate();
 		javax.sql.DataSource datasource = getDatasoureConfig();
 		jdbcTemplate.setDataSource(getDatasoureConfig());
-		if (roles != null && roles.contains("Process Owner") || roles.contains("Process Architect")) {
+		if (roles != null && (roles.contains("Process Owner") || roles.contains("Process Architect"))) {
 			String query = "select process.bpmn_process_name, process.created_timestamp, process.created_by, process.bpmn_process_status, process.modified_timestamp from bpmn_process_info process where process.approver_email = "
 					+ "'" + email + "'" +  " and active = true";
 			Query q = entityManager.createNativeQuery(query);
@@ -226,7 +226,7 @@ public class DashboardServiceImpl implements DashboardService {
 					}
 				}
 			}
-		} else if (roles != null && roles.contains("RPA Developer") || roles.contains("Process Analyst")) {
+		} else if (roles != null && (roles.contains("RPA Developer") || roles.contains("Process Analyst"))) {
 			String query = "select process.bpmn_process_name, process.created_timestamp, process.created_by, process.bpmn_process_status, process.modified_timestamp, process.approver_name from bpmn_process_info process  where process.user_email = ?1 and active = true";
 			Query q = entityManager.createNativeQuery(query);
 			q.setParameter(1, email);
@@ -1162,7 +1162,7 @@ public class DashboardServiceImpl implements DashboardService {
 	public Map<String, Object> deleteDashboardById(Long id) {
 		Map<String, Object> response = new HashMap<>();
 		Optional<DashboardList> dashboardList = dashboardListRepo.findById(id);
-		if (dashboardList != null) {
+		if (dashboardList.isPresent()) {
 			dashboardListRepo.deleteDashboardById(id);
 			dashboardMetricsWidgetsRepo.deleteDashboardBySceenId(id);
 			response.put(Constants.MESSAGE, "Dashboard Deleted Successfully");
@@ -1899,7 +1899,7 @@ public class DashboardServiceImpl implements DashboardService {
 	public Map<String, Object> deleteDashboardMetricOrWidgetById(Long id) {
 		Map<String, Object> response = new HashMap<>();
 		Optional<DashboardMetricsWidgets> dashboardMetricsWidgetsById = dashboardMetricsWidgetsRepo.findById(id);
-		if (dashboardMetricsWidgetsById != null) {
+		if (dashboardMetricsWidgetsById.isPresent()) {
 			dashboardMetricsWidgetsRepo.deleteDashboardMetricOrWidgetById(id);
 			response.put(Constants.MESSAGE, "DashboardMetricOrWidget Deleted Successfully");
 		} else {

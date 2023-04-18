@@ -47,7 +47,7 @@ public class UserValidationInterceptor implements HandlerInterceptor {
 			  Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 			  if(null != authentication)
 				  userId = authentication.getName();
-			  if(userId.equalsIgnoreCase("anonymousUser")) {
+			  if(userId != null && userId.equalsIgnoreCase("anonymousUser")) {
 				  Object principal = SecurityContextHolder.getContext().getAuthentication()
 	                      .getPrincipal();
 				  if (principal instanceof UserDetails) {
@@ -83,7 +83,7 @@ public class UserValidationInterceptor implements HandlerInterceptor {
 		}
 		
 		
-		if (userStatus.equals("ACTIVE")) { 
+		if (userStatus !=null && userStatus.equals("ACTIVE")) { 
 			return true;
 		} else if (userStatus.equals("UNKNOWN")) {
 			return false;
