@@ -528,6 +528,8 @@ CREATE TABLE ##SCHEMA_NAME##.rpa_config_credentials
     office_tenant character varying COLLATE pg_catalog."default",
     client_id character varying COLLATE pg_catalog."default",
     client_secret character varying COLLATE pg_catalog."default",
+    host character varying COLLATE pg_catalog."default",
+    port character varying COLLATE pg_catalog."default",
     CONSTRAINT rpa_config_credentials_pkey PRIMARY KEY (credential_id)
 );
 
