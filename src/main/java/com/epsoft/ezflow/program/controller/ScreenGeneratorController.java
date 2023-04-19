@@ -1,6 +1,9 @@
 package com.epsoft.ezflow.program.controller;
 
+import static org.mockito.ArgumentMatchers.nullable;
+
 import java.sql.SQLException;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -66,11 +69,13 @@ public class ScreenGeneratorController {
 	// 2.delete row in user screen
 	
 	@DeleteMapping("/delete-data-in-table/{table_name}/{column_name}/{row_id}")
-	public void deleteDataInTable(@PathVariable("table_name") String table_name,
+	public ResponseEntity<Map<String, Object>> deleteDataInTable(@PathVariable("table_name") String table_name,
 			@PathVariable("column_name") String column_name, @PathVariable("row_id") String row_id)
 			throws ClassNotFoundException, SQLException {
 		String tenantId = Utils.getTenantId();
-		screenGeneratorService.deleteDataInTable(table_name, column_name, row_id, tenantId);
+		Map<String, Object> response = new HashMap<>();
+		response = screenGeneratorService.deleteDataInTable(table_name, column_name, row_id, tenantId);
+		return new ResponseEntity<Map<String, Object>>(response, HttpStatus.OK);
 	}
 
 	// 3.get the table data based on screen name in user screen
@@ -83,16 +88,15 @@ public class ScreenGeneratorController {
 
 	// 3. update quarry_ update table row in user screen
 	@PutMapping("/update_table_row/{tablename}/{fieldname}/{rowid}")
-	public String update_table_row(@PathVariable("tablename") String tablename,
+	public ResponseEntity<Map<String, Object>> update_table_row(@PathVariable("tablename") String tablename,
 			@PathVariable("fieldname") String fieldname, @PathVariable("rowid") String id,
 			@RequestBody RequestPayLoad requesentity) throws ClassNotFoundException, SQLException {
-		
+		Map<String, Object> response = new HashMap<>();
 		String tenantId = Utils.getTenantId();
 		String updatedBy = Utils.getUserName();
-		String data = screenGeneratorService.update_table_row(tablename, fieldname, id, requesentity, tenantId,
+		response = screenGeneratorService.update_table_row(tablename, fieldname, id, requesentity, tenantId,
 				updatedBy);
-
-		return data;
+		return new ResponseEntity<Map<String, Object>>(response, HttpStatus.OK);
 	}
 
 	// save new rows in table in user screen
@@ -232,7 +236,6 @@ public class ScreenGeneratorController {
 		try {
 			boolean response = screenGeneratorService.checkBotName(tenantId, tenant_name,master_tenant);
 			LOGGER.info("Check bot response : " + response);
-			LOGGER.debug("End of checkBot method");
 
 			return new ResponseEntity<Object>(response, HttpStatus.OK);
 		} catch (Exception e) {
@@ -244,6 +247,30 @@ public class ScreenGeneratorController {
 
 			else {
 				LOGGER.error("Exception occured while fetching the tenant_name with error code DATA_NOT_FOUND.getErrorCode()");
+			}
+		}
+		return null;
+	}
+	
+	@PostMapping(value = "/check-ScreenName")
+	public ResponseEntity<Object> checkScreenName(@RequestParam String Screen_Name) throws SQLException {
+
+		LOGGER.debug("Start of saveBot method");
+		String tenantId = Utils.getTenantId();
+		try {
+			boolean response = screenGeneratorService.checkScreenName(tenantId, Screen_Name);
+			LOGGER.info("Check Screen response : " + response);
+
+			return new ResponseEntity<Object>(response, HttpStatus.OK);
+		} catch (Exception e) {
+
+			if (e instanceof SQLException) {
+				LOGGER.error("Exception occured while fetching data  with error code {} " + e);
+				throw new SQLException(e.getMessage());
+			}
+
+			else {
+				LOGGER.error("Exception occured while fetching the ScreenName with error code DATA_NOT_FOUND.getErrorCode()");
 			}
 		}
 		return null;

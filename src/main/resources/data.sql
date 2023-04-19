@@ -528,9 +528,10 @@ CREATE TABLE ##SCHEMA_NAME##.rpa_config_credentials
     office_tenant character varying COLLATE pg_catalog."default",
     client_id character varying COLLATE pg_catalog."default",
     client_secret character varying COLLATE pg_catalog."default",
+    host character varying COLLATE pg_catalog."default",
+    port character varying COLLATE pg_catalog."default",
     CONSTRAINT rpa_config_credentials_pkey PRIMARY KEY (credential_id)
 );
-
 
 	
 CREATE TABLE ##SCHEMA_NAME##.pi_connector_configurations
@@ -1605,7 +1606,8 @@ CREATE TABLE ##SCHEMA_NAME##.rpa_meta_bot_task_sub_categories
     task_sub_category_id integer NOT NULL,
     task_sub_category_name character varying(255) COLLATE pg_catalog."default",
     task_category_id integer,
-    task_icon bytea
+    task_icon bytea,
+    connector_uid character varying(255) COLLATE pg_catalog."default"
 );
 
 
@@ -1617,7 +1619,9 @@ CREATE TABLE ##SCHEMA_NAME##.rpa_meta_task_master
     task_name character varying(255) COLLATE pg_catalog."default",
     task_sub_category_id integer,
     task_visibility boolean,
-    task_category_id integer NOT NULL
+    task_category_id integer NOT NULL,
+    action_uid character varying(255) COLLATE pg_catalog."default",
+    task_configuration character varying(25000) COLLATE pg_catalog."default"
 );
 
 CREATE SEQUENCE ##SCHEMA_NAME##.rpa_config_bot_audit_logs_audit_logs_seq
@@ -1929,10 +1933,12 @@ ALTER TABLE ##SCHEMA_NAME##.rpa_groups
     
   
     
---ScreenTable     
+--ScreenTable 
+CREATE SEQUENCE ##SCHEMA_NAME##.ScreenTable_Screen_ID_seq START 1;
+    
 CREATE TABLE IF NOT EXISTS ##SCHEMA_NAME##."ScreenTable"
 (
-    "Screen_ID" bigint NOT NULL,
+    "Screen_ID" integer NOT NULL DEFAULT nextval('##SCHEMA_NAME##.ScreenTable_Screen_ID_seq'::regclass),
     "Screen_Name" character varying(255) COLLATE pg_catalog."default",
     "Table_Name" character varying(100) COLLATE pg_catalog."default",
     "Allow_Insert" boolean,
@@ -1960,9 +1966,11 @@ ALTER TABLE ##SCHEMA_NAME##."ScreenTable"
  
     
 --    ElementTable 
+CREATE SEQUENCE ##SCHEMA_NAME##.ElementTable_ElementId_seq START 1;
+
 CREATE TABLE IF NOT EXISTS ##SCHEMA_NAME##."ElementTable"
 (
-    "ElementId" bigint NOT NULL,
+    "ElementId" integer NOT NULL DEFAULT nextval('##SCHEMA_NAME##.ElementTable_ElementId_seq'::regclass),
     "ScreenId" integer,
     "Active" boolean DEFAULT false,
     "ColumnName" character varying(100) COLLATE pg_catalog."default",
@@ -2162,6 +2170,51 @@ TABLESPACE pg_default;
 ALTER TABLE ##SCHEMA_NAME##.configured_action
     OWNER to postgres;
     
+    
+   
+-- connection manganger related table  
+
+ CREATE TABLE IF NOT EXISTS ##SCHEMA_NAME##.rpa_meta_task_attributes
+(
+    attribute_id integer NOT NULL,
+    atrribute_type character varying(255) COLLATE pg_catalog."default",
+    attribute_max integer,
+    attribute_min integer,
+    attribute_name character varying(255) COLLATE pg_catalog."default",
+    attribute_order integer,
+    task_id integer,
+    attribute_label character varying(255) COLLATE pg_catalog."default",
+    attribute_value character varying(255) COLLATE pg_catalog."default",
+    placeholder character varying(255) COLLATE pg_catalog."default",
+    attribute_required boolean,
+    attribute_visibility boolean,
+    dependency character varying(255) COLLATE pg_catalog."default",
+    CONSTRAINT rpa_meta_task_attributes_pkey PRIMARY KEY (attribute_id)
+)
+WITH (
+    OIDS = FALSE
+)
+TABLESPACE pg_default;
+
+ALTER TABLE ##SCHEMA_NAME##.rpa_meta_task_attributes
+    OWNER to postgres;
+    
+CREATE TABLE IF NOT EXISTS ##SCHEMA_NAME##.rpa_meta_task_attributes_kv
+(
+    key_id integer NOT NULL,
+    attribute_id integer,
+    key character varying(255) COLLATE pg_catalog."default",
+    label character varying(255) COLLATE pg_catalog."default",
+    hide_attributes character varying(255) COLLATE pg_catalog."default",
+    CONSTRAINT rpa_meta_task_attributes_kv_pkey PRIMARY KEY (key_id)
+)
+WITH (
+    OIDS = FALSE
+)
+TABLESPACE pg_default;
+
+ALTER TABLE ##SCHEMA_NAME##.rpa_meta_task_attributes_kv
+    OWNER to postgres;
     
     
 /*INSERT INTO ##SCHEMA_NAME##.rpa_config_environment(

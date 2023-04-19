@@ -198,7 +198,7 @@ public class DashboardServiceImpl implements DashboardService {
 		JdbcTemplate jdbcTemplate = new JdbcTemplate();
 		javax.sql.DataSource datasource = getDatasoureConfig();
 		jdbcTemplate.setDataSource(getDatasoureConfig());
-		if (roles != null && roles.contains("Process Owner") || roles.contains("Process Architect")) {
+		if (roles != null && (roles.contains("Process Owner") || roles.contains("Process Architect"))) {
 			String query = "select process.bpmn_process_name, process.created_timestamp, process.created_by, process.bpmn_process_status, process.modified_timestamp from bpmn_process_info process where process.approver_email = "
 					+ "'" + email + "'" +  " and active = true";
 			Query q = entityManager.createNativeQuery(query);
@@ -226,7 +226,7 @@ public class DashboardServiceImpl implements DashboardService {
 					}
 				}
 			}
-		} else if (roles != null && roles.contains("RPA Developer") || roles.contains("Process Analyst")) {
+		} else if (roles != null && (roles.contains("RPA Developer") || roles.contains("Process Analyst"))) {
 			String query = "select process.bpmn_process_name, process.created_timestamp, process.created_by, process.bpmn_process_status, process.modified_timestamp, process.approver_name from bpmn_process_info process  where process.user_email = ?1 and active = true";
 			Query q = entityManager.createNativeQuery(query);
 			q.setParameter(1, email);
@@ -1162,7 +1162,7 @@ public class DashboardServiceImpl implements DashboardService {
 	public Map<String, Object> deleteDashboardById(Long id) {
 		Map<String, Object> response = new HashMap<>();
 		Optional<DashboardList> dashboardList = dashboardListRepo.findById(id);
-		if (dashboardList != null) {
+		if (dashboardList.isPresent()) {
 			dashboardListRepo.deleteDashboardById(id);
 			dashboardMetricsWidgetsRepo.deleteDashboardBySceenId(id);
 			response.put(Constants.MESSAGE, "Dashboard Deleted Successfully");
@@ -1182,7 +1182,7 @@ public class DashboardServiceImpl implements DashboardService {
 		try {
 			List<DashboardMetrics> dashboardMetricsList = dashboardMetricsRepo.findDashboardMetricsList();
 			for (DashboardMetrics eachDashboardMetrics : dashboardMetricsList) {
-				if (eachDashboardMetrics.getName().equals("Total Number of Resources")) {
+				if (eachDashboardMetrics.getId() == 1) {
 					HashMap<String, Object> map = new HashMap<>();
 					JdbcTemplate jdbcTemplate = new JdbcTemplate();
 					jdbcTemplate.setDataSource(getDatasoureConfig());
@@ -1194,7 +1194,7 @@ public class DashboardServiceImpl implements DashboardService {
 					map.put("description", eachDashboardMetrics.getDescription());
 					map.put("metricValue", metricResourcesCount);
 					dashboardMetricsValueList.add(map);
-				} else if (eachDashboardMetrics.getName().equals("Total Processes Documented")) {
+				} else if (eachDashboardMetrics.getId() == 2) {
 					HashMap<String, Object> map = new HashMap<>();
 					List<Integer> num = bpmnProcessInfoRepo.fetchCountOfProcess();
 					Integer metricProcessCount = num.size();
@@ -1203,7 +1203,7 @@ public class DashboardServiceImpl implements DashboardService {
 					map.put("description", eachDashboardMetrics.getDescription());
 					map.put("metricValue", metricProcessCount);
 					dashboardMetricsValueList.add(map);
-				} else if (eachDashboardMetrics.getName().equals("Total Processes Automated")) {
+				} else if (eachDashboardMetrics.getId() == 3) {
 					HashMap<String, Object> map = new HashMap<>();
 					List<Integer> data = bpmnProcessInfoRepo.fetchData();
 					String query = "select process_id from so_config_human_tasks where task_type = 'Automated' and bot_id != 'null' group by process_id";
@@ -1217,7 +1217,7 @@ public class DashboardServiceImpl implements DashboardService {
 					map.put("description", eachDashboardMetrics.getDescription());
 					map.put("metricValue", metricProcessAutomated);
 					dashboardMetricsValueList.add(map);
-				} else if (eachDashboardMetrics.getName().equals("Processes pending approval")) {
+				} else if (eachDashboardMetrics.getId() == 4) {
 					HashMap<String, Object> map = new HashMap<>();
 					Integer metricProcessPendingCount = bpmnProcessInfoRepo.fetchCountOfProcessPending();
 					map.put("id", eachDashboardMetrics.getId());
@@ -1226,7 +1226,10 @@ public class DashboardServiceImpl implements DashboardService {
 					map.put("metricValue", metricProcessPendingCount);
 					dashboardMetricsValueList.add(map);
 				}
-				response.put("data", dashboardMetricsValueList);
+				List<Object> sortedDashboardMetricsValueList = dashboardMetricsValueList.stream()
+				        .sorted(Comparator.comparingLong(o -> ((Map<String, Long>) o).get("id")))
+				        .collect(Collectors.toList());
+				response.put("data", sortedDashboardMetricsValueList);
 				response.put("message", "Dashboard Metrics list fetched successfully");
 				response.put("code", ResponseCode.SUCCESS.getCode());
 			}
@@ -1247,7 +1250,7 @@ public class DashboardServiceImpl implements DashboardService {
 		try {
 			List<DashboardWidgets> dashboardWidgetsList = dashboardWidgetsRepo.findDashboardWidgetsList();
 			for(DashboardWidgets eachDashboardWidgets : dashboardWidgetsList) {
-				if (eachDashboardWidgets.getName().equals("Bot Execution Status")) {
+				if (eachDashboardWidgets.getId() == 1) {
 					HashMap<String, Object> map = new HashMap<>();
 					HashMap<String, Object> sampleData = new HashMap<>();
 					
@@ -1306,7 +1309,7 @@ public class DashboardServiceImpl implements DashboardService {
 			        map.put("filterOptions", filterOptions);
 			        dashboardWidgetsValueList.add(map);
 				}
-				if(eachDashboardWidgets.getName().equals("Rank Average exeuction time")) {
+				if(eachDashboardWidgets.getId() == 2) {
 					HashMap<String, Object> map = new HashMap<>();
 					HashMap<String, Object> sampleData = new HashMap<>();
 					List<Long> departments = Utils.getDepartments();
@@ -1415,68 +1418,34 @@ public class DashboardServiceImpl implements DashboardService {
 			        
 			        dashboardWidgetsValueList.add(map);
 				}
-				if (eachDashboardWidgets.getName().equals("Total Number of Resources department wise")) {
-					HashMap<String, Object> sampleData = new HashMap<>();
+				if (eachDashboardWidgets.getId() == 3) {
 					HashMap<String, Object> map = new HashMap<>();	
 					
 				    map.put("id", eachDashboardWidgets.getId());		
 					map.put("name",eachDashboardWidgets.getName());
 					map.put("description", eachDashboardWidgets.getDescription());
 					map.put("widget_type",eachDashboardWidgets.getWidgetType());
-					map.put("department","All");
 					
 					List<Category> departmentDataList = categoryRepo.fetchIdAndNameOfCategory();
-					
-					ArrayList<String> labels = new ArrayList<>();
-					ArrayList<HashMap<String, Object>> datasets = new ArrayList<>();
-					HashMap<String, Object> dataset = new HashMap<>();
-					
-					ArrayList<Integer> data = new ArrayList<>();
+					List<Object> listOfResourcesCountBasedOnDepartment = new ArrayList<Object>();
 					for (Category eachCategory : departmentDataList) {
 						String categoryName = eachCategory.getCategoryName();
 						Long categoryId = eachCategory.getCategoryId();
-						labels.add(categoryName);
 						Integer resourcesCount =userCategoryRepo.findCountOfResourcesBasedOnDepart(categoryId);
-						data.add(resourcesCount);
+						HashMap<String, Object> responsedata = new HashMap<>();
+						responsedata.put("categoryId", categoryId);
+						responsedata.put("name", categoryName);
+						responsedata.put("value", resourcesCount);
+						listOfResourcesCountBasedOnDepartment.add(responsedata);
 					}
-					sampleData.put("labels", labels);
-					dataset.put("data", data);
-					datasets.add(dataset);
-					sampleData.put("datasets", datasets);
 					
-					JSONObject sampleDataJson = new JSONObject(sampleData);
-					map.put("widgetData", sampleDataJson);
-
-			        
-			        Map<String, Object> chartType = new HashMap<>();
-			        chartType.put("filter", "widget");
-			        chartType.put("name", "widget_type");
-			        chartType.put("fieldType", "dropdown");
-			        List<String> chartTypesList = new ArrayList<>();
-			        chartTypesList.add("bar");
-			        chartTypesList.add("pie");
-			        chartTypesList.add("doughnut");
-			        chartType.put("types", chartTypesList);
-			        chartType.put("label", "Chart Type");
-
-			        Map<String, Object> department = new HashMap<>();
-			        department.put("filter", "department");
-			        department.put("name", "department");
-			        department.put("fieldType", "dropdown");
-			        List<String> departmentList = new ArrayList<>();
-			        departmentList.add("Engineering");
-			        departmentList.add("QA");
-			        departmentList.add("Finance");
-			        department.put("types", departmentList);
-			        department.put("label", "Department");
-
-			        List<Map<String, Object>> filterOptions = new ArrayList<>();
-			        filterOptions.add(chartType);
-			        filterOptions.add(department); 
-			        map.put("filterOptions", filterOptions);
+					List<Object> listOfResourcesCount = listOfResourcesCountBasedOnDepartment.stream().sorted(Comparator.comparingInt(o -> -((Map<String, Integer>) o).get("value"))).collect(Collectors.toList());
+					
+			        map.put("widgetData", listOfResourcesCount);
 			        dashboardWidgetsValueList.add(map);
+
 				}
-				if(eachDashboardWidgets.getName().equals("Upcoming Executions")) {
+				if(eachDashboardWidgets.getId() == 4) {
 					HashMap<String, Object> map = new HashMap<>();
 					map.put("id", eachDashboardWidgets.getId());		
 					map.put("name",eachDashboardWidgets.getName());
@@ -1501,7 +1470,10 @@ public class DashboardServiceImpl implements DashboardService {
 
 				}
 			}
-			response.put("widgetData", dashboardWidgetsValueList);
+			List<Object> sortedDashboardWidgetsValueList = dashboardWidgetsValueList.stream()
+			        .sorted(Comparator.comparingLong(o -> ((Map<String, Long>) o).get("id")))
+			        .collect(Collectors.toList());
+			response.put("widgetData", sortedDashboardWidgetsValueList);
 			response.put("message", "Dashboard Widgets list fetched successfully");
 			response.put("code",ResponseCode.SUCCESS.getCode());
 		} catch (Exception e) {
@@ -1556,7 +1528,7 @@ public class DashboardServiceImpl implements DashboardService {
 		}
 		
 		for (DashboardMetricsWidgets eachMetric:listOfMetrics) {
-			if(eachMetric.getName().equals("Total Number of Resources")) {	
+			if(eachMetric.getChildId() == 1) {	
 				HashMap<String, Object> map = new HashMap<>();	
 				JdbcTemplate jdbcTemplate = new JdbcTemplate();
 				jdbcTemplate.setDataSource(getDatasoureConfig());
@@ -1568,7 +1540,7 @@ public class DashboardServiceImpl implements DashboardService {
 				map.put("metricValue", metricResourcesCount);
 				metricsValueList.add(map);			
 			}
-			else if(eachMetric.getName().equals("Total Processes Documented")) {
+			else if(eachMetric.getChildId() == 2) {
 				HashMap<String, Object> map = new HashMap<>();	
 			    List<Integer> num = bpmnProcessInfoRepo.fetchCountOfProcess();
 			    Integer metricProcessCount = num.size();
@@ -1578,7 +1550,7 @@ public class DashboardServiceImpl implements DashboardService {
 				map.put("metricValue", metricProcessCount);
 				metricsValueList.add(map);
 			}
-			else if(eachMetric.getName().equals("Total Processes Automated")) {
+			else if(eachMetric.getChildId() == 3) {
 				HashMap<String, Object> map = new HashMap<>();		
 				List<Integer> data = bpmnProcessInfoRepo.fetchData();
 				String query = "select process_id from so_config_human_tasks where task_type = 'Automated' and bot_id != 'null' group by process_id";
@@ -1593,7 +1565,7 @@ public class DashboardServiceImpl implements DashboardService {
 				map.put("metricValue", metricProcessAutomated);
 				metricsValueList.add(map);
 			}
-			else if(eachMetric.getName().equals("Processes pending approval")) {
+			else if(eachMetric.getChildId() == 4) {
 				
 				HashMap<String, Object> map = new HashMap<>();
 			    Integer metricProcessPendingCount = bpmnProcessInfoRepo.fetchCountOfProcessPending();
@@ -1606,7 +1578,7 @@ public class DashboardServiceImpl implements DashboardService {
 		}
 		response.put("metrics", metricsValueList);
 		for(DashboardMetricsWidgets eachwidget:listOfWidgets) {	
-			if(eachwidget.getName().equals("Bot Execution Status")) {
+			if(eachwidget.getChildId() == 1) {
 				HashMap<String, Object> sampleData = new HashMap<>();
 				HashMap<String, Object> map = new HashMap<>();
 				
@@ -1675,7 +1647,7 @@ public class DashboardServiceImpl implements DashboardService {
 		        map.put("filterOptions", filterOptions);
 		        widgetsValueList.add(map);
 			}
-			if(eachwidget.getName().equals("Rank Average exeuction time")) {
+			if(eachwidget.getChildId() == 2) {
 				HashMap<String, Object> map = new HashMap<>();
 				HashMap<String, Object> sampleData = new HashMap<>();
 				List<Long> departments = Utils.getDepartments();
@@ -1795,78 +1767,31 @@ public class DashboardServiceImpl implements DashboardService {
 
 			}
 			
-			if(eachwidget.getName().equals("Total Number of Resources department wise")) {
-				
-				HashMap<String, Object> sampleData = new HashMap<>();
-				HashMap<String, Object> map = new HashMap<>();	
-				
-			    map.put("id", eachwidget.getId());
+			if(eachwidget.getChildId() == 3) {
+				HashMap<String, Object> map = new HashMap<>();
+				map.put("id", eachwidget.getId());
 				map.put("childId",eachwidget.getChildId());			
 				map.put("name",eachwidget.getName());
 				map.put("widget_type",eachwidget.getWidgetType());
-				map.put("department","All");
 				
 				List<Category> departmentDataList = categoryRepo.fetchIdAndNameOfCategory();
-				
-				ArrayList<String> labels = new ArrayList<>();
-				ArrayList<HashMap<String, Object>> datasets = new ArrayList<>();
-				HashMap<String, Object> dataset = new HashMap<>();
-				
-				ArrayList<Integer> data = new ArrayList<>();
+				List<Object> listOfResourcesCountBasedOnDepartment = new ArrayList<Object>();
 				for (Category eachCategory : departmentDataList) {
 					String categoryName = eachCategory.getCategoryName();
 					Long categoryId = eachCategory.getCategoryId();
-					labels.add(categoryName);
 					Integer resourcesCount =userCategoryRepo.findCountOfResourcesBasedOnDepart(categoryId);
-					data.add(resourcesCount);
-				}
-				sampleData.put("labels", labels);
-				dataset.put("data", data);
-				datasets.add(dataset);
-				sampleData.put("datasets", datasets);
+					HashMap<String, Object> responsedata = new HashMap<>();
+					responsedata.put("categoryId", categoryId);
+					responsedata.put("name", categoryName);
+					responsedata.put("value", resourcesCount);
+					listOfResourcesCountBasedOnDepartment.add(responsedata);
+				}		
+				List<Object> listOfResourcesCount = listOfResourcesCountBasedOnDepartment.stream().sorted(Comparator.comparingInt(o -> -((Map<String, Integer>) o).get("value"))).collect(Collectors.toList());
 				
-				JSONObject sampleDataJson = new JSONObject(sampleData);
-				map.put("widgetData", sampleDataJson);
-		        
-		        HashMap<String, Object> chartOptions = new HashMap<>();
-		        HashMap<String, Object> plugins = new HashMap<>();
-		        HashMap<String, Object> legend = new HashMap<>();
-		        legend.put("position", "bottom");
-		        plugins.put("legend", legend);
-		        chartOptions.put("plugins", plugins);
-		        JSONObject chartOptionsJson = new JSONObject(chartOptions);
-		        map.put("chartOptions", chartOptionsJson);
-		        
-		        Map<String, Object> chartType = new HashMap<>();
-		        chartType.put("filter", "widget");
-		        chartType.put("name", "widget_type");
-		        chartType.put("fieldType", "dropdown");
-		        List<String> chartTypesList = new ArrayList<>();
-		        chartTypesList.add("Bar");
-		        chartTypesList.add("Pie");
-		        chartTypesList.add("Doughnut");
-		        chartType.put("types", chartTypesList);
-		        chartType.put("label", "Chart Type");
-
-		        Map<String, Object> department = new HashMap<>();
-		        department.put("filter", "department");
-		        department.put("name", "department");
-		        department.put("fieldType", "dropdown");
-		        List<String> departmentList = new ArrayList<>();
-		        departmentList.add("Engineering");
-		        departmentList.add("QA");
-		        departmentList.add("Finance");
-		        department.put("types", departmentList);
-		        department.put("label", "Department");
-
-		        List<Map<String, Object>> filterOptions = new ArrayList<>();
-		        filterOptions.add(chartType);
-		        filterOptions.add(department); 
-		        map.put("filterOptions", filterOptions);
+		        map.put("widgetData", listOfResourcesCount);
 		        widgetsValueList.add(map);
-
 			}
-			if(eachwidget.getName().equals("Upcoming Executions")) {
+			if(eachwidget.getChildId() == 4) {
 				HashMap<String, Object> map = new HashMap<>();
 				map.put("id", eachwidget.getId());
 				map.put("childId",eachwidget.getChildId());			
@@ -1899,7 +1824,7 @@ public class DashboardServiceImpl implements DashboardService {
 	public Map<String, Object> deleteDashboardMetricOrWidgetById(Long id) {
 		Map<String, Object> response = new HashMap<>();
 		Optional<DashboardMetricsWidgets> dashboardMetricsWidgetsById = dashboardMetricsWidgetsRepo.findById(id);
-		if (dashboardMetricsWidgetsById != null) {
+		if (dashboardMetricsWidgetsById.isPresent()) {
 			dashboardMetricsWidgetsRepo.deleteDashboardMetricOrWidgetById(id);
 			response.put(Constants.MESSAGE, "DashboardMetricOrWidget Deleted Successfully");
 		} else {

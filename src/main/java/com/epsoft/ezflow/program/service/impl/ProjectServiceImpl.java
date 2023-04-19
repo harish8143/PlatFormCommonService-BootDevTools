@@ -271,7 +271,7 @@ public class ProjectServiceImpl implements ProjectService {
 		}
 
 		int userProjectCount = 0;
-		if (userRole.contains("User")) {
+		if (userRole !=null && userRole.contains("User")) {
 			userProjectCount = projectsRepository.getCreatedProjectCount(userName);
 		}
 		return userProjectCount;
@@ -289,7 +289,7 @@ public class ProjectServiceImpl implements ProjectService {
 		if (projects.getType().equalsIgnoreCase("project")) {
 			Optional<Projects> project = projectsRepository.findById(projects.getId());
 			Optional<Projects> projectData = projectsRepository.findById(projects.getId());
-			if (project.isPresent()) {
+			if (project.isPresent()&& projectData.isPresent()) {
 				Projects newProject = project.get();
 				if (projects.getProjectName() != null && !projectData.get().getProjectName().equals(projects.getProjectName())) {
 					List<Projects> projectsDataByName = projectsRepository.fetchByProjectName(projects.getProjectName());
@@ -410,7 +410,8 @@ public class ProjectServiceImpl implements ProjectService {
 					projectPriority.setLastModifiedTimestamp(getCurrentTime());
 					list.add(projectPriority);
 				}
-				if (projects.getProjectPercentage() != 0 && projectData.get().getProjectPercentage()!=(projects.getProjectPercentage())) {
+
+				if (projects.getProjectPercentage() != 0 && !projectData.get().getProjectPercentage().equals(projects.getProjectPercentage()))  {
 					ProjectRecentActivities projectPercentage = new ProjectRecentActivities();
 					String message = "Updated the project percentage from "+projectData.get().getProjectPercentage()+"% to "+projects.getProjectPercentage()+"%";
 					projectPercentage.setProjectId(projects.getId());
@@ -420,6 +421,17 @@ public class ProjectServiceImpl implements ProjectService {
 					projectPercentage.setLastModifiedTimestamp(getCurrentTime());
 					list.add(projectPercentage);
 				}
+//				if (projects.getProjectPercentage() != 0 && projectData.get().getProjectPercentage()!=(projects.getProjectPercentage())) {
+//					ProjectRecentActivities projectPercentage = new ProjectRecentActivities();
+//					String message = "Updated the project percentage from "+projectData.get().getProjectPercentage()+"% to "+projects.getProjectPercentage()+"%";
+//					projectPercentage.setProjectId(projects.getId());
+//					projectPercentage.setActivity(message);
+//					projectPercentage.setLastModifiedByEmail(userEmail);
+//					projectPercentage.setLastModifiedUsername(userName);
+//					projectPercentage.setLastModifiedTimestamp(getCurrentTime());
+//					list.add(projectPercentage);
+//				}
+
 				for (ProjectRecentActivities projectRecentActivities : list) {
 					projectRecentActivitiesRepo.save(projectRecentActivities);
 				}
@@ -561,7 +573,7 @@ public class ProjectServiceImpl implements ProjectService {
 			list.add(1, projects);
 
 			return list;
-		} else if (roles != null && roles.contains("Process Architect") || roles.contains("User")) {
+		} else if (roles != null && (roles.contains("Process Architect") || roles.contains("User"))) {
 
 			projects = projectsRepository.findByNameAndResourceAndCategory(name, email, processNames);
 			// Sort projects list by id in descending order
@@ -698,7 +710,7 @@ public class ProjectServiceImpl implements ProjectService {
 		List<Projects> projects = new ArrayList();
 		List<Programs> programs = new ArrayList();
 
-		if (roles != null && roles.contains("Process Owner") || roles.contains("Process Architect")) {
+		if (roles != null && (roles.contains("Process Owner") || roles.contains("Process Architect"))) {
 			projects = projectsRepository.findByNameAndResource(name, email);
 			projects.forEach(x -> {
 				if (x.getProgram() != null)
@@ -818,6 +830,7 @@ public class ProjectServiceImpl implements ProjectService {
 			for (Projects project : projects) {
 				if (project.getType().equalsIgnoreCase("project")) {
 					Optional<Projects> projectData = projectsRepository.findById(project.getId());
+					 if (projectData.isPresent()) {
 					String projectStatus = projectData.get().getStatus();
 					if (projectStatus.equalsIgnoreCase("New") || projectStatus.equalsIgnoreCase("Pipeline")
 							|| projectStatus.equalsIgnoreCase("Discarded")) {
@@ -832,19 +845,17 @@ public class ProjectServiceImpl implements ProjectService {
 						projectRecentActivitiesRepo.deleteByProjectId(project.getId());
 						chatRepository.deleteByProjectId(project.getId());
 						projectDocumentsMasterRepo.deleteByProjectId(project.getId());
-						
-
-						/*
-						 * if(null != projectData.get().getProcess()) {
-						 * bpmnProcessInfoRepo.updateProjectOwner(null,
-						 * Long.parseLong(projectData.get().getProcess())); }
-						 */
 						projectsRepository.deleteByProjectId(project.getId());
 
 						map.put("message", "Project Deleted Successfully");
 					} else {
 						map.put("warningMessage", "Project can't be deleted with status " + projectStatus);
 					}
+					}
+					 else
+					 {
+					     map.put("warningMessage", "Project with ID " + project.getId() + " not found");
+					 }
 				} else if (project.getType().equalsIgnoreCase("program")) {
 					List<Projects> projectsInfo = projectsRepository.findByProgramId(project.getId());
 					Optional<Programs> programData = programsRepository.findById(project.getId());
@@ -1029,7 +1040,7 @@ public class ProjectServiceImpl implements ProjectService {
 						.stream().filter(x -> x.getProgram() == null).collect(Collectors.toList());
 
 				return projects;
-			} else if (roles != null && roles.contains("Process Architect") || roles.contains("User")) {
+			} else if (roles != null && (roles.contains("Process Architect") || roles.contains("User"))) {
 
 				projects = projectsRepository.findByNameAndResourceAndCategory(name, email, processNames).stream()
 						.filter(x -> x.getProgram() == null).collect(Collectors.toList());
@@ -1099,6 +1110,7 @@ public class ProjectServiceImpl implements ProjectService {
 	public Map<String, Object> deleteResourceByProjectId(Long projectId, String resource) {
 		Map<String, Object> response = new HashMap<>();
 		Optional<Projects> project = projectsRepository.findById(projectId);
+		 if (project.isPresent()) {
 		String owner = project.get().getOwner();
 		Resources resources = resourcesRepository.findByProjectId(projectId, resource);
 		if (resources != null) {
@@ -1108,6 +1120,11 @@ public class ProjectServiceImpl implements ProjectService {
 		} else {
 			response.put(Constants.MESSAGE, "Resource not found");
 		}
+		}
+		 else
+		 {
+		     response.put(Constants.MESSAGE, "Project not found");
+		 }
 		return response;
 	}
 
@@ -1124,6 +1141,7 @@ public class ProjectServiceImpl implements ProjectService {
 		Long projectId = null;
 		for (Resources resource : resources) {
 			Optional<Projects> project = projectsRepository.findById(resource.getProjectId());
+			if (project.isPresent()) {
 			String owner = project.get().getOwner();
 			Resources res = resourcesRepository.findByProjectId(resource.getProjectId(), resource.getResource());
 			if (res != null) {
@@ -1133,6 +1151,11 @@ public class ProjectServiceImpl implements ProjectService {
 				response.put(Constants.MESSAGE, "Resource Deleted Successfully");
 			} else {
 				response.put(Constants.MESSAGE, "Resource not found");
+			}
+			}
+			else
+			{
+			    response.put(Constants.MESSAGE, "Project not found");
 			}
 		}
 		if(projectId != null) {	

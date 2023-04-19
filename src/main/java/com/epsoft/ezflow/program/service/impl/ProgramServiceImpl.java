@@ -1163,7 +1163,7 @@ public class ProgramServiceImpl implements ProgramService{
 			userRole = jsonLineItem.getString("displayName");
 		}
 		int userProjectCount =0;
-		if(userRole.contains("User")) {
+		if(userRole !=null && userRole.contains("User")) {
 			userProjectCount = programsRepository.getCreatedProgramCount(userName);
 		}
 		return userProjectCount;
