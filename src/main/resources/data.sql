@@ -533,7 +533,6 @@ CREATE TABLE ##SCHEMA_NAME##.rpa_config_credentials
     CONSTRAINT rpa_config_credentials_pkey PRIMARY KEY (credential_id)
 );
 
-
 	
 CREATE TABLE ##SCHEMA_NAME##.pi_connector_configurations
 (
