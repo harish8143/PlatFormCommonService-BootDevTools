@@ -279,22 +279,25 @@ public class ProjectController {
 
 	@PostMapping(value = "/deleteStatus")
 	public ResponseEntity<?> deleteStatus(@RequestParam("statusId") Long statusId) {
-
-		try {
-			Optional<Status> status = statusRepo.findById(statusId);
-			Boolean deleteStatus = status.get().getDeleteStatus();
-			if (deleteStatus)
-				statusRepo.deleteById(statusId);
-			else
-				return new ResponseEntity<>("Default Status cannot be deleted", HttpStatus.OK);
-		} catch (Exception e) {
-			log.error("Error occured while deleting Status" + e.getMessage());
-			return new ResponseEntity<>("Fail to delete status", HttpStatus.OK);
-
-		}
-		return new ResponseEntity<>("deleted", HttpStatus.OK);
-
+	    try {
+	        Optional<Status> status = statusRepo.findById(statusId);
+	        if (status.isPresent()) {
+	            Boolean deleteStatus = status.get().getDeleteStatus();
+	            if (deleteStatus) {
+	                statusRepo.deleteById(statusId);
+	                return new ResponseEntity<>("Status deleted", HttpStatus.OK);
+	            } else {
+	                return new ResponseEntity<>("Default Status cannot be deleted", HttpStatus.OK);
+	            }
+	        } else {
+	            return new ResponseEntity<>("Status not found", HttpStatus.NOT_FOUND);
+	        }
+	    } catch (Exception e) {
+	        log.error("Error occurred while deleting Status: " + e.getMessage());
+	        return new ResponseEntity<>("Fail to delete status", HttpStatus.INTERNAL_SERVER_ERROR);
+	    }
 	}
+
 
 	@PostMapping(value = "/addProjecttoexistingProgram/{programId}")
 	public ResponseEntity<Map<String, Object>> addProjectToexistingProgram(@PathVariable Long programId,
