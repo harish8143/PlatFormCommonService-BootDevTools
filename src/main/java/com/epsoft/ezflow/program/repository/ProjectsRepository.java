@@ -104,6 +104,9 @@ public interface ProjectsRepository extends JpaRepository<Projects, Long> {
 
 	@Query(value = "select * from projects where LOWER(project_name) = LOWER(?1)", nativeQuery = true)
 	public List<Projects> fetchByProjectName(String projectName);
+
+	@Query(value = "select * from projects", nativeQuery = true)
+	public List<Projects> fectchAllProjects();
 	
 	
 }
