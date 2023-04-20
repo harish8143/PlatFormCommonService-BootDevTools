@@ -209,6 +209,7 @@ CREATE TABLE ##SCHEMA_NAME##.rpa_config_task
     task_configuration character varying(25000),
     y_coordinate character varying(255),
     node_id character varying(255),
+    action_uuid character varying(255),
     CONSTRAINT rpa_config_task_pkey PRIMARY KEY (bot_task_id),
     CONSTRAINT fk7b3hrnm45agwu4rkif6xhsnua FOREIGN KEY (bot_active_version_id)
         REFERENCES ##SCHEMA_NAME##.rpa_config_bot_environment_active_version (bot_version_env_id) MATCH SIMPLE
