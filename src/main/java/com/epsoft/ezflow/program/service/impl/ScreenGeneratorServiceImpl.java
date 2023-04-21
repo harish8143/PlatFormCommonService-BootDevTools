@@ -1002,7 +1002,7 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 	@Override
 	public boolean checkBotName(String tenantId, String tenant_name,String master_tenant) {
 		// TODO Auto-generated method stub
-	    String checkQuery = "SELECT COUNT(*) FROM public.client_environment WHERE master_tenant = '"
+	    String checkQuery = "SELECT COUNT(*) FROM public.client_environment WHERE delete_status = 'false' AND  master_tenant = '"
 	            + master_tenant + "' AND LOWER(tenant_name) = LOWER('" + tenant_name + "')";
 		Query q = entityManager.createNativeQuery(checkQuery);
 		Integer counter = Integer.valueOf(q.getSingleResult().toString());
