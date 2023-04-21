@@ -273,21 +273,15 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 			    response.put("message", ProgramErrorCodes.MASTERTENANTUPDATE_FAILURE.getErrorMsg());
 			    return response;
 			}
+			String updated_ts = LocalDateTime.ofInstant(Instant.now(), ZoneId.of("UTC")).toString();
 			String  Quarry2 = "UPDATE public.client_environment SET";
-			String query = (Quarry2 + column_values + " WHERE " + "\"" + fieldname + "\"" + " = '" + id+"'");
+			String query = (Quarry2 + column_values + ", updated_by= '"+ updateddBy +"' ,updated_ts= '"+ updated_ts +"'  WHERE " + "\"" + fieldname + "\"" + " = '" + id+"'");
 			Connection con = getConnection();
 			Statement st = con.createStatement();
 			int rs2 = st.executeUpdate(query);
-			
-			String query12 = ("UPDATE  public.client_environment " + "	SET updated_by='"
-					+ updateddBy + "', updated_ts='"
-					+ (LocalDateTime.ofInstant(Instant.now(), ZoneId.of("UTC"))).toString() +"'"+ " where " + "\""
-					+ fieldname + "\"" +" ='"+id+"'");
-			
-			int res1 = st.executeUpdate(query12);
 			String result = null;
 			log.info("data updated in client_env tadle");
-			if(rs2>0 && res1>0) {
+			if(rs2>0) {
 				response.put("Code",ProgramErrorCodes.FIELDSUPDATED_SUCCESS.getErrorCode());
 				response.put("message",ProgramErrorCodes.FIELDSUPDATED_SUCCESS.getErrorMsg());
 				 result = "Fields Updated Successfully";
