@@ -104,6 +104,12 @@ public interface ProjectsRepository extends JpaRepository<Projects, Long> {
 
 	@Query(value = "select * from projects where LOWER(project_name) = LOWER(?1)", nativeQuery = true)
 	public List<Projects> fetchByProjectName(String projectName);
+
+	@Query(value = "select * from projects", nativeQuery = true)
+	public List<Projects> fectchAllProjects();
+
+	@Query(value = "select count(*) from project_documents_master where project_id= ?1 and data_type = 'folder'", nativeQuery = true)
+	public Integer getFoldersCountByProject(Long projectId);
 	
 	
 }

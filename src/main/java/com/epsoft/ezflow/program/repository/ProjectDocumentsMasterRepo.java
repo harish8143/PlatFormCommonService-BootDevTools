@@ -11,7 +11,7 @@ import com.epsoft.ezflow.program.model.ProjectDocumentsMaster;
 
 public interface ProjectDocumentsMasterRepo extends JpaRepository<ProjectDocumentsMaster, Long> {
 	
-	@Query(value = "select * from project_documents_master where project_id = ?1", nativeQuery = true)
+	@Query(value = "select * from project_documents_master where project_id = ?1 order by id ASC", nativeQuery = true)
 	public List<ProjectDocumentsMaster> findByProjectId(Long projectId);
 	
 	@Query(value = "select * from project_documents_master where project_id = ?1 and task_id =?2", nativeQuery = true)

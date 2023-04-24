@@ -273,21 +273,15 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 			    response.put("message", ProgramErrorCodes.MASTERTENANTUPDATE_FAILURE.getErrorMsg());
 			    return response;
 			}
+			String updated_ts = LocalDateTime.ofInstant(Instant.now(), ZoneId.of("UTC")).toString();
 			String  Quarry2 = "UPDATE public.client_environment SET";
-			String query = (Quarry2 + column_values + " WHERE " + "\"" + fieldname + "\"" + " = '" + id+"'");
+			String query = (Quarry2 + column_values + ", updated_by= '"+ updateddBy +"' ,updated_ts= '"+ updated_ts +"'  WHERE " + "\"" + fieldname + "\"" + " = '" + id+"'");
 			Connection con = getConnection();
 			Statement st = con.createStatement();
 			int rs2 = st.executeUpdate(query);
-			
-			String query12 = ("UPDATE  public.client_environment " + "	SET updated_by='"
-					+ updateddBy + "', updated_ts='"
-					+ (LocalDateTime.ofInstant(Instant.now(), ZoneId.of("UTC"))).toString() +"'"+ " where " + "\""
-					+ fieldname + "\"" +" ='"+id+"'");
-			
-			int res1 = st.executeUpdate(query12);
 			String result = null;
 			log.info("data updated in client_env tadle");
-			if(rs2>0 && res1>0) {
+			if(rs2>0) {
 				response.put("Code",ProgramErrorCodes.FIELDSUPDATED_SUCCESS.getErrorCode());
 				response.put("message",ProgramErrorCodes.FIELDSUPDATED_SUCCESS.getErrorMsg());
 				 result = "Fields Updated Successfully";
@@ -1002,7 +996,7 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 	@Override
 	public boolean checkBotName(String tenantId, String tenant_name,String master_tenant) {
 		// TODO Auto-generated method stub
-	    String checkQuery = "SELECT COUNT(*) FROM public.client_environment WHERE master_tenant = '"
+	    String checkQuery = "SELECT COUNT(*) FROM public.client_environment WHERE delete_status = 'false' AND  master_tenant = '"
 	            + master_tenant + "' AND LOWER(tenant_name) = LOWER('" + tenant_name + "')";
 		Query q = entityManager.createNativeQuery(checkQuery);
 		Integer counter = Integer.valueOf(q.getSingleResult().toString());

@@ -1467,8 +1467,34 @@ public class DashboardServiceImpl implements DashboardService {
 					}
 					map.put("widgetData", listOfNextRunProcess);
 					dashboardWidgetsValueList.add(map);
-
 				}
+//				if(eachDashboardWidgets.getId() == 5) {
+//					HashMap<String, Object> map = new HashMap<>();
+//					map.put("id", eachDashboardWidgets.getId());		
+//					map.put("name",eachDashboardWidgets.getName());
+//					map.put("description", eachDashboardWidgets.getDescription());
+//					map.put("widget_type",eachDashboardWidgets.getWidgetType());
+//
+//					List<Projects> listOfProjects = projectsRepository.fectchAllProjects();
+//					List<Object> listOfResourcesCountBasedOnProjects = new ArrayList<Object>();
+//					
+//					for(Projects eachProject :listOfProjects) {						
+//						String projectName = eachProject.getProjectName();
+//						Long id = eachProject.getId();
+//						Integer resourcesCount = resourcesRepository.getResourcesCount(id);
+//						HashMap<String, Object> responsedata = new HashMap<>();
+//						responsedata.put("projectId", id);
+//						responsedata.put("name", projectName);
+//						responsedata.put("value", resourcesCount);
+//						listOfResourcesCountBasedOnProjects.add(responsedata);		
+//					}	
+//					List<Object> sortedList = listOfResourcesCountBasedOnProjects.stream()
+//					        .sorted(Comparator.comparingInt(o -> -((Map<String, Integer>) o).get("value")))
+//					        .collect(Collectors.toList());
+//				
+//					map.put("widgetData", sortedList);
+//					dashboardWidgetsValueList.add(map);
+//				}
 			}
 			List<Object> sortedDashboardWidgetsValueList = dashboardWidgetsValueList.stream()
 			        .sorted(Comparator.comparingLong(o -> ((Map<String, Long>) o).get("id")))
@@ -1814,6 +1840,34 @@ public class DashboardServiceImpl implements DashboardService {
 				widgetsValueList.add(map);
 
 			}
+//			if(eachwidget.getChildId() == 5) {
+//				HashMap<String, Object> map = new HashMap<>();
+//				map.put("id", eachwidget.getId());
+//				map.put("childId",eachwidget.getChildId());			
+//				map.put("name",eachwidget.getName());
+//				map.put("widget_type",eachwidget.getWidgetType());
+//
+//				List<Projects> listOfProjects = projectsRepository.fectchAllProjects();
+//				List<Object> listOfResourcesCountBasedOnProjects = new ArrayList<Object>();
+//				
+//				for(Projects eachProject :listOfProjects) {						
+//					String projectName = eachProject.getProjectName();
+//					Long id = eachProject.getId();
+//					Integer resourcesCount = resourcesRepository.getResourcesCount(id);
+//					HashMap<String, Object> responsedata = new HashMap<>();
+//					responsedata.put("projectId", id);
+//					responsedata.put("name", projectName);
+//					responsedata.put("value", resourcesCount);
+//					listOfResourcesCountBasedOnProjects.add(responsedata);		
+//				}	
+//				List<Object> sortedList = listOfResourcesCountBasedOnProjects.stream()
+//				        .sorted(Comparator.comparingInt(o -> -((Map<String, Integer>) o).get("value")))
+//				        .collect(Collectors.toList());
+//			
+//				map.put("widgetData", sortedList);
+//				widgetsValueList.add(map);
+//			}
+
 		}
 		response.put("widgets", widgetsValueList);
 		return response;

@@ -484,7 +484,8 @@ public class ProjectServiceImpl implements ProjectService {
 				map.put("Documents", Documents.size());
 				List<Integer> usersOnboarded = projectsRepository.findByUsersOnboarded(projectId);
 				map.put("UsersOnboarded", usersOnboarded.size());
-				map.put("PendingApprovals", 02);
+				Integer foldersCountByProject = projectsRepository.getFoldersCountByProject(projectId);
+				map.put("Folders", foldersCountByProject);
 				response.add(map);
 			return response;
 		}
