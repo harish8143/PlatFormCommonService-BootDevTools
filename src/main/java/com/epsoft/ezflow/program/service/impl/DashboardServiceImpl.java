@@ -1974,6 +1974,7 @@ public class DashboardServiceImpl implements DashboardService {
 		}
 		response.put(Constants.MESSAGE, "Dashboard Metrics or Widgets Updated Successfully");
 		response.put("code", ResponseCode.SUCCESS.getCode());
+		response.put("data", myList);
 		return response;
 	}
 
