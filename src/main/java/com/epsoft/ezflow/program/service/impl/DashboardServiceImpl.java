@@ -1458,11 +1458,12 @@ public class DashboardServiceImpl implements DashboardService {
 					for(Integer eachInt :listOfProcessId) {
 						Integer processId = dashboardMetricsWidgetsRepo.fetchProcessId(eachInt);
 						String processName = dashboardMetricsWidgetsRepo.fetchProcessName(eachInt);
+						String extractedIdFromProcessName = processName.substring(0, processName.indexOf("__", processName.indexOf("__") + 1));
 						String nextRunTime = dashboardMetricsWidgetsRepo.fetchNextRunTime(eachInt);
 						HashMap<String, Object> responsedata = new HashMap<>();
 						responsedata.put("processId", processId);
 						responsedata.put("value", nextRunTime);
-						responsedata.put("name", processName);
+						responsedata.put("name", extractedIdFromProcessName);
 						listOfNextRunProcess.add(responsedata);		
 					}
 					map.put("widgetData", listOfNextRunProcess);
@@ -1829,11 +1830,12 @@ public class DashboardServiceImpl implements DashboardService {
 				for(Integer eachInt :listOfProcessId) {
 					Integer processId = dashboardMetricsWidgetsRepo.fetchProcessId(eachInt);
 					String processName = dashboardMetricsWidgetsRepo.fetchProcessName(eachInt);
+					String extractedIdFromProcessName = processName.substring(0, processName.indexOf("__", processName.indexOf("__") + 1));
 					String nextRunTime = dashboardMetricsWidgetsRepo.fetchNextRunTime(eachInt);
 					HashMap<String, Object> responsedata = new HashMap<>();
 					responsedata.put("processId", processId);
 					responsedata.put("value", nextRunTime);
-					responsedata.put("name", processName);
+					responsedata.put("name", extractedIdFromProcessName);
 					listOfNextRunProcess.add(responsedata);		
 				}
 				map.put("widgetData", listOfNextRunProcess);
