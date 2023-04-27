@@ -1192,6 +1192,7 @@ public class DashboardServiceImpl implements DashboardService {
 					map.put("id", eachDashboardMetrics.getId());
 					map.put("name", eachDashboardMetrics.getName());
 					map.put("description", eachDashboardMetrics.getDescription());
+					map.put("metricIcon", eachDashboardMetrics.getMetricIcon());
 					map.put("metricValue", metricResourcesCount);
 					dashboardMetricsValueList.add(map);
 				} else if (eachDashboardMetrics.getId() == 2) {
@@ -1201,6 +1202,7 @@ public class DashboardServiceImpl implements DashboardService {
 					map.put("id", eachDashboardMetrics.getId());
 					map.put("name", eachDashboardMetrics.getName());
 					map.put("description", eachDashboardMetrics.getDescription());
+					map.put("metricIcon", eachDashboardMetrics.getMetricIcon());
 					map.put("metricValue", metricProcessCount);
 					dashboardMetricsValueList.add(map);
 				} else if (eachDashboardMetrics.getId() == 3) {
@@ -1215,6 +1217,7 @@ public class DashboardServiceImpl implements DashboardService {
 					map.put("id", eachDashboardMetrics.getId());
 					map.put("name", eachDashboardMetrics.getName());
 					map.put("description", eachDashboardMetrics.getDescription());
+					map.put("metricIcon", eachDashboardMetrics.getMetricIcon());
 					map.put("metricValue", metricProcessAutomated);
 					dashboardMetricsValueList.add(map);
 				} else if (eachDashboardMetrics.getId() == 4) {
@@ -1223,6 +1226,7 @@ public class DashboardServiceImpl implements DashboardService {
 					map.put("id", eachDashboardMetrics.getId());
 					map.put("name", eachDashboardMetrics.getName());
 					map.put("description", eachDashboardMetrics.getDescription());
+					map.put("metricIcon", eachDashboardMetrics.getMetricIcon());
 					map.put("metricValue", metricProcessPendingCount);
 					dashboardMetricsValueList.add(map);
 				}
@@ -1561,9 +1565,11 @@ public class DashboardServiceImpl implements DashboardService {
 				jdbcTemplate.setDataSource(getDatasoureConfig());
 				String query = "select count(*) from public.users where tenant_id = " + "'" + Utils.getTenantId() + "'";
 				int metricResourcesCount = jdbcTemplate.queryForObject(query, Integer.class);
+				DashboardMetrics dashboardMetricsDataById = dashboardMetricsRepo.fetchDataById(eachMetric.getChildId());
 				map.put("id", eachMetric.getId());
 				map.put("childId",eachMetric.getChildId());		
 				map.put("name",eachMetric.getName());
+				map.put("metricIcon", dashboardMetricsDataById.getMetricIcon());
 				map.put("metricValue", metricResourcesCount);
 				metricsValueList.add(map);			
 			}
@@ -1571,9 +1577,11 @@ public class DashboardServiceImpl implements DashboardService {
 				HashMap<String, Object> map = new HashMap<>();	
 			    List<Integer> num = bpmnProcessInfoRepo.fetchCountOfProcess();
 			    Integer metricProcessCount = num.size();
+			    DashboardMetrics dashboardMetricsDataById = dashboardMetricsRepo.fetchDataById(eachMetric.getChildId());
 			    map.put("id", eachMetric.getId());
 				map.put("childId",eachMetric.getChildId());			
 				map.put("name",eachMetric.getName());
+				map.put("metricIcon", dashboardMetricsDataById.getMetricIcon());
 				map.put("metricValue", metricProcessCount);
 				metricsValueList.add(map);
 			}
@@ -1585,10 +1593,12 @@ public class DashboardServiceImpl implements DashboardService {
 				List<Integer> num = q.getResultList();
 				List<Integer> commonValues = new ArrayList<>(data);
 				commonValues.retainAll(num);
-		        int metricProcessAutomated = commonValues.size();	
+		        int metricProcessAutomated = commonValues.size();
+		        DashboardMetrics dashboardMetricsDataById = dashboardMetricsRepo.fetchDataById(eachMetric.getChildId());
 			    map.put("id", eachMetric.getId());
 				map.put("childId",eachMetric.getChildId());			
 				map.put("name",eachMetric.getName());
+				map.put("metricIcon", dashboardMetricsDataById.getMetricIcon());
 				map.put("metricValue", metricProcessAutomated);
 				metricsValueList.add(map);
 			}
@@ -1596,9 +1606,11 @@ public class DashboardServiceImpl implements DashboardService {
 				
 				HashMap<String, Object> map = new HashMap<>();
 			    Integer metricProcessPendingCount = bpmnProcessInfoRepo.fetchCountOfProcessPending();
+			    DashboardMetrics dashboardMetricsDataById = dashboardMetricsRepo.fetchDataById(eachMetric.getChildId());
 			    map.put("id", eachMetric.getId());
 				map.put("childId",eachMetric.getChildId());			
 				map.put("name",eachMetric.getName());
+				map.put("metricIcon", dashboardMetricsDataById.getMetricIcon());
 				map.put("metricValue", metricProcessPendingCount);
 				metricsValueList.add(map);
 			}

@@ -22,6 +22,9 @@ public class DashboardMetrics implements Serializable {
 
 	@Column(name = "description")
 	private String description;
+	
+	@Column(name = "metric_icon")
+	private String metricIcon;
 
 	public Long getId() {
 		return id;
@@ -47,16 +50,26 @@ public class DashboardMetrics implements Serializable {
 		this.description = description;
 	}
 
-	@Override
-	public String toString() {
-		return "DashboardMetrics [id=" + id + ", name=" + name + ", description=" + description + "]";
+	public String getMetricIcon() {
+		return metricIcon;
 	}
 
-	public DashboardMetrics(Long id, String name, String description) {
+	public void setMetricIcon(String metricIcon) {
+		this.metricIcon = metricIcon;
+	}
+
+	@Override
+	public String toString() {
+		return "DashboardMetrics [id=" + id + ", name=" + name + ", description=" + description + ", metricIcon="
+				+ metricIcon + "]";
+	}
+	
+	public DashboardMetrics(Long id, String name, String description, String metricIcon) {
 		super();
 		this.id = id;
 		this.name = name;
 		this.description = description;
+		this.metricIcon = metricIcon;
 	}
 
 	public DashboardMetrics() {
