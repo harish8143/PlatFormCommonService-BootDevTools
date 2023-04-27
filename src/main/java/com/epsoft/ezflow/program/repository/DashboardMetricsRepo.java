@@ -14,4 +14,7 @@ public interface DashboardMetricsRepo extends JpaRepository<DashboardMetrics, Lo
 	@Query(value = "select * from public.dashboard_metrics", nativeQuery = true)
 	public List<DashboardMetrics> findDashboardMetricsList();
 
+	@Query(value = "select * from public.dashboard_metrics where id =?1", nativeQuery = true)
+	public DashboardMetrics fetchDataById(Long childId);
+
 }
