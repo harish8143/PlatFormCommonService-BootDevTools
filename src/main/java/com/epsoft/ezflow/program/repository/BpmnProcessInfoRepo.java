@@ -48,9 +48,9 @@ public interface BpmnProcessInfoRepo extends JpaRepository<BpmnProcessInfo, Long
             "GROUP BY status.meta_status_code) AS bot_counts " +
             "ON all_statuses.meta_status_code = bot_counts.meta_status_code " +
             "ORDER BY CASE " +
-            "WHEN all_statuses.meta_status_definition = 'New' THEN 1 " +
-            "WHEN all_statuses.meta_status_definition = 'Success' THEN 2 " +
-            "WHEN all_statuses.meta_status_definition = 'Failure' THEN 3 " +
+            "WHEN all_statuses.meta_status_definition = 'Success' THEN 1 " +
+            "WHEN all_statuses.meta_status_definition = 'Failure' THEN 2 " +
+            "WHEN all_statuses.meta_status_definition = 'New' THEN 3 " +
             "WHEN all_statuses.meta_status_definition = 'Stopped' THEN 4 " +
             "WHEN all_statuses.meta_status_definition = 'Killed' THEN 5 " +
             "WHEN all_statuses.meta_status_definition = 'Running' THEN 6 " +
