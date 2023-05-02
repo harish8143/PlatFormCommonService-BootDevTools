@@ -1192,6 +1192,7 @@ public class DashboardServiceImpl implements DashboardService {
 					map.put("id", eachDashboardMetrics.getId());
 					map.put("name", eachDashboardMetrics.getName());
 					map.put("description", eachDashboardMetrics.getDescription());
+					map.put("metricIcon", eachDashboardMetrics.getMetricIcon());
 					map.put("metricValue", metricResourcesCount);
 					dashboardMetricsValueList.add(map);
 				} else if (eachDashboardMetrics.getId() == 2) {
@@ -1201,6 +1202,7 @@ public class DashboardServiceImpl implements DashboardService {
 					map.put("id", eachDashboardMetrics.getId());
 					map.put("name", eachDashboardMetrics.getName());
 					map.put("description", eachDashboardMetrics.getDescription());
+					map.put("metricIcon", eachDashboardMetrics.getMetricIcon());
 					map.put("metricValue", metricProcessCount);
 					dashboardMetricsValueList.add(map);
 				} else if (eachDashboardMetrics.getId() == 3) {
@@ -1215,6 +1217,7 @@ public class DashboardServiceImpl implements DashboardService {
 					map.put("id", eachDashboardMetrics.getId());
 					map.put("name", eachDashboardMetrics.getName());
 					map.put("description", eachDashboardMetrics.getDescription());
+					map.put("metricIcon", eachDashboardMetrics.getMetricIcon());
 					map.put("metricValue", metricProcessAutomated);
 					dashboardMetricsValueList.add(map);
 				} else if (eachDashboardMetrics.getId() == 4) {
@@ -1223,6 +1226,7 @@ public class DashboardServiceImpl implements DashboardService {
 					map.put("id", eachDashboardMetrics.getId());
 					map.put("name", eachDashboardMetrics.getName());
 					map.put("description", eachDashboardMetrics.getDescription());
+					map.put("metricIcon", eachDashboardMetrics.getMetricIcon());
 					map.put("metricValue", metricProcessPendingCount);
 					dashboardMetricsValueList.add(map);
 				}
@@ -1458,11 +1462,12 @@ public class DashboardServiceImpl implements DashboardService {
 					for(Integer eachInt :listOfProcessId) {
 						Integer processId = dashboardMetricsWidgetsRepo.fetchProcessId(eachInt);
 						String processName = dashboardMetricsWidgetsRepo.fetchProcessName(eachInt);
+						String extractedIdFromProcessName = processName.substring(0, processName.indexOf("__", processName.indexOf("__") + 1));
 						String nextRunTime = dashboardMetricsWidgetsRepo.fetchNextRunTime(eachInt);
 						HashMap<String, Object> responsedata = new HashMap<>();
 						responsedata.put("processId", processId);
 						responsedata.put("value", nextRunTime);
-						responsedata.put("name", processName);
+						responsedata.put("name", extractedIdFromProcessName);
 						listOfNextRunProcess.add(responsedata);		
 					}
 					map.put("widgetData", listOfNextRunProcess);
@@ -1560,9 +1565,11 @@ public class DashboardServiceImpl implements DashboardService {
 				jdbcTemplate.setDataSource(getDatasoureConfig());
 				String query = "select count(*) from public.users where tenant_id = " + "'" + Utils.getTenantId() + "'";
 				int metricResourcesCount = jdbcTemplate.queryForObject(query, Integer.class);
+				DashboardMetrics dashboardMetricsDataById = dashboardMetricsRepo.fetchDataById(eachMetric.getChildId());
 				map.put("id", eachMetric.getId());
 				map.put("childId",eachMetric.getChildId());		
 				map.put("name",eachMetric.getName());
+				map.put("metricIcon", dashboardMetricsDataById.getMetricIcon());
 				map.put("metricValue", metricResourcesCount);
 				metricsValueList.add(map);			
 			}
@@ -1570,9 +1577,11 @@ public class DashboardServiceImpl implements DashboardService {
 				HashMap<String, Object> map = new HashMap<>();	
 			    List<Integer> num = bpmnProcessInfoRepo.fetchCountOfProcess();
 			    Integer metricProcessCount = num.size();
+			    DashboardMetrics dashboardMetricsDataById = dashboardMetricsRepo.fetchDataById(eachMetric.getChildId());
 			    map.put("id", eachMetric.getId());
 				map.put("childId",eachMetric.getChildId());			
 				map.put("name",eachMetric.getName());
+				map.put("metricIcon", dashboardMetricsDataById.getMetricIcon());
 				map.put("metricValue", metricProcessCount);
 				metricsValueList.add(map);
 			}
@@ -1584,10 +1593,12 @@ public class DashboardServiceImpl implements DashboardService {
 				List<Integer> num = q.getResultList();
 				List<Integer> commonValues = new ArrayList<>(data);
 				commonValues.retainAll(num);
-		        int metricProcessAutomated = commonValues.size();	
+		        int metricProcessAutomated = commonValues.size();
+		        DashboardMetrics dashboardMetricsDataById = dashboardMetricsRepo.fetchDataById(eachMetric.getChildId());
 			    map.put("id", eachMetric.getId());
 				map.put("childId",eachMetric.getChildId());			
 				map.put("name",eachMetric.getName());
+				map.put("metricIcon", dashboardMetricsDataById.getMetricIcon());
 				map.put("metricValue", metricProcessAutomated);
 				metricsValueList.add(map);
 			}
@@ -1595,9 +1606,11 @@ public class DashboardServiceImpl implements DashboardService {
 				
 				HashMap<String, Object> map = new HashMap<>();
 			    Integer metricProcessPendingCount = bpmnProcessInfoRepo.fetchCountOfProcessPending();
+			    DashboardMetrics dashboardMetricsDataById = dashboardMetricsRepo.fetchDataById(eachMetric.getChildId());
 			    map.put("id", eachMetric.getId());
 				map.put("childId",eachMetric.getChildId());			
 				map.put("name",eachMetric.getName());
+				map.put("metricIcon", dashboardMetricsDataById.getMetricIcon());
 				map.put("metricValue", metricProcessPendingCount);
 				metricsValueList.add(map);
 			}
@@ -1829,11 +1842,12 @@ public class DashboardServiceImpl implements DashboardService {
 				for(Integer eachInt :listOfProcessId) {
 					Integer processId = dashboardMetricsWidgetsRepo.fetchProcessId(eachInt);
 					String processName = dashboardMetricsWidgetsRepo.fetchProcessName(eachInt);
+					String extractedIdFromProcessName = processName.substring(0, processName.indexOf("__", processName.indexOf("__") + 1));
 					String nextRunTime = dashboardMetricsWidgetsRepo.fetchNextRunTime(eachInt);
 					HashMap<String, Object> responsedata = new HashMap<>();
 					responsedata.put("processId", processId);
 					responsedata.put("value", nextRunTime);
-					responsedata.put("name", processName);
+					responsedata.put("name", extractedIdFromProcessName);
 					listOfNextRunProcess.add(responsedata);		
 				}
 				map.put("widgetData", listOfNextRunProcess);
@@ -1953,27 +1967,225 @@ public class DashboardServiceImpl implements DashboardService {
 	@Override
 	public Map<String, Object> updateEachDashboardMetricsOrWidgets(List<DashboardMetricsWidgets> dashboardMetricsWidgets, String timezone) throws Exception {
 		Map<String, Object> response = new HashMap<>();
-		List<Object> myList = new ArrayList<Object>();
-		for(DashboardMetricsWidgets eachDashboardMetricsWidgets: dashboardMetricsWidgets) {
-			Optional<DashboardMetricsWidgets> dashboardMetricWidget = dashboardMetricsWidgetsRepo.findById(eachDashboardMetricsWidgets.getId());
-			if(dashboardMetricWidget.isPresent()) {
-				DashboardMetricsWidgets newDashboardMetricWidget = dashboardMetricWidget.get();
-				newDashboardMetricWidget.setScreenId(eachDashboardMetricsWidgets.getScreenId());
-				newDashboardMetricWidget.setType(eachDashboardMetricsWidgets.getType());
-				newDashboardMetricWidget.setChildId(eachDashboardMetricsWidgets.getChildId());
-				newDashboardMetricWidget.setWidgetType(eachDashboardMetricsWidgets.getWidgetType());
-				newDashboardMetricWidget.setName(eachDashboardMetricsWidgets.getName());
-				newDashboardMetricWidget.setLastModifiedTimestamp(getCurrentTime());
-				dashboardMetricsWidgetsRepo.save(newDashboardMetricWidget);
+		List<Object> updateDashboardList = new ArrayList<Object>();
+		List<Object> widgetsValueList = new ArrayList<>();
+		try {
+			for(DashboardMetricsWidgets eachDashboardMetricsWidgets: dashboardMetricsWidgets) {
+				Optional<DashboardMetricsWidgets> dashboardMetricWidget = dashboardMetricsWidgetsRepo.findById(eachDashboardMetricsWidgets.getId());
+				if(dashboardMetricWidget.isPresent()) {
+					DashboardMetricsWidgets newDashboardMetricWidget = dashboardMetricWidget.get();
+					newDashboardMetricWidget.setScreenId(eachDashboardMetricsWidgets.getScreenId());
+					newDashboardMetricWidget.setType(eachDashboardMetricsWidgets.getType());
+					newDashboardMetricWidget.setChildId(eachDashboardMetricsWidgets.getChildId());
+					newDashboardMetricWidget.setWidgetType(eachDashboardMetricsWidgets.getWidgetType());
+					newDashboardMetricWidget.setName(eachDashboardMetricsWidgets.getName());
+					newDashboardMetricWidget.setLastModifiedTimestamp(getCurrentTime());
+					dashboardMetricsWidgetsRepo.save(newDashboardMetricWidget);
+					
+					newDashboardMetricWidget.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(newDashboardMetricWidget.getCreatedTimestamp(), timezone));
+					newDashboardMetricWidget.setLastModifiedTimestamp(TimezoneConverter.getLocalDateTime(newDashboardMetricWidget.getLastModifiedTimestamp(), timezone));	
+					updateDashboardList.add(newDashboardMetricWidget);
+					
+					if(eachDashboardMetricsWidgets.getChildId()== 1) {
+						HashMap<String, Object> sampleData = new HashMap<>();
+						HashMap<String, Object> eachDashboardData = new HashMap<>();
+						
+						eachDashboardData.put("id", eachDashboardMetricsWidgets.getId());
+						eachDashboardData.put("childId",eachDashboardMetricsWidgets.getChildId());			
+						eachDashboardData.put("name",eachDashboardMetricsWidgets.getName());
+						eachDashboardData.put("widget_type",eachDashboardMetricsWidgets.getWidgetType());
+						eachDashboardData.put("department","All");
+					    
+						List<Map<String, Object>> botStatusCounts = bpmnProcessInfoRepo.fetchStatusAndCountBots();
+						
+						ArrayList<String> labels = new ArrayList<>();
+						ArrayList<HashMap<String, Object>> datasets = new ArrayList<>();
+						HashMap<String, Object> dataset = new HashMap<>();
+						ArrayList<BigInteger> data = new ArrayList<>();
+						
+						for (Map<String, Object> eachBotStatusCount : botStatusCounts) {
+					    	String botStatus = (String) eachBotStatusCount.get("bot_status");
+					        BigInteger botCount = (BigInteger) eachBotStatusCount.get("bot_count");
+					    	labels.add(botStatus);
+					    	data.add(botCount);    	
+						}
+						sampleData.put("labels", labels);
+						dataset.put("data", data);
+						datasets.add(dataset);
+						sampleData.put("datasets", datasets);
+						JSONObject sampleDataJson = new JSONObject(sampleData);	
+						eachDashboardData.put("widgetData", sampleDataJson);
+
+						
+						HashMap<String, Object> chartOptions = new HashMap<>();
+				        HashMap<String, Object> plugins = new HashMap<>();
+				        HashMap<String, Object> legend = new HashMap<>();
+				        legend.put("position", "bottom");
+				        plugins.put("legend", legend);
+				        chartOptions.put("plugins", plugins);
+				        JSONObject chartOptionsJson = new JSONObject(chartOptions);
+				        eachDashboardData.put("chartOptions", chartOptionsJson);
+				        
+				        Map<String, Object> chartType = new HashMap<>();
+				        chartType.put("filter", "widget");
+				        chartType.put("name", "widget_type");
+				        chartType.put("fieldType", "dropdown");
+				        List<String> chartTypesList = new ArrayList<>();
+				        chartTypesList.add("Bar");
+				        chartTypesList.add("Pie");
+				        chartTypesList.add("Doughnut");
+				        chartType.put("types", chartTypesList);
+				        chartType.put("label", "Chart Type");
+
+				        Map<String, Object> department = new HashMap<>();
+				        department.put("filter", "department");
+				        department.put("name", "department");
+				        department.put("fieldType", "dropdown");
+				        List<String> departmentList = new ArrayList<>();
+				        departmentList.add("Engineering");
+				        departmentList.add("QA");
+				        departmentList.add("Finance");
+				        department.put("types", departmentList);
+				        department.put("label", "Department");
+
+				        List<Map<String, Object>> filterOptions = new ArrayList<>();
+				        filterOptions.add(chartType);
+				        filterOptions.add(department); 
+				        eachDashboardData.put("filterOptions", filterOptions);
+				        
+				        widgetsValueList.add(eachDashboardData);
+					}
+					if(eachDashboardMetricsWidgets.getChildId()== 2) {
+						HashMap<String, Object> eachDashboardData = new HashMap<>();
+						HashMap<String, Object> sampleData = new HashMap<>();
+						
+						eachDashboardData.put("id", eachDashboardMetricsWidgets.getId());
+						eachDashboardData.put("childId",eachDashboardMetricsWidgets.getChildId());			
+						eachDashboardData.put("name",eachDashboardMetricsWidgets.getName());
+						eachDashboardData.put("widget_type",eachDashboardMetricsWidgets.getWidgetType());
+						eachDashboardData.put("department","All");
+						
+						List<Long> departments = Utils.getDepartments();
+						String tenantId = Utils.getTenantId();
+						String query = "SELECT bot_id, DATE_PART('minute', end_timestamp - start_timestamp)*60+ DATE_PART('second', end_timestamp - start_timestamp) as timeDuration FROM rpa_logs_level_1 WHERE bot_id IN (SELECT bot_id FROM public.rpa_meta_bot_master WHERE bot_delete_status=false and department IN(?1) and tenant_id ='"
+								+ tenantId + "')";
+						Query q = entityManager.createNativeQuery(query);
+						q.setParameter(1, departments);
+						List<Object> logsList = q.getResultList();
+						
+						ObjectMapper mapper = new ObjectMapper();
+						JsonNode result = mapper.valueToTree(logsList);
+						
+						Map<Integer, List<Double>> groupedValues = new HashMap<>();
+						List<Object> list = new ArrayList<Object>();
+						
+						for (JsonNode jsonNode : result) {				
+							    int key = jsonNode.get(0).asInt();
+							    Double value = jsonNode.get(1).isNull() ? null : jsonNode.get(1).asDouble();
+							    if (value != null) {
+							        if (!groupedValues.containsKey(key)) {
+							            groupedValues.put(key, new ArrayList<>());
+							        }  
+							        groupedValues.get(key).add(value);
+							    }
+						}
+						for (Map.Entry<Integer, List<Double>> entry : groupedValues.entrySet()) {
+						    int botId = entry.getKey();
+						    List<Double> timeDuration = entry.getValue();
+						    double sum = 0.0;
+						    int length = timeDuration.size();
+						    for (double number : timeDuration) {
+						        sum += number;
+						    }   
+						    double average = sum / length;
+						    
+						    JSONObject jsonObject = new JSONObject();
+						    jsonObject.put("botId", botId);
+						    jsonObject.put("average", average);
+						    jsonObject.put("botName", dashboardMetricsWidgetsRepo.findBotNameByBotId(botId));
+						    
+						    list.add(jsonObject);
+						}	
+						Comparator<Object> comparator = new Comparator<Object>() {
+						    @Override
+						    public int compare(Object o1, Object o2) {
+						        double avg1 = ((Map<String, Double>) o1).get("average");
+						        double avg2 = ((Map<String, Double>) o2).get("average");
+						        return Double.compare(avg2, avg1);
+						    }
+						};		
+						list.sort(comparator);
+						List<Object> resultList = list.subList(0, Math.min(list.size(), 5));
+												
+						ArrayList<String> labels = new ArrayList<>();
+						ArrayList<HashMap<String, Object>> datasets = new ArrayList<>();
+						HashMap<String, Object> dataset = new HashMap<>();
+						ArrayList<Double> data = new ArrayList<>();
+						for (int i = 0; i < resultList.size(); i++) {
+							String botName = (String) ((JSONObject) resultList.get(i)).get("botName"); 
+							double value = (double) ((JSONObject) resultList.get(i)).get("average");	
+							labels.add((String) ((JSONObject) resultList.get(i)).get("botName"));
+							data.add((double) ((JSONObject) resultList.get(i)).get("average"));
+						}
+						sampleData.put("labels", labels);
+						dataset.put("data", data);
+						datasets.add(dataset);
+						sampleData.put("datasets", datasets);
+						JSONObject sampleDataJson = new JSONObject(sampleData);
+						eachDashboardData.put("widgetData", sampleDataJson);
+				        
+				        HashMap<String, Object> chartOptions = new HashMap<>();
+				        HashMap<String, Object> plugins = new HashMap<>();
+				        HashMap<String, Object> legend = new HashMap<>();
+				        legend.put("position", "bottom");
+				        plugins.put("legend", legend);
+				        chartOptions.put("plugins", plugins);
+				        JSONObject chartOptionsJson = new JSONObject(chartOptions);
+				        eachDashboardData.put("chartOptions", chartOptionsJson);
+				        
+				        Map<String, Object> chartType = new HashMap<>();
+				        chartType.put("filter", "widget");
+				        chartType.put("name", "widget_type");
+				        chartType.put("fieldType", "dropdown");
+				        List<String> chartTypesList = new ArrayList<>();
+				        chartTypesList.add("Bar");
+				        chartTypesList.add("Pie");
+				        chartTypesList.add("Doughnut");
+				        chartType.put("types", chartTypesList);
+				        chartType.put("label", "Chart Type");
+
+				        Map<String, Object> department = new HashMap<>();
+				        department.put("filter", "department");
+				        department.put("name", "department");
+				        department.put("fieldType", "dropdown");
+				        List<String> departmentList = new ArrayList<>();
+				        departmentList.add("All");
+				        departmentList.add("Engineering");
+				        departmentList.add("QA");
+				        departmentList.add("Finance");
+				        department.put("types", departmentList);
+				        department.put("label", "Department");
+
+				        List<Map<String, Object>> filterOptions = new ArrayList<>();
+				        filterOptions.add(chartType);
+				        filterOptions.add(department);
+				        eachDashboardData.put("filterOptions", filterOptions);
+				        
+				        widgetsValueList.add(eachDashboardData);
+					}
+				}
 				
-				newDashboardMetricWidget.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(newDashboardMetricWidget.getCreatedTimestamp(), timezone));
-				newDashboardMetricWidget.setLastModifiedTimestamp(TimezoneConverter.getLocalDateTime(newDashboardMetricWidget.getLastModifiedTimestamp(), timezone));
-				
-				myList.add(newDashboardMetricWidget);
 			}
+		}
+		catch (Exception e) {
+			log.error("There is an error while updating dashboard widgets " + e.getMessage());
+			response.put("code", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorCode());
+			response.put("message", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorMsg());
+			return response;
 		}
 		response.put(Constants.MESSAGE, "Dashboard Metrics or Widgets Updated Successfully");
 		response.put("code", ResponseCode.SUCCESS.getCode());
+		response.put("data", widgetsValueList);
 		return response;
 	}
 

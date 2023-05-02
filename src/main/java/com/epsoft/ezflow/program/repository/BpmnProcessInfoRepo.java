@@ -33,12 +33,29 @@ public interface BpmnProcessInfoRepo extends JpaRepository<BpmnProcessInfo, Long
 	List<Integer> fetchData();
 	
 	
-	@Query(value = "select meta_status_definition as bot_status ,COUNT(rpa_config_bot_environment_active_version.bot_id) as bot_count FROM rpa_config_bot_environment_active_version \r\n"
-		+ "INNER JOIN public.rpa_meta_bot_master ON rpa_config_bot_environment_active_version.bot_id=rpa_meta_bot_master.bot_id\r\n"
-		+ "LEFT OUTER JOIN category ON rpa_meta_bot_master.department=category.category_id\r\n"
-		+"INNER JOIN public.rpa_meta_status ON rpa_meta_status.meta_status_code=rpa_config_bot_environment_active_version.bot_run_status_id\r\n"
-		+"WHERE public.rpa_meta_bot_master.bot_delete_status = false  AND public.rpa_meta_status.meta_status_definition IN ('Success', 'Failure', 'New', 'Running', 'Killed', 'Stopped')\r\n"
-		+"GROUP BY public.rpa_meta_status.meta_status_definition", nativeQuery = true)
+	@Query(value = "SELECT all_statuses.meta_status_definition AS bot_status, COALESCE(bot_counts.bot_count, 0) AS bot_count " +
+            "FROM (SELECT meta_status_code, meta_status_definition " +
+            "FROM public.rpa_meta_status " +
+            "WHERE meta_status_definition IN ('New', 'Success', 'Failure', 'Stopped', 'Killed', 'Running')) AS all_statuses " +
+            "LEFT JOIN (SELECT status.meta_status_code, COUNT(env.bot_id) AS bot_count " +
+            "FROM (SELECT meta_status_code, meta_status_definition " +
+            "FROM public.rpa_meta_status " +
+            "WHERE meta_status_definition IN ('New', 'Success', 'Failure', 'Stopped', 'Killed', 'Running')) AS status " +
+            "LEFT JOIN rpa_config_bot_environment_active_version AS env ON status.meta_status_code = env.bot_run_status_id " +
+            "LEFT JOIN public.rpa_meta_bot_master AS bot ON env.bot_id = bot.bot_id " +
+            "LEFT JOIN category ON bot.department = category.category_id " +
+            "WHERE bot.bot_delete_status = false " +
+            "GROUP BY status.meta_status_code) AS bot_counts " +
+            "ON all_statuses.meta_status_code = bot_counts.meta_status_code " +
+            "ORDER BY CASE " +
+            "WHEN all_statuses.meta_status_definition = 'Success' THEN 1 " +
+            "WHEN all_statuses.meta_status_definition = 'Failure' THEN 2 " +
+            "WHEN all_statuses.meta_status_definition = 'New' THEN 3 " +
+            "WHEN all_statuses.meta_status_definition = 'Stopped' THEN 4 " +
+            "WHEN all_statuses.meta_status_definition = 'Killed' THEN 5 " +
+            "WHEN all_statuses.meta_status_definition = 'Running' THEN 6 " +
+            "ELSE 7 " +
+            "END ASC", nativeQuery = true)
 	List<Map<String, Object>> fetchStatusAndCountBots();
 
 	}
