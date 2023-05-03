@@ -2189,4 +2189,48 @@ public class DashboardServiceImpl implements DashboardService {
 		return response;
 	}
 
+	@Override
+	public Map<String, Object> fetchDashboardProjectWidgetValue(Long screenId) {
+		Map<String, Object> response = new HashMap<>();
+		List<Object> projectWidgetValueList = new ArrayList<>();
+		List<DashboardMetricsWidgets> dashboardMetricsWidgets = dashboardMetricsWidgetsRepo.fetchWidgetsListByScreenId(screenId);
+		try {
+			for(DashboardMetricsWidgets eachwidget:dashboardMetricsWidgets) {
+				if(eachwidget.getChildId() == 5) {
+				HashMap<String, Object> projectWidgetData = new HashMap<>();	
+				projectWidgetData.put("id", eachwidget.getId());
+				projectWidgetData.put("childId",eachwidget.getChildId());			
+				projectWidgetData.put("name",eachwidget.getName());
+				projectWidgetData.put("widget_type",eachwidget.getWidgetType());
+				
+				List<Projects> listOfProjects = projectsRepository.fectchAllProjects();
+				List<Object> listOfResourcesCountBasedOnProjects = new ArrayList<Object>();
+				
+				for(Projects eachProject :listOfProjects) {						
+					String projectName = eachProject.getProjectName();
+					Long id = eachProject.getId();
+					Integer resourcesCount = resourcesRepository.getResourcesCount(id);
+					HashMap<String, Object> eachProjectData = new HashMap<>();
+					eachProjectData.put("projectId", id);
+					eachProjectData.put("name", projectName);
+					eachProjectData.put("value", resourcesCount);
+					listOfResourcesCountBasedOnProjects.add(eachProjectData);		
+				}	
+				List<Object> sortedProjectsList = listOfResourcesCountBasedOnProjects.stream()
+				        .sorted(Comparator.comparingInt(o -> -((Map<String, Integer>) o).get("value")))
+				        .collect(Collectors.toList());
+				projectWidgetData.put("widgetData", sortedProjectsList);
+				projectWidgetValueList.add(projectWidgetData);
+			}
+		}
+	}
+	catch (Exception e) {
+		log.error("There is an error while fetching project dashboard widget " + e.getMessage());
+		response.put("code", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorCode());
+		response.put("message", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorMsg());
+		return response;
+	}
+		response.put("widgets", projectWidgetValueList);
+		return response;
+	}
 }

@@ -57,5 +57,8 @@ public interface DashboardMetricsWidgetsRepo extends JpaRepository<DashboardMetr
 	@Query(value = "select next_run_time from so_config_process_scheduler where schedular_action_status = 'Running' and process_id =?1",nativeQuery = true)
 	public String fetchNextRunTime(Integer eachInt);
 
+	@Query(value = " select * from dashboard_metrics_widgets where type = 'widget' and screen_id = ?1", nativeQuery = true)
+	public List<DashboardMetricsWidgets> fetchWidgetsListByScreenId(Long screenId);
+
 
 }
