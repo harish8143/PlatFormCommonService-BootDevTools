@@ -44,7 +44,7 @@ public interface BpmnProcessInfoRepo extends JpaRepository<BpmnProcessInfo, Long
             "LEFT JOIN rpa_config_bot_environment_active_version AS env ON status.meta_status_code = env.bot_run_status_id " +
             "LEFT JOIN public.rpa_meta_bot_master AS bot ON env.bot_id = bot.bot_id " +
             "LEFT JOIN category ON bot.department = category.category_id " +
-            "WHERE bot.bot_delete_status = false " +
+            "WHERE bot.bot_delete_status = false AND category.category_id IN (?1) " +
             "GROUP BY status.meta_status_code) AS bot_counts " +
             "ON all_statuses.meta_status_code = bot_counts.meta_status_code " +
             "ORDER BY CASE " +
@@ -56,6 +56,6 @@ public interface BpmnProcessInfoRepo extends JpaRepository<BpmnProcessInfo, Long
             "WHEN all_statuses.meta_status_definition = 'Running' THEN 6 " +
             "ELSE 7 " +
             "END ASC", nativeQuery = true)
-	List<Map<String, Object>> fetchStatusAndCountBots();
+	List<Map<String, Object>> fetchStatusAndCountBots(List<Long> listOfDepartmentIds);
 
 	}
