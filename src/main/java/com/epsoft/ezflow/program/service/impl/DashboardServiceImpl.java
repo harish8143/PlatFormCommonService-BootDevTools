@@ -1264,10 +1264,17 @@ public class DashboardServiceImpl implements DashboardService {
 					eachWidgetData.put("name", eachDashboardWidgets.getName());
 					eachWidgetData.put("description", eachDashboardWidgets.getDescription());
 					eachWidgetData.put("widget_type", eachDashboardWidgets.getWidgetType());
-					eachWidgetData.put("department", eachDashboardWidgets.getDepartment());
-					
+					String widgetDepartment = null;
+					if(eachDashboardWidgets.getDepartment() == null) {
+						eachWidgetData.put("department","All");
+						widgetDepartment = "All";
+					}
+					else {
+						eachWidgetData.put("department",eachDashboardWidgets.getDepartment());
+						widgetDepartment = eachDashboardWidgets.getDepartment();
+					}
 					List<Map<String, Object>> botStatusCounts = null;
-				    if(eachDashboardWidgets.getDepartment().equals("All")) {
+				    if(widgetDepartment.equals("All")) {
 				    	List<Long> listOfDepartmentIds = Utils.getDepartments();
 				    	botStatusCounts = bpmnProcessInfoRepo.fetchStatusAndCountBots(listOfDepartmentIds);
 				    }
@@ -1641,10 +1648,17 @@ public class DashboardServiceImpl implements DashboardService {
 				eachWidgetData.put("childId",eachwidget.getChildId());			
 				eachWidgetData.put("name",eachwidget.getName());
 				eachWidgetData.put("widget_type",eachwidget.getWidgetType());
-				eachWidgetData.put("department",eachwidget.getDepartment());
-			    
+				String widgetDepartment = null;
+				if(eachwidget.getDepartment() == null) {
+					eachWidgetData.put("department","All");
+					widgetDepartment = "All";
+				}
+				else {
+					eachWidgetData.put("department",eachwidget.getDepartment());
+					widgetDepartment = eachwidget.getDepartment();
+				}
 				List<Map<String, Object>> botStatusCounts = null;
-				if(eachwidget.getDepartment().equals("All")) {
+				if(widgetDepartment.equals("All")) {
 					List<Long> listOfDepartmentIds = Utils.getDepartments();
 					botStatusCounts = bpmnProcessInfoRepo.fetchStatusAndCountBots(listOfDepartmentIds);
 				}
@@ -2024,9 +2038,19 @@ public class DashboardServiceImpl implements DashboardService {
 						eachDashboardData.put("name",eachDashboardMetricsWidgets.getName());
 						eachDashboardData.put("widget_type",eachDashboardMetricsWidgets.getWidgetType());
 						eachDashboardData.put("department",eachDashboardMetricsWidgets.getDepartment());
+						
+						String widgetDepartment = null;
+						if(eachDashboardMetricsWidgets.getDepartment() == null) {
+							eachDashboardData.put("department","All");
+							widgetDepartment = "All";
+						}
+						else {
+							eachDashboardData.put("department",eachDashboardMetricsWidgets.getDepartment());
+							widgetDepartment = eachDashboardMetricsWidgets.getDepartment();
+						}
 					    
 						List<Map<String, Object>> botStatusCounts = null;
-						if(eachDashboardMetricsWidgets.getDepartment().equals("All")) {
+						if(widgetDepartment.equals("All")) {
 							List<Long> listOfDepartmentIds = Utils.getDepartments();
 							botStatusCounts = bpmnProcessInfoRepo.fetchStatusAndCountBots(listOfDepartmentIds);
 						}
