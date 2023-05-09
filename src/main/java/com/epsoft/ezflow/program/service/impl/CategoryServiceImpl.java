@@ -89,6 +89,7 @@ public class CategoryServiceImpl implements CategoryService {
 		category.setCreatedAt(LocalDateTime.now(ZoneId.of("UTC")));
 		category.setActive("true");
 		category.setCreatedBy(Utils.getUserName());
+		category.setOwner(Utils.getUserName());
 		category.setModifiedBy(Utils.getUserName());
 		category.setModifiedAt(LocalDateTime.now(ZoneId.of("UTC")));
 		Category savedCategory = categoryRepo.save(category);
