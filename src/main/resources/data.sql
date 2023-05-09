@@ -2009,10 +2009,25 @@ ALTER TABLE ##SCHEMA_NAME##."ElementTable"
     OWNER to postgres; 
     
     
-   -- project documents master
+   -- project documents master   
+CREATE SEQUENCE ##SCHEMA_NAME##.project_documents_master_id_seq
+    INCREMENT 1
+    START 1
+    MINVALUE 1
+    MAXVALUE 9223372036854775807
+    CACHE 1;
+
+ALTER SEQUENCE ##SCHEMA_NAME##.project_documents_master_id_seq
+    OWNER TO postgres;
+
+GRANT SELECT, USAGE ON SEQUENCE ##SCHEMA_NAME##.project_documents_master_id_seq TO dbaro;
+GRANT ALL ON SEQUENCE ##SCHEMA_NAME##.project_documents_master_id_seq TO devrw;
+GRANT ALL ON SEQUENCE ##SCHEMA_NAME##.project_documents_master_id_seq TO postgres;
+
+
 CREATE TABLE IF NOT EXISTS ##SCHEMA_NAME##.project_documents_master
 (
-    id bigint NOT NULL,
+    id bigint NOT NULL DEFAULT nextval('##SCHEMA_NAME##.project_documents_master_id_seq'::regclass),
     project_id bigint,
     label character varying COLLATE pg_catalog."default",
     file_size bigint,
@@ -2034,9 +2049,24 @@ ALTER TABLE ##SCHEMA_NAME##.project_documents_master
     
     
 --chat message
+CREATE SEQUENCE ##SCHEMA_NAME##.chat_message_id_seq
+    INCREMENT 1
+    START 1
+    MINVALUE 1
+    MAXVALUE 9223372036854775807
+    CACHE 1;
+
+ALTER SEQUENCE ##SCHEMA_NAME##.chat_message_id_seq
+    OWNER TO postgres;
+
+GRANT SELECT, USAGE ON SEQUENCE ##SCHEMA_NAME##.chat_message_id_seq TO dbaro;
+GRANT ALL ON SEQUENCE ##SCHEMA_NAME##.chat_message_id_seq TO devrw;
+GRANT ALL ON SEQUENCE ##SCHEMA_NAME##.chat_message_id_seq TO postgres;
+
+    
 CREATE TABLE IF NOT EXISTS ##SCHEMA_NAME##.chat_message
 (
-    id bigint NOT NULL,
+    id bigint NOT NULL DEFAULT nextval('##SCHEMA_NAME##.chat_message_id_seq'::regclass),
     message character varying COLLATE pg_catalog."default",
     project_id integer,
     user_id character varying COLLATE pg_catalog."default",
@@ -2058,9 +2088,23 @@ ALTER TABLE ##SCHEMA_NAME##.chat_message
     
     
 -- dashboard-list
+CREATE SEQUENCE ##SCHEMA_NAME##.dashboard_list_id_seq
+    INCREMENT 1
+    START 1
+    MINVALUE 1
+    MAXVALUE 9223372036854775807
+    CACHE 1;
+ALTER SEQUENCE ##SCHEMA_NAME##.dashboard_list_id_seq
+    OWNER TO postgres;
+GRANT SELECT, USAGE ON SEQUENCE ##SCHEMA_NAME##.dashboard_list_id_seq TO dbaro;
+GRANT ALL ON SEQUENCE ##SCHEMA_NAME##.dashboard_list_id_seq TO devrw;
+GRANT ALL ON SEQUENCE ##SCHEMA_NAME##.dashboard_list_id_seq TO postgres;
+
+    
+    
 CREATE TABLE IF NOT EXISTS ##SCHEMA_NAME##.dashboard_list
 (
-    id bigint NOT NULL,
+    id bigint NOT NULL DEFAULT nextval('##SCHEMA_NAME##.dashboard_list_id_seq'::regclass),
     dashboard_name character varying(255) COLLATE pg_catalog."default",
     created_by character varying(255) COLLATE pg_catalog."default",
     created_timestamp timestamp without time zone,
@@ -2081,9 +2125,23 @@ ALTER TABLE ##SCHEMA_NAME##.dashboard_list
 	
     
 -- dashboard-metrics-widgets
+CREATE SEQUENCE ##SCHEMA_NAME##.dashboard_metrics_widgets_id_seq
+    INCREMENT 1
+    START 1
+    MINVALUE 1
+    MAXVALUE 9223372036854775807
+    CACHE 1;
+    
+ALTER SEQUENCE ##SCHEMA_NAME##.dashboard_metrics_widgets_id_seq
+    OWNER TO postgres;
+GRANT SELECT, USAGE ON SEQUENCE ##SCHEMA_NAME##.dashboard_metrics_widgets_id_seq TO dbaro;
+GRANT ALL ON SEQUENCE ##SCHEMA_NAME##.dashboard_metrics_widgets_id_seq TO devrw;
+GRANT ALL ON SEQUENCE ##SCHEMA_NAME##.dashboard_metrics_widgets_id_seq TO postgres;
+
+    
 CREATE TABLE IF NOT EXISTS ##SCHEMA_NAME##.dashboard_metrics_widgets
 (
-    id bigint NOT NULL,
+    id bigint NOT NULL DEFAULT nextval('##SCHEMA_NAME##.dashboard_metrics_widgets_id_seq'::regclass),
     screen_id bigint,
     type character varying COLLATE pg_catalog."default",
     child_id bigint,
@@ -2104,9 +2162,23 @@ ALTER TABLE ##SCHEMA_NAME##.dashboard_metrics_widgets
     
     
 -- project-recent-activites 
+CREATE SEQUENCE ##SCHEMA_NAME##.project_recent_activities_id_seq
+    INCREMENT 1
+    START 1
+    MINVALUE 1
+    MAXVALUE 9223372036854775807
+    CACHE 1;
+ALTER SEQUENCE ##SCHEMA_NAME##.project_recent_activities_id_seq
+    OWNER TO postgres;
+GRANT SELECT, USAGE ON SEQUENCE ##SCHEMA_NAME##.project_recent_activities_id_seq TO dbaro;
+GRANT ALL ON SEQUENCE ##SCHEMA_NAME##.project_recent_activities_id_seq TO devrw;
+GRANT ALL ON SEQUENCE ##SCHEMA_NAME##.project_recent_activities_id_seq TO postgres;
+
+
+    
 CREATE TABLE IF NOT EXISTS ##SCHEMA_NAME##.project_recent_activities
 (
-    id bigint NOT NULL,
+    id bigint NOT NULL DEFAULT nextval('##SCHEMA_NAME##.project_recent_activities_id_seq'::regclass),
     project_id bigint,
     activity text COLLATE pg_catalog."default",
     last_modified_by_email character varying COLLATE pg_catalog."default",
