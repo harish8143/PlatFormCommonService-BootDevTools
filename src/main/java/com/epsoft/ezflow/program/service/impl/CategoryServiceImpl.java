@@ -65,6 +65,9 @@ public class CategoryServiceImpl implements CategoryService {
 		List<Category> categories = categoryRepo.findAllByActive("true");
 		categories.forEach(category -> {
 			try {
+			    if(category.getOwner()== null) {
+				category.setOwner(Utils.getUserName());
+				}
 				category.setCreatedAt(TimezoneConverter.getLocalDateTime(category.getCreatedAt(), timezone));
 				category.setModifiedAt(TimezoneConverter.getLocalDateTime(category.getModifiedAt(), timezone));
 			} catch (Exception e) {
