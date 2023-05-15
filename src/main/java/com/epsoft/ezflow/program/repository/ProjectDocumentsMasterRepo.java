@@ -27,5 +27,9 @@ public interface ProjectDocumentsMasterRepo extends JpaRepository<ProjectDocumen
 	@Modifying
 	@Query(value = "delete from project_documents_master where project_id = ?1", nativeQuery = true)
 	public void deleteByProjectId(Long projectId);
+
+	
+	@Query(value = "select * from project_documents_master where id=?1", nativeQuery = true)
+	public ProjectDocumentsMaster fetchFolderOrFileData(Object eachFileOrFoldersids);
 	
 }
