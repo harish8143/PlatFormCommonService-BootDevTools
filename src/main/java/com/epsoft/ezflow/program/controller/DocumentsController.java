@@ -189,7 +189,7 @@ public class DocumentsController {
 	 *         The map should include the status and any additional relevant information.
 	 * @throws RepositoryException If an error occurs during the deletion process.
 	 */
-	@PostMapping("/deleteUploadedFoldersAndFiles")
+	@PostMapping("/delete-uploaded-folders-files")
 	public ResponseEntity<Map<String, Object>> deleteUploadedFoldersAndFiles(
 	        @RequestBody List<Map<String, Object>> foldersAndFilesPayload) throws RepositoryException {
 	    return documentsService.deleteUploadedFoldersAndFiles(foldersAndFilesPayload);
