@@ -55,6 +55,7 @@ import org.springframework.web.multipart.MultipartFile;
 import com.aiotal.clientlib.authentication.util.Utils;
 import com.epsoft.ezflow.program.config.ResponseCode;
 import com.epsoft.ezflow.program.config.TimezoneConverter;
+import com.epsoft.ezflow.program.exception.Constants;
 import com.epsoft.ezflow.program.model.FilesMetaData;
 import com.epsoft.ezflow.program.model.ProjectDocumentsMaster;
 import com.epsoft.ezflow.program.model.ProjectRecentActivities;
@@ -533,5 +534,76 @@ public class DocumentsServiceImpl implements DocumentsService {
   		ResponseEntity<Object> response = new ResponseEntity<Object>(documentLink, HttpStatus.OK);
 		return response;  
 	  }
+	  
+	  
+	  /**
+	   * Deletes the uploaded folders and files based on the provided payload.
+	   *
+	   * @param foldersAndFilesPayload The payload containing the folders and files to be deleted.
+	   *                               Each element in the list represents a folder or file and should be a map
+	   *                               containing the necessary information.
+	   * @return A ResponseEntity containing a map with the result of the deletion operation.
+	   *         The map should include the status and any additional relevant information.
+	   * @throws RepositoryException If an error occurs during the deletion process.
+	   */
+	  
+	  @Override
+		public ResponseEntity<Map<String, Object>> deleteUploadedFoldersAndFiles(List<Map<String, Object>> foldersAndFilesPayload) throws RepositoryException {
+			Map<String, Object> response = new HashMap<>();
+			String userName = Utils.getUserName();
+			String userEmail = Utils.getUserIdFromContext();
+			Long projectId = null;
+			List<Object> folderOrfileids = new ArrayList<>();
+		    
+		    for (Map<String, Object> map : foldersAndFilesPayload) {
+		        retrieveIdValues(map, folderOrfileids);
+		    }
+		    
+		   for(Object eachFileOrFoldersids :folderOrfileids) { 
+			    ProjectDocumentsMaster projectDocumentsMaster = projectDocumentsMasterRepo.fetchFolderOrFileData(eachFileOrFoldersids);
+			     projectId = projectDocumentsMaster.getProjectId();  
+			    if (projectDocumentsMaster.getDataType().toString().equalsIgnoreCase(Constants.UPLOADED_DOCUMENT_DATA_TYPE)) {
+					projectDocumentsMasterRepo.deleteById(projectDocumentsMaster.getId());
+				}
+				else {
+					Repository repository = JcrUtils.getRepository(jackrabbitUrl);
+					Session session = repository.login(new SimpleCredentials(username, userPassword.toCharArray()));
+					Node folder = session.getRootNode();
+					Node file = folder.getNode(projectDocumentsMaster.getLabel());
+					file.remove();
+					session.save();
+					projectDocumentsMasterRepo.deleteById(projectDocumentsMaster.getId());
+					session.logout();
+				}
+		   } 
+		   
+		   	ProjectRecentActivities deleteFolder = new ProjectRecentActivities();
+			String message = Constants.DOCUMENTS_RECENT_ACTIVITIES_MESSAGE;
+			deleteFolder.setProjectId(projectId);
+			deleteFolder.setActivity(message);
+			deleteFolder.setLastModifiedByEmail(userEmail);
+			deleteFolder.setLastModifiedUsername(userName);
+			deleteFolder.setLastModifiedTimestamp(getCurrentTime());
+			projectRecentActivitiesRepo.save(deleteFolder);
 
+			log.info(Constants.DOCUMENTS_RECENT_ACTIVITIES_MESSAGE, projectId);
+			response.put(Constants.MESSAGE, Constants.DELETED_FOLDERS_FILES);
+			return new ResponseEntity<Map<String, Object>>(response, HttpStatus.OK);
+		}
+		
+		
+		@SuppressWarnings("unchecked")
+		private void retrieveIdValues(Map<String, Object> map, List<Object> idValues) {
+		    for (Map.Entry<String, Object> entry : map.entrySet()) {
+		        if (entry.getKey().equals(Constants.PROJECT_DOCUMENTS_MASTER_PRIMARY_KEY)) {
+		            idValues.add(entry.getValue());
+		        } else if (entry.getValue() instanceof List) {
+		            for (Object obj : (List<Object>) entry.getValue()) {
+		                if (obj instanceof Map) {
+		                    retrieveIdValues((Map<String, Object>) obj, idValues);
+		                }
+		            }
+		        }
+		    }
+		}
 }

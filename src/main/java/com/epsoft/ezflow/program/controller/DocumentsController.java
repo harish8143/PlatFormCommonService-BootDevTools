@@ -178,5 +178,22 @@ public class DocumentsController {
     	return documentsService.getDocumentLinkById(id);
     }
 	
+	
+	/**
+	 * Deletes the uploaded folders and files based on the provided payload.
+	 *
+	 * @param foldersAndFilesPayload The payload containing the folders and files to be deleted.
+	 *                               Each element in the list represents a folder or file and should be a map
+	 *                               containing the necessary information.
+	 * @return A ResponseEntity containing a map with the result of the deletion operation.
+	 *         The map should include the status and any additional relevant information.
+	 * @throws RepositoryException If an error occurs during the deletion process.
+	 */
+	@PostMapping("/deleteUploadedFoldersAndFiles")
+	public ResponseEntity<Map<String, Object>> deleteUploadedFoldersAndFiles(
+	        @RequestBody List<Map<String, Object>> foldersAndFilesPayload) throws RepositoryException {
+	    return documentsService.deleteUploadedFoldersAndFiles(foldersAndFilesPayload);
+	}
+
     
 }
