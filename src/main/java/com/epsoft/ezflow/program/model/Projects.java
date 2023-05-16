@@ -145,6 +145,12 @@ public class Projects implements Serializable {
 	
 	@Column(name = "last_modified_by_email")
 	private String lastModifiedByEmail;
+	
+	@Transient
+	private String processName;
+	
+	@Transient
+	private String lastModifiedName;
 
 	public String getProjectPurpose() {
 		return projectPurpose;
@@ -392,14 +398,26 @@ public class Projects implements Serializable {
 	public void setLastModifiedByEmail(String lastModifiedByEmail) {
 		this.lastModifiedByEmail = lastModifiedByEmail;
 	}
+	
+	public String getProcessName() {
+		return processName;
+	}
+
+	public void setProcessName(String processName) {
+		this.processName = processName;
+	}
+
+	public String getLastModifiedName() {
+		return lastModifiedName;
+	}
+
+	public void setLastModifiedName(String lastModifiedName) {
+		this.lastModifiedName = lastModifiedName;
+	}
 
 	public Projects() {
 		super();
 	}
-
-	
-
-	
 
 	@Override
 	public String toString() {
@@ -414,7 +432,7 @@ public class Projects implements Serializable {
 				+ lastModifiedBy + ", createdTimestamp=" + createdTimestamp + ", lastModifiedTimestamp="
 				+ lastModifiedTimestamp + ", program=" + program + ", tasks=" + tasks + ", resource=" + resource
 				+ ", projectPurpose=" + projectPurpose + ", correlationID=" + correlationID + ", lastModifiedByEmail="
-				+ lastModifiedByEmail + "]";
+				+ lastModifiedByEmail + ", processName=" + processName + ", lastModifiedName=" + lastModifiedName + "]";
 	}
 
 	public Projects(Long id, String projectName, Integer projectPercentage, String projectHealth, String initiatives,
@@ -423,7 +441,8 @@ public class Projects implements Serializable {
 			String access, String status, String effortsSpent, String programHealth, String programPurpose,
 			String programName, String programValueChain, String createdBy, String lastModifiedBy,
 			LocalDateTime createdTimestamp, LocalDateTime lastModifiedTimestamp, Programs program, List<Tasks> tasks,
-			List<Resources> resource, String projectPurpose, String correlationID, String lastModifiedByEmail) {
+			List<Resources> resource, String projectPurpose, String correlationID, String lastModifiedByEmail,
+			String processName, String lastModifiedName) {
 		super();
 		this.id = id;
 		this.projectName = projectName;
@@ -458,9 +477,7 @@ public class Projects implements Serializable {
 		this.projectPurpose = projectPurpose;
 		this.correlationID = correlationID;
 		this.lastModifiedByEmail = lastModifiedByEmail;
+		this.processName = processName;
+		this.lastModifiedName = lastModifiedName;
 	}
-
-	
-	
-
 }

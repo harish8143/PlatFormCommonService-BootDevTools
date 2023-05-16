@@ -58,4 +58,10 @@ public interface BpmnProcessInfoRepo extends JpaRepository<BpmnProcessInfo, Long
             "END ASC", nativeQuery = true)
 	List<Map<String, Object>> fetchStatusAndCountBots(List<Long> listOfDepartmentIds);
 
+	@Query(value = "select id from bpmn_process_info where active = true", nativeQuery = true)
+	List<String> getProcessNames();
+	
+	@Query(value = "select bpmn_process_name FROM bpmn_process_info where id =?1", nativeQuery = true)
+	public String getProcessNameById(long processId);
+
 	}
