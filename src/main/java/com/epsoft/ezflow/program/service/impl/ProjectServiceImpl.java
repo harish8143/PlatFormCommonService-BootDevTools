@@ -498,7 +498,8 @@ public class ProjectServiceImpl implements ProjectService {
 
 		List<String> catgoryList = categoryRepo.getCategoryNameById(Utils.getDepartments());
 
-		List<String> processNames = bpmnProcessInfoRepo.getProcessNameByCategory(catgoryList);
+		//List<String> processNames = bpmnProcessInfoRepo.getProcessNameByCategory(catgoryList);
+		List<String> processNames = bpmnProcessInfoRepo.getProcessNames();
 
 		if (roles != null && roles.contains("Process Owner")) {
 			// List<Object> project = new ArrayList();
@@ -530,7 +531,28 @@ public class ProjectServiceImpl implements ProjectService {
 			projects = projectsRepository.findByNameAndResourceAndCategoryAndOwner(name, email, processNames);
 			// Sort projects list by id in descending order
 			Collections.sort(projects, Comparator.comparingLong(Projects::getId).reversed());
-			projects.forEach(x -> {
+			projects.forEach(x -> {	
+				if(x.getLastModifiedByEmail() == null && x.getLastModifiedBy()== null) {
+					x.setLastModifiedName(x.getCreatedBy());
+				}
+				else if(x.getLastModifiedByEmail() == null) {
+					x.setLastModifiedName(x.getLastModifiedBy());
+				}
+				else {
+					JdbcTemplate jdbcTemplate = new JdbcTemplate();
+					jdbcTemplate.setDataSource(getDatasoureConfig());
+					String lastModifiedByEmail = x.getLastModifiedByEmail();
+					String query= "select first_name, last_name from public.users WHERE tenant_id = '" + Utils.getTenantId() + "' and user_id = ?";
+					Map<String, Object> lastModifiedUserName = jdbcTemplate.queryForMap(query, lastModifiedByEmail);
+					String firstName = (String) lastModifiedUserName.get("first_name");
+					String lastName = (String) lastModifiedUserName.get("last_name");
+					String lastModifiedFullName = firstName+" "+lastName;
+					x.setLastModifiedName(lastModifiedFullName);
+				}
+				long processId = Long.parseLong(x.getProcess());
+				String processName = bpmnProcessInfoRepo.getProcessNameById(processId);
+				x.setProcessName(processName);
+				
 				x.setResource(null);
 				x.setResources(null);
 				x.setTasks(null);
@@ -580,6 +602,27 @@ public class ProjectServiceImpl implements ProjectService {
 			// Sort projects list by id in descending order
 			Collections.sort(projects, Comparator.comparingLong(Projects::getId).reversed());
 			projects.forEach(x -> {
+				if(x.getLastModifiedByEmail() == null && x.getLastModifiedBy()== null) {
+					x.setLastModifiedName(x.getCreatedBy());
+				}
+				else if(x.getLastModifiedByEmail() == null) {
+					x.setLastModifiedName(x.getLastModifiedBy());
+				}
+				else {
+					JdbcTemplate jdbcTemplate = new JdbcTemplate();
+					jdbcTemplate.setDataSource(getDatasoureConfig());
+					String lastModifiedByEmail = x.getLastModifiedByEmail();
+					String query= "select first_name, last_name from public.users WHERE tenant_id = '" + Utils.getTenantId() + "' and user_id = ?";
+					Map<String, Object> lastModifiedUserName = jdbcTemplate.queryForMap(query, lastModifiedByEmail);
+					String firstName = (String) lastModifiedUserName.get("first_name");
+					String lastName = (String) lastModifiedUserName.get("last_name");
+					String lastModifiedFullName = firstName+" "+lastName;
+					x.setLastModifiedName(lastModifiedFullName);
+				}
+				long processId = Long.parseLong(x.getProcess());
+				String processName = bpmnProcessInfoRepo.getProcessNameById(processId);
+				x.setProcessName(processName);
+
 				if (x.getProgram() != null)
 					x.setType("Project");
 				
@@ -619,6 +662,27 @@ public class ProjectServiceImpl implements ProjectService {
 			// Sort projects list by id in descending order
 			Collections.sort(projects, Comparator.comparingLong(Projects::getId).reversed());
 			projects.forEach(x -> {
+				if(x.getLastModifiedByEmail() == null && x.getLastModifiedBy()== null) {
+					x.setLastModifiedName(x.getCreatedBy());
+				}
+				else if(x.getLastModifiedByEmail() == null) {
+					x.setLastModifiedName(x.getLastModifiedBy());
+				}
+				else {
+					JdbcTemplate jdbcTemplate = new JdbcTemplate();
+					jdbcTemplate.setDataSource(getDatasoureConfig());
+					String lastModifiedByEmail = x.getLastModifiedByEmail();
+					String query= "select first_name, last_name from public.users WHERE tenant_id = '" + Utils.getTenantId() + "' and user_id = ?";
+					Map<String, Object> lastModifiedUserName = jdbcTemplate.queryForMap(query, lastModifiedByEmail);
+					String firstName = (String) lastModifiedUserName.get("first_name");
+					String lastName = (String) lastModifiedUserName.get("last_name");
+					String lastModifiedFullName = firstName+" "+lastName;
+					x.setLastModifiedName(lastModifiedFullName);
+				}
+				long processId = Long.parseLong(x.getProcess());
+				String processName = bpmnProcessInfoRepo.getProcessNameById(processId);
+				x.setProcessName(processName);
+
 				if (x.getProgram() != null)
 					x.setType("Project");
 				
@@ -658,6 +722,27 @@ public class ProjectServiceImpl implements ProjectService {
 			// Sort projects list by id in descending order
 			Collections.sort(projects, Comparator.comparingLong(Projects::getId).reversed());
 			projects.forEach(x -> {
+				if(x.getLastModifiedByEmail() == null && x.getLastModifiedBy()== null) {
+					x.setLastModifiedName(x.getCreatedBy());
+				}
+				else if(x.getLastModifiedByEmail() == null) {
+					x.setLastModifiedName(x.getLastModifiedBy());
+				}
+				else {
+					JdbcTemplate jdbcTemplate = new JdbcTemplate();
+					jdbcTemplate.setDataSource(getDatasoureConfig());
+					String lastModifiedByEmail = x.getLastModifiedByEmail();
+					String query= "select first_name, last_name from public.users WHERE tenant_id = '" + Utils.getTenantId() + "' and user_id = ?";
+					Map<String, Object> lastModifiedUserName = jdbcTemplate.queryForMap(query, lastModifiedByEmail);
+					String firstName = (String) lastModifiedUserName.get("first_name");
+					String lastName = (String) lastModifiedUserName.get("last_name");
+					String lastModifiedFullName = firstName+" "+lastName;
+					x.setLastModifiedName(lastModifiedFullName);
+				}
+				long processId = Long.parseLong(x.getProcess());
+				String processName = bpmnProcessInfoRepo.getProcessNameById(processId);
+				x.setProcessName(processName);
+
 				x.setResource(null);
 				x.setResources(null);
 				x.setTasks(null);
@@ -1302,5 +1387,30 @@ public class ProjectServiceImpl implements ProjectService {
 
 			return recentActivities;
 		}
-
+	
+	/**
+	Returns a HikariDataSource configured with the environment username, password, and database name.
+	The database URL is constructed using the environment and the current tenant ID.
+	The schema is set to "public".
+	The driver class name is set to "org.postgresql.Driver".
+	The idle timeout is set to 6000ms.
+	The maximum lifetime is set to 60000ms.
+	The minimum idle connections is set to 0.
+	The maximum pool size is set to 5.
+	@return a configured HikariDataSource object.
+	*/
+	private HikariDataSource getDatasoureConfig() {
+		HikariDataSource ds = new HikariDataSource();
+		ds.setUsername(envusername);
+		ds.setPassword(envpassword);
+		String url = "jdbc:postgresql://" + environment + "/" + envdb + "?currentSchema=" + Utils.getTenantId();
+		ds.setJdbcUrl(url);
+		ds.setSchema("public");
+		ds.setDriverClassName("org.postgresql.Driver");
+		ds.setIdleTimeout(6000);
+		ds.setMaxLifetime(60000);
+		ds.setMinimumIdle(0);
+		ds.setMaximumPoolSize(5);
+		return ds;
+	}
 }
