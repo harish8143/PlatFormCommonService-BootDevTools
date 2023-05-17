@@ -1265,13 +1265,15 @@ public class DashboardServiceImpl implements DashboardService {
 					eachWidgetData.put("description", eachDashboardWidgets.getDescription());
 					eachWidgetData.put("widget_type", eachDashboardWidgets.getWidgetType());
 					String widgetDepartment = null;
-					if(eachDashboardWidgets.getDepartment() == null) {
+					if(eachDashboardWidgets.getDepartment() == null || eachDashboardWidgets.getDepartment().toLowerCase().equals("all")) {
 						eachWidgetData.put("department","All");
 						widgetDepartment = "All";
 					}
 					else {
-						eachWidgetData.put("department",eachDashboardWidgets.getDepartment());
-						widgetDepartment = eachDashboardWidgets.getDepartment();
+						Long departmentId = Long.parseLong(eachDashboardWidgets.getDepartment());
+						String departmentName = categoryRepo.fetchDepartmentName(departmentId);
+						eachWidgetData.put("department",departmentName);
+						widgetDepartment = departmentName;
 					}
 					List<Map<String, Object>> botStatusCounts = null;
 				    if(widgetDepartment.equals("All")) {
@@ -1279,11 +1281,11 @@ public class DashboardServiceImpl implements DashboardService {
 				    	botStatusCounts = bpmnProcessInfoRepo.fetchStatusAndCountBots(listOfDepartmentIds);
 				    }
 				    else {
-				    	String departmentName = eachDashboardWidgets.getDepartment();
-						List<Long> listOfDepartmentIds = categoryRepo.fetchDepartmentIdByName(departmentName);
+				    	String departmentId = eachDashboardWidgets.getDepartment();
+				    	List<Long> listOfDepartmentIds = new ArrayList<>();
+				    	listOfDepartmentIds.add(Long.parseLong(departmentId));
 				    	botStatusCounts = bpmnProcessInfoRepo.fetchStatusAndCountBots(listOfDepartmentIds);
 				    }
-					
 					
 					ArrayList<String> labels = new ArrayList<>();
 					ArrayList<HashMap<String, Object>> datasets = new ArrayList<>();
@@ -1346,13 +1348,15 @@ public class DashboardServiceImpl implements DashboardService {
 					eachWidgetData.put("widget_type",eachDashboardWidgets.getWidgetType());
 
 					String widgetDepartment = null;
-					if(eachDashboardWidgets.getDepartment() == null) {
+					if(eachDashboardWidgets.getDepartment() == null || eachDashboardWidgets.getDepartment().toLowerCase().equals("all")) {
 						eachWidgetData.put("department","All");
 						widgetDepartment = "All";
 					}
 					else {
-						eachWidgetData.put("department",eachDashboardWidgets.getDepartment());
-						widgetDepartment = eachDashboardWidgets.getDepartment();
+						Long departmentId = Long.parseLong(eachDashboardWidgets.getDepartment());
+						String departmentName = categoryRepo.fetchDepartmentName(departmentId);
+						eachWidgetData.put("department",departmentName);
+						widgetDepartment = departmentName;
 					}
 					
 					List<Object> logsList = null;
@@ -1366,8 +1370,9 @@ public class DashboardServiceImpl implements DashboardService {
 						logsList = q.getResultList();
 					}
 					else {
-						String departmentName = eachDashboardWidgets.getDepartment();
-				    	List<Long> listOfDepartmentIds = categoryRepo.fetchDepartmentIdByName(departmentName);
+						String departmentId = eachDashboardWidgets.getDepartment();
+				    	List<Long> listOfDepartmentIds = new ArrayList<>();
+				    	listOfDepartmentIds.add(Long.parseLong(departmentId));
 						String tenantId = Utils.getTenantId();
 						String query = "SELECT bot_id, DATE_PART('minute', end_timestamp - start_timestamp)*60+ DATE_PART('second', end_timestamp - start_timestamp) as timeDuration FROM rpa_logs_level_1 WHERE bot_id IN (SELECT bot_id FROM public.rpa_meta_bot_master WHERE bot_delete_status=false and department IN(?1) and tenant_id ='"
 								+ tenantId + "')";
@@ -1570,6 +1575,13 @@ public class DashboardServiceImpl implements DashboardService {
 			for(DashboardMetricsWidgets eachDashboardMetricsWidgets : dashboardMetricsWidgets) {
 				eachDashboardMetricsWidgets.setCreatedTimestamp(getCurrentTime());
 				eachDashboardMetricsWidgets.setLastModifiedTimestamp(getCurrentTime());
+				if((eachDashboardMetricsWidgets.getDepartment().toLowerCase()).equals("all")) {
+					eachDashboardMetricsWidgets.setDepartment("All");
+				}
+				else {
+					String departmentId = categoryRepo.fetchDepartmentId(eachDashboardMetricsWidgets.getDepartment());
+					eachDashboardMetricsWidgets.setDepartment(departmentId);
+				}
 				DashboardMetricsWidgets dashboardMetricsWidgetsData = dashboardMetricsWidgetsRepo.save(eachDashboardMetricsWidgets);
 				
 				eachDashboardMetricsWidgets.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(eachDashboardMetricsWidgets.getCreatedTimestamp(), timezone));
@@ -1675,13 +1687,15 @@ public class DashboardServiceImpl implements DashboardService {
 				eachWidgetData.put("name",eachwidget.getName());
 				eachWidgetData.put("widget_type",eachwidget.getWidgetType());
 				String widgetDepartment = null;
-				if(eachwidget.getDepartment() == null) {
+				if(eachwidget.getDepartment() == null || eachwidget.getDepartment().toLowerCase().equals("all")) {
 					eachWidgetData.put("department","All");
 					widgetDepartment = "All";
 				}
 				else {
-					eachWidgetData.put("department",eachwidget.getDepartment());
-					widgetDepartment = eachwidget.getDepartment();
+					Long departmentId = Long.parseLong(eachwidget.getDepartment());
+					String departmentName = categoryRepo.fetchDepartmentName(departmentId);
+					eachWidgetData.put("department",departmentName);
+					widgetDepartment = departmentName;
 				}
 				List<Map<String, Object>> botStatusCounts = null;
 				if(widgetDepartment.equals("All")) {
@@ -1689,8 +1703,9 @@ public class DashboardServiceImpl implements DashboardService {
 					botStatusCounts = bpmnProcessInfoRepo.fetchStatusAndCountBots(listOfDepartmentIds);
 				}
 				else {
-					String departmentName = eachwidget.getDepartment();
-					List<Long> listOfDepartmentIds = categoryRepo.fetchDepartmentIdByName(departmentName);
+					String departmentId = eachwidget.getDepartment();
+			    	List<Long> listOfDepartmentIds = new ArrayList<>();
+			    	listOfDepartmentIds.add(Long.parseLong(departmentId));
 					botStatusCounts = bpmnProcessInfoRepo.fetchStatusAndCountBots(listOfDepartmentIds);
 				}
 				ArrayList<String> labels = new ArrayList<>();
@@ -1761,13 +1776,15 @@ public class DashboardServiceImpl implements DashboardService {
 				eachWidgetData.put("widget_type",eachwidget.getWidgetType());
 				
 				String widgetDepartment = null;
-				if(eachwidget.getDepartment() == null) {
+				if(eachwidget.getDepartment() == null || eachwidget.getDepartment().toLowerCase().equals("all")) {
 					eachWidgetData.put("department","All");
 					widgetDepartment = "All";
 				}
 				else {
-					eachWidgetData.put("department",eachwidget.getDepartment());
-					widgetDepartment = eachwidget.getDepartment();
+					Long departmentId = Long.parseLong(eachwidget.getDepartment());
+					String departmentName = categoryRepo.fetchDepartmentName(departmentId);
+					eachWidgetData.put("department",departmentName);
+					widgetDepartment = departmentName;
 				}
 
 				List<Object> logsList = null;
@@ -1781,8 +1798,9 @@ public class DashboardServiceImpl implements DashboardService {
 					logsList = q.getResultList();
 				}
 				else {
-					String departmentName = eachwidget.getDepartment();
-					List<Long> listOfDepartmentIds = categoryRepo.fetchDepartmentIdByName(departmentName);
+					String departmentId = eachwidget.getDepartment();
+			    	List<Long> listOfDepartmentIds = new ArrayList<>();
+			    	listOfDepartmentIds.add(Long.parseLong(departmentId));
 					String tenantId = Utils.getTenantId();
 					String query = "SELECT bot_id, DATE_PART('minute', end_timestamp - start_timestamp)*60+ DATE_PART('second', end_timestamp - start_timestamp) as timeDuration FROM rpa_logs_level_1 WHERE bot_id IN (SELECT bot_id FROM public.rpa_meta_bot_master WHERE bot_delete_status=false and department IN(?1) and tenant_id ='"
 							+ tenantId + "')";
@@ -1999,6 +2017,13 @@ public class DashboardServiceImpl implements DashboardService {
 			for(DashboardMetricsWidgets eachUpdateDashboardMetricsWidgets : dashboardMetricsWidgets) {
 				eachUpdateDashboardMetricsWidgets.setCreatedTimestamp(getCurrentTime());
 				eachUpdateDashboardMetricsWidgets.setLastModifiedTimestamp(getCurrentTime());
+				if((eachUpdateDashboardMetricsWidgets.getDepartment().toLowerCase()).equals("all")) {
+					eachUpdateDashboardMetricsWidgets.setDepartment("All");
+				}
+				else {
+					String departmentId = categoryRepo.fetchDepartmentId(eachUpdateDashboardMetricsWidgets.getDepartment());
+					eachUpdateDashboardMetricsWidgets.setDepartment(departmentId);
+				}
 				DashboardMetricsWidgets updateDashboardMetricsWidgetsData = dashboardMetricsWidgetsRepo.save(eachUpdateDashboardMetricsWidgets);
 				
 				eachUpdateDashboardMetricsWidgets.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(eachUpdateDashboardMetricsWidgets.getCreatedTimestamp(), timezone));
@@ -2068,7 +2093,13 @@ public class DashboardServiceImpl implements DashboardService {
 					newDashboardMetricWidget.setWidgetType(eachDashboardMetricsWidgets.getWidgetType());
 					newDashboardMetricWidget.setName(eachDashboardMetricsWidgets.getName());
 					newDashboardMetricWidget.setLastModifiedTimestamp(getCurrentTime());
-					newDashboardMetricWidget.setDepartment(eachDashboardMetricsWidgets.getDepartment());
+					if((eachDashboardMetricsWidgets.getDepartment().toLowerCase()).equals("all")) {
+						newDashboardMetricWidget.setDepartment("All");
+					}
+					else {
+						String departmentId = categoryRepo.fetchDepartmentId(eachDashboardMetricsWidgets.getDepartment());
+						newDashboardMetricWidget.setDepartment(departmentId);
+					}
 					dashboardMetricsWidgetsRepo.save(newDashboardMetricWidget);
 					
 					newDashboardMetricWidget.setCreatedTimestamp(TimezoneConverter.getLocalDateTime(newDashboardMetricWidget.getCreatedTimestamp(), timezone));
@@ -2088,13 +2119,15 @@ public class DashboardServiceImpl implements DashboardService {
 						eachDashboardData.put("widget_type",eachDashboardMetricsWidgets.getWidgetType());
 						
 						String widgetDepartment = null;
-						if(eachDashboardMetricsWidgets.getDepartment() == null) {
+						if(eachDashboardMetricsWidgets.getDepartment() == null || eachDashboardMetricsWidgets.getDepartment().toLowerCase().equals("all")) {
 							eachDashboardData.put("department","All");
 							widgetDepartment = "All";
 						}
 						else {
-							eachDashboardData.put("department",eachDashboardMetricsWidgets.getDepartment());
-							widgetDepartment = eachDashboardMetricsWidgets.getDepartment();
+							Long departmentId = Long.parseLong(eachDashboardMetricsWidgets.getDepartment());
+							String departmentName = categoryRepo.fetchDepartmentName(departmentId);
+							eachDashboardData.put("department",departmentName);
+							widgetDepartment = departmentName;
 						}
 					    
 						List<Map<String, Object>> botStatusCounts = null;
@@ -2103,8 +2136,9 @@ public class DashboardServiceImpl implements DashboardService {
 							botStatusCounts = bpmnProcessInfoRepo.fetchStatusAndCountBots(listOfDepartmentIds);
 						}
 						else {
-							String departmentName = eachDashboardMetricsWidgets.getDepartment();
-					    	List<Long> listOfDepartmentIds = categoryRepo.fetchDepartmentIdByName(departmentName);
+							String departmentId = eachDashboardMetricsWidgets.getDepartment();
+					    	List<Long> listOfDepartmentIds = new ArrayList<>();
+					    	listOfDepartmentIds.add(Long.parseLong(departmentId));
 					    	botStatusCounts = bpmnProcessInfoRepo.fetchStatusAndCountBots(listOfDepartmentIds);
 						}	
 						ArrayList<String> labels = new ArrayList<>();
@@ -2175,13 +2209,15 @@ public class DashboardServiceImpl implements DashboardService {
 						eachDashboardData.put("widget_type",eachDashboardMetricsWidgets.getWidgetType());
 						
 						String widgetDepartment = null;
-						if(eachDashboardMetricsWidgets.getDepartment() == null) {
+						if(eachDashboardMetricsWidgets.getDepartment() == null || eachDashboardMetricsWidgets.getDepartment().toLowerCase().equals("all")) {
 							eachDashboardData.put("department","All");
 							widgetDepartment = "All";
 						}
 						else {
-							eachDashboardData.put("department",eachDashboardMetricsWidgets.getDepartment());
-							widgetDepartment = eachDashboardMetricsWidgets.getDepartment();
+							Long departmentId = Long.parseLong(eachDashboardMetricsWidgets.getDepartment());
+							String departmentName = categoryRepo.fetchDepartmentName(departmentId);
+							eachDashboardData.put("department",departmentName);
+							widgetDepartment = departmentName;
 						}
 						
 						List<Object> logsList = null;
@@ -2195,8 +2231,9 @@ public class DashboardServiceImpl implements DashboardService {
 							logsList = q.getResultList();
 						}
 						else {
-							String departmentName = eachDashboardMetricsWidgets.getDepartment();
-					    	List<Long> listOfDepartmentIds = categoryRepo.fetchDepartmentIdByName(departmentName);
+							String departmentId = eachDashboardMetricsWidgets.getDepartment();
+					    	List<Long> listOfDepartmentIds = new ArrayList<>();
+					    	listOfDepartmentIds.add(Long.parseLong(departmentId));
 					    	String tenantId = Utils.getTenantId();
 							String query = "SELECT bot_id, DATE_PART('minute', end_timestamp - start_timestamp)*60+ DATE_PART('second', end_timestamp - start_timestamp) as timeDuration FROM rpa_logs_level_1 WHERE bot_id IN (SELECT bot_id FROM public.rpa_meta_bot_master WHERE bot_delete_status=false and department IN(?1) and tenant_id ='"
 									+ tenantId + "')";
