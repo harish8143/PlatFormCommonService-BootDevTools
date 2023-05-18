@@ -1343,7 +1343,8 @@ public class ProjectServiceImpl implements ProjectService {
 		config.setIdleTimeout(6000);
 		config.setMaxLifetime(60000);
 		config.setMinimumIdle(0);
-		config.setMaximumPoolSize(5);
+		config.setMaximumPoolSize(1);
+		config.setConnectionTimeout(30000);
 		HikariDataSource dataSource = new HikariDataSource(config);
 		Connection con = dataSource.getConnection();
 		return con;
@@ -1410,7 +1411,8 @@ public class ProjectServiceImpl implements ProjectService {
 		ds.setIdleTimeout(6000);
 		ds.setMaxLifetime(60000);
 		ds.setMinimumIdle(0);
-		ds.setMaximumPoolSize(5);
+		ds.setMaximumPoolSize(1);
+		ds.setConnectionTimeout(30000);
 		return ds;
 	}
 }

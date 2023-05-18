@@ -802,7 +802,8 @@ public class ProgramServiceImpl implements ProgramService{
 		ds.setIdleTimeout(6000);
 		ds.setMaxLifetime(60000);
 		ds.setMinimumIdle(0);
-		ds.setMaximumPoolSize(5);
+		ds.setMaximumPoolSize(1);
+		ds.setConnectionTimeout(30000);
 		return ds;
 	}
 	

@@ -436,7 +436,8 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 					dbConfig.setIdleTimeout(6000);
 					dbConfig.setMaxLifetime(60000);
 					dbConfig.setMinimumIdle(0);
-					dbConfig.setMaximumPoolSize(5);
+					dbConfig.setMaximumPoolSize(1);
+					dbConfig.setConnectionTimeout(30000);
 					HikariDataSource ds1 = new HikariDataSource(dbConfig);
 					HikariDataSource ds = getDatasoureConfig(tenantstring);
 					try (Connection conn = ds1.getConnection()) {

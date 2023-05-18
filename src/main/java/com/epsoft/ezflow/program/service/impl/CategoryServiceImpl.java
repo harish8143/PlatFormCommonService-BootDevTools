@@ -400,14 +400,12 @@ public class CategoryServiceImpl implements CategoryService {
 		String url = "jdbc:postgresql://" + environment + "/" + envdb + "?currentSchema=public"+"&ApplicationName=PCS";
 		ds.setJdbcUrl(url);
 		ds.setIdleTimeout(6000);
-        ds.setMaxLifetime(60000);
-        ds.setMinimumIdle(0);
-        ds.setMaximumPoolSize(5);
 		ds.setDriverClassName("org.postgresql.Driver");
 		ds.setIdleTimeout(6000);
 		ds.setMaxLifetime(60000);
 		ds.setMinimumIdle(0);
-		ds.setMaximumPoolSize(5);
+		ds.setMaximumPoolSize(1);
+		ds.setConnectionTimeout(30000);
 		return ds;
 	}
 }
