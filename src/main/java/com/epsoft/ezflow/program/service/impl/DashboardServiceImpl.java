@@ -1330,10 +1330,10 @@ public class DashboardServiceImpl implements DashboardService {
 			        department.put("name", "department");
 			        department.put("fieldType", "dropdown");	
 			        List<String> departmentList = new ArrayList<>();
+			        departmentList.add("All");
 			        for(String eachDepartment:listOfdepatmentNames) {
 			        	departmentList.add(eachDepartment);
 			        }  
-			        departmentList.add("All");
 			        department.put("types", departmentList);
 			        department.put("label", "Department");
 
@@ -1473,10 +1473,10 @@ public class DashboardServiceImpl implements DashboardService {
 			        department.put("name", "department");
 			        department.put("fieldType", "dropdown");
 			        List<String> departmentList = new ArrayList<>();
+			        departmentList.add("All");
 			        for(String eachDepartment:listOfdepatmentNames) {
 			        	departmentList.add(eachDepartment);
 			        }  
-			        departmentList.add("All");
 			        department.put("types", departmentList);
 			        department.put("label", "Department");
 
@@ -1774,10 +1774,10 @@ public class DashboardServiceImpl implements DashboardService {
 		        department.put("name", "department");
 		        department.put("fieldType", "dropdown");
 		        List<String> departmentList = new ArrayList<>();
+		        departmentList.add("All");
 		        for(String eachDepartment:listOfdepatmentNames) {
 		        	departmentList.add(eachDepartment);
 		        }  
-		        departmentList.add("All");
 		        department.put("types", departmentList);
 		        department.put("label", "Department");
 
@@ -1924,10 +1924,10 @@ public class DashboardServiceImpl implements DashboardService {
 		        department.put("name", "department");
 		        department.put("fieldType", "dropdown");
 		        List<String> departmentList = new ArrayList<>();
+		        departmentList.add("All");
 		        for(String eachDepartment:listOfdepatmentNames) {
 		        	departmentList.add(eachDepartment);
 		        }  
-		        departmentList.add("All");
 		        department.put("types", departmentList);
 		        department.put("label", "Department");
 
@@ -2151,7 +2151,7 @@ public class DashboardServiceImpl implements DashboardService {
 							widgetDepartment = "All";
 						}
 						else {
-							Long departmentId = Long.parseLong(eachDashboardMetricsWidgets.getDepartment());
+							Long departmentId = Long.parseLong(newDashboardMetricWidget.getDepartment());
 							String departmentName = categoryRepo.fetchDepartmentName(departmentId);
 							eachDashboardData.put("department",departmentName);
 							widgetDepartment = departmentName;
@@ -2163,7 +2163,7 @@ public class DashboardServiceImpl implements DashboardService {
 							botStatusCounts = bpmnProcessInfoRepo.fetchStatusAndCountBots(listOfDepartmentIds);
 						}
 						else {
-							String departmentId = eachDashboardMetricsWidgets.getDepartment();
+							String departmentId = newDashboardMetricWidget.getDepartment();
 					    	List<Long> listOfDepartmentIds = new ArrayList<>();
 					    	listOfDepartmentIds.add(Long.parseLong(departmentId));
 					    	botStatusCounts = bpmnProcessInfoRepo.fetchStatusAndCountBots(listOfDepartmentIds);
@@ -2219,10 +2219,10 @@ public class DashboardServiceImpl implements DashboardService {
 				        department.put("name", "department");
 				        department.put("fieldType", "dropdown");
 				        List<String> departmentList = new ArrayList<>();
+				        departmentList.add("All");
 				        for(String eachDepartment:listOfdepatmentNames) {
 				        	departmentList.add(eachDepartment);
 				        }  
-				        departmentList.add("All");
 				        department.put("types", departmentList);
 				        department.put("label", "Department");
 
@@ -2248,7 +2248,7 @@ public class DashboardServiceImpl implements DashboardService {
 							widgetDepartment = "All";
 						}
 						else {
-							Long departmentId = Long.parseLong(eachDashboardMetricsWidgets.getDepartment());
+							Long departmentId = Long.parseLong(newDashboardMetricWidget.getDepartment());
 							String departmentName = categoryRepo.fetchDepartmentName(departmentId);
 							eachDashboardData.put("department",departmentName);
 							widgetDepartment = departmentName;
@@ -2265,7 +2265,7 @@ public class DashboardServiceImpl implements DashboardService {
 							logsList = q.getResultList();
 						}
 						else {
-							String departmentId = eachDashboardMetricsWidgets.getDepartment();
+							String departmentId = newDashboardMetricWidget.getDepartment();
 					    	List<Long> listOfDepartmentIds = new ArrayList<>();
 					    	listOfDepartmentIds.add(Long.parseLong(departmentId));
 					    	String tenantId = Utils.getTenantId();
@@ -2368,10 +2368,10 @@ public class DashboardServiceImpl implements DashboardService {
 				        department.put("name", "department");
 				        department.put("fieldType", "dropdown");
 				        List<String> departmentList = new ArrayList<>();
+				        departmentList.add("All");
 				        for(String eachDepartment:listOfdepatmentNames) {
 				        	departmentList.add(eachDepartment);
 				        }  
-				        departmentList.add("All");
 				        department.put("types", departmentList);
 				        department.put("label", "Department");
 

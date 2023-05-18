@@ -64,4 +64,7 @@ public interface BpmnProcessInfoRepo extends JpaRepository<BpmnProcessInfo, Long
 	@Query(value = "select bpmn_process_name FROM bpmn_process_info where id =?1", nativeQuery = true)
 	public String getProcessNameById(long processId);
 
+	@Query(value = "select version FROM bpmn_process_info where id =?1", nativeQuery = true)
+	public Integer getVersionById(long processId);
+
 	}
