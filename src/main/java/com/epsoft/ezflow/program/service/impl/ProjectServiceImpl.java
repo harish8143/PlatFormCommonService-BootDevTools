@@ -551,7 +551,9 @@ public class ProjectServiceImpl implements ProjectService {
 				}
 				long processId = Long.parseLong(x.getProcess());
 				String processName = bpmnProcessInfoRepo.getProcessNameById(processId);
-				x.setProcessName(processName);
+				Integer version = bpmnProcessInfoRepo.getVersionById(processId);
+				String processNameWithVersion = processName+" (V1."+version+")";
+				x.setProcessName(processNameWithVersion);
 				
 				x.setResource(null);
 				x.setResources(null);
@@ -621,7 +623,9 @@ public class ProjectServiceImpl implements ProjectService {
 				}
 				long processId = Long.parseLong(x.getProcess());
 				String processName = bpmnProcessInfoRepo.getProcessNameById(processId);
-				x.setProcessName(processName);
+				Integer version = bpmnProcessInfoRepo.getVersionById(processId);
+				String processNameWithVersion = processName+" (V1."+version+")";
+				x.setProcessName(processNameWithVersion);
 
 				if (x.getProgram() != null)
 					x.setType("Project");
@@ -681,7 +685,9 @@ public class ProjectServiceImpl implements ProjectService {
 				}
 				long processId = Long.parseLong(x.getProcess());
 				String processName = bpmnProcessInfoRepo.getProcessNameById(processId);
-				x.setProcessName(processName);
+				Integer version = bpmnProcessInfoRepo.getVersionById(processId);
+				String processNameWithVersion = processName+" (V1."+version+")";
+				x.setProcessName(processNameWithVersion);
 
 				if (x.getProgram() != null)
 					x.setType("Project");
@@ -741,7 +747,9 @@ public class ProjectServiceImpl implements ProjectService {
 				}
 				long processId = Long.parseLong(x.getProcess());
 				String processName = bpmnProcessInfoRepo.getProcessNameById(processId);
-				x.setProcessName(processName);
+				Integer version = bpmnProcessInfoRepo.getVersionById(processId);
+				String processNameWithVersion = processName+" (V1."+version+")";
+				x.setProcessName(processNameWithVersion);
 
 				x.setResource(null);
 				x.setResources(null);
