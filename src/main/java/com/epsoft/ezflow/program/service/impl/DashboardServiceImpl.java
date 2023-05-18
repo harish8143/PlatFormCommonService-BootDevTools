@@ -1298,6 +1298,13 @@ public class DashboardServiceImpl implements DashboardService {
 				    	labels.add(botStatus);
 				    	data.add(botCount);    	
 					}
+					boolean allZeros = data.stream().allMatch(BigInteger.ZERO::equals);
+					if(allZeros) {
+						eachWidgetData.put(Constants.MESSAGE, Constants.DASHBOARD_DATA_NOT_FOUND);
+					}
+					else {
+						eachWidgetData.put(Constants.MESSAGE, Constants.DASHBOARD_DATA_FOUND);
+					}
 					sampleData.put("labels", labels);
 					dataset.put("data", data);
 					datasets.add(dataset);
@@ -1434,6 +1441,12 @@ public class DashboardServiceImpl implements DashboardService {
 						double value = (double) ((JSONObject) resultList.get(i)).get("average");	
 						labels.add((String) ((JSONObject) resultList.get(i)).get("botName"));
 						data.add((double) ((JSONObject) resultList.get(i)).get("average"));
+					}
+					if(data.isEmpty()) {
+						eachWidgetData.put(Constants.MESSAGE, Constants.DASHBOARD_DATA_NOT_FOUND);
+					}
+					else {
+						eachWidgetData.put(Constants.MESSAGE, Constants.DASHBOARD_DATA_FOUND);
 					}
 					sampleData.put("labels", labels);
 					dataset.put("data", data);
@@ -1719,6 +1732,13 @@ public class DashboardServiceImpl implements DashboardService {
 			    	labels.add(botStatus);
 			    	data.add(botCount);    	
 				}
+				boolean allZeros = data.stream().allMatch(BigInteger.ZERO::equals);
+				if(allZeros) {
+					eachWidgetData.put(Constants.MESSAGE, Constants.DASHBOARD_DATA_NOT_FOUND);
+				}
+				else {
+					eachWidgetData.put(Constants.MESSAGE, Constants.DASHBOARD_DATA_FOUND);
+				}
 				sampleData.put("labels", labels);
 				dataset.put("data", data);
 				datasets.add(dataset);
@@ -1863,6 +1883,12 @@ public class DashboardServiceImpl implements DashboardService {
 					double value = (double) ((JSONObject) resultList.get(i)).get("average");	
 					labels.add((String) ((JSONObject) resultList.get(i)).get("botName"));
 					data.add((double) ((JSONObject) resultList.get(i)).get("average"));
+				}	
+				if(data.isEmpty()) {
+					eachWidgetData.put(Constants.MESSAGE, Constants.DASHBOARD_DATA_NOT_FOUND);
+				}
+				else {
+					eachWidgetData.put(Constants.MESSAGE, Constants.DASHBOARD_DATA_FOUND);
 				}
 				sampleData.put("labels", labels);
 				dataset.put("data", data);
@@ -2152,6 +2178,13 @@ public class DashboardServiceImpl implements DashboardService {
 					    	labels.add(botStatus);
 					    	data.add(botCount);    	
 						}
+						boolean allZeros = data.stream().allMatch(BigInteger.ZERO::equals);
+						if(allZeros) {
+							eachDashboardData.put(Constants.MESSAGE, Constants.DASHBOARD_DATA_NOT_FOUND);
+						}
+						else {
+							eachDashboardData.put(Constants.MESSAGE, Constants.DASHBOARD_DATA_FOUND);
+						}
 						sampleData.put("labels", labels);
 						dataset.put("data", data);
 						datasets.add(dataset);
@@ -2295,6 +2328,12 @@ public class DashboardServiceImpl implements DashboardService {
 							double value = (double) ((JSONObject) resultList.get(i)).get("average");	
 							labels.add((String) ((JSONObject) resultList.get(i)).get("botName"));
 							data.add((double) ((JSONObject) resultList.get(i)).get("average"));
+						}
+						if(data.isEmpty()) {
+							eachDashboardData.put(Constants.MESSAGE, Constants.DASHBOARD_DATA_NOT_FOUND);
+						}
+						else {
+							eachDashboardData.put(Constants.MESSAGE, Constants.DASHBOARD_DATA_FOUND);
 						}
 						sampleData.put("labels", labels);
 						dataset.put("data", data);

@@ -33,4 +33,6 @@ public class Constants {
    public static final String DELETED_FOLDERS_FILES = "File or folder deleted successfully";
    public static final String DOCUMENTS_RECENT_ACTIVITIES_MESSAGE = "Deleted the Folder or File";
    public static final String PROJECT_DOCUMENTS_MASTER_PRIMARY_KEY = "id";
+   public static final String DASHBOARD_DATA_FOUND = "Dashboard Data Fetched Successfully";
+   public static final String DASHBOARD_DATA_NOT_FOUND = "No Data Found For This Department";
 }
