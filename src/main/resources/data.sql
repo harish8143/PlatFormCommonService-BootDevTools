@@ -2149,6 +2149,7 @@ CREATE TABLE IF NOT EXISTS ##SCHEMA_NAME##.dashboard_metrics_widgets
     created_timestamp timestamp without time zone,
     last_modified_timestamp timestamp without time zone,
     name character varying COLLATE pg_catalog."default",
+    department character varying COLLATE pg_catalog."default",
     CONSTRAINT dashboard_metrics_widgets_pkey PRIMARY KEY (id)
 )
 WITH (

@@ -1686,6 +1686,7 @@ public class DashboardServiceImpl implements DashboardService {
 				metricsValueList.add(map);
 			}
 		}
+        metricsValueList.sort(Comparator.comparingLong(metric -> (long) ((Map<String, Object>) metric).get("id")));
 		response.put("metrics", metricsValueList);
 		
 		for(DashboardMetricsWidgets eachwidget:listOfWidgets) {	
@@ -2016,6 +2017,7 @@ public class DashboardServiceImpl implements DashboardService {
 //			}
 
 		}
+		widgetsValueList.sort(Comparator.comparingLong(widget -> (long) ((Map<String, Object>) widget).get("id")));
 		response.put("widgets", widgetsValueList);
 		return response;
 
