@@ -55,4 +55,5 @@ public interface DocumentsService {
 	
 	public ResponseEntity<Object> getDocumentLinkById(long id) throws RepositoryException, IOException, URISyntaxException;
 	
+	public ResponseEntity<Map<String, Object>> deleteUploadedFoldersAndFiles(List<Map<String, Object>> foldersAndFilesPayload) throws RepositoryException;	
 }

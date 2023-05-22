@@ -61,7 +61,7 @@ public class TicketServiceImpl implements TicketService
 		
 		Map<String, Object> response = new HashMap<>();
 		HikariConfig dbConfig = new HikariConfig();
-		String jdbcurl = "jdbc:postgresql://" + databaseenvironment + "/" + envdb + "?currentSchema=public";
+		String jdbcurl = "jdbc:postgresql://" + databaseenvironment + "/" + envdb + "?currentSchema=public&ApplicationName=PCS";
 		dbConfig.setJdbcUrl(jdbcurl);
 		dbConfig.setUsername("postgres");
 		dbConfig.setPassword("Litchi2005");
@@ -108,14 +108,15 @@ public class TicketServiceImpl implements TicketService
 	public String createTicketComment(String ticketCommentData) {
 				
 		HikariConfig dbConfig = new HikariConfig();
-		String jdbcurl = "jdbc:postgresql://" + databaseenvironment + "/" + envdb + "?currentSchema=public";
+		String jdbcurl = "jdbc:postgresql://" + databaseenvironment + "/" + envdb + "?currentSchema=public&ApplicationName=PCS";
 		dbConfig.setJdbcUrl(jdbcurl);
 		dbConfig.setUsername("postgres");
 		dbConfig.setPassword("Litchi2005");
 		dbConfig.setMinimumIdle(0);
-		dbConfig.setMaximumPoolSize(2);
 		dbConfig.setIdleTimeout(10000);
 		dbConfig.setMaxLifetime(1000);
+		dbConfig.setMaximumPoolSize(1);
+		dbConfig.setConnectionTimeout(30000);
 		dbConfig.setDriverClassName("org.postgresql.Driver");
 		if (ds1 == null) {
 			ds1 = new HikariDataSource(dbConfig);
@@ -182,14 +183,15 @@ public class TicketServiceImpl implements TicketService
 	
 	public String GetJSONDataFromDB(String sql) {
 		HikariConfig dbConfig = new HikariConfig();
-		String jdbcurl = "jdbc:postgresql://" + databaseenvironment + "/" + envdb + "?currentSchema=public";
+		String jdbcurl = "jdbc:postgresql://" + databaseenvironment + "/" + envdb + "?currentSchema=public&ApplicationName=PCS";
 		dbConfig.setJdbcUrl(jdbcurl);
 		dbConfig.setUsername("postgres");
 		dbConfig.setPassword("Litchi2005");
 		dbConfig.setMinimumIdle(0);
-		dbConfig.setMaximumPoolSize(2);
 		dbConfig.setIdleTimeout(10000);
 		dbConfig.setMaxLifetime(1000);
+		dbConfig.setMaximumPoolSize(1);
+		dbConfig.setConnectionTimeout(30000);
 		dbConfig.setDriverClassName("org.postgresql.Driver");
 		if (ds1 == null) {
 			ds1 = new HikariDataSource(dbConfig);

@@ -498,7 +498,8 @@ public class ProjectServiceImpl implements ProjectService {
 
 		List<String> catgoryList = categoryRepo.getCategoryNameById(Utils.getDepartments());
 
-		List<String> processNames = bpmnProcessInfoRepo.getProcessNameByCategory(catgoryList);
+		//List<String> processNames = bpmnProcessInfoRepo.getProcessNameByCategory(catgoryList);
+		List<String> processNames = bpmnProcessInfoRepo.getProcessNames();
 
 		if (roles != null && roles.contains("Process Owner")) {
 			// List<Object> project = new ArrayList();
@@ -530,7 +531,13 @@ public class ProjectServiceImpl implements ProjectService {
 			projects = projectsRepository.findByNameAndResourceAndCategoryAndOwner(name, email, processNames);
 			// Sort projects list by id in descending order
 			Collections.sort(projects, Comparator.comparingLong(Projects::getId).reversed());
-			projects.forEach(x -> {
+			projects.forEach(x -> {	
+				long processId = Long.parseLong(x.getProcess());
+				String processName = bpmnProcessInfoRepo.getProcessNameById(processId);
+				Integer version = bpmnProcessInfoRepo.getVersionById(processId);
+				String processNameWithVersion = processName+" (V1."+version+")";
+				x.setProcessName(processNameWithVersion);
+				
 				x.setResource(null);
 				x.setResources(null);
 				x.setTasks(null);
@@ -580,6 +587,12 @@ public class ProjectServiceImpl implements ProjectService {
 			// Sort projects list by id in descending order
 			Collections.sort(projects, Comparator.comparingLong(Projects::getId).reversed());
 			projects.forEach(x -> {
+				long processId = Long.parseLong(x.getProcess());
+				String processName = bpmnProcessInfoRepo.getProcessNameById(processId);
+				Integer version = bpmnProcessInfoRepo.getVersionById(processId);
+				String processNameWithVersion = processName+" (V1."+version+")";
+				x.setProcessName(processNameWithVersion);
+
 				if (x.getProgram() != null)
 					x.setType("Project");
 				
@@ -619,6 +632,12 @@ public class ProjectServiceImpl implements ProjectService {
 			// Sort projects list by id in descending order
 			Collections.sort(projects, Comparator.comparingLong(Projects::getId).reversed());
 			projects.forEach(x -> {
+				long processId = Long.parseLong(x.getProcess());
+				String processName = bpmnProcessInfoRepo.getProcessNameById(processId);
+				Integer version = bpmnProcessInfoRepo.getVersionById(processId);
+				String processNameWithVersion = processName+" (V1."+version+")";
+				x.setProcessName(processNameWithVersion);
+
 				if (x.getProgram() != null)
 					x.setType("Project");
 				
@@ -658,6 +677,12 @@ public class ProjectServiceImpl implements ProjectService {
 			// Sort projects list by id in descending order
 			Collections.sort(projects, Comparator.comparingLong(Projects::getId).reversed());
 			projects.forEach(x -> {
+				long processId = Long.parseLong(x.getProcess());
+				String processName = bpmnProcessInfoRepo.getProcessNameById(processId);
+				Integer version = bpmnProcessInfoRepo.getVersionById(processId);
+				String processNameWithVersion = processName+" (V1."+version+")";
+				x.setProcessName(processNameWithVersion);
+
 				x.setResource(null);
 				x.setResources(null);
 				x.setTasks(null);
@@ -1250,7 +1275,7 @@ public class ProjectServiceImpl implements ProjectService {
 
 	private Connection getJdbcTemplateConn() throws SQLException {
 		HikariConfig config = new HikariConfig();
-		String url = "jdbc:postgresql://" + environment + "/" + envdb + "?currentSchema=public";
+		String url = "jdbc:postgresql://" + environment + "/" + envdb + "?currentSchema=public&ApplicationName=PCS";
 		config.setJdbcUrl(url);
 		config.setUsername(envusername);
 		config.setPassword(envpassword);
@@ -1258,7 +1283,8 @@ public class ProjectServiceImpl implements ProjectService {
 		config.setIdleTimeout(6000);
 		config.setMaxLifetime(60000);
 		config.setMinimumIdle(0);
-		config.setMaximumPoolSize(5);
+		config.setMaximumPoolSize(1);
+		config.setConnectionTimeout(30000);
 		HikariDataSource dataSource = new HikariDataSource(config);
 		Connection con = dataSource.getConnection();
 		return con;
@@ -1302,5 +1328,31 @@ public class ProjectServiceImpl implements ProjectService {
 
 			return recentActivities;
 		}
-
+	
+	/**
+	Returns a HikariDataSource configured with the environment username, password, and database name.
+	The database URL is constructed using the environment and the current tenant ID.
+	The schema is set to "public".
+	The driver class name is set to "org.postgresql.Driver".
+	The idle timeout is set to 6000ms.
+	The maximum lifetime is set to 60000ms.
+	The minimum idle connections is set to 0.
+	The maximum pool size is set to 5.
+	@return a configured HikariDataSource object.
+	*/
+	private HikariDataSource getDatasoureConfig() {
+		HikariDataSource ds = new HikariDataSource();
+		ds.setUsername(envusername);
+		ds.setPassword(envpassword);
+		String url = "jdbc:postgresql://" + environment + "/" + envdb + "?currentSchema=" + Utils.getTenantId()+"&ApplicationName=PCS";
+		ds.setJdbcUrl(url);
+		ds.setSchema("public");
+		ds.setDriverClassName("org.postgresql.Driver");
+		ds.setIdleTimeout(6000);
+		ds.setMaxLifetime(60000);
+		ds.setMinimumIdle(0);
+		ds.setMaximumPoolSize(1);
+		ds.setConnectionTimeout(30000);
+		return ds;
+	}
 }

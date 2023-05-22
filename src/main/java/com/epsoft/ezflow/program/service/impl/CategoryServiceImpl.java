@@ -65,6 +65,9 @@ public class CategoryServiceImpl implements CategoryService {
 		List<Category> categories = categoryRepo.findAllByActive("true");
 		categories.forEach(category -> {
 			try {
+			    if(category.getOwner()== null) {
+				category.setOwner(Utils.getUserName());
+				}
 				category.setCreatedAt(TimezoneConverter.getLocalDateTime(category.getCreatedAt(), timezone));
 				category.setModifiedAt(TimezoneConverter.getLocalDateTime(category.getModifiedAt(), timezone));
 			} catch (Exception e) {
@@ -89,6 +92,7 @@ public class CategoryServiceImpl implements CategoryService {
 		category.setCreatedAt(LocalDateTime.now(ZoneId.of("UTC")));
 		category.setActive("true");
 		category.setCreatedBy(Utils.getUserName());
+		category.setOwner(Utils.getUserName());
 		category.setModifiedBy(Utils.getUserName());
 		category.setModifiedAt(LocalDateTime.now(ZoneId.of("UTC")));
 		Category savedCategory = categoryRepo.save(category);
@@ -393,17 +397,15 @@ public class CategoryServiceImpl implements CategoryService {
 		HikariDataSource ds = new HikariDataSource();
 		ds.setUsername(envusername);
 		ds.setPassword(envpassword);
-		String url = "jdbc:postgresql://" + environment + "/" + envdb + "?currentSchema=public";
+		String url = "jdbc:postgresql://" + environment + "/" + envdb + "?currentSchema=public"+"&ApplicationName=PCS";
 		ds.setJdbcUrl(url);
 		ds.setIdleTimeout(6000);
-        ds.setMaxLifetime(60000);
-        ds.setMinimumIdle(0);
-        ds.setMaximumPoolSize(5);
 		ds.setDriverClassName("org.postgresql.Driver");
 		ds.setIdleTimeout(6000);
 		ds.setMaxLifetime(60000);
 		ds.setMinimumIdle(0);
-		ds.setMaximumPoolSize(5);
+		ds.setMaximumPoolSize(1);
+		ds.setConnectionTimeout(30000);
 		return ds;
 	}
 }

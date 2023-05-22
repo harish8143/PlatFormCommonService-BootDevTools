@@ -89,7 +89,7 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 	public Connection getConnection() throws ClassNotFoundException, SQLException {
 		 Class.forName("org.postgresql.Driver");
 		 System.out.println(environment+""+envusername+""+envpassword+""+asimovDB);
-		 Connection connection = DriverManager.getConnection("jdbc:postgresql://"+environment+"/"+asimovDB, envusername,envpassword);
+		 Connection connection = DriverManager.getConnection("jdbc:postgresql://"+environment+"/"+asimovDB+"?ApplicationName=PCS", envusername,envpassword);
 		 log.info("Connection Established successfully");
 		 return connection;
 		}
@@ -106,7 +106,7 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 		 ds.setPassword(envpassword);
 //		 String environment="pgpooldev:5430";
 //		 String envdb="eiap_dev";
-		 String url = "jdbc:postgresql://" + environment + "/" + asimovDB + "?currentSchema=" + tenantID;
+		 String url = "jdbc:postgresql://" + environment + "/" + asimovDB + "?currentSchema=" + tenantID+"&ApplicationName=PCS";
 		 ds.setJdbcUrl(url);
 		 ds.setSchema(tenantID);
 		 ds.setDriverClassName("org.postgresql.Driver");
@@ -428,7 +428,7 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 					String envpassword1 = envpassword;
 					String environment1 = environment;
 					String asimovDB1 = asimovDB;
-					String jdbcurl = "jdbc:postgresql://" + environment + "/" + asimovDB + "?currentSchema=public";
+					String jdbcurl = "jdbc:postgresql://" + environment + "/" + asimovDB + "?currentSchema=public&ApplicationName=PCS";
 					dbConfig.setJdbcUrl(jdbcurl);
 					dbConfig.setUsername(envusername);
 					dbConfig.setPassword(envpassword);
@@ -436,7 +436,8 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 					dbConfig.setIdleTimeout(6000);
 					dbConfig.setMaxLifetime(60000);
 					dbConfig.setMinimumIdle(0);
-					dbConfig.setMaximumPoolSize(5);
+					dbConfig.setMaximumPoolSize(1);
+					dbConfig.setConnectionTimeout(30000);
 					HikariDataSource ds1 = new HikariDataSource(dbConfig);
 					HikariDataSource ds = getDatasoureConfig(tenantstring);
 					try (Connection conn = ds1.getConnection()) {

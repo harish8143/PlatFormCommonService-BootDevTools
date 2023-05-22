@@ -184,5 +184,12 @@ public class DashboardController {
 		Map<String, Object> response = new HashMap<>();
 		response = dashboardService.updateEachDashboardMetricsOrWidgets(dashboardMetricsWidgets,timezone);
 		return new ResponseEntity<Map<String, Object>>(response, HttpStatus.OK);
-	} 
+	}
+	
+	@GetMapping(value = "/findDashboardProjectWidgetValue")
+	public ResponseEntity<Map<String, Object>> fetchDashboardProjectWidgetValue(@RequestParam("screenId") Long screenId) throws Exception {
+		Map<String, Object> response = new HashMap<>();
+		response = dashboardService.fetchDashboardProjectWidgetValue(screenId);
+		return new ResponseEntity<Map<String, Object>>(response, HttpStatus.OK);
+	}
 }
