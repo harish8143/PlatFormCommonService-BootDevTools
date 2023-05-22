@@ -316,6 +316,14 @@ CREATE TABLE ##SCHEMA_NAME##.rpa_logs_level_2
     CONSTRAINT rpa_logs_level_2_pkey PRIMARY KEY (log_id)
 );
 
+ALTER TABLE ##SCHEMA_NAME##.rpa_logs_level_2
+ADD COLUMN parent_log_id INTEGER REFERENCES ##SCHEMA_NAME##.rpa_logs_level_2(log_id);
+
+ALTER TABLE ##SCHEMA_NAME##.rpa_logs_level_2
+ADD COLUMN iteration_stack TEXT;
+
+
+
 CREATE TABLE ##SCHEMA_NAME##.rpa_outputbox
 (
     id bigserial NOT NULL ,
