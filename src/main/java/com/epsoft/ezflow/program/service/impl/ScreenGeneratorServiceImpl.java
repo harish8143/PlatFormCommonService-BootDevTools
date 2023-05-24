@@ -656,12 +656,14 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 			String DisplayName = "DisplayName";
 			String CreateDatetime = "CreateDatetime";
 			String UpdateDatetime = "UpdateDatetime";
+			String Placeholder = "Enter PlaceHolder";
+			String placeholder = "placeholder";
 			String Querry = ("INSERT INTO  \"" + tenantId + "\".\"ElementTable\"  (" + "\"" + ScreenId + "\"" + ","
 					+ "\"" + ColumnName + "\"" + "," + "\"" + data_type + "\"" + " , " + "\"" + DisplayName + "\""
-					+ " , " + "\"" + CreateDatetime + "\"" + " , " + "\"" + UpdateDatetime + "\"" + ")" + "VALUES ("
+					+ " , " + "\"" + CreateDatetime + "\"" + " , " + "\"" + UpdateDatetime + "\"" + "," + "\"" + placeholder + "\"" + ")" + "VALUES ("
 					+ '\'' + Screen_ID + '\'' + " , " + '\'' + fieldName + '\'' + " , " + '\'' + dataType + '\'' + " , "
-					+ '\'' + Display_Name + '\'' + " ," + '\'' + formattedDate + '\'' + " ," + '\'' + formattedDate
-					+ '\'' + ")");
+					+ '\'' + Display_Name + '\'' + " ," + '\'' + formattedDate + '\'' + " ," + '\'' + formattedDate + '\'' + " , "
+					+ '\'' + Placeholder + '\'' + ")");
 			log.info(Querry);
 
 			int rs = st.executeUpdate(Querry);
