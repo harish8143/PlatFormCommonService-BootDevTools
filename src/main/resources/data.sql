@@ -2355,3 +2355,49 @@ INSERT INTO public.initiatives(
 INSERT INTO public.initiatives(
 	id, initiatives)
 	VALUES (2, 'Process Improvement');*/
+	
+	CREATE SEQUENCE ##SCHEMA_NAME##.rpa_inbox_id_seq
+    INCREMENT 1
+    START 1
+    MINVALUE 1
+    MAXVALUE 9223372036854775807
+    CACHE 1;
+
+ALTER SEQUENCE ##SCHEMA_NAME##.rpa_inbox_id_seq
+    OWNER TO postgres;
+
+GRANT SELECT, USAGE ON SEQUENCE ##SCHEMA_NAME##.rpa_inbox_id_seq TO dbaro;
+
+GRANT ALL ON SEQUENCE ##SCHEMA_NAME##.rpa_inbox_id_seq TO devrw;
+
+GRANT ALL ON SEQUENCE ##SCHEMA_NAME##.rpa_inbox_id_seq TO postgres;
+
+CREATE TABLE IF NOT EXISTS ##SCHEMA_NAME##.rpa_inbox
+(
+    id bigint NOT NULL DEFAULT nextval('##SCHEMA_NAME##.rpa_inbox_id_seq'::regclass),
+    bot_id integer,
+    run_id integer,
+    approver_name character varying(255) COLLATE pg_catalog."default",
+    status character varying(255) COLLATE pg_catalog."default",
+    comments character varying COLLATE pg_catalog."default",
+    created_at timestamp without time zone,
+    modified_at timestamp without time zone,
+    modified_by character varying(255) COLLATE pg_catalog."default",
+    created_by character varying(255) COLLATE pg_catalog."default",
+    approval_info character varying COLLATE pg_catalog."default",
+    unique_id character varying(255) COLLATE pg_catalog."default",
+    CONSTRAINT rpa_inbox_pkey PRIMARY KEY (id)
+)
+WITH (
+    OIDS = FALSE
+)
+TABLESPACE pg_default;
+
+ALTER TABLE ##SCHEMA_NAME##.rpa_inbox
+    OWNER to postgres;
+
+GRANT SELECT ON TABLE ##SCHEMA_NAME##.rpa_inbox TO dbaro;
+
+GRANT ALL ON TABLE ##SCHEMA_NAME##.rpa_inbox TO devrw;
+
+GRANT ALL ON TABLE ##SCHEMA_NAME##.rpa_inbox TO postgres;
