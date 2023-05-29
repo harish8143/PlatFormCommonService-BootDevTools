@@ -304,7 +304,7 @@ CREATE TABLE ##SCHEMA_NAME##.rpa_logs_level_2
     log_id bigserial NOT NULL ,
     bot_id integer,
     end_timestamp timestamp without time zone,
-    error_message character varying(255),
+    error_message text,
     error_timestamp timestamp without time zone,
     run_id integer,
     start_timestamp timestamp without time zone,
