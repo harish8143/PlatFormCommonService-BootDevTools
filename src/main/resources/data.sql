@@ -1631,7 +1631,8 @@ CREATE TABLE ##SCHEMA_NAME##.rpa_meta_task_master
     task_visibility boolean,
     task_category_id integer NOT NULL,
     action_uid character varying(255) COLLATE pg_catalog."default",
-    task_configuration character varying(25000) COLLATE pg_catalog."default"
+    task_configuration character varying(25000) COLLATE pg_catalog."default",
+    is_connectionManagerTask boolean
 );
 
 CREATE SEQUENCE ##SCHEMA_NAME##.rpa_config_bot_audit_logs_audit_logs_seq
