@@ -47,7 +47,7 @@ public class UserValidationInterceptor implements HandlerInterceptor {
 			  Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 			  if(null != authentication)
 				  userId = authentication.getName();
-			  if(userId.equalsIgnoreCase("anonymousUser")) {
+			  if(userId != null && userId.equalsIgnoreCase("anonymousUser")) {
 				  Object principal = SecurityContextHolder.getContext().getAuthentication()
 	                      .getPrincipal();
 				  if (principal instanceof UserDetails) {
@@ -83,7 +83,7 @@ public class UserValidationInterceptor implements HandlerInterceptor {
 		}
 		
 		
-		if (userStatus.equals("ACTIVE")) { 
+		if (userStatus !=null && userStatus.equals("ACTIVE")) { 
 			return true;
 		} else if (userStatus.equals("UNKNOWN")) {
 			return false;
@@ -95,14 +95,15 @@ public class UserValidationInterceptor implements HandlerInterceptor {
 		HikariDataSource ds = new HikariDataSource();
 		ds.setUsername(envusername);
 		ds.setPassword(envpassword);
-		String url = "jdbc:postgresql://" + environment + "/" + envdb + "?currentSchema=public";
+		String url = "jdbc:postgresql://" + environment + "/" + envdb + "?currentSchema=public"+"&ApplicationName=PCS";
 		ds.setJdbcUrl(url);
 		ds.setSchema("public");
 		ds.setDriverClassName("org.postgresql.Driver");
 		ds.setIdleTimeout(6000);
 		ds.setMaxLifetime(60000);
 		ds.setMinimumIdle(0);
-		ds.setMaximumPoolSize(5);
+		ds.setMaximumPoolSize(1);
+		ds.setConnectionTimeout(30000);
 		return ds;
 	}
 

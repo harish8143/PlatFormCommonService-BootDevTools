@@ -29,6 +29,7 @@ import com.epsoft.ezflow.program.exception.ProgramErrorCodes;
 import com.epsoft.ezflow.program.model.Initiatives;
 import com.epsoft.ezflow.program.model.ProcessQuestionnaire;
 import com.epsoft.ezflow.program.model.ProcessUnderstanding;
+import com.epsoft.ezflow.program.model.ProjectRecentActivities;
 import com.epsoft.ezflow.program.model.Projects;
 import com.epsoft.ezflow.program.model.Resources;
 import com.epsoft.ezflow.program.model.RpaDesign;
@@ -78,7 +79,7 @@ public class ProjectController {
 	int freeTrialProjectLimit;
 
 	@PostMapping(value = "/create")
-	public ResponseEntity<Map<String, Object>> createProject(@RequestBody Projects project) {
+	public ResponseEntity<Map<String, Object>> createProject(@RequestBody Projects project,@RequestHeader("timezone") String timezone) {
 		Map<String, Object> response = new HashMap<>();
 		// Usage Limitation for User Role!!
 		int userProjectCount = projectService.verifyUserRoleToCreateNewProject();
@@ -88,7 +89,7 @@ public class ProjectController {
 			return new ResponseEntity<Map<String, Object>>(response, HttpStatus.OK);
 		}
 
-		response = projectService.saveProject(project);
+		response = projectService.saveProject(project,timezone);
 		return new ResponseEntity<Map<String, Object>>(response, HttpStatus.OK);
 
 	}
@@ -163,11 +164,11 @@ public class ProjectController {
 	}
 
 	@GetMapping(value = "/findProjectById")
-	public ResponseEntity<?> fetchProjectsByProjectId(Long projectId) {
+	public ResponseEntity<?> fetchProjectsByProjectId(Long projectId,@RequestHeader("timezone") String timezone) {
 		log.debug("START: fetchProjectsByProjectId() method");
 		Projects resources = null;
 		try {
-			resources = projectService.fetchResourcesByProjectId(projectId);
+			resources = projectService.fetchResourcesByProjectId(projectId,timezone);
 		} catch (Exception e) {
 			log.error("Error occured while fetching programs" + e.getMessage());
 			return new ResponseEntity<>(Constants.RECORD_NOT_FOUND, HttpStatus.OK);
@@ -253,6 +254,13 @@ public class ProjectController {
 		response = projectService.fetchAllStatus();
 		return new ResponseEntity<>(response, HttpStatus.OK);
 	}
+	
+	//Projects Status
+
+		@GetMapping(value = "/getQuickSnapshots")
+		public List<HashMap<String, Integer>> getQuickSnapshots(@RequestParam Long projectId) throws Exception {
+			return projectService.getQuickSnapshots(projectId);
+		}
 
 	@PostMapping(value = "/addNewStatus")
 	public ResponseEntity<?> saveStatus(@RequestBody Status status) {
@@ -271,22 +279,25 @@ public class ProjectController {
 
 	@PostMapping(value = "/deleteStatus")
 	public ResponseEntity<?> deleteStatus(@RequestParam("statusId") Long statusId) {
-
-		try {
-			Optional<Status> status = statusRepo.findById(statusId);
-			Boolean deleteStatus = status.get().getDeleteStatus();
-			if (deleteStatus)
-				statusRepo.deleteById(statusId);
-			else
-				return new ResponseEntity<>("Default Status cannot be deleted", HttpStatus.OK);
-		} catch (Exception e) {
-			log.error("Error occured while deleting Status" + e.getMessage());
-			return new ResponseEntity<>("Fail to delete status", HttpStatus.OK);
-
-		}
-		return new ResponseEntity<>("deleted", HttpStatus.OK);
-
+	    try {
+	        Optional<Status> status = statusRepo.findById(statusId);
+	        if (status.isPresent()) {
+	            Boolean deleteStatus = status.get().getDeleteStatus();
+	            if (deleteStatus) {
+	                statusRepo.deleteById(statusId);
+	                return new ResponseEntity<>("Status deleted", HttpStatus.OK);
+	            } else {
+	                return new ResponseEntity<>("Default Status cannot be deleted", HttpStatus.OK);
+	            }
+	        } else {
+	            return new ResponseEntity<>("Status not found", HttpStatus.NOT_FOUND);
+	        }
+	    } catch (Exception e) {
+	        log.error("Error occurred while deleting Status: " + e.getMessage());
+	        return new ResponseEntity<>("Fail to delete status", HttpStatus.INTERNAL_SERVER_ERROR);
+	    }
 	}
+
 
 	@PostMapping(value = "/addProjecttoexistingProgram/{programId}")
 	public ResponseEntity<Map<String, Object>> addProjectToexistingProgram(@PathVariable Long programId,
@@ -473,6 +484,18 @@ public class ProjectController {
 
 		}
 		return new ResponseEntity<>(json, HttpStatus.OK);
+	}
+	
+	@GetMapping(value = "/get-list-of-recentActivities")
+	public ResponseEntity<?> getListOfRecentActivities(@RequestParam Long projectId,@RequestHeader("timezone") String timezone) {
+		List<ProjectRecentActivities> recentActivities = new ArrayList<>();
+		try {
+			recentActivities = projectService.getRecentActivities(projectId, timezone);
+		} catch (Exception e) {
+			log.error("Error occured while fetching programs" + e.getMessage());
+			return new ResponseEntity<>(Constants.RECORD_NOT_FOUND, HttpStatus.OK);
+		}
+		return new ResponseEntity<>(recentActivities, HttpStatus.OK);
 	}
 	
 	

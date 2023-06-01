@@ -24,4 +24,7 @@ public interface UserCategoryRepo extends JpaRepository<UserCategory, Long>{
 
 	@Query(nativeQuery = true, value="SELECT count(*) FROM user_category where user_id = ?1")
 	int getUsercategoryCount(String user);
+
+	@Query(value="select count(*) from user_category where category_id = ?1", nativeQuery = true)
+	Integer findCountOfResourcesBasedOnDepart(Long categoryId);
 }

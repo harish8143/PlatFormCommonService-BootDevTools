@@ -1,8 +1,14 @@
 package com.epsoft.ezflow.program.service;
 
 import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 import org.springframework.http.ResponseEntity;
+
+import com.epsoft.ezflow.program.model.DashboardList;
+import com.epsoft.ezflow.program.model.DashboardMetrics;
+import com.epsoft.ezflow.program.model.DashboardMetricsWidgets;
 
 public interface DashboardService {
 		
@@ -30,6 +36,29 @@ public interface DashboardService {
 
 	ResponseEntity<?> gettopEffortsSpent(String roles, String name, String email);
 
+	Map<String, Object> createDashboard(DashboardList dashboardList,String timezone);
 	
+	Map<String, Object> updateDashboard(DashboardList dashboardList,String timezone) throws Exception;
+	
+	Map<String, Object> fetchDashboardListByUser(String timezone) throws Exception;
+	
+	Map<String, Object> deleteDashboardById(Long id);
+	
+	Map<String, Object> fetchDashboardMetricsList() throws Exception;
+	
+	Map<String, Object> fetchDashboardWidgetsList() throws Exception;
+	
+	Map<String, Object> saveDashboardMetricsWidgets(List<DashboardMetricsWidgets> dashboardMetricsWidgets, String timezone);
 
+	Map<String, Object> fetchDashboardMetricsAndWidgetsValues(Long screenId);
+
+	Map<String, Object> deleteDashboardMetricOrWidgetById(Long id);
+
+	Map<String, Object> updateDashboardMetricsWidgets(List<DashboardMetricsWidgets> dashboardMetricsWidgets,Long screenId, String timezone);
+	
+	Map<String, Object> updateNewDashboardMetricsWidgets(List<DashboardMetricsWidgets> dashboardMetricsWidgets,Long screenId, String timezone);
+
+	Map<String, Object> updateEachDashboardMetricsOrWidgets(List<DashboardMetricsWidgets> dashboardMetricsWidgets,String timezone) throws Exception;
+
+	Map<String, Object> fetchDashboardProjectWidgetValue(Long screenId);	
 }

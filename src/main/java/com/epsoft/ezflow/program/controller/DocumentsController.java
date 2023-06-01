@@ -1,7 +1,9 @@
 package com.epsoft.ezflow.program.controller;
 
 import java.io.IOException;
+import java.net.URISyntaxException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -9,6 +11,7 @@ import javax.jcr.RepositoryException;
 import javax.servlet.http.HttpServletResponse;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -24,6 +27,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.epsoft.ezflow.program.model.FileCategory;
 import com.epsoft.ezflow.program.model.FilesMetaData;
+import com.epsoft.ezflow.program.model.ProjectDocumentsMaster;
 import com.epsoft.ezflow.program.model.TaskCategory;
 import com.epsoft.ezflow.program.repository.FileCategoryRepo;
 import com.epsoft.ezflow.program.repository.FilesMetaDataRepository;
@@ -122,6 +126,74 @@ public class DocumentsController {
 		}
     	return list; 
     }
+    
+    
+    @GetMapping("/fetchFoldersDataByProjectId/{projectId}")
+	public List<ProjectDocumentsMaster> fetchFoldersDataByProjectId(@PathVariable Long projectId) {
+		return documentsService.fetchFoldersDataByProjectId(projectId);
+	}
 
  
+    @PostMapping(value = "/updateFolderName")
+	public ResponseEntity<Map<String, Object>> updateFolderName(@RequestBody ProjectDocumentsMaster projectDocumentsMaster) {
+		Map<String, Object> response = new HashMap<>();
+		response = documentsService.updateFolderName(projectDocumentsMaster);
+		return new ResponseEntity<Map<String, Object>>(response, HttpStatus.OK);
+	}
+    
+    
+    @GetMapping("/fetchFoldersDataByProjectIdAndTaskId/{projectId}/{taskId}")
+	public List<ProjectDocumentsMaster> fetchFoldersDataByProjectIdAndTaskId(@PathVariable Long projectId,
+			@PathVariable Long taskId) {
+		return documentsService.fetchFoldersDataByProjectIdAndTaskId(projectId, taskId);
+	
+	}
+        
+    @PostMapping("/folderCreation")
+    public ResponseEntity<Map<String, Object>> folderCreation(@RequestBody List<ProjectDocumentsMaster> projectDocumentsMaster) throws RepositoryException{ 	
+    	return documentsService.folderCreation(projectDocumentsMaster);
+    }
+    
+    @PostMapping("/deleteUploadedFileAndFolder")
+	public ResponseEntity<Map<String, Object>> deleteUploadedFileAndFolder(@RequestBody List<ProjectDocumentsMaster> projectDocumentsMaster)
+			throws RepositoryException {
+		return documentsService.deleteUploadedFileAndFolder(projectDocumentsMaster);
+	}
+    
+  
+	@PostMapping(value = "/uploadMultipleFiles", consumes = "multipart/form-data" )
+     @ResponseBody
+ public ResponseEntity<Map<String, Object>> uploadMultipleFiles(@ModelAttribute ProjectDocumentsMaster projectDocumentsMaster) throws Exception {
+   		return documentsService.uploadMultipleFiles(projectDocumentsMaster);
+    }
+	
+	
+	@PostMapping("/downloadMultifulFile")
+    public Map<String, Object> downloadMultifulFile(HttpServletResponse response, @RequestBody List<Long> ids) throws RepositoryException, IOException{
+    	return documentsService.multifulFilesDownload(response,ids);
+    }
+	
+	@GetMapping("/getUploadedDocument")
+    public ResponseEntity<Object> fetchDocumentLinkById(@RequestParam long id) throws RepositoryException, IOException, URISyntaxException{
+    	return documentsService.getDocumentLinkById(id);
+    }
+	
+	
+	/**
+	 * Deletes the uploaded folders and files based on the provided payload.
+	 *
+	 * @param foldersAndFilesPayload The payload containing the folders and files to be deleted.
+	 *                               Each element in the list represents a folder or file and should be a map
+	 *                               containing the necessary information.
+	 * @return A ResponseEntity containing a map with the result of the deletion operation.
+	 *         The map should include the status and any additional relevant information.
+	 * @throws RepositoryException If an error occurs during the deletion process.
+	 */
+	@PostMapping("/delete-uploaded-folders-files")
+	public ResponseEntity<Map<String, Object>> deleteUploadedFoldersAndFiles(
+	        @RequestBody List<Map<String, Object>> foldersAndFilesPayload) throws RepositoryException {
+	    return documentsService.deleteUploadedFoldersAndFiles(foldersAndFilesPayload);
+	}
+
+    
 }

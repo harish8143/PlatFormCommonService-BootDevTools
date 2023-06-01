@@ -22,6 +22,12 @@ public interface TaskService {
 
 	public List<TaskCategory> fetchTaskCategoriesByProject(Long projectId);
 	
+	public List<Tasks> findTaskByProjectIdAndTaskId(Long projectId, Long taskId, String timezone) throws Exception;
+	
+	public Map<String, Object> insertTaskCategories(TaskCategory taskCategory);
+	
+	public List<Map<String, Object>> resourceTasksCount(Long projectId);
+	
 	
 
 }

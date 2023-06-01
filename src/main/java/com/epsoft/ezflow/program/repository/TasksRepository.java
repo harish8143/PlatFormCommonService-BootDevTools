@@ -24,7 +24,7 @@ public interface TasksRepository extends JpaRepository<Tasks, Long> {
 			String summary, LocalDateTime modifiedTimestamp, String userName, Long id,Date endDate,String resources,
 			String taskName,String taskCategory,String correlationID,String process);
 
-	@Query(value = "select * from tasks where project_id = ?1", nativeQuery = true)
+	@Query(value = "select * from tasks where project_id = ?1 order by id desc", nativeQuery = true)
 	public List<Tasks> findByProjectId(Long projectId);
 	
 	@Query(value = "select task_category from tasks where project_id = ?1", nativeQuery = true)
@@ -60,5 +60,22 @@ public interface TasksRepository extends JpaRepository<Tasks, Long> {
 
 	@Query(value = "select * from tasks where task_name = ?1", nativeQuery = true)
 	public Tasks findbyTaskName(String taskName);
+	
+	
+	@Query(value = "select * from tasks where project_id = ?1 and id = ?2", nativeQuery = true)
+	public List<Tasks> findTaskByProjectIdAndTaskId(Long projectId, Long taskId);
+	
+	@Query(value = "select count(*) from tasks where project_id = ?1 and resources = ?2 group by resources", nativeQuery = true)
+	public Integer resourceTasksCount(Long projectId, Object eachResource);
+
+	@Query(value = "select resource from project_resources where project_id = ?1", nativeQuery = true)
+	public List<Object> fetchResourcesByProjectId(Long projectId);
+
+	@Query(value = "select resources from tasks where project_id = ?1 and resources=?2", nativeQuery = true)
+	public List<Object> isresourcesPresent(Long projectId, Object eachResource);
+
+	
+	@Query(value = "select * from tasks where id = ?1", nativeQuery = true)
+	public Tasks getTaskDetailsById(Long id);
 
 }

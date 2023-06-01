@@ -25,5 +25,14 @@ public class Constants {
    public static final String RPADESIGN_UPDATION_FAILURE = "Error occured while updating RpaDesign";
    public static final String RPADESIGN_FETCH_FAILURE = "Error occured while fetching RpaDesign";
    public static final String RPADESIGN_DELETION_FAILURE = "Error occured while deleting RpaDesign";
-		   
+   public static final String CHAT_MESSAGE = "Chat Message Saved Successfully";
+   public static final String CHAT_MESSAGE_FAILURE = "Error occured while saving the ChatMessage";
+   public static final String CATEGORY_CREATED = "Category Created Successfully !!";
+   public static final String DASHBOARD_CREATED = "Dashboard Created Successfully";
+   public static final String UPLOADED_DOCUMENT_DATA_TYPE = "folder"; 
+   public static final String DELETED_FOLDERS_FILES = "File or folder deleted successfully";
+   public static final String DOCUMENTS_RECENT_ACTIVITIES_MESSAGE = "Deleted the Folder or File";
+   public static final String PROJECT_DOCUMENTS_MASTER_PRIMARY_KEY = "id";
+   public static final String DASHBOARD_DATA_FOUND = "Dashboard Data Fetched Successfully";
+   public static final String DASHBOARD_DATA_NOT_FOUND = "No Data Found For This Department";
 }

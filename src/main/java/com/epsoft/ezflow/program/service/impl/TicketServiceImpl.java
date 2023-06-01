@@ -61,7 +61,7 @@ public class TicketServiceImpl implements TicketService
 		
 		Map<String, Object> response = new HashMap<>();
 		HikariConfig dbConfig = new HikariConfig();
-		String jdbcurl = "jdbc:postgresql://" + databaseenvironment + "/" + envdb + "?currentSchema=public";
+		String jdbcurl = "jdbc:postgresql://" + databaseenvironment + "/" + envdb + "?currentSchema=public&ApplicationName=PCS";
 		dbConfig.setJdbcUrl(jdbcurl);
 		dbConfig.setUsername("postgres");
 		dbConfig.setPassword("Litchi2005");
@@ -73,10 +73,10 @@ public class TicketServiceImpl implements TicketService
 		if (ds1 == null) {
 			ds1 = new HikariDataSource(dbConfig);
 		}
-		Connection conn;
-		try {
-			conn = ds1.getConnection();
-			Statement stmt = conn.createStatement();
+		try (Connection conn = ds1.getConnection();
+			Statement stmt = conn.createStatement())
+		{
+		    
 			String ticketStatusSql = "SELECT \"Status_Id\" FROM \"Ticket\" WHERE \"ID\" = '"+ticketId+"'";
 			ResultSet rs = stmt.executeQuery(ticketStatusSql);
 			rs.next();
@@ -97,9 +97,7 @@ public class TicketServiceImpl implements TicketService
 			}
 			else
 				response.put(Constants.MESSAGE, "Ticket can't be deleted");
-			conn.close();
 		} catch (SQLException e) {
-			//e.printStackTrace();
 			log.error("Error occured while deleting Ticket "+e.getMessage());
 		}
 		return response;
@@ -110,14 +108,15 @@ public class TicketServiceImpl implements TicketService
 	public String createTicketComment(String ticketCommentData) {
 				
 		HikariConfig dbConfig = new HikariConfig();
-		String jdbcurl = "jdbc:postgresql://" + databaseenvironment + "/" + envdb + "?currentSchema=public";
+		String jdbcurl = "jdbc:postgresql://" + databaseenvironment + "/" + envdb + "?currentSchema=public&ApplicationName=PCS";
 		dbConfig.setJdbcUrl(jdbcurl);
 		dbConfig.setUsername("postgres");
 		dbConfig.setPassword("Litchi2005");
 		dbConfig.setMinimumIdle(0);
-		dbConfig.setMaximumPoolSize(2);
 		dbConfig.setIdleTimeout(10000);
 		dbConfig.setMaxLifetime(1000);
+		dbConfig.setMaximumPoolSize(1);
+		dbConfig.setConnectionTimeout(30000);
 		dbConfig.setDriverClassName("org.postgresql.Driver");
 		if (ds1 == null) {
 			ds1 = new HikariDataSource(dbConfig);
@@ -138,12 +137,10 @@ public class TicketServiceImpl implements TicketService
 		
 		log.debug("ticketId :: "+ticketId+"::"+comment+"::"+description+"::"+createBy+"::"+createDatetime+"::"+updateBy+"::"+updateDatetime+"::"+deleteBy+"::"+status);
 		
-		Connection conn;
-		PreparedStatement pst;
-		try {
-			conn = ds1.getConnection();
+		try (Connection conn = ds1.getConnection();
 			PreparedStatement stmt = conn.prepareStatement(
-					"insert into \"Ticket_Comment\" (\"Ticket_Id\", \"Comment\",\"Description\", \"CreateBy\", \"CreateDatetime\", \"UpdateBy\",\"UpdateDatetime\",\"DeleteBy\",\"Status\") values (?, ?, ?, ?, ?, ?, ?, ?, ?)");
+					"insert into \"Ticket_Comment\" (\"Ticket_Id\", \"Comment\",\"Description\", \"CreateBy\", \"CreateDatetime\", \"UpdateBy\",\"UpdateDatetime\",\"DeleteBy\",\"Status\") values (?, ?, ?, ?, ?, ?, ?, ?, ?)"))
+		{
 			stmt.setLong(1, Long.parseLong((ticketId)));
 			stmt.setString(2, comment);
 			stmt.setString(3, description);
@@ -155,7 +152,6 @@ public class TicketServiceImpl implements TicketService
 			stmt.setBoolean(9, true);
 			
 			int x = stmt.executeUpdate();
-			conn.close();
 			
 			if(x == 1)
 				return "TicketComment added successfully.";
@@ -187,25 +183,23 @@ public class TicketServiceImpl implements TicketService
 	
 	public String GetJSONDataFromDB(String sql) {
 		HikariConfig dbConfig = new HikariConfig();
-		String jdbcurl = "jdbc:postgresql://" + databaseenvironment + "/" + envdb + "?currentSchema=public";
+		String jdbcurl = "jdbc:postgresql://" + databaseenvironment + "/" + envdb + "?currentSchema=public&ApplicationName=PCS";
 		dbConfig.setJdbcUrl(jdbcurl);
 		dbConfig.setUsername("postgres");
 		dbConfig.setPassword("Litchi2005");
 		dbConfig.setMinimumIdle(0);
-		dbConfig.setMaximumPoolSize(2);
 		dbConfig.setIdleTimeout(10000);
 		dbConfig.setMaxLifetime(1000);
+		dbConfig.setMaximumPoolSize(1);
+		dbConfig.setConnectionTimeout(30000);
 		dbConfig.setDriverClassName("org.postgresql.Driver");
 		if (ds1 == null) {
 			ds1 = new HikariDataSource(dbConfig);
 		}
-		Connection conn;
 		JSONArray jsonArray = new JSONArray();
-		try {
-			conn = ds1.getConnection();
-			PreparedStatement pst;
-			
-			pst = conn.prepareStatement(sql);
+		try (Connection conn = ds1.getConnection();
+			PreparedStatement pst = conn.prepareStatement(sql))
+		{
 			
 			ResultSet results = pst.executeQuery();
 			ResultSetMetaData rsmd = results.getMetaData(); 
@@ -224,7 +218,6 @@ public class TicketServiceImpl implements TicketService
 	            jsonArray.put(j++,obj);
 	           
 	        }
-			conn.close();
 			
 		} catch (SQLException e) {
 			log.error(e.getMessage());

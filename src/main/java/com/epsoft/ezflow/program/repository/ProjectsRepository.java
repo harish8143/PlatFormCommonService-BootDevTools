@@ -15,8 +15,8 @@ import com.epsoft.ezflow.program.model.Projects;
 @Repository
 public interface ProjectsRepository extends JpaRepository<Projects, Long> {
 
-	@Query(value = "select * from projects where project_name = ?1", nativeQuery = true)
-	public Projects findbyProjectName(String projectName);
+	@Query(value = "select * from projects where LOWER(project_name) = LOWER(?1)", nativeQuery = true)
+	public List<Projects> findbyProjectName(String projectName);
 
 	@Query(value = "select * from projects where program_id = ?1", nativeQuery = true)
 	public List<Projects> findByProgramId(Long programId);
@@ -77,6 +77,39 @@ public interface ProjectsRepository extends JpaRepository<Projects, Long> {
 	
 	@Query(value = "SELECT count(*) FROM projects where created_by =?1", nativeQuery = true)
 	public int getCreatedProjectCount(String userName);
+	
+	@Query(value = "select * from tasks where project_id= ?1 and status IN ('In Progress', 'In review')", nativeQuery = true)
+	public List<Integer> findByStatusActive(Long projectId);
+	
+	@Query(value = "select * from tasks where project_id= ?1 and status = 'Closed'", nativeQuery = true)
+	public List<Integer> findByStatusCompleted(Long projectId);
+	
+	@Query(value = "select * from tasks where project_id= ?1 and current_date>end_date", nativeQuery = true)
+	public List<Integer> findByStatusDelayedTask(Long projectId);
+	
+	@Query(value = "select * FROM files_metadata where project_id= ?1", nativeQuery = true)
+	public List<Integer> findByUploadedDocuments(Long projectId);
+	
+	@Query(value = "select * FROM project_resources where project_id= ?1", nativeQuery = true)
+	public List<Integer> findByUsersOnboarded(Long projectId);
+	
+	@Query(value = "select * FROM project_documents_master where project_id= ?1 and data_type <> 'folder'", nativeQuery = true)
+	public List<Integer> findCountByUploadedDocuments(Long projectId);
+
+	@Query(value = "select project_name from projects where id= ?1", nativeQuery = true)
+	public String findProjectName(Long projectId);
+	
+	@Query(value = "select project_name from projects where id= ?1", nativeQuery = true)
+	public String fetchProjectName(Long projectId);
+
+	@Query(value = "select * from projects where LOWER(project_name) = LOWER(?1)", nativeQuery = true)
+	public List<Projects> fetchByProjectName(String projectName);
+
+	@Query(value = "select * from projects", nativeQuery = true)
+	public List<Projects> fectchAllProjects();
+
+	@Query(value = "select count(*) from project_documents_master where project_id= ?1 and data_type = 'folder'", nativeQuery = true)
+	public Integer getFoldersCountByProject(Long projectId);
 	
 	
 }
