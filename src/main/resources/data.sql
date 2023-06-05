@@ -211,6 +211,7 @@ CREATE TABLE ##SCHEMA_NAME##.rpa_config_task
     y_coordinate character varying(255),
     node_id character varying(255),
     action_uuid character varying(255),
+    is_connectionmanagertask boolean DEFAULT false,
     CONSTRAINT rpa_config_task_pkey PRIMARY KEY (bot_task_id),
     CONSTRAINT fk7b3hrnm45agwu4rkif6xhsnua FOREIGN KEY (bot_active_version_id)
         REFERENCES ##SCHEMA_NAME##.rpa_config_bot_environment_active_version (bot_version_env_id) MATCH SIMPLE
@@ -1631,7 +1632,8 @@ CREATE TABLE ##SCHEMA_NAME##.rpa_meta_task_master
     task_visibility boolean,
     task_category_id integer NOT NULL,
     action_uid character varying(255) COLLATE pg_catalog."default",
-    task_configuration character varying(25000) COLLATE pg_catalog."default"
+    task_configuration character varying(25000) COLLATE pg_catalog."default",
+    is_connectionmanagertask boolean DEFAULT false
 );
 
 CREATE SEQUENCE ##SCHEMA_NAME##.rpa_config_bot_audit_logs_audit_logs_seq
