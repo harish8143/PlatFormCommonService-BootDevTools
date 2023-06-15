@@ -2304,14 +2304,14 @@ ALTER TABLE ##SCHEMA_NAME##.rpa_meta_task_attributes_kv
     
 CREATE TABLE IF NOT EXISTS ##SCHEMA_NAME##.configured_association
 (
-    id serial PRIMARY KEY,
+    id serial,
     source_name character varying(255) COLLATE pg_catalog."default",
     target_name character varying(255) COLLATE pg_catalog."default",
     depricated boolean DEFAULT false,
     source_type character varying(255) COLLATE pg_catalog."default",
     target_type character varying(255) COLLATE pg_catalog."default",
     target_modified_by character varying(255) COLLATE pg_catalog."default",
-    target_modified_date timestamp without time zone,
+    target_modified_date timestamp with time zone,
     source_id integer,
     target_id character varying(255) COLLATE pg_catalog."default",
     CONSTRAINT configured_association_pkey PRIMARY KEY (id)
