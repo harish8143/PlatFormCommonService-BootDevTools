@@ -2302,6 +2302,28 @@ ALTER TABLE ##SCHEMA_NAME##.rpa_meta_task_attributes_kv
     OWNER to postgres;
     
     
+CREATE TABLE IF NOT EXISTS ##SCHEMA_NAME##.configured_association
+(
+    id serial,
+    source_name character varying(255) COLLATE pg_catalog."default",
+    target_name character varying(255) COLLATE pg_catalog."default",
+    depricated boolean DEFAULT false,
+    source_type character varying(255) COLLATE pg_catalog."default",
+    target_type character varying(255) COLLATE pg_catalog."default",
+    target_modified_by character varying(255) COLLATE pg_catalog."default",
+    target_modified_date timestamp with time zone,
+    source_id integer,
+    target_id character varying(255) COLLATE pg_catalog."default",
+    CONSTRAINT configured_association_pkey PRIMARY KEY (id)
+)
+WITH (
+    OIDS = FALSE
+)
+TABLESPACE pg_default;
+
+ALTER TABLE ##SCHEMA_NAME##.configured_association
+    OWNER to postgres;
+    
 /*INSERT INTO ##SCHEMA_NAME##.rpa_config_environment(
 	 active_status, active_timestamp, agent_path, comments, connection_type, created_timestamp, deploy_status, environment_name, environment_type, host_address,  password, port_number, username,tenant_id, created_by, modified_by, modified_timestamp, category_id)
 	VALUES ( 7, '2020-12-28 06:58:00.746', 12, null, 'SSH', '2020-12-28 06:58:00.746', false, 'Test_env', 'Windows', '10.11.0.156', 'kjxbN1E/IkEQiwEc3k1ADg==', 44, 'sample_123','bottenantid', 'User', 'User', '2020-12-28 06:58:00.746',5);
