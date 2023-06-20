@@ -39,7 +39,7 @@ public interface DocumentsService {
 	
 	public InputStream fileDownloadForPDD(String fileName) throws RepositoryException, IOException;
 	
-	public List<ProjectDocumentsMaster> fetchFoldersDataByProjectId(Long projectId);
+	public List<ProjectDocumentsMaster> fetchFoldersDataByProjectId(Long projectId, String timezone);
 	
 	public Map<String, Object> updateFolderName(ProjectDocumentsMaster projectDocumentsMaster);
 	

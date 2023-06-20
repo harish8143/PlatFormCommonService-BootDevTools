@@ -129,8 +129,8 @@ public class DocumentsController {
     
     
     @GetMapping("/fetchFoldersDataByProjectId/{projectId}")
-	public List<ProjectDocumentsMaster> fetchFoldersDataByProjectId(@PathVariable Long projectId) {
-		return documentsService.fetchFoldersDataByProjectId(projectId);
+	public List<ProjectDocumentsMaster> fetchFoldersDataByProjectId(@PathVariable Long projectId,@RequestHeader("timezone") String timezone) {
+		return documentsService.fetchFoldersDataByProjectId(projectId,timezone);
 	}
 
  
