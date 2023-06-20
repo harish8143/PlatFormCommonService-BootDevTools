@@ -47,11 +47,12 @@ public class DocumentsControllerTest {
 	@Test
 	public void testFetchFoldersDataByProjectId() {
 		Long projectId = 1L;
+		String timezone = "Asia/Calcutta";
 		List<ProjectDocumentsMaster> projectDocumentsMasters = new ArrayList<>();
 		projectDocumentsMasters.add(new ProjectDocumentsMaster());
-		when(documentsService.fetchFoldersDataByProjectId(projectId)).thenReturn(projectDocumentsMasters);
+		when(documentsService.fetchFoldersDataByProjectId(projectId,timezone)).thenReturn(projectDocumentsMasters);
 
-		List<ProjectDocumentsMaster> result = documentsController.fetchFoldersDataByProjectId(projectId);
+		List<ProjectDocumentsMaster> result = documentsController.fetchFoldersDataByProjectId(projectId,timezone);
 
 		assertEquals(projectDocumentsMasters, result);
 	}
@@ -59,9 +60,10 @@ public class DocumentsControllerTest {
 	@Test
 	public void testFetchFoldersDataByProjectIdWithNoDocuments() {
 		Long projectId = 1L;
-		when(documentsService.fetchFoldersDataByProjectId(projectId)).thenReturn(new ArrayList<>());
+		String timezone = "Asia/Calcutta";
+		when(documentsService.fetchFoldersDataByProjectId(projectId,timezone)).thenReturn(new ArrayList<>());
 
-		List<ProjectDocumentsMaster> result = documentsController.fetchFoldersDataByProjectId(projectId);
+		List<ProjectDocumentsMaster> result = documentsController.fetchFoldersDataByProjectId(projectId,timezone);
 
 		assertTrue(result.isEmpty());
 	}
@@ -69,15 +71,17 @@ public class DocumentsControllerTest {
 	@Test
 	public void testFetchFoldersDataByInvalidProjectId() {
 	    Long projectId = null;
-	    documentsController.fetchFoldersDataByProjectId(projectId);
+	    String timezone = "Asia/Calcutta";
+	    documentsController.fetchFoldersDataByProjectId(projectId,timezone);
 	}
 	
 	@Test
 	public void testFetchFoldersDataByProjectIdWithNullResult() {
 	    Long projectId = 1L;
-	    when(documentsService.fetchFoldersDataByProjectId(projectId)).thenReturn(null);
+	    String timezone = "Asia/Calcutta";
+	    when(documentsService.fetchFoldersDataByProjectId(projectId,timezone)).thenReturn(null);
 
-	    List<ProjectDocumentsMaster> result = documentsController.fetchFoldersDataByProjectId(projectId);
+	    List<ProjectDocumentsMaster> result = documentsController.fetchFoldersDataByProjectId(projectId,timezone);
 
 	    assertNull(result);
 	}

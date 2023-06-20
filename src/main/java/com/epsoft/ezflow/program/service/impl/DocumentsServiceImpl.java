@@ -292,9 +292,16 @@ public class DocumentsServiceImpl implements DocumentsService {
 	
 	
 	@Override
-	public List<ProjectDocumentsMaster> fetchFoldersDataByProjectId(Long projectId) {
+	public List<ProjectDocumentsMaster> fetchFoldersDataByProjectId(Long projectId, String timezone) {
 		
 		List<ProjectDocumentsMaster> projectDocumentsMaster = projectDocumentsMasterRepo.findByProjectId(projectId);
+		for(ProjectDocumentsMaster eachProjectDocumentsMaster:projectDocumentsMaster) {
+			try {
+				eachProjectDocumentsMaster.setUploadedDate(TimezoneConverter.getLocalDateTime(eachProjectDocumentsMaster.getUploadedDate(), timezone));
+			} catch (Exception e) {
+				e.printStackTrace();
+			}
+		}
 		return projectDocumentsMaster;
 
 	}
