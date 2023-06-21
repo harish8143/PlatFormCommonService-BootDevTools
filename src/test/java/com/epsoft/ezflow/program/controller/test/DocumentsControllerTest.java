@@ -126,11 +126,12 @@ public class DocumentsControllerTest {
 	public void testFetchFoldersDataByProjectIdAndTaskId() {
 		Long projectId = 1L;
 		Long taskId = 2L;
+		String timezone = "Asia/Calcutta"; 
 		List<ProjectDocumentsMaster> projectDocumentsMasters = new ArrayList<>();
 		projectDocumentsMasters.add(new ProjectDocumentsMaster());
-		when(documentsService.fetchFoldersDataByProjectIdAndTaskId(projectId,taskId)).thenReturn(projectDocumentsMasters);
+		when(documentsService.fetchFoldersDataByProjectIdAndTaskId(projectId,taskId, timezone)).thenReturn(projectDocumentsMasters);
 
-		List<ProjectDocumentsMaster> result = documentsController.fetchFoldersDataByProjectIdAndTaskId(projectId,taskId);
+		List<ProjectDocumentsMaster> result = documentsController.fetchFoldersDataByProjectIdAndTaskId(projectId,taskId, timezone);
 
 		assertEquals(projectDocumentsMasters, result);
 	}
@@ -139,10 +140,11 @@ public class DocumentsControllerTest {
     public void testFetchFoldersDataByProjectIdAndTaskIdReturnsEmptyList() {
         Long projectId = 1L;
         Long taskId = 2L;
+        String timezone = "Asia/Calcutta"; 
         List<ProjectDocumentsMaster> expectedList = Collections.emptyList();
-        Mockito.when(documentsService.fetchFoldersDataByProjectIdAndTaskId(projectId, taskId)).thenReturn(expectedList);
+        Mockito.when(documentsService.fetchFoldersDataByProjectIdAndTaskId(projectId, taskId, timezone)).thenReturn(expectedList);
 
-        List<ProjectDocumentsMaster> actualList = documentsController.fetchFoldersDataByProjectIdAndTaskId(projectId, taskId);
+        List<ProjectDocumentsMaster> actualList = documentsController.fetchFoldersDataByProjectIdAndTaskId(projectId, taskId, timezone);
 
         assertTrue(actualList.isEmpty());
     }
