@@ -144,8 +144,8 @@ public class DocumentsController {
     
     @GetMapping("/fetchFoldersDataByProjectIdAndTaskId/{projectId}/{taskId}")
 	public List<ProjectDocumentsMaster> fetchFoldersDataByProjectIdAndTaskId(@PathVariable Long projectId,
-			@PathVariable Long taskId) {
-		return documentsService.fetchFoldersDataByProjectIdAndTaskId(projectId, taskId);
+			@PathVariable Long taskId,@RequestHeader("timezone") String timezone) {
+		return documentsService.fetchFoldersDataByProjectIdAndTaskId(projectId, taskId, timezone);
 	
 	}
         

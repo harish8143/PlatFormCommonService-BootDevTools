@@ -43,7 +43,7 @@ public interface DocumentsService {
 	
 	public Map<String, Object> updateFolderName(ProjectDocumentsMaster projectDocumentsMaster);
 	
-	public List<ProjectDocumentsMaster> fetchFoldersDataByProjectIdAndTaskId(Long projectId, Long taskId);
+	public List<ProjectDocumentsMaster> fetchFoldersDataByProjectIdAndTaskId(Long projectId, Long taskId, String timezone);
 	
 	public ResponseEntity<Map<String, Object>> folderCreation(List<ProjectDocumentsMaster> projectDocumentsMaster) throws RepositoryException;
 
