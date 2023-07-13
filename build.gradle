@@ -5,6 +5,17 @@ plugins {
   id "maven-publish"
 }
 
+  def ENV = project.property('ENV')
+  println "ENV value: $ENV"
+  def propertiesFile = file("gradle/${ENV}/gradle.properties")
+  def myProperties = new Properties()
+  myProperties.load(new FileInputStream(propertiesFile))
+  def semverDevSuffix = myProperties.getProperty('semverDevSuffix')
+  def semver = myProperties.getProperty('semver')
+  def registryUrl = myProperties.getProperty('registryUrl')
+  def imageName = myProperties.getProperty('imageName')
+ 
+
 task copyJarToBin {
     copy {
         from 'ezflow-service-config/Platform-common-service/Dockerfile'
@@ -37,8 +48,8 @@ import groovy.xml.XmlUtil
 project.version = "${project.semver}-${project.semverDevSuffix}"
 
 ext {
-  dockerImage = "${project.registryUrl}/${imageName}"
-  dockerTag   = "${project.semver}-${project.semverDevSuffix}"
+  dockerImage = "${registryUrl}/${imageName}"
+  dockerTag   = "${semver}-${semverDevSuffix}"
 }
 
 task overridePomConfig() {
@@ -47,7 +58,7 @@ task overridePomConfig() {
 
   params["groupId"]    = project.groupId
   params["artifactId"] = project.artifactId
-  params["version"]    = project.version
+  params["version"]    = "${semver}-${semverDevSuffix}"
 
   params.each { key,value ->
     def node = xml
