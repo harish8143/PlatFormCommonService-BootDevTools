@@ -1637,6 +1637,9 @@ CREATE TABLE ##SCHEMA_NAME##.rpa_meta_task_master
     is_connectionmanagertask boolean DEFAULT false
 );
 
+ALTER TABLE ##SCHEMA_NAME##.rpa_meta_task_master
+ADD is_custom boolean DEFAULT true;
+
 CREATE SEQUENCE ##SCHEMA_NAME##.rpa_config_bot_audit_logs_audit_logs_seq
     INCREMENT 1
     START 1
