@@ -57,6 +57,7 @@ import com.epsoft.ezflow.program.model.RequestPayLoad;
 import com.epsoft.ezflow.program.model.ScreenTable;
 import com.epsoft.ezflow.program.repository.ScreenTableRepo;
 import com.epsoft.ezflow.program.service.ScreenGeneratorService;
+import com.epsoft.ezflow.program.utils.AESUtil;
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 
@@ -450,7 +451,8 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 						PreparedStatement stmt = conn.prepareStatement(
 								"insert into public.tenant_master (active, password, schema, tenant_id, url, username,id) values (?, ?, ?, ?, ?, ?,?)");
 						stmt.setBoolean(1, true);
-						stmt.setString(2, ds.getPassword());
+						String encryptedPassword = AESUtil.encryptPassword(ds.getPassword(), "encryptionSecretKey");
+						stmt.setString(2, encryptedPassword);
 						stmt.setString(3, tenantstring);
 						stmt.setString(4, tenantstring);
 						stmt.setString(5, ds.getJdbcUrl());
