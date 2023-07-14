@@ -463,8 +463,12 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 
 						PreparedStatement stmt3 = conn.prepareStatement("insert into " + '"' + tenantstring + '"'
 								+ ".user_category (category_id,user_id) values (?, ?)");
-						stmt3.setInt(1, Integer.parseInt("5"));
-						stmt3.setString(2, createdBy);
+						// -- Fixing '8' as default which is System Admin Role
+						stmt3.setInt(1, Integer.parseInt("8"));
+                            			// -- We need to loop and set all System Admin Users by default. For now, we are
+                            			// setting only logged in System Admin User. Workaround should be assigning
+                            			// categories to other system admins manually if required.
+                            			stmt3.setString(2, createdBy);
 						// stmt3.setInt(3, id1 + 1);
 						stmt3.executeUpdate();
 						stmt3.close();
