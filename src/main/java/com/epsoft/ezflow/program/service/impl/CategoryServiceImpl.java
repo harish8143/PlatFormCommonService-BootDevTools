@@ -96,7 +96,9 @@ public class CategoryServiceImpl implements CategoryService {
 		category.setModifiedBy(Utils.getUserName());
 		category.setModifiedAt(LocalDateTime.now(ZoneId.of("UTC")));
 		Category savedCategory = categoryRepo.save(category);
+		// -- Getting master token for the user & user application roles table whereas for schema tables we are using actual tenant id from token.
 		String tenantid = Utils.getTenantId();
+		String masterTenant = Utils.getMasterTenant();
 		
 		Executors.newSingleThreadExecutor().execute(new Runnable() {
 			@Override
@@ -116,7 +118,7 @@ public class CategoryServiceImpl implements CategoryService {
 		// over that list and insert into user_category table )
 		try {
 			String systemAdminsQuery = "select user_id from user_application_roles where role_id in(select role_id from roles where name='System Admin') and tenant_id = '"
-					+ tenantid + "'";
+					+ masterTenant + "'";
 			JdbcTemplate jdbcTemplate = new JdbcTemplate();
 			jdbcTemplate.setDataSource(getDatasoureConfig());
 			List<String> adminsList = jdbcTemplate.queryForList(systemAdminsQuery, String.class);
