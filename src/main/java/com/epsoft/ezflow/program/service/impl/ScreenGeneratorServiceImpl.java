@@ -461,17 +461,23 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 						stmt.executeUpdate();
 						// conn.close();
 
-						PreparedStatement stmt3 = conn.prepareStatement("insert into " + '"' + tenantstring + '"'
+						PreparedStatement categotyQuery = conn.prepareStatement("insert into " + '"' + tenantstring + '"'
 								+ ".user_category (category_id,user_id) values (?, ?)");
 						// -- Fixing '8' as default which is System Admin Role
-						stmt3.setInt(1, Integer.parseInt("8"));
+//						stmt3.setInt(1, Integer.parseInt("8"));
                             			// -- We need to loop and set all System Admin Users by default. For now, we are
                             			// setting only logged in System Admin User. Workaround should be assigning
                             			// categories to other system admins manually if required.
-                            			stmt3.setString(2, createdBy);
+//                        stmt3.setString(2, createdBy);
+//						these loop is for executing 5 default Categories to systemAdmin in new tenant
+                        for (int categoryId = 1; categoryId <= 5; categoryId++) {
+                        	categotyQuery.setInt(1, categoryId);
+                        	categotyQuery.setString(2, createdBy);
+                        	categotyQuery.executeUpdate();
+                        }
 						// stmt3.setInt(3, id1 + 1);
-						stmt3.executeUpdate();
-						stmt3.close();
+//						stmt3.executeUpdate();
+                        categotyQuery.close();
 						stmt1.close();
 						stmt.close();
 						conn.close();
