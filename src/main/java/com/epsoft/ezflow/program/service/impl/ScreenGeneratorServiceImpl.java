@@ -24,6 +24,7 @@ import java.text.SimpleDateFormat;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -46,6 +47,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.init.DatabasePopulatorUtils;
 import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
 import org.springframework.stereotype.Service;
@@ -55,6 +57,7 @@ import com.aiotal.clientlib.authentication.util.Utils;
 import com.epsoft.ezflow.program.exception.ProgramErrorCodes;
 import com.epsoft.ezflow.program.model.RequestPayLoad;
 import com.epsoft.ezflow.program.model.ScreenTable;
+import com.epsoft.ezflow.program.model.UserCategory;
 import com.epsoft.ezflow.program.repository.ScreenTableRepo;
 import com.epsoft.ezflow.program.service.ScreenGeneratorService;
 import com.epsoft.ezflow.program.utils.AESUtil;
@@ -80,6 +83,9 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 	
 	@Value("${asimovDB}")
 	String asimovDB;
+
+	@Value("${envdb}")
+	String envdb;
 
 	@Autowired
 	ScreenTableRepo screenTableRepo;
@@ -343,7 +349,6 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 	@Override
 	public String saveTableData(String tablename, RequestPayLoad requesentity, String tenantId, String createdBy)
 			throws ClassNotFoundException, SQLException {
-
 		String TableName = tablename;
 		String result = "Something went wrong";
 		List<LinkedHashMap<String, Object>> list = requesentity.getObjects();
@@ -461,8 +466,6 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 						stmt.executeUpdate();
 						// conn.close();
 
-						PreparedStatement categotyQuery = conn.prepareStatement("insert into " + '"' + tenantstring + '"'
-								+ ".user_category (category_id,user_id) values (?, ?)");
 						// -- Fixing '8' as default which is System Admin Role
 //						stmt3.setInt(1, Integer.parseInt("8"));
                             			// -- We need to loop and set all System Admin Users by default. For now, we are
@@ -470,14 +473,42 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
                             			// categories to other system admins manually if required.
 //                        stmt3.setString(2, createdBy);
 //						these loop is for executing 5 default Categories to systemAdmin in new tenant
-                        for (int categoryId = 1; categoryId <= 5; categoryId++) {
-                        	categotyQuery.setInt(1, categoryId);
-                        	categotyQuery.setString(2, createdBy);
-                        	categotyQuery.executeUpdate();
-                        }
-						// stmt3.setInt(3, id1 + 1);
-//						stmt3.executeUpdate();
-                        categotyQuery.close();
+
+						String masterTenant = Utils.getMasterTenant();
+						if(masterTenant == null){
+						   masterTenant = Utils.getTenantId();
+						}
+						try {
+						    String systemAdminsQuery = "SELECT user_id FROM user_application_roles WHERE role_id IN (SELECT role_id FROM roles WHERE name='System Admin') AND tenant_id = '"
+						            + masterTenant + "'";
+						    JdbcTemplate jdbcTemplate = new JdbcTemplate();
+						    jdbcTemplate.setDataSource(getDatasoureConfig());
+						    List<String> adminsList = jdbcTemplate.queryForList(systemAdminsQuery, String.class);
+						    
+						    // Checking whether the admin list is empty or not
+						    if (!adminsList.isEmpty()) {
+						        log.info("SystemAdmins List to link newly created Department: " + adminsList);
+						        PreparedStatement categotyQuery = conn.prepareStatement("INSERT INTO " + '"' + tenantstring + '"' +
+						                ".user_category (category_id, user_id) VALUES (?, ?)");
+
+						        for (String sysAdmin : adminsList) {
+						            log.debug("Iterating through SystemAdmins list to link with newly created Department");
+
+						            // Loop for categoryId from 1 to 5 and link with each admin from the adminsList
+						            for (int categoryId = 1; categoryId <= 5; categoryId++) {
+						                UserCategory userCategory = new UserCategory(categoryId, sysAdmin);
+						                categotyQuery.setInt(1, categoryId);
+						                categotyQuery.setString(2, sysAdmin);
+						                categotyQuery.executeUpdate();
+						            }
+						        }						        
+						        categotyQuery.close();
+						        log.info("Successfully Linked All SystemAdmins with the default created Department");
+						    }
+						} catch (Exception e) {
+						    log.error("Exception occurred while linking the default created Department with existing SystemAdmins: " + e.getMessage());
+						}
+
 						stmt1.close();
 						stmt.close();
 						conn.close();
@@ -1028,6 +1059,22 @@ public class ScreenGeneratorServiceImpl implements ScreenGeneratorService {
 		Integer counter = Integer.valueOf(q.getSingleResult().toString());
 		boolean result = counter == 0 ? true : false;
 		return result;
+	}
+	
+	public HikariDataSource getDatasoureConfig() {
+		HikariDataSource ds = new HikariDataSource();
+		ds.setUsername(envusername);
+		ds.setPassword(envpassword);
+		String url = "jdbc:postgresql://" + environment + "/" + envdb + "?currentSchema=public"+"&ApplicationName=PCS";
+		ds.setJdbcUrl(url);
+		ds.setIdleTimeout(6000);
+		ds.setDriverClassName("org.postgresql.Driver");
+		ds.setIdleTimeout(6000);
+		ds.setMaxLifetime(60000);
+		ds.setMinimumIdle(0);
+		ds.setMaximumPoolSize(1);
+		ds.setConnectionTimeout(30000);
+		return ds;
 	}
 
 }
