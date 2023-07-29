@@ -1,4 +1,4 @@
-node("slave01") {
+node("slave02") {
   timestamps {
     deleteDir()
     properties ([pipelineTriggers([cron('05 20 * * *')])])
