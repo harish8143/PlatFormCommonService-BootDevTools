@@ -47,11 +47,12 @@ public class DocumentsControllerTest {
 	@Test
 	public void testFetchFoldersDataByProjectId() {
 		Long projectId = 1L;
+		String timezone = "Asia/Calcutta";
 		List<ProjectDocumentsMaster> projectDocumentsMasters = new ArrayList<>();
 		projectDocumentsMasters.add(new ProjectDocumentsMaster());
-		when(documentsService.fetchFoldersDataByProjectId(projectId)).thenReturn(projectDocumentsMasters);
+		when(documentsService.fetchFoldersDataByProjectId(projectId,timezone)).thenReturn(projectDocumentsMasters);
 
-		List<ProjectDocumentsMaster> result = documentsController.fetchFoldersDataByProjectId(projectId);
+		List<ProjectDocumentsMaster> result = documentsController.fetchFoldersDataByProjectId(projectId,timezone);
 
 		assertEquals(projectDocumentsMasters, result);
 	}
@@ -59,9 +60,10 @@ public class DocumentsControllerTest {
 	@Test
 	public void testFetchFoldersDataByProjectIdWithNoDocuments() {
 		Long projectId = 1L;
-		when(documentsService.fetchFoldersDataByProjectId(projectId)).thenReturn(new ArrayList<>());
+		String timezone = "Asia/Calcutta";
+		when(documentsService.fetchFoldersDataByProjectId(projectId,timezone)).thenReturn(new ArrayList<>());
 
-		List<ProjectDocumentsMaster> result = documentsController.fetchFoldersDataByProjectId(projectId);
+		List<ProjectDocumentsMaster> result = documentsController.fetchFoldersDataByProjectId(projectId,timezone);
 
 		assertTrue(result.isEmpty());
 	}
@@ -69,15 +71,17 @@ public class DocumentsControllerTest {
 	@Test
 	public void testFetchFoldersDataByInvalidProjectId() {
 	    Long projectId = null;
-	    documentsController.fetchFoldersDataByProjectId(projectId);
+	    String timezone = "Asia/Calcutta";
+	    documentsController.fetchFoldersDataByProjectId(projectId,timezone);
 	}
 	
 	@Test
 	public void testFetchFoldersDataByProjectIdWithNullResult() {
 	    Long projectId = 1L;
-	    when(documentsService.fetchFoldersDataByProjectId(projectId)).thenReturn(null);
+	    String timezone = "Asia/Calcutta";
+	    when(documentsService.fetchFoldersDataByProjectId(projectId,timezone)).thenReturn(null);
 
-	    List<ProjectDocumentsMaster> result = documentsController.fetchFoldersDataByProjectId(projectId);
+	    List<ProjectDocumentsMaster> result = documentsController.fetchFoldersDataByProjectId(projectId,timezone);
 
 	    assertNull(result);
 	}
@@ -122,11 +126,12 @@ public class DocumentsControllerTest {
 	public void testFetchFoldersDataByProjectIdAndTaskId() {
 		Long projectId = 1L;
 		Long taskId = 2L;
+		String timezone = "Asia/Calcutta"; 
 		List<ProjectDocumentsMaster> projectDocumentsMasters = new ArrayList<>();
 		projectDocumentsMasters.add(new ProjectDocumentsMaster());
-		when(documentsService.fetchFoldersDataByProjectIdAndTaskId(projectId,taskId)).thenReturn(projectDocumentsMasters);
+		when(documentsService.fetchFoldersDataByProjectIdAndTaskId(projectId,taskId, timezone)).thenReturn(projectDocumentsMasters);
 
-		List<ProjectDocumentsMaster> result = documentsController.fetchFoldersDataByProjectIdAndTaskId(projectId,taskId);
+		List<ProjectDocumentsMaster> result = documentsController.fetchFoldersDataByProjectIdAndTaskId(projectId,taskId, timezone);
 
 		assertEquals(projectDocumentsMasters, result);
 	}
@@ -135,10 +140,11 @@ public class DocumentsControllerTest {
     public void testFetchFoldersDataByProjectIdAndTaskIdReturnsEmptyList() {
         Long projectId = 1L;
         Long taskId = 2L;
+        String timezone = "Asia/Calcutta"; 
         List<ProjectDocumentsMaster> expectedList = Collections.emptyList();
-        Mockito.when(documentsService.fetchFoldersDataByProjectIdAndTaskId(projectId, taskId)).thenReturn(expectedList);
+        Mockito.when(documentsService.fetchFoldersDataByProjectIdAndTaskId(projectId, taskId, timezone)).thenReturn(expectedList);
 
-        List<ProjectDocumentsMaster> actualList = documentsController.fetchFoldersDataByProjectIdAndTaskId(projectId, taskId);
+        List<ProjectDocumentsMaster> actualList = documentsController.fetchFoldersDataByProjectIdAndTaskId(projectId, taskId, timezone);
 
         assertTrue(actualList.isEmpty());
     }
