@@ -5,16 +5,6 @@ plugins {
   id "maven-publish"
 }
 
-  def ENV = project.property('ENV')
-  println "ENV value: $ENV"
-  def propertiesFile = file("gradle/${ENV}/gradle.properties")
-  def myProperties = new Properties()
-  myProperties.load(new FileInputStream(propertiesFile))
-  def semverDevSuffix = myProperties.getProperty('semverDevSuffix')
-  def semver = myProperties.getProperty('semver')
-  def registryUrl = myProperties.getProperty('registryUrl')
-  def imageName = myProperties.getProperty('imageName')
- 
 
 task copyJarToBin {
     copy {
@@ -49,8 +39,8 @@ import groovy.xml.XmlUtil
 project.version = "${project.semver}-${project.semverDevSuffix}"
 
 ext {
-  dockerImage = "${registryUrl}/${imageName}"
-  dockerTag   = "${semver}-${semverDevSuffix}"
+  dockerImage = "${project.registryUrl}/${imageName}"
+  dockerTag   = "${project.semver}-${project.semverDevSuffix}"
 }
 
 task overridePomConfig() {
@@ -59,7 +49,7 @@ task overridePomConfig() {
 
   params["groupId"]    = project.groupId
   params["artifactId"] = project.artifactId
-  params["version"]    = "${semver}-${semverDevSuffix}"
+  params["version"]    = project.version
 
   params.each { key,value ->
     def node = xml

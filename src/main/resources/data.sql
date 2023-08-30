@@ -52,7 +52,6 @@ CREATE TABLE ##SCHEMA_NAME##.rpa_config_bot_environment_active_version
     bpmn_process_id bigint,
     category_id integer,
     execution_mode character varying(2) COLLATE pg_catalog."default" NOT NULL DEFAULT 'v2'::character varying,
-    start_stop_coordinate text COLLATE pg_catalog."default",
     CONSTRAINT rpa_config_bot_environment_active_version_pkey PRIMARY KEY (bot_version_env_id),
     CONSTRAINT uk_4y2ak4a9blk4h6nwj3g5fw5g2 UNIQUE (bot_id),
     CONSTRAINT fkoufbwd3gru88i8fdxwpfx868t FOREIGN KEY (bot_schedular_id)
@@ -212,7 +211,6 @@ CREATE TABLE ##SCHEMA_NAME##.rpa_config_task
     y_coordinate character varying(255),
     node_id character varying(255),
     action_uuid character varying(255),
-    is_connectionmanagertask boolean DEFAULT false,
     CONSTRAINT rpa_config_task_pkey PRIMARY KEY (bot_task_id),
     CONSTRAINT fk7b3hrnm45agwu4rkif6xhsnua FOREIGN KEY (bot_active_version_id)
         REFERENCES ##SCHEMA_NAME##.rpa_config_bot_environment_active_version (bot_version_env_id) MATCH SIMPLE
@@ -1633,8 +1631,7 @@ CREATE TABLE ##SCHEMA_NAME##.rpa_meta_task_master
     task_visibility boolean,
     task_category_id integer NOT NULL,
     action_uid character varying(255) COLLATE pg_catalog."default",
-    task_configuration character varying(25000) COLLATE pg_catalog."default",
-    is_connectionmanagertask boolean DEFAULT false
+    task_configuration character varying(25000) COLLATE pg_catalog."default"
 );
 
 CREATE SEQUENCE ##SCHEMA_NAME##.rpa_config_bot_audit_logs_audit_logs_seq
@@ -2302,28 +2299,6 @@ TABLESPACE pg_default;
 ALTER TABLE ##SCHEMA_NAME##.rpa_meta_task_attributes_kv
     OWNER to postgres;
     
-    
-CREATE TABLE IF NOT EXISTS ##SCHEMA_NAME##.configured_association
-(
-    id serial,
-    source_name character varying(255) COLLATE pg_catalog."default",
-    target_name character varying(255) COLLATE pg_catalog."default",
-    depricated boolean DEFAULT false,
-    source_type character varying(255) COLLATE pg_catalog."default",
-    target_type character varying(255) COLLATE pg_catalog."default",
-    target_modified_by character varying(255) COLLATE pg_catalog."default",
-    target_modified_date timestamp with time zone,
-    source_id integer,
-    target_id character varying(255) COLLATE pg_catalog."default",
-    CONSTRAINT configured_association_pkey PRIMARY KEY (id)
-)
-WITH (
-    OIDS = FALSE
-)
-TABLESPACE pg_default;
-
-ALTER TABLE ##SCHEMA_NAME##.configured_association
-    OWNER to postgres;
     
 /*INSERT INTO ##SCHEMA_NAME##.rpa_config_environment(
 	 active_status, active_timestamp, agent_path, comments, connection_type, created_timestamp, deploy_status, environment_name, environment_type, host_address,  password, port_number, username,tenant_id, created_by, modified_by, modified_timestamp, category_id)
