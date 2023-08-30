@@ -292,16 +292,9 @@ public class DocumentsServiceImpl implements DocumentsService {
 	
 	
 	@Override
-	public List<ProjectDocumentsMaster> fetchFoldersDataByProjectId(Long projectId, String timezone) {
+	public List<ProjectDocumentsMaster> fetchFoldersDataByProjectId(Long projectId) {
 		
 		List<ProjectDocumentsMaster> projectDocumentsMaster = projectDocumentsMasterRepo.findByProjectId(projectId);
-		for(ProjectDocumentsMaster eachProjectDocumentsMaster:projectDocumentsMaster) {
-			try {
-				eachProjectDocumentsMaster.setUploadedDate(TimezoneConverter.getLocalDateTime(eachProjectDocumentsMaster.getUploadedDate(), timezone));
-			} catch (Exception e) {
-				e.printStackTrace();
-			}
-		}
 		return projectDocumentsMaster;
 
 	}
@@ -345,16 +338,9 @@ public class DocumentsServiceImpl implements DocumentsService {
 
 	
 	@Override
-	public List<ProjectDocumentsMaster> fetchFoldersDataByProjectIdAndTaskId(Long projectId, Long taskId, String timezone) {
+	public List<ProjectDocumentsMaster> fetchFoldersDataByProjectIdAndTaskId(Long projectId, Long taskId) {
 		
 		List<ProjectDocumentsMaster> projectDocumentsMaster = projectDocumentsMasterRepo.findByProjectIdAndTaskId(projectId, taskId);
-		for(ProjectDocumentsMaster eachProjectDocumentsMaster:projectDocumentsMaster) {
-			try {
-				eachProjectDocumentsMaster.setUploadedDate(TimezoneConverter.getLocalDateTime(eachProjectDocumentsMaster.getUploadedDate(), timezone));
-			} catch (Exception e) {
-				e.printStackTrace();
-			}
-		}
 		return projectDocumentsMaster;
 
 	}
