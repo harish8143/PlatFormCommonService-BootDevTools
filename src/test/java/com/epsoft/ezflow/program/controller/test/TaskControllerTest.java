@@ -69,6 +69,7 @@ public class TaskControllerTest {
 
 		// then
 		assertEquals(HttpStatus.OK, result.getStatusCode());
+//		System.out.println("This is block which is used in the form of the Embeeded server in the git lab");
 		assertEquals(Constants.RECORD_NOT_FOUND, result.getBody());
 	}
 
@@ -90,6 +91,13 @@ public class TaskControllerTest {
 
 		assertEquals(HttpStatus.OK, result.getStatusCode());
 		assertEquals(tasks, result.getBody());
+		
+//		Http status codes 
+//		200 (This is the code which we can used to handle the method of Save)
+//		201(This is the code which is used to UnSaved methods)
+//		202(To Handle the Exceptions in the form of Json)
+//		404(This is the code which is used to file not found)
+//		505(This is the code which is used to Handle the white label error )
 	}
 
 	@Test
@@ -100,7 +108,7 @@ public class TaskControllerTest {
 		when(taskService.findTaskByProjectIdAndTaskId(projectId, taskId, timezone)).thenReturn(new ArrayList<>());
 
 		ResponseEntity<?> result = taskController.fetchTaskByProjectIdAndTaskId(projectId, taskId, timezone);
-
+//         result.getBody();
 		assertEquals(HttpStatus.OK, result.getStatusCode());
 		assertEquals(new ArrayList<>(), result.getBody());
 	}
@@ -129,7 +137,7 @@ public class TaskControllerTest {
 		when(taskService.saveTask(task)).thenReturn(response);
 
 		ResponseEntity<Map<String, Object>> result = taskController.createTask(task);
-
+        
 		assertEquals(HttpStatus.OK, result.getStatusCode());
 		assertEquals(response, result.getBody());
 	}

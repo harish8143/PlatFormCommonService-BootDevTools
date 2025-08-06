@@ -1,0 +1,20 @@
+spring:
+  application:
+    name: Platform-common-service
+  cloud:
+    consul:
+      host: consul.prod.epsoftinc.com
+      port: 8443
+      scheme: https
+      config:
+        enabled: true
+        prefix: git/app-config/master
+        defaultContext: application
+        data-key: properties/application-prod.yaml
+        profileSeparator: '::'
+        format: YAML
+    vault:
+      host: vault.prod.epsoftinc.com
+      port: 8200
+      scheme: https
+      token: s.GjvpsLZtJN6yjXhXzqPNHBKM

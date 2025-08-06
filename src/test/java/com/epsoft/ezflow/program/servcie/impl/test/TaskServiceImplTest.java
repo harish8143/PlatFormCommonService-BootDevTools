@@ -1,4 +1,3 @@
-package com.epsoft.ezflow.program.servcie.impl.test;
 
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
@@ -47,6 +46,7 @@ public class TaskServiceImplTest {
 		taskCommentsList.add(taskComments);
 
 		TaskHistory taskHistory = new TaskHistory();
+		System.out.println("This is the formation in the json format");
 		taskHistory.setCreatedTimestamp(LocalDateTime.now());
 		taskHistory.setLastModifiedTimestamp(LocalDateTime.now());
 

@@ -1,0 +1,21 @@
+version: '3.7'
+
+networks:
+  eps_net:
+    external: true
+    name: "${DOCKER_ENV}_eps_net"
+  eps_host:
+    external: true
+    name: host
+
+services:
+  platform-common-service:
+    image: ${DOCKER_REGISTRY_URL}/platform-common-service:${DOCKER_TAG}
+    deploy:
+      replicas: 1
+    networks:
+      - eps_net
+    logging:
+      options:
+        tag: "{{.Name}}"
+

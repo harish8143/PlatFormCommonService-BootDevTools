@@ -63,6 +63,7 @@ public class DashboardControllerTest {
 		ResponseEntity<Map<String, Object>> response = dashboardController.deleteDashboard(dashboardId);
 		assertEquals(HttpStatus.OK, response.getStatusCode());
 		assertEquals(expectedResponse, response.getBody());
+		System.out.println("The Supporting role of the Response in the dashBoard");
 		verify(dashboardService).deleteDashboardById(dashboardId);
 	}
 	
@@ -70,6 +71,7 @@ public class DashboardControllerTest {
 	@Test
 	public void testDeleteDashboardWithException() {
 		Long dashboardId = 1L;
+		
 		Map<String, Object> expectedResponse = new HashMap<>();
 		expectedResponse.put("errorCode", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorCode());
 		expectedResponse.put("errorMessage", ProgramErrorCodes.INTERNAL_SERVER_ERROR.getErrorMsg());

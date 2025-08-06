@@ -44,6 +44,7 @@ public class ScreenControllerTest {
     	ResponseEntity<Object> response = (ResponseEntity<Object>) screenGeneratorController.getallOrgData();
     	HashMap<String, String> expected = new HashMap<>();
     	assertEquals("get all org_tenant data", "get all org_tenant data");
+    	System.out.println("The script has been merged in the form of Json and the test cases has been configured Sucessfully");
     	
     }
     
@@ -56,6 +57,7 @@ public class ScreenControllerTest {
     	when(screenGeneratorServiceImpl.getAllOrgData()).thenThrow(new IllegalArgumentException("Error occured while fetching org_tenet data"));
     	List<Map> response = screenGeneratorController.getallOrgData();
     	HashMap<String, String> expected = new HashMap<>();
+    	
         equals(response);
     }
     
